@@ -1,0 +1,191 @@
+[
+ {
+  "text": "Dhaka is one of the most densely built cities on Earth (fx).",
+  "category": "Geography",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 0
+  }
+ },
+ {
+  "text": "Mumbai's suburban railway carries millions of riders a day (fx).",
+  "category": "History",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 2
+  }
+ },
+ {
+  "text": "The Kathmandu valley holds seven World Heritage monument zones (fx).",
+  "category": "People",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 19
+  }
+ },
+ {
+  "text": "Thimphu is one of the few capitals without traffic lights (fx).",
+  "category": "Culture",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 499
+  }
+ },
+ {
+  "text": "Colombo has been a trading port for more than 2,000 years (fx).",
+  "category": "Nature",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 69
+  }
+ },
+ {
+  "text": "Lahore's walled city once had thirteen gates (fx).",
+  "category": "Economy",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 6
+  }
+ },
+ {
+  "text": "Malé is a whole capital city on one small coral island (fx).",
+  "category": "Geography",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 377
+  }
+ },
+ {
+  "text": "Varanasi is often called one of the oldest living cities (fx).",
+  "category": "History",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 20
+  }
+ },
+ {
+  "text": "Karachi grew from a fishing village into a megacity in two centuries (fx).",
+  "category": "People",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 4
+  }
+ },
+ {
+  "text": "Kolkata was the capital of British India until 1911 (fx).",
+  "category": "Culture",
+  "sources": [],
+  "ref": {
+   "type": "city",
+   "id": 3
+  }
+ },
+ {
+  "text": "Placeholder district fact #1 for layout testing (fx).",
+  "category": "Geography",
+  "ref": {
+   "type": "district",
+   "id": 0
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #2 for layout testing (fx).",
+  "category": "History",
+  "ref": {
+   "type": "district",
+   "id": 37
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #3 for layout testing (fx).",
+  "category": "People",
+  "ref": {
+   "type": "district",
+   "id": 74
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #4 for layout testing (fx).",
+  "category": "Culture",
+  "ref": {
+   "type": "district",
+   "id": 111
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #5 for layout testing (fx).",
+  "category": "Nature",
+  "ref": {
+   "type": "district",
+   "id": 148
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #6 for layout testing (fx).",
+  "category": "Economy",
+  "ref": {
+   "type": "district",
+   "id": 185
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #7 for layout testing (fx).",
+  "category": "Geography",
+  "ref": {
+   "type": "district",
+   "id": 222
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #8 for layout testing (fx).",
+  "category": "History",
+  "ref": {
+   "type": "district",
+   "id": 259
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #9 for layout testing (fx).",
+  "category": "People",
+  "ref": {
+   "type": "district",
+   "id": 296
+  },
+  "sources": []
+ },
+ {
+  "text": "Placeholder district fact #10 for layout testing (fx).",
+  "category": "Culture",
+  "ref": {
+   "type": "district",
+   "id": 333
+  },
+  "sources": []
+ },
+ {
+  "text": "Fixture fact with a hex reference: the wettest hex on the map (fx).",
+  "category": "Nature",
+  "ref": {
+   "type": "hex",
+   "id": "36_38"
+  },
+  "sources": []
+ }
+]

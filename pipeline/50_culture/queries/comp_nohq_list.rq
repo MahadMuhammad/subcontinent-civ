@@ -1,0 +1,12 @@
+SELECT ?item ?title ?sl WHERE {
+  VALUES ?c { wd:Q668 wd:Q843 wd:Q902 wd:Q837 wd:Q917 wd:Q854 wd:Q826 }
+  ?item wdt:P17 ?c ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 5)
+  { ?item wdt:P452 [] } UNION { ?item wdt:P414 [] } UNION { ?item wdt:P31 wd:Q891723 } UNION { ?item wdt:P31 wd:Q4830453 } UNION { ?item wdt:P31 wd:Q783794 }
+  UNION { ?item wdt:P31 wd:Q6881511 } UNION { ?item wdt:P31 wd:Q270791 } UNION { ?item wdt:P31 wd:Q22687 } UNION { ?item wdt:P31 wd:Q46970 }
+  UNION { ?item wdt:P31 wd:Q2401749 } UNION { ?item wdt:P31 wd:Q167037 }
+  FILTER NOT EXISTS { ?item wdt:P159 [] }
+  FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
+  FILTER NOT EXISTS { ?item wdt:P576 [] }
+  ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title .
+}

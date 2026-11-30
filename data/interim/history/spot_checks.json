@@ -1,0 +1,322 @@
+[
+ {
+  "place": "Pataliputra (Patna)",
+  "lon": 85.137,
+  "lat": 25.594,
+  "year": -250,
+  "hex_id": "7_37",
+  "expected": "maurya",
+  "got": "maurya",
+  "ok": true
+ },
+ {
+  "place": "Delhi",
+  "lon": 77.209,
+  "lat": 28.614,
+  "year": 1650,
+  "hex_id": "-41_56",
+  "expected": "mughal",
+  "got": "mughal",
+  "ok": true
+ },
+ {
+  "place": "Lahore",
+  "lon": 74.344,
+  "lat": 31.55,
+  "year": 1830,
+  "hex_id": "-65_76",
+  "expected": "sikh_empire",
+  "got": "sikh_empire",
+  "ok": true
+ },
+ {
+  "place": "Kandy",
+  "lon": 80.636,
+  "lat": 7.291,
+  "year": 1700,
+  "hex_id": "45_-82",
+  "expected": "kandy",
+  "got": "kandy",
+  "ok": true
+ },
+ {
+  "place": "Kathmandu",
+  "lon": 85.324,
+  "lat": 27.717,
+  "year": 1800,
+  "hex_id": "0_51",
+  "expected": "nepal_kingdom",
+  "got": "nepal_kingdom",
+  "ok": true
+ },
+ {
+  "place": "Dhaka",
+  "lon": 90.399,
+  "lat": 23.811,
+  "year": 1965,
+  "hex_id": "38_27",
+  "expected": "pakistan",
+  "got": "pakistan",
+  "ok": true
+ },
+ {
+  "place": "Dhaka",
+  "lon": 90.399,
+  "lat": 23.811,
+  "year": 1972,
+  "hex_id": "38_27",
+  "expected": "bangladesh",
+  "got": "bangladesh",
+  "ok": true
+ },
+ {
+  "place": "Dhaka",
+  "lon": 90.399,
+  "lat": 23.811,
+  "year": 1975,
+  "hex_id": "38_27",
+  "expected": "bangladesh",
+  "got": "bangladesh",
+  "ok": true
+ },
+ {
+  "place": "Thanjavur",
+  "lon": 79.137,
+  "lat": 10.787,
+  "year": 1000,
+  "hex_id": "25_-60",
+  "expected": "chola",
+  "got": "chola",
+  "ok": true
+ },
+ {
+  "place": "Mohenjo-daro",
+  "lon": 68.138,
+  "lat": 27.329,
+  "year": -2200,
+  "hex_id": "-83_50",
+  "expected": "indus_valley",
+  "got": "indus_valley",
+  "ok": true
+ },
+ {
+  "place": "Harappa",
+  "lon": 72.866,
+  "lat": 30.631,
+  "year": -2200,
+  "hex_id": "-69_70",
+  "expected": "indus_valley",
+  "got": "indus_valley",
+  "ok": true
+ },
+ {
+  "place": "Ujjain (Avanti)",
+  "lon": 75.784,
+  "lat": 23.179,
+  "year": -500,
+  "hex_id": "-32_21",
+  "expected": "avanti",
+  "got": "avanti",
+  "ok": true
+ },
+ {
+  "place": "Taxila",
+  "lon": 72.83,
+  "lat": 33.746,
+  "year": -320,
+  "hex_id": "-78_90",
+  "expected": "macedonian",
+  "got": "macedonian",
+  "ok": true
+ },
+ {
+  "place": "Mathura",
+  "lon": 77.674,
+  "lat": 27.492,
+  "year": 150,
+  "hex_id": "-36_49",
+  "expected": "kushan",
+  "got": "kushan",
+  "ok": true
+ },
+ {
+  "place": "Pataliputra (Patna)",
+  "lon": 85.137,
+  "lat": 25.594,
+  "year": 400,
+  "hex_id": "7_37",
+  "expected": "gupta",
+  "got": "gupta",
+  "ok": true
+ },
+ {
+  "place": "Kannauj",
+  "lon": 79.918,
+  "lat": 27.055,
+  "year": 640,
+  "hex_id": "-23_46",
+  "expected": "harsha",
+  "got": "harsha",
+  "ok": true
+ },
+ {
+  "place": "Badami",
+  "lon": 75.678,
+  "lat": 15.918,
+  "year": 640,
+  "hex_id": "-10_-26",
+  "expected": "chalukya_badami",
+  "got": "chalukya_badami",
+  "ok": true
+ },
+ {
+  "place": "Manyakheta",
+  "lon": 77.147,
+  "lat": 17.2,
+  "year": 900,
+  "hex_id": "-6_-18",
+  "expected": "rashtrakuta",
+  "got": "rashtrakuta",
+  "ok": true
+ },
+ {
+  "place": "Hampi (Vijayanagara)",
+  "lon": 76.46,
+  "lat": 15.335,
+  "year": 1500,
+  "hex_id": "-4_-30",
+  "expected": "vijayanagara",
+  "got": "vijayanagara",
+  "ok": true
+ },
+ {
+  "place": "Gaur (Bengal)",
+  "lon": 88.133,
+  "lat": 24.867,
+  "year": 1500,
+  "hex_id": "24_33",
+  "expected": "bengal_sultanate",
+  "got": "bengal_sultanate",
+  "ok": true
+ },
+ {
+  "place": "Gulbarga",
+  "lon": 76.834,
+  "lat": 17.329,
+  "year": 1400,
+  "hex_id": "-8_-17",
+  "expected": "bahmani",
+  "got": "bahmani",
+  "ok": true
+ },
+ {
+  "place": "Agra",
+  "lon": 78.008,
+  "lat": 27.177,
+  "year": 1600,
+  "hex_id": "-33_47",
+  "expected": "mughal",
+  "got": "mughal",
+  "ok": true
+ },
+ {
+  "place": "Pune",
+  "lon": 73.856,
+  "lat": 18.52,
+  "year": 1760,
+  "hex_id": "-27_-9",
+  "expected": "maratha",
+  "got": "maratha",
+  "ok": true
+ },
+ {
+  "place": "Sivasagar (Ahom)",
+  "lon": 94.64,
+  "lat": 26.985,
+  "year": 1700,
+  "hex_id": "47_49",
+  "expected": "ahom",
+  "got": "ahom",
+  "ok": true
+ },
+ {
+  "place": "Mal\u00e9",
+  "lon": 73.509,
+  "lat": 4.175,
+  "year": 1700,
+  "hex_id": "14_-101",
+  "expected": "maldives_sultanate",
+  "got": "maldives_sultanate",
+  "ok": true
+ },
+ {
+  "place": "Mal\u00e9",
+  "lon": 73.509,
+  "lat": 4.175,
+  "year": 2024,
+  "hex_id": "14_-101",
+  "expected": "maldives",
+  "got": "maldives",
+  "ok": true
+ },
+ {
+  "place": "Punakha",
+  "lon": 89.863,
+  "lat": 27.591,
+  "year": 1900,
+  "hex_id": "22_51",
+  "expected": "bhutan",
+  "got": "bhutan",
+  "ok": true
+ },
+ {
+  "place": "Colombo",
+  "lon": 79.861,
+  "lat": 6.927,
+  "year": 1900,
+  "hex_id": "42_-85",
+  "expected": "british_ceylon",
+  "got": "british_ceylon",
+  "ok": true
+ },
+ {
+  "place": "Goa (Panaji)",
+  "lon": 73.828,
+  "lat": 15.49,
+  "year": 1950,
+  "hex_id": "-18_-29",
+  "expected": "portuguese_india",
+  "got": "portuguese_india",
+  "ok": true
+ },
+ {
+  "place": "Kolkata",
+  "lon": 88.364,
+  "lat": 22.573,
+  "year": 1900,
+  "hex_id": "33_18",
+  "expected": "british_raj",
+  "got": "british_raj",
+  "ok": true
+ },
+ {
+  "place": "Kathmandu",
+  "lon": 85.324,
+  "lat": 27.717,
+  "year": 2024,
+  "hex_id": "0_51",
+  "expected": "nepal",
+  "got": "nepal",
+  "ok": true
+ },
+ {
+  "place": "Karachi",
+  "lon": 67.01,
+  "lat": 24.861,
+  "year": 2024,
+  "hex_id": "-82_35",
+  "expected": "pakistan",
+  "got": "pakistan",
+  "ok": true
+ }
+]

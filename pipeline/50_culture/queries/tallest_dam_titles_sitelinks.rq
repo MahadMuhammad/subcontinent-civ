@@ -1,0 +1,2 @@
+SELECT ?item ?title WHERE { VALUES ?title { "Tehri Dam"@en "Bhakra Dam"@en "Idukki Dam"@en "Koldam Dam"@en "Sardar Sarovar Dam"@en "Ranjit Sagar Dam Project"@en "Dibang Dam"@en "Diamer-Bhasha Dam"@en "Dasu Dam"@en "Kishau Dam"@en "Mohmand Dam"@en "Lakhwar Dam"@en }
+  ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title . }

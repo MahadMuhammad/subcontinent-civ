@@ -1,0 +1,1 @@
+SELECT ?des (COUNT(?s) AS ?n) WHERE { ?s wdt:P17 wd:Q837 ; wdt:P1435 ?des . } GROUP BY ?des ORDER BY DESC(?n)

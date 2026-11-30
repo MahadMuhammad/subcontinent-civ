@@ -1,0 +1,11 @@
+SELECT ?p ?pLabel ?award ?awardLabel ?date ?bp ?bpLabel ?bpc ?coord ?sl ?dob ?dod WHERE {
+  VALUES ?bpc { wd:Q668 wd:Q843 wd:Q902 wd:Q837 wd:Q917 wd:Q854 wd:Q826 }
+  VALUES ?award { wd:Q38104 wd:Q37922 wd:Q44585 wd:Q80061 wd:Q35637 wd:Q47170 }
+  ?p p:P166 ?st . ?st ps:P166 ?award . OPTIONAL { ?st pq:P585 ?date }
+  ?p wdt:P19 ?bp . ?bp wdt:P17 ?bpc .
+  OPTIONAL { ?bp wdt:P625 ?coord }
+  OPTIONAL { ?p wdt:P569 ?dob }
+  OPTIONAL { ?p wdt:P570 ?dod }
+  ?p wikibase:sitelinks ?sl .
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}

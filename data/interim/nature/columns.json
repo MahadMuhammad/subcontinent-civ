@@ -1,0 +1,1023 @@
+{
+ "points_peaks.parquet": {
+  "id": {
+   "label": "Peak id",
+   "unit": "",
+   "desc": "'peak_' + Wikidata QID",
+   "year": null,
+   "sources": []
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "Common English name (Wikipedia list / article title)",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "'peak' = summit >= 7,200 m with >= 500 m prominence from the Wikipedia list (rank NaN = listed sub-peak); 'notable_peak' = hand-picked lower summit (national/state high point, sacred or iconic peak)",
+   "year": null,
+   "sources": []
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "Grid hex containing the summit (H.lonlat_to_hex)",
+   "year": null,
+   "sources": []
+  },
+  "rank": {
+   "label": "World rank",
+   "unit": "",
+   "desc": "Rank in 'List of highest mountains on Earth' (prominence >= 500 m)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_highest_mountains"
+   ]
+  },
+  "elevation_m": {
+   "label": "Elevation",
+   "unit": "m",
+   "desc": "Summit elevation as given by Wikipedia (Everest 8,849 m = 2020 survey 8,848.86 m)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikipedia_peak_articles"
+   ]
+  },
+  "elevation_source": {
+   "label": "Elevation source",
+   "unit": "",
+   "desc": "wikipedia_highest_mountains | wikipedia_infobox | wikidata",
+   "year": null,
+   "sources": []
+  },
+  "elevation_wd_m": {
+   "label": "Elevation (Wikidata)",
+   "unit": "m",
+   "desc": "Median of non-deprecated Wikidata P2044 values, for comparison",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "prominence_m": {
+   "label": "Topographic prominence",
+   "unit": "m",
+   "desc": "Height above the key col",
+   "year": 2026,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikipedia_peak_articles",
+    "wikidata"
+   ]
+  },
+  "range": {
+   "label": "Range / sub-range",
+   "unit": "",
+   "desc": "Mountain range as given by the list (e.g. 'Baltoro Karakoram'); Wikidata P4552 for notable peaks",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikidata"
+   ]
+  },
+  "range_wd": {
+   "label": "Range (Wikidata P4552)",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "region_group": {
+   "label": "Mountain system",
+   "unit": "",
+   "desc": "Himalaya / Karakoram / Hindu Kush / Pamir / Hengduan / Notable lower summit (derived from range and longitude)",
+   "year": null,
+   "sources": []
+  },
+  "parent": {
+   "label": "Parent mountain",
+   "unit": "",
+   "desc": "Line-parent peak in the Wikipedia list",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains"
+   ]
+  },
+  "first_ascent_year": {
+   "label": "First ascent year",
+   "unit": "",
+   "desc": "From the list column, else the article infobox, else Wikidata P793=first ascent date. NaN when unclimbed/unknown or not meaningful (walk-up hills)",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikipedia_peak_articles",
+    "wikidata"
+   ]
+  },
+  "first_ascensionists": {
+   "label": "First ascensionists",
+   "unit": "",
+   "desc": "Climbers (or team) of the first ascent, cleaned from the article infobox 'First ascent' row",
+   "year": null,
+   "sources": [
+    "wikipedia_peak_articles",
+    "wikidata"
+   ]
+  },
+  "first_ascent": {
+   "label": "First ascent (infobox text)",
+   "unit": "",
+   "desc": "Cleaned infobox text (date + climbers)",
+   "year": null,
+   "sources": [
+    "wikipedia_peak_articles"
+   ]
+  },
+  "unclimbed": {
+   "label": "Unclimbed",
+   "unit": "",
+   "desc": "True when the list/infobox says unclimbed (e.g. Gangkhar Puensum, highest unclimbed mountain); None = not assessed",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikipedia_peak_articles"
+   ]
+  },
+  "country": {
+   "label": "Country / region administered by",
+   "unit": "",
+   "desc": "Countries from the Wikipedia list column (administering countries); Wikidata P17 for notable peaks",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains",
+    "wikidata"
+   ]
+  },
+  "country_iso3": {
+   "label": "Country ISO3 codes",
+   "unit": "",
+   "desc": "JSON list",
+   "year": null,
+   "sources": []
+  },
+  "admin_hex": {
+   "label": "Hex administrator",
+   "unit": "",
+   "desc": "grid.parquet admin (ISO3) of the summit hex",
+   "year": null,
+   "sources": []
+  },
+  "in_scope_hex": {
+   "label": "Hex in scope",
+   "unit": "",
+   "desc": "Summit hex is an in-scope hex of the 7 countries",
+   "year": null,
+   "sources": []
+  },
+  "disputed_note": {
+   "label": "Disputed-area note",
+   "unit": "",
+   "desc": "From grid dispute_id of the summit hex (Natural Earth disputed areas), with hand overrides for the Saltoro Ridge (Siachen) and the Gilgit-Baltistan/Xinjiang Karakoram crest",
+   "year": null,
+   "sources": []
+  },
+  "alt_names": {
+   "label": "Other names",
+   "unit": "",
+   "desc": "JSON list (e.g. Sagarmatha, Chomolungma)",
+   "year": null,
+   "sources": [
+    "wikipedia_highest_mountains"
+   ]
+  },
+  "note": {
+   "label": "Why notable",
+   "unit": "",
+   "desc": "Hand-written reason a lower summit is included",
+   "year": null,
+   "sources": []
+  },
+  "wiki_title": {
+   "label": "Wikipedia article",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_peak_articles"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Wikipedia language editions",
+   "unit": "count",
+   "desc": "Wikidata sitelinks (fame proxy)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sources": {
+   "label": "Source ids",
+   "unit": "",
+   "desc": "JSON list of pipeline/sources/nature.json ids",
+   "year": null,
+   "sources": []
+  }
+ },
+ "hex_wildlife.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "gbif_occ_total": {
+   "label": "Flagship-species records",
+   "unit": "count",
+   "desc": "GBIF occurrence records (1990-2026) of the 35 flagship species in the hex, summed over species. Reflects observer effort (eBird/iNaturalist hotspots, parks, cities), NOT abundance or true range.",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "n_species": {
+   "label": "Flagship species recorded",
+   "unit": "count",
+   "desc": "Number of the 35 flagship species with >= 1 GBIF record in the hex (presence evidence, biased by observer effort)",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_bengal_tiger": {
+   "label": "Bengal tiger records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Panthera tigris (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_asian_elephant": {
+   "label": "Asian elephant (Indian elephant) records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Elephas maximus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records from ['LK'] excluded (counted under the other population).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_sri_lankan_elephant": {
+   "label": "Sri Lankan elephant records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Elephas maximus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records restricted to country ['LK'].",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_indian_rhinoceros": {
+   "label": "Indian rhinoceros records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Rhinoceros unicornis (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_snow_leopard": {
+   "label": "Snow leopard records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Panthera uncia (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_asiatic_lion": {
+   "label": "Asiatic lion records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Panthera leo (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records restricted to country ['IN'].",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_indian_leopard": {
+   "label": "Indian leopard records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Panthera pardus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records from ['LK'] excluded (counted under the other population).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_sri_lankan_leopard": {
+   "label": "Sri Lankan leopard records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Panthera pardus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records restricted to country ['LK'].",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_clouded_leopard": {
+   "label": "Clouded leopard records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Neofelis nebulosa (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_red_panda": {
+   "label": "Red panda records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Ailurus fulgens (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_sloth_bear": {
+   "label": "Sloth bear records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Melursus ursinus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_dhole": {
+   "label": "Dhole (Asian wild dog) records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Cuon alpinus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_gaur": {
+   "label": "Gaur (Indian bison) records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Bos gaurus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_nilgai": {
+   "label": "Nilgai records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Boselaphus tragocamelus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_blackbuck": {
+   "label": "Blackbuck records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Antilope cervicapra (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_markhor": {
+   "label": "Markhor records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Capra falconeri (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_himalayan_ibex": {
+   "label": "Himalayan ibex (Siberian ibex) records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Capra sibirica (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_nilgiri_tahr": {
+   "label": "Nilgiri tahr records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Nilgiritragus hylocrius (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_takin": {
+   "label": "Takin records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Budorcas taxicolor (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_lion_tailed_macaque": {
+   "label": "Lion-tailed macaque records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Macaca silenus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_purple_faced_langur": {
+   "label": "Purple-faced langur records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Semnopithecus vetulus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_ganges_river_dolphin": {
+   "label": "Ganges river dolphin records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Platanista gangetica (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). Records from ['PK'] excluded (counted under the other population).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_indus_river_dolphin": {
+   "label": "Indus river dolphin records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Platanista minor (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_gharial": {
+   "label": "Gharial records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Gavialis gangeticus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_mugger_crocodile": {
+   "label": "Mugger crocodile records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Crocodylus palustris (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_king_cobra": {
+   "label": "King cobra records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Ophiophagus hannah (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_olive_ridley": {
+   "label": "Olive ridley sea turtle records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Lepidochelys olivacea (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_indian_peafowl": {
+   "label": "Indian peafowl records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Pavo cristatus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). SAMPLED: species had >25k records; at most 300 (min 5) records per GADM level-2 unit were fetched, so counts are relative within the species only.",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_great_hornbill": {
+   "label": "Great hornbill records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Buceros bicornis (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex). SAMPLED: species had >25k records; at most 300 (min 5) records per GADM level-2 unit were fetched, so counts are relative within the species only.",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_bengal_florican": {
+   "label": "Bengal florican records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Houbaropsis bengalensis (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_himalayan_monal": {
+   "label": "Himalayan monal records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Lophophorus impejanus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_chukar": {
+   "label": "Chukar partridge records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Alectoris chukar (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_sri_lanka_junglefowl": {
+   "label": "Sri Lankan junglefowl records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Gallus lafayettii (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_whale_shark": {
+   "label": "Whale shark records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Rhincodon typus (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "sp_hilsa": {
+   "label": "Hilsa records",
+   "unit": "count",
+   "desc": "GBIF occurrences of Tenualosa ilisha (accepted taxonKey, incl. subspecies) in the hex, 1990-2026, coordinate uncertainty <= 40 km or unknown (obscured iNaturalist records of threatened species are randomised within a ~0.2 deg cell, so placement can be off by ~1 hex).",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  }
+ },
+ "points_wildlife.parquet": {
+  "id": {
+   "label": "Site id",
+   "unit": "",
+   "desc": "'wl_' + Wikidata QID",
+   "year": null,
+   "sources": []
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_wildlife_sites"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "tiger_reserve / national_park / river_sanctuary / marine_sanctuary / marine_area / mangrove / forest_reserve / valley",
+   "year": null,
+   "sources": []
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata",
+    "wikipedia_wildlife_sites",
+    "infra_protected_areas"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata",
+    "wikipedia_wildlife_sites",
+    "infra_protected_areas"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "flagship_species": {
+   "label": "Flagship species",
+   "unit": "",
+   "desc": "JSON list of species.json keys",
+   "year": null,
+   "sources": []
+  },
+  "highlight": {
+   "label": "Highlight",
+   "unit": "",
+   "desc": "One-line hand-written summary of the Wikipedia article",
+   "year": null,
+   "sources": [
+    "wikipedia_wildlife_sites"
+   ]
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km2",
+   "desc": "WDPA polygon area when matched by name, else Wikidata P2046, else OSM polygon area (core zone; tiger reserves incl. buffer can be larger)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia_wildlife_sites",
+    "infra_protected_areas"
+   ]
+  },
+  "area_source": {
+   "label": "Area source",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "established_year": {
+   "label": "Established",
+   "unit": "year",
+   "desc": "Wikidata P571/P1619 (inception/opening), else WDPA STATUS_YR",
+   "year": null,
+   "sources": [
+    "wikidata",
+    "wikipedia_wildlife_sites",
+    "infra_protected_areas"
+   ]
+  },
+  "iucn_category": {
+   "label": "IUCN protected-area category",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "heritage": {
+   "label": "Heritage designation",
+   "unit": "",
+   "desc": "Wikidata P1435 (e.g. World Heritage Site)",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wd_description": {
+   "label": "Wikidata description",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Wikipedia language editions",
+   "unit": "count",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "coord_source": {
+   "label": "Coordinate source",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "wikipedia": {
+   "label": "Wikipedia URL",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "sources": {
+   "label": "Source ids",
+   "unit": "",
+   "desc": "JSON list",
+   "year": null,
+   "sources": []
+  }
+ },
+ "species.json": {
+  "key": {
+   "label": "Species key",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "name": {
+   "label": "Common name",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "scientific": {
+   "label": "Scientific name (as commonly cited for the regional population)",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "group": {
+   "label": "Group",
+   "unit": "",
+   "desc": "mammal / bird / reptile / fish",
+   "year": null,
+   "sources": []
+  },
+  "iucn": {
+   "label": "IUCN Red List category",
+   "unit": "",
+   "desc": "CR/EN/VU/NT/LC from Wikidata P141 (taxon itself, else parent species - see iucn_note)",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "1-2 sentence summary of the Wikipedia article",
+   "year": null,
+   "sources": [
+    "wikipedia_species"
+   ]
+  },
+  "gbif_key": {
+   "label": "GBIF taxonKey",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "gbif_species_api"
+   ]
+  },
+  "gbif_occ_total_bbox": {
+   "label": "GBIF records in bbox",
+   "unit": "count",
+   "desc": "All matching occurrences 1990-2026 in the grid bbox before sampling/filters",
+   "year": 2026,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "gbif_occ_fetched": {
+   "label": "GBIF records fetched",
+   "unit": "count",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "gbif_occurrences"
+   ]
+  },
+  "national_symbol_of": {
+   "label": "Official symbol of",
+   "unit": "",
+   "desc": "Entities in national_symbols.json whose symbol matches this species",
+   "year": null,
+   "sources": [
+    "wikipedia_symbols"
+   ]
+  }
+ },
+ "rivers.json": {
+  "length_km": {
+   "label": "Length",
+   "unit": "km",
+   "desc": "Wikipedia infobox (fallback Wikidata P2043)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_rivers",
+    "wikidata"
+   ]
+  },
+  "basin_area_km2": {
+   "label": "Drainage basin",
+   "unit": "km2",
+   "desc": "Wikipedia infobox 'Basin size' (fallback Wikidata P2053)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_rivers",
+    "wikidata"
+   ]
+  },
+  "discharge_m3s": {
+   "label": "Mean discharge",
+   "unit": "m3/s",
+   "desc": "Wikipedia infobox 'Discharge - average' (location varies, see discharge_text; fallback Wikidata P2225)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_rivers",
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source (headwaters)",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_rivers"
+   ]
+  },
+  "mouth": {
+   "label": "Mouth",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_rivers"
+   ]
+  },
+  "countries": {
+   "label": "Countries",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikipedia_rivers"
+   ]
+  },
+  "note": {
+   "label": "Cultural / context note",
+   "unit": "",
+   "desc": "Hand-written summary of the article",
+   "year": null,
+   "sources": [
+    "wikipedia_rivers"
+   ]
+  },
+  "wikidata_length_km": {
+   "label": "Length (Wikidata)",
+   "unit": "km",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "value_source": {
+   "label": "Which source each number came from",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  }
+ },
+ "national_symbols.json": {
+  "entities[].name": {
+   "label": "Country / state / province",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "entities[].level": {
+   "label": "country | state (India incl. UTs) | province (Pakistan)",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  },
+  "symbols[].type": {
+   "label": "Symbol type",
+   "unit": "",
+   "desc": "animal, bird, flower, tree, fruit, fish, aquatic_animal, heritage_animal, reptile, butterfly, mammal, amphibian",
+   "year": null,
+   "sources": []
+  },
+  "symbols[].value": {
+   "label": "Symbol",
+   "unit": "",
+   "desc": "Name as given on the cited page (local-language names kept, English in common_name_en)",
+   "year": null,
+   "sources": [
+    "wikipedia_symbols"
+   ]
+  },
+  "symbols[].scientific": {
+   "label": "Scientific name",
+   "unit": "",
+   "desc": "Validated against Wikidata P225",
+   "year": null,
+   "sources": [
+    "wikipedia_symbols",
+    "wikidata"
+   ]
+  },
+  "symbols[].official": {
+   "label": "Official",
+   "unit": "",
+   "desc": "False when the page calls it unofficial / 'regarded as'",
+   "year": null,
+   "sources": []
+  },
+  "symbols[].source_url": {
+   "label": "Source page",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": []
+  }
+ },
+ "gbif_country_richness.json": {
+  "<group>_species": {
+   "label": "Species recorded",
+   "unit": "count",
+   "desc": "Distinct GBIF speciesKeys with >= 1 georeferenced PRESENT record 1990-2026 in the country",
+   "year": 2026,
+   "sources": [
+    "gbif_country_richness"
+   ]
+  },
+  "<group>_occurrences": {
+   "label": "Occurrence records",
+   "unit": "count",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "gbif_country_richness"
+   ]
+  }
+ }
+}

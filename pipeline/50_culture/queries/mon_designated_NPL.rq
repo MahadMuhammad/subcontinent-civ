@@ -1,0 +1,6 @@
+SELECT ?item ?label ?mul ?des ?coord ?sl ?cls WHERE {
+  ?item wdt:P17 wd:Q837 ; wdt:P1435 ?des ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  OPTIONAL { ?item wdt:P31 ?cls }
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") }
+  OPTIONAL { ?item rdfs:label ?mul FILTER(lang(?mul)="mul") }
+}

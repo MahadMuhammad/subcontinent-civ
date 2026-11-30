@@ -1,0 +1,21 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 400 QIDs
+SELECT ?item (MAX(?label_) AS ?label) (MAX(?mul_) AS ?mul) (MAX(?desc_) AS ?desc) (MIN(?birth_) AS ?birth) (MIN(?death_) AS ?death)
+       (SAMPLE(?bp_) AS ?bp) (SAMPLE(?bpcoord_) AS ?bpcoord) (MAX(?bplabel_) AS ?bplabel) (MAX(?bpmul_) AS ?bpmul)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?occ_), "entity/"); separator=" ") AS ?occs)
+       (COUNT(DISTINCT ?pos_) AS ?n_positions) (SAMPLE(?gender_) AS ?gender) (SAMPLE(?sl_) AS ?sl)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?mil_), "entity/"); separator=" ") AS ?military)
+WHERE { {VALUES}
+  ?item wikibase:sitelinks ?sl_ .
+  OPTIONAL { ?item rdfs:label ?label_ FILTER(lang(?label_)="en") }
+  OPTIONAL { ?item rdfs:label ?mul_ FILTER(lang(?mul_)="mul") }
+  OPTIONAL { ?item schema:description ?desc_ FILTER(lang(?desc_)="en") }
+  OPTIONAL { ?item wdt:P569 ?birth_ }
+  OPTIONAL { ?item wdt:P570 ?death_ }
+  OPTIONAL { ?item wdt:P19 ?bp_ . OPTIONAL { ?bp_ wdt:P625 ?bpcoord_ }
+             OPTIONAL { ?bp_ rdfs:label ?bplabel_ FILTER(lang(?bplabel_)="en") }
+             OPTIONAL { ?bp_ rdfs:label ?bpmul_ FILTER(lang(?bpmul_)="mul") } }
+  OPTIONAL { ?item wdt:P106 ?occ_ }
+  OPTIONAL { ?item wdt:P39 ?pos_ }
+  OPTIONAL { ?item wdt:P241 ?mil_ }
+  OPTIONAL { ?item wdt:P21 ?gender_ }
+} GROUP BY ?item

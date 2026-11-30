@@ -1,0 +1,1 @@
+SELECT ?d ?l WHERE { VALUES ?l { "Representative List of the Intangible Cultural Heritage of Humanity"@en "Intangible Cultural Heritage"@en "List of Intangible Cultural Heritage in Need of Urgent Safeguarding"@en "Masterpieces of the Oral and Intangible Heritage of Humanity"@en} ?d rdfs:label ?l }

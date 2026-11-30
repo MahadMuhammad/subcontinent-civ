@@ -1,0 +1,9 @@
+SELECT ?item ?itemLabel ?title ?coord ?inception ?country ?sl ?archLabel WHERE {
+  VALUES ?title { "Punakha Dzong"@en "Rinpung Dzong"@en "Trongsa Dzong"@en "Tashichho Dzong"@en "Wangdue Phodrang Dzong"@en "Paro Taktsang"@en "Pashupatinath Temple"@en "Nyatapola Temple"@en "Changu Narayan Temple"@en "Kathmandu Durbar Square"@en "Bhaktapur Durbar Square"@en "Swayambhunath"@en "Meenakshi Temple"@en "Shore Temple"@en "Ranganathaswamy Temple, Srirangam"@en "Kandariya Mahadeva Temple"@en "Khajuraho Group of Monuments"@en "Lingaraja Temple"@en "Jagannath Temple, Puri"@en "Sun Temple, Modhera"@en "Dilwara Temples"@en "Hoysaleswara Temple"@en "Chennakeshava Temple, Belur"@en "Pattadakal"@en "Ramappa Temple"@en "Kailasa Temple, Ellora"@en "Ajanta Caves"@en "Mahabodhi Temple"@en "Ruwanwelisaya"@en "Jetavanaramaya"@en "Temple of the Tooth"@en "Dambulla cave temple"@en "Amber Fort"@en "Mehrangarh"@en "Chittor Fort"@en "City Palace, Udaipur"@en "Jaisalmer Fort"@en "Gol Gumbaz"@en "Tomb of Shah Rukn-e-Alam"@en "Sixty Dome Mosque"@en "Adina Mosque"@en "Lalbagh Fort"@en "Shah Jahan Mosque, Thatta"@en "Wazir Khan Mosque"@en "Red Fort"@en "Agra Fort"@en "Basilica of Bom Jesus"@en "Se Cathedral"@en "Galle Fort"@en "Mysore Palace"@en "Writers' Building"@en "Indian Institute of Management Ahmedabad"@en "Malé Friday Mosque"@en "Ahsan Manzil"@en "Mazar-e-Quaid"@en "Minar-e-Pakistan"@en "Gurdwara Darbar Sahib Kartarpur"@en "Swaminarayan Akshardham (Delhi)"@en }
+  ?art schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?title.
+  ?item wdt:P625 ?coord; wikibase:sitelinks ?sl.
+  OPTIONAL { ?item wdt:P17 ?country }
+  OPTIONAL { ?item wdt:P571 ?inception }
+  OPTIONAL { ?item wdt:P84 ?arch }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}

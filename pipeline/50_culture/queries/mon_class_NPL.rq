@@ -1,0 +1,8 @@
+SELECT ?item ?label ?mul ?cls ?coord ?sl  WHERE {
+  VALUES ?cls { wd:Q1052869 wd:Q1081138 wd:Q109607 wd:Q1473950 wd:Q15661340 wd:Q162875 wd:Q1640824 wd:Q16560 wd:Q1785071 wd:Q3042249 wd:Q381885 wd:Q4989906 wd:Q5739200 wd:Q57821 wd:Q57831 wd:Q744099 wd:Q76505233 wd:Q82117 wd:Q839954 }
+  ?item wdt:P31 ?cls ; wdt:P17 wd:Q837 ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 1)
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") }
+  OPTIONAL { ?item rdfs:label ?mul FILTER(lang(?mul)="mul") }
+  
+}

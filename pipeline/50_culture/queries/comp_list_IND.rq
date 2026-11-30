@@ -1,0 +1,9 @@
+SELECT DISTINCT ?item WHERE {
+  ?hq wdt:P17 wd:Q668 .
+  ?item wdt:P159 ?hq .
+  { ?item wdt:P452 [] } UNION { ?item wdt:P414 [] } UNION { ?item wdt:P1128 [] } UNION { ?item wdt:P2139 [] }
+  UNION { ?item wdt:P31 wd:Q891723 } UNION { ?item wdt:P31 wd:Q4830453 } UNION { ?item wdt:P31 wd:Q783794 }
+  UNION { ?item wdt:P31 wd:Q6881511 } UNION { ?item wdt:P31 wd:Q270791 } UNION { ?item wdt:P31 wd:Q22687 }
+  UNION { ?item wdt:P31 wd:Q46970 } UNION { ?item wdt:P31 wd:Q658255 } UNION { ?item wdt:P31 wd:Q167037 }
+  FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
+}

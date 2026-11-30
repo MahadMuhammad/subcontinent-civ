@@ -1,0 +1,2 @@
+SELECT ?item ?title WHERE { VALUES ?title { "Aluva"@en "Baneshwor, Kathmandu"@en "Bangalore"@en "Dhaka"@en "Gurgaon"@en "Gurugram"@en "Islamabad"@en "Jaipur"@en "Karachi"@en "Karaikal Port Private Limited"@en "Kathmandu"@en "Kochi"@en "Koyali"@en "Lahore"@en "Malé"@en "Mumbai"@en "New Delhi"@en "Noida"@en "Rajula"@en "Rawalpindi"@en "San Francisco"@en "Sinamangal"@en "The Advertiser (Adelaide)"@en "| key_people = Bikash Rana"@en }
+  ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title . }

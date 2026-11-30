@@ -1,0 +1,410 @@
+{
+"topics": [
+{
+"key": "history",
+"title": "History",
+"icon": "📜",
+"group": "The Story",
+"intro": "Five thousand years in a few pages (fx).",
+"sections": [
+{
+"title": "The Indus civilisation",
+"body": "Planned cities of **baked brick** rose along the Indus around 2600 BCE (fx). See also [Empires & rulers](?pedia=empires).",
+"items": [
+{
+"name": "Mohenjo-daro",
+"sub": "c. 2500–1900 BCE",
+"text": "Great Bath, drains, granaries.",
+"ref": {
+"type": "hex",
+"id": "-83_50"
+},
+"url": "https://en.wikipedia.org/wiki/Mohenjo-daro"
+},
+{
+"name": "Harappa",
+"sub": "c. 2600–1900 BCE",
+"text": "Type site of the civilisation.",
+"ref": {
+"type": "hex",
+"id": "-69_70"
+}
+}
+],
+"sources": [
+"wikidata"
+]
+},
+{
+"title": "Classical age",
+"body": "Mauryas and Guptas unite the north (fx).",
+"items": [
+{
+"name": "Ashoka's edicts",
+"sub": "c. 260 BCE",
+"text": "Rock edicts across the subcontinent.",
+"ref": {
+"type": "hex",
+"id": "28_3"
+}
+},
+{
+"name": "Nalanda",
+"sub": "5th–12th c.",
+"text": "Buddhist university in Bihar.",
+"ref": {
+"type": "hex",
+"id": "10_34"
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "impact",
+"title": "World impact",
+"icon": "🌍",
+"group": "The Story",
+"intro": "Ideas from the subcontinent that changed the world (fx).",
+"sections": [
+{
+"title": "Mathematics & science",
+"body": "",
+"items": [
+{
+"name": "Zero and the decimal place-value system",
+"sub": "Gupta era · c. 5th c.",
+"text": "Spread via Baghdad to Europe as 'Arabic' numerals.",
+"ref": {
+"type": "city",
+"id": 24
+}
+},
+{
+"name": "Cotton textiles",
+"sub": "Indus · c. 5000 BCE",
+"text": "Earliest cotton cultivation and weaving.",
+"ref": {
+"type": "hex",
+"id": "-83_50"
+}
+},
+{
+"name": "Chess (chaturanga)",
+"sub": "Gupta era · c. 6th c.",
+"text": "Ancestor of chess.",
+"url": "https://en.wikipedia.org/wiki/Chaturanga"
+},
+{
+"name": "Yoga",
+"sub": "ancient",
+"text": "Practice now global.",
+"ref": {
+"type": "city",
+"id": 20
+}
+},
+{
+"name": "Crystallised sugar",
+"sub": "Gupta era",
+"text": "Khanda — origin of the word 'candy'."
+},
+{
+"name": "Mysorean rockets",
+"sub": "1780s",
+"text": "Iron-cased rockets that inspired the Congreve rocket.",
+"ref": {
+"type": "hex",
+"id": "7_-49"
+}
+}
+],
+"sources": [
+"wikidata"
+]
+}
+]
+},
+{
+"key": "mountains",
+"title": "Mountains & rivers",
+"icon": "🏔️",
+"group": "The Land",
+"intro": "The roof of the world and the rivers it feeds (fx).",
+"sections": [
+{
+"title": "Highest peaks",
+"body": "Nine of the world's ten highest mountains are on this map.",
+"items": [
+{
+"name": "Mount Everest",
+"sub": "8,849 m · Nepal / China",
+"text": "First ascent 1953 by Tenzing Norgay and Edmund Hillary.",
+"ref": {
+"type": "hex",
+"id": "7_53"
+}
+},
+{
+"name": "K2",
+"sub": "8,611 m · Pakistan / China",
+"text": "The savage mountain.",
+"ref": {
+"type": "hex",
+"id": "-68_103"
+}
+},
+{
+"name": "Kangchenjunga",
+"sub": "8,586 m · Nepal / India",
+"text": "Third highest.",
+"ref": {
+"type": "hex",
+"id": "14_51"
+}
+},
+{
+"name": "Nanga Parbat",
+"sub": "8,126 m · Pakistan",
+"text": "Killer mountain.",
+"ref": {
+"type": "hex",
+"id": "-74_99"
+}
+}
+],
+"sources": []
+},
+{
+"title": "Great rivers",
+"body": "",
+"items": [
+{
+"name": "Ganges",
+"sub": "2,525 km",
+"text": "Sacred river of Hinduism.",
+"ref": {
+"type": "hex",
+"id": "25_30"
+}
+},
+{
+"name": "Indus",
+"sub": "3,180 km",
+"text": "Lifeline of Pakistan.",
+"ref": {
+"type": "hex",
+"id": "-76_54"
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "wildlife",
+"title": "Wildlife",
+"icon": "🐅",
+"group": "The Land",
+"intro": "Tigers, rhinos, snow leopards (fx).",
+"sections": [
+{
+"title": "Flagship species",
+"body": "",
+"items": [
+{
+"name": "Bengal tiger",
+"sub": "Panthera tigris tigris · EN",
+"text": "National animal of India and Bangladesh.",
+"ref": {
+"type": "hex",
+"id": "39_14"
+}
+},
+{
+"name": "Indian rhinoceros",
+"sub": "Rhinoceros unicornis · VU",
+"text": "Kaziranga holds two-thirds.",
+"ref": {
+"type": "hex",
+"id": "42_46"
+}
+},
+{
+"name": "Snow leopard",
+"sub": "Panthera uncia · VU",
+"text": "National animal of Pakistan? (markhor is) — fx",
+"ref": {
+"type": "hex",
+"id": "-71_100"
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "languages",
+"title": "Languages & scripts",
+"icon": "🗣️",
+"group": "The People",
+"intro": "Four language families, dozens of scripts (fx).",
+"sections": [
+{
+"title": "Families",
+"body": "Indo-Aryan in the north, **Dravidian** in the south, Tibeto-Burman in the Himalaya, Austroasiatic in pockets.",
+"items": [
+{
+"name": "Hindi–Urdu",
+"sub": "Indo-Aryan",
+"text": "Most spoken language of the region."
+},
+{
+"name": "Bengali",
+"sub": "Indo-Aryan",
+"text": "Language Movement 1952.",
+"ref": {
+"type": "city",
+"id": 0
+}
+},
+{
+"name": "Tamil",
+"sub": "Dravidian",
+"text": "Classical literature from the Sangam age.",
+"ref": {
+"type": "city",
+"id": 42
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "cuisine",
+"title": "Cuisine",
+"icon": "🍛",
+"group": "The People",
+"intro": "From nihari to hoppers (fx).",
+"sections": [
+{
+"title": "Signature dishes",
+"body": "",
+"items": [
+{
+"name": "Nihari",
+"sub": "Lahore · Delhi",
+"text": "Slow-cooked stew.",
+"ref": {
+"type": "city",
+"id": 6
+}
+},
+{
+"name": "Hoppers",
+"sub": "Sri Lanka",
+"text": "Bowl-shaped pancakes.",
+"ref": {
+"type": "city",
+"id": 68
+}
+},
+{
+"name": "Momo",
+"sub": "Nepal",
+"text": "Dumplings.",
+"ref": {
+"type": "city",
+"id": 19
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "famous",
+"title": "Famous things (GIs)",
+"icon": "🏷️",
+"group": "The People",
+"intro": "Geographical Indications (fx).",
+"sections": [
+{
+"title": "Registered GIs",
+"body": "",
+"items": [
+{
+"name": "Darjeeling tea",
+"sub": "India · 2004",
+"text": "First Indian GI.",
+"ref": {
+"type": "hex",
+"id": "17_47"
+}
+},
+{
+"name": "Banarasi sari",
+"sub": "India · 2009",
+"text": "Silk brocade.",
+"ref": {
+"type": "city",
+"id": 20
+}
+},
+{
+"name": "Jamdani",
+"sub": "Bangladesh · 2016",
+"text": "Muslin weave.",
+"ref": {
+"type": "city",
+"id": 0
+}
+}
+],
+"sources": []
+}
+]
+},
+{
+"key": "architecture",
+"title": "Architecture & styles",
+"icon": "🕌",
+"group": "The People",
+"intro": "Dravidian, Nagara, Indo-Islamic, Indo-Saracenic (fx).",
+"sections": [
+{
+"title": "Styles",
+"body": "",
+"items": [
+{
+"name": "Indo-Islamic",
+"sub": "12th–18th c.",
+"text": "Domes, arches, minarets.",
+"ref": {
+"type": "city",
+"id": 1
+}
+},
+{
+"name": "Dravidian temple",
+"sub": "7th c. –",
+"text": "Gopurams and vimanas.",
+"ref": {
+"type": "city",
+"id": 42
+}
+}
+],
+"sources": []
+}
+]
+}
+]
+}

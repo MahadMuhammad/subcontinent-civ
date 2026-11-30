@@ -1,0 +1,1591 @@
+{
+ "districts.parquet": {
+  "census_code": {
+   "label": "Census 2011 district code",
+   "unit": "",
+   "desc": "Census of India 2011 all-India district code (1-640)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "district_id": {
+   "label": "District ID",
+   "unit": "",
+   "desc": "IND-2011-<Census 2011 district code (1-640)>",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "name": {
+   "label": "District",
+   "unit": "",
+   "desc": "Census 2011 district name",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "admin1": {
+   "label": "State/UT (2011)",
+   "unit": "",
+   "desc": "State or Union Territory as of Census 2011 (Telangana inside Andhra Pradesh; Ladakh inside Jammu & Kashmir)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "IND",
+   "year": 2011,
+   "sources": [],
+   "coverage": 1.0
+  },
+  "census_year": {
+   "label": "Census year",
+   "unit": "year",
+   "desc": "Year of population figures",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "pop_total": {
+   "label": "Population",
+   "unit": "persons",
+   "desc": "Total population, Census 2011 PCA",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "pop_male": {
+   "label": "Male population",
+   "unit": "persons",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "pop_female": {
+   "label": "Female population",
+   "unit": "persons",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "pop_urban": {
+   "label": "Urban population",
+   "unit": "persons",
+   "desc": "Population of statutory + census towns",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km²",
+   "desc": "Area of the boundary polygon in Albers equal-area (not the census-reported area; Leh polygon includes Aksai Chin, see NOTES)",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ],
+   "coverage": 1.0
+  },
+  "households": {
+   "label": "Households",
+   "unit": "count",
+   "desc": "Number of households (PCA No_HH)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "literacy_rate": {
+   "label": "Literacy rate",
+   "unit": "%",
+   "desc": "Literates / population aged 7+",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "literacy_male": {
+   "label": "Male literacy",
+   "unit": "%",
+   "desc": "Male literates / males aged 7+",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "literacy_female": {
+   "label": "Female literacy",
+   "unit": "%",
+   "desc": "Female literates / females aged 7+",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "sex_ratio": {
+   "label": "Sex ratio",
+   "unit": "females per 1000 males",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_hindu": {
+   "label": "Hindu",
+   "unit": "share 0-1",
+   "desc": "Share of population, Census 2011 C-01",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_muslim": {
+   "label": "Muslim",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_christian": {
+   "label": "Christian",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_sikh": {
+   "label": "Sikh",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_buddhist": {
+   "label": "Buddhist",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_jain": {
+   "label": "Jain",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_other": {
+   "label": "Other / not stated",
+   "unit": "share 0-1",
+   "desc": "Other religions & persuasions + religion not stated (so rel_* sum to 1)",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "rel_year": {
+   "label": "Religion data year",
+   "unit": "year",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "workers_total": {
+   "label": "Workers",
+   "unit": "persons",
+   "desc": "Main + marginal workers",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "work_participation": {
+   "label": "Work participation rate",
+   "unit": "%",
+   "desc": "Workers / total population",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "w_cultivators": {
+   "label": "Cultivators",
+   "unit": "share of workers 0-1",
+   "desc": "Main+marginal cultivators / all workers",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "w_ag_labourers": {
+   "label": "Agricultural labourers",
+   "unit": "share of workers 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "w_household_industry": {
+   "label": "Household industry workers",
+   "unit": "share of workers 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "w_other": {
+   "label": "Other workers",
+   "unit": "share of workers 0-1",
+   "desc": "All other workers (industry, services, plantations, etc.)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "hh_electricity": {
+   "label": "Electric lighting",
+   "unit": "share of households 0-1",
+   "desc": "Main source of lighting: electricity (HLPCA)",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "hh_tap_water": {
+   "label": "Tap water",
+   "unit": "share of households 0-1",
+   "desc": "Main source of drinking water: tap water from treated + untreated source (any location)",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "hh_toilet": {
+   "label": "Latrine within premises",
+   "unit": "share of households 0-1",
+   "desc": "Households having a latrine facility within the premises",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "state_code": {
+   "label": "Census 2011 state code",
+   "unit": "",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_urban_share": {
+   "label": "Urban share",
+   "unit": "share 0-1",
+   "desc": "pop_urban / pop_total",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_sc_share": {
+   "label": "Scheduled Castes",
+   "unit": "share 0-1",
+   "desc": "SC population / total",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_st_share": {
+   "label": "Scheduled Tribes",
+   "unit": "share 0-1",
+   "desc": "ST population / total",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_child_0_6_share": {
+   "label": "Children 0-6",
+   "unit": "share 0-1",
+   "desc": "Population aged 0-6 / total",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_child_sex_ratio": {
+   "label": "Child sex ratio (0-6)",
+   "unit": "girls per 1000 boys",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_main_workers": {
+   "label": "Main workers",
+   "unit": "persons",
+   "desc": "Worked 6+ months in reference year",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_marginal_workers": {
+   "label": "Marginal workers",
+   "unit": "persons",
+   "desc": "Worked < 6 months",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_female_work_participation": {
+   "label": "Female work participation",
+   "unit": "%",
+   "desc": "Female workers / female population",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_size": {
+   "label": "Persons per household",
+   "unit": "persons",
+   "desc": "pop_total / households",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_rel_other_religions": {
+   "label": "Other religions",
+   "unit": "share 0-1",
+   "desc": "Other religions & persuasions (incl. tribal religions e.g. Sarna, Donyi-Polo)",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_rel_not_stated": {
+   "label": "Religion not stated",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c01",
+    "danofer_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_tap_treated": {
+   "label": "Tap water from treated source",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) DW_TFTS / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_water_within_premises": {
+   "label": "Drinking water within premises",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Within_premises / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_handpump_tubewell": {
+   "label": "Handpump / tubewell water",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) DW_Handpump+DW_TB / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_open_defecation": {
+   "label": "No latrine: open defecation",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Alternative_Source_Open / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_flush_toilet": {
+   "label": "Flush/pour-flush latrine",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Latrine_PSS+Latrine_ST+Latrine_OS / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_lpg_png": {
+   "label": "Cooking with LPG/PNG",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Cooking_LPG_PNG / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_firewood": {
+   "label": "Cooking with firewood",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Cooking_FW / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_kerosene_lighting": {
+   "label": "Kerosene lighting",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) MSL_Kerosene / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_banking": {
+   "label": "Availing banking services",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) TNHAB / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_tv": {
+   "label": "Television",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_Tel / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_radio": {
+   "label": "Radio/transistor",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_RT / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_computer_internet": {
+   "label": "Computer/laptop with internet",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_CL_WI / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_computer": {
+   "label": "Computer/laptop (any)",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_CL_WI+assets_CLWI / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_phone_any": {
+   "label": "Telephone (landline or mobile)",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_TM_LO+assets_TM_MO+assets_TM_Both / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_mobile": {
+   "label": "Mobile phone",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_TM_MO+assets_TM_Both / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_bicycle": {
+   "label": "Bicycle",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_Bicycle / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_two_wheeler": {
+   "label": "Scooter/motorcycle/moped",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_SMM / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_car": {
+   "label": "Car/jeep/van",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) assets_CJV / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_no_assets": {
+   "label": "None of the specified assets",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) None_AS / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_owned": {
+   "label": "Owned house",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) O_status_O / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_rented": {
+   "label": "Rented house",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) O_status_R / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_concrete_roof": {
+   "label": "Concrete roof",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Material_Roof_Concrete / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_permanent_house": {
+   "label": "Permanent (pucca) house",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Permanents / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_good_condition": {
+   "label": "House in good condition",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Total Number of Good / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_closed_drainage": {
+   "label": "Closed drainage",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Waste_water_CD / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_hh_bathroom": {
+   "label": "Bathroom within premises",
+   "unit": "share of households 0-1",
+   "desc": "HLPCA (HH-14 summary) field(s) Households_Bathroom / 100",
+   "year": 2011,
+   "sources": [
+    "census2011_hlpca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_name_map": {
+   "label": "Name in boundary file",
+   "unit": "",
+   "desc": "District name as spelled in the datameet boundary file",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ],
+   "coverage": 1.0
+  },
+  "x_lon": {
+   "label": "Longitude (interior point)",
+   "unit": "deg",
+   "desc": "Representative interior point of the polygon",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ],
+   "coverage": 1.0
+  },
+  "x_lat": {
+   "label": "Latitude (interior point)",
+   "unit": "deg",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ],
+   "coverage": 1.0
+  },
+  "x_pop_density": {
+   "label": "Population density",
+   "unit": "persons/km²",
+   "desc": "pop_total / area_km2 (polygon area)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror",
+    "datameet_census2011_districts"
+   ],
+   "coverage": 1.0
+  },
+  "emp_nonfarm_total": {
+   "label": "Non-farm workers",
+   "unit": "persons",
+   "desc": "B-18 universe: main + marginal workers other than cultivators and agricultural labourers (= household industry + other workers)",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_agri_allied": {
+   "label": "Agriculture-allied: plantations, livestock, agri services, forestry, fishing",
+   "unit": "persons",
+   "desc": "Agriculture-allied: plantations, livestock, agri services, forestry, fishing (NIC 01-03; excludes cultivators & agricultural labourers); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mining": {
+   "label": "Mining & quarrying",
+   "unit": "persons",
+   "desc": "Mining & quarrying (NIC 05-09); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_food": {
+   "label": "Manufacturing: food, beverages, tobacco incl. bidi",
+   "unit": "persons",
+   "desc": "Manufacturing: food, beverages, tobacco incl. bidi (NIC 10-12); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_textiles": {
+   "label": "Manufacturing: textiles & wearing apparel",
+   "unit": "persons",
+   "desc": "Manufacturing: textiles & wearing apparel (NIC 13-14); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_leather": {
+   "label": "Manufacturing: leather & footwear",
+   "unit": "persons",
+   "desc": "Manufacturing: leather & footwear (NIC 15); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_wood_paper": {
+   "label": "Manufacturing: wood, paper, printing",
+   "unit": "persons",
+   "desc": "Manufacturing: wood, paper, printing (NIC 16-18); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_chemicals": {
+   "label": "Manufacturing: coke, refined petroleum, chemicals",
+   "unit": "persons",
+   "desc": "Manufacturing: coke, refined petroleum, chemicals (NIC 19-20); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_pharma": {
+   "label": "Manufacturing: pharmaceuticals",
+   "unit": "persons",
+   "desc": "Manufacturing: pharmaceuticals (NIC 21); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_rubber_plastics": {
+   "label": "Manufacturing: rubber & plastics",
+   "unit": "persons",
+   "desc": "Manufacturing: rubber & plastics (NIC 22); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_nonmetallic": {
+   "label": "Manufacturing: non-metallic minerals - bricks, cement, glass, ceramics",
+   "unit": "persons",
+   "desc": "Manufacturing: non-metallic minerals - bricks, cement, glass, ceramics (NIC 23); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_metals": {
+   "label": "Manufacturing: basic metals & fabricated metal products",
+   "unit": "persons",
+   "desc": "Manufacturing: basic metals & fabricated metal products (NIC 24-25); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_electronics": {
+   "label": "Manufacturing: computers, electronics, electrical equipment",
+   "unit": "persons",
+   "desc": "Manufacturing: computers, electronics, electrical equipment (NIC 26-27); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_machinery": {
+   "label": "Manufacturing: machinery & equipment n.e.c.",
+   "unit": "persons",
+   "desc": "Manufacturing: machinery & equipment n.e.c. (NIC 28); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_vehicles": {
+   "label": "Manufacturing: motor vehicles & other transport equipment",
+   "unit": "persons",
+   "desc": "Manufacturing: motor vehicles & other transport equipment (NIC 29-30); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_mfg_other": {
+   "label": "Manufacturing: furniture, jewellery & other manufacturing, repair/installation of machinery",
+   "unit": "persons",
+   "desc": "Manufacturing: furniture, jewellery & other manufacturing, repair/installation of machinery (NIC 31-33); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_utilities": {
+   "label": "Electricity, gas, water supply, sewerage, waste",
+   "unit": "persons",
+   "desc": "Electricity, gas, water supply, sewerage, waste (NIC 35-39); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_construction": {
+   "label": "Construction",
+   "unit": "persons",
+   "desc": "Construction (NIC 41-43); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_trade": {
+   "label": "Wholesale & retail trade, motor vehicle repair",
+   "unit": "persons",
+   "desc": "Wholesale & retail trade, motor vehicle repair (NIC 45-47); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_transport": {
+   "label": "Transport, storage, post & courier",
+   "unit": "persons",
+   "desc": "Transport, storage, post & courier (NIC 49-53); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_hotels_restaurants": {
+   "label": "Accommodation & food service",
+   "unit": "persons",
+   "desc": "Accommodation & food service (NIC 55-56); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_media_telecom": {
+   "label": "Publishing, film/TV, broadcasting, telecommunications",
+   "unit": "persons",
+   "desc": "Publishing, film/TV, broadcasting, telecommunications (NIC 58-61); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_it_services": {
+   "label": "Computer programming, consultancy, information services",
+   "unit": "persons",
+   "desc": "Computer programming, consultancy, information services (NIC 62-63); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_finance": {
+   "label": "Finance & insurance",
+   "unit": "persons",
+   "desc": "Finance & insurance (NIC 64-66); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_real_estate_business": {
+   "label": "Real estate, professional/scientific/technical, administrative & support services",
+   "unit": "persons",
+   "desc": "Real estate, professional/scientific/technical, administrative & support services (NIC 68-82); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_public_admin": {
+   "label": "Public administration & defence",
+   "unit": "persons",
+   "desc": "Public administration & defence (NIC 84); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_education": {
+   "label": "Education",
+   "unit": "persons",
+   "desc": "Education (NIC 85); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_health": {
+   "label": "Human health & social work",
+   "unit": "persons",
+   "desc": "Human health & social work (NIC 86-88); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_arts_recreation": {
+   "label": "Arts, entertainment, recreation",
+   "unit": "persons",
+   "desc": "Arts, entertainment, recreation (NIC 90-93); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_other_services": {
+   "label": "Membership orgs, repair of household goods, personal services, domestic workers in households",
+   "unit": "persons",
+   "desc": "Membership orgs, repair of household goods, personal services, domestic workers in households (NIC 94-98); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_unclassified": {
+   "label": "Blank / incomplete description / extraterritorial",
+   "unit": "persons",
+   "desc": "Blank / incomplete description / extraterritorial (census division 99; ~all unclassifiable); main + marginal workers; Census 2011 B-18",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "emp_manufacturing": {
+   "label": "Manufacturing workers",
+   "unit": "persons",
+   "desc": "NIC 2008 divisions 10-33, main + marginal, incl. household industry",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "x_emp_main_nonfarm": {
+   "label": "Non-farm main workers",
+   "unit": "persons",
+   "desc": "Main workers only in the B-18 universe",
+   "year": 2011,
+   "sources": [
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "lang_main": {
+   "label": "Main language",
+   "unit": "",
+   "desc": "Language (Census 'language' grouping of mother tongues, e.g. Hindi incl. Bhojpuri) with most speakers as mother tongue, C-16",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_lang_second": {
+   "label": "Second language",
+   "unit": "",
+   "desc": "Second-largest language group (mother tongue)",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_mother_tongue_main": {
+   "label": "Main mother tongue",
+   "unit": "",
+   "desc": "Most common individual mother tongue (finer than language, e.g. Bhojpuri, Bauti)",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_lang_count_1pct": {
+   "label": "Languages >= 1%",
+   "unit": "count",
+   "desc": "Number of language groups each spoken by >= 1% of the district as mother tongue",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_birth_registration": {
+   "label": "Children under age 5 years whose birth was registered with the civil authority",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Children under age 5 years whose birth was registered with the civil authority (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_caesarean": {
+   "label": "Births delivered by caesarean section",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Births delivered by caesarean section (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_child_marriage": {
+   "label": "Women age 2024 years married before age 18 years",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Women age 2024 years married before age 18 years (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_clean_cooking_fuel": {
+   "label": "Households using clean fuel for cooking",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Households using clean fuel for cooking (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_full_vaccination": {
+   "label": "Children age 12-23 months fully vaccinated based on information from either vaccination card or mother's recall",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Children age 12-23 months fully vaccinated based on information from either vaccination card or mother's recall (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_health_insurance": {
+   "label": "Households with any usual member covered under a health insurance/financing scheme",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Households with any usual member covered under a health insurance/financing scheme (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_improved_sanitation": {
+   "label": "Population living in households that use an improved sanitation facility",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Population living in households that use an improved sanitation facility (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_improved_water": {
+   "label": "Population living in households with an improved drinkingwater source",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Population living in households with an improved drinkingwater source (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_institutional_births": {
+   "label": "Institutional births",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Institutional births (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_men_alcohol": {
+   "label": "Men age 15 years and above who consume alcohol",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Men age 15 years and above who consume alcohol (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_men_high_bp": {
+   "label": "Male Elevated blood pressure or taking medicine to control blood pressure",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Male Elevated blood pressure or taking medicine to control blood pressure (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_men_tobacco": {
+   "label": "Men age 15 years and above who use any kind of tobacco",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Men age 15 years and above who use any kind of tobacco (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_pop_below15": {
+   "label": "Population below age 15 years",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Population below age 15 years (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_pop_electricity": {
+   "label": "Population living in households with electricity",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Population living in households with electricity (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_sex_ratio_birth": {
+   "label": "Sex ratio at birth for children born in the last five years (females per 1,000 males)",
+   "unit": "females per 1000 males",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Sex ratio at birth for children born in the last five years (females per 1,000 males)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_stunting": {
+   "label": "Children under 5 years who are stunted (height for age)",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Children under 5 years who are stunted (height for age) (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_underweight": {
+   "label": "Children under 5 years who are underweight (weight for age)",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Children under 5 years who are underweight (weight for age) (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_wasting": {
+   "label": "Children under 5 years who are wasted (weight for height)",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Children under 5 years who are wasted (weight for height) (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_women_10yr_school": {
+   "label": "Women with 10 or more years of schooling",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Women with 10 or more years of schooling (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_women_anaemia": {
+   "label": "All women age 15-49 years who are anaemic",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'All women age 15-49 years who are anaemic (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_women_high_bp": {
+   "label": "Female Elevated blood pressure or taking medicine to control blood pressure",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Female Elevated blood pressure or taking medicine to control blood pressure (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_women_literate": {
+   "label": "Women who are literate",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Women who are literate (%)'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_women_overweight": {
+   "label": "Women who are overweight or obese",
+   "unit": "share 0-1",
+   "desc": "NFHS-5 (2019-21) district factsheet: 'Women who are overweight or obese'. NFHS-5 districts (2017 boundaries) mapped to 2011 districts via nfhs5_crosswalk.csv; simple average when several",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "x_nfhs_n_districts": {
+   "label": "NFHS-5 districts averaged",
+   "unit": "count",
+   "desc": "Number of NFHS-5 (2019-21) districts mapped to this 2011 district (simple average when > 1)",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "emp_cultivators": {
+   "label": "Cultivators",
+   "unit": "persons",
+   "desc": "Main+marginal cultivators (PCA)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "emp_ag_labourers": {
+   "label": "Agricultural labourers",
+   "unit": "persons",
+   "desc": "Main+marginal agricultural labourers (PCA)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror"
+   ],
+   "coverage": 1.0
+  },
+  "emp_agriculture": {
+   "label": "Agriculture workers (all)",
+   "unit": "persons",
+   "desc": "Cultivators + agricultural labourers (PCA) + agri-allied NIC 01-03 workers (B-18)",
+   "year": 2011,
+   "sources": [
+    "census2011_pca",
+    "pigshell_mirror",
+    "census2011_b18"
+   ],
+   "coverage": 1.0
+  },
+  "lang_main_share": {
+   "label": "Main language share",
+   "unit": "share 0-1",
+   "desc": "Speakers of lang_main / total population",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_lang_second_share": {
+   "label": "Second language share",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  },
+  "x_mother_tongue_main_share": {
+   "label": "Main mother tongue share",
+   "unit": "share 0-1",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "census2011_c16"
+   ],
+   "coverage": 1.0
+  }
+ },
+ "hex_district_weights.parquet": {
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "grid hex",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  },
+  "district_id": {
+   "label": "District",
+   "unit": "",
+   "desc": "",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  },
+  "area_km2": {
+   "label": "Overlap area",
+   "unit": "km²",
+   "desc": "Area of hex ∩ district polygon (Albers)",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  },
+  "frac_of_hex": {
+   "label": "Fraction of hex",
+   "unit": "0-1",
+   "desc": "overlap / hex area",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  },
+  "frac_of_poly": {
+   "label": "Fraction of district",
+   "unit": "0-1",
+   "desc": "overlap / district polygon area",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  }
+ },
+ "districts.geojson": {
+  "district_id": {
+   "label": "District",
+   "unit": "",
+   "desc": "EPSG:4326 polygons simplified 0.002°; props district_id,name,admin1",
+   "year": 2011,
+   "sources": [
+    "datameet_census2011_districts"
+   ]
+  }
+ },
+ "nfhs5_crosswalk.csv": {
+  "nfhs_district": {
+   "label": "NFHS-5 district",
+   "unit": "",
+   "desc": "707 NFHS-5 districts -> census_code (2011)",
+   "year": 2020,
+   "sources": [
+    "nfhs5_district",
+    "nfhs5_mirror"
+   ]
+  }
+ }
+}

@@ -1,0 +1,118 @@
+/* Trailer overlay (injected into the app page at capture time). Everything is driven by
+   window.__trl.set(t, state) per frame - no CSS animations, so frames are deterministic. */
+@font-face { font-family: TrlCinzel; font-weight: 400; src: url(fonts/cinzel-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: TrlCinzel; font-weight: 600; src: url(fonts/cinzel-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: TrlCinzel; font-weight: 700; src: url(fonts/cinzel-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: TrlCinzel; font-weight: 900; src: url(fonts/cinzel-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: TrlCorm; font-weight: 500; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: TrlCorm; font-weight: 600; font-style: italic; src: url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2'); }
+@font-face { font-family: TrlCorm; font-weight: 500; font-style: italic; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2'); }
+
+#trl { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden;
+  --gold: #e9c46a; --gold2: #f6e3a1; --gold3: #b8862f; --cream: #efe6cf; --teal: #06202a; }
+#trl > * { position: absolute; inset: 0; }
+#trl-xf { width: 1920px; height: 1080px; object-fit: cover; opacity: 0; }
+#trl-vig { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(2,10,14,.55) 100%); }
+#trl > #trl-fog { inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); filter: blur(5px); }
+#trl-black { background: #000; opacity: 0; }
+#trl-dim { background: #000; opacity: 0; }
+#trl-items > * { position: absolute; }
+
+/* --- gold text ------------------------------------------------------------------ */
+.trl-gold { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image:
+    linear-gradient(100deg, rgba(255,255,255,0) 42%, rgba(255,250,230,.95) 50%, rgba(255,255,255,0) 58%),
+    linear-gradient(180deg, #fff6d0 0%, #f2d488 36%, #d2a04a 60%, #9c6a26 100%);
+  background-size: 320% 100%, 100% 100%; background-repeat: no-repeat; }
+
+/* --- centred title card ------------------------------------------------------------ */
+.trl-card { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; }
+.trl-card .bd { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 50% 38% at 50% 50%, rgba(3,16,21,.88) 0%, rgba(3,16,21,.62) 48%, rgba(3,16,21,0) 100%); }
+.trl-card .kick { position: relative; font: 600 24px/1 TrlCinzel, Cinzel, serif; letter-spacing: .55em; color: #cfe3dc;
+  text-shadow: 0 2px 10px rgba(0,0,0,.9); margin-bottom: 26px; padding-left: .55em; }
+.trl-card .title { position: relative; font: 700 118px/1.02 TrlCinzel, Cinzel, serif; white-space: nowrap;
+  filter: drop-shadow(0 4px 14px rgba(0,0,0,.85)); }
+.trl-card .title.small { font-size: 92px; }
+.trl-card .sub { position: relative; font: italic 500 44px/1.25 TrlCorm, 'Cormorant Garamond', serif; color: var(--cream);
+  text-shadow: 0 2px 12px rgba(0,0,0,.95), 0 0 2px rgba(0,0,0,.8); margin-top: 30px; max-width: 1500px; }
+.trl-orn { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; height: 20px; }
+.trl-orn .ln { height: 2px; width: 300px; background: linear-gradient(90deg, rgba(233,196,106,0), #e9c46a 70%, #f6e3a1); }
+.trl-orn .ln.r { transform: scaleX(-1); }
+.trl-orn .dm { width: 13px; height: 13px; transform: rotate(45deg); border: 2px solid #f0d58c; background: #7a5420;
+  box-shadow: 0 0 12px rgba(246,227,161,.8); }
+.trl-card .orn-top { margin-bottom: 28px; }
+.trl-card .orn-bot { margin-top: 30px; }
+
+/* --- lower-third caption -------------------------------------------------------------- */
+.trl-cap { left: 96px; bottom: 92px; padding: 22px 120px 24px 34px; min-width: 520px;
+  background: linear-gradient(90deg, rgba(4,20,26,.9) 0%, rgba(4,20,26,.78) 55%, rgba(4,20,26,0) 100%); }
+.trl-cap.ui { left: 400px; bottom: 104px; }
+.trl-cap .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(180deg, #f6e3a1, #c8913a); box-shadow: 0 0 14px rgba(233,196,106,.7); }
+.trl-cap .rule { position: absolute; left: 0; right: 30%; top: 0; height: 1px; background: linear-gradient(90deg, #e9c46a, rgba(233,196,106,0)); }
+.trl-cap .rule.b { top: auto; bottom: 0; }
+.trl-cap .k { font: 600 19px/1 TrlCinzel, Cinzel, serif; letter-spacing: .42em; color: #9fd0c4; margin-bottom: 10px; }
+.trl-cap .t { font: 700 58px/1.05 TrlCinzel, Cinzel, serif; white-space: nowrap; filter: drop-shadow(0 3px 8px rgba(0,0,0,.8)); }
+.trl-cap .s { font: 500 31px/1.25 TrlCorm, 'Cormorant Garamond', serif; color: var(--cream); margin-top: 8px; white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+.trl-cap .s b { font-weight: 600; color: #f6e3a1; font-style: normal; }
+
+/* --- end title -------------------------------------------------------------------------- */
+.trl-end { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-end .bd { position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(3,14,19,0) 72%, rgba(3,14,19,.92) 90%),
+    radial-gradient(ellipse 62% 46% at 50% 47%, rgba(3,14,19,.9) 0%, rgba(3,14,19,.72) 50%, rgba(3,14,19,.25) 100%); }
+.trl-end .emb { position: relative; width: 92px; height: 92px; margin-bottom: 26px; }
+.trl-end .title { position: relative; font: 900 124px/1 TrlCinzel, Cinzel, serif; letter-spacing: .06em; white-space: nowrap;
+  filter: drop-shadow(0 6px 20px rgba(0,0,0,.9)); padding-left: .08em; }
+.trl-end .tag { position: relative; margin-top: 34px; display: flex; gap: 34px; justify-content: center;
+  font: 600 40px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .12em; color: #efe6cf; text-shadow: 0 2px 12px rgba(0,0,0,.95); }
+.trl-end .tag span { display: inline-block; }
+.trl-end .tag .sep { color: #e9c46a; }
+.trl-end .orn-mid { margin-top: 34px; }
+.trl-end .credits { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center;
+  font: 500 24px/1.55 TrlCorm, 'Cormorant Garamond', serif; color: #d9cfb6; text-shadow: 0 2px 8px rgba(0,0,0,.95); }
+.trl-end .credits .lbl { font: 600 15px/1 TrlCinzel, Cinzel, serif; letter-spacing: .3em; color: #e9c46a; margin-right: 12px; }
+
+/* --- re-cut: kinetic typography ------------------------------------------------------------ */
+.trl-hook { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.trl-hook .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 58% 46% at 50% 50%, rgba(3,12,16,.9) 0%, rgba(3,12,16,.7) 50%, rgba(3,12,16,.25) 100%); }
+.trl-hook .ln { position: relative; font: 900 88px/1.1 TrlCinzel, Cinzel, serif; color: #fbf5e6; letter-spacing: .06em; text-shadow: 0 4px 24px rgba(0,0,0,.95); white-space: nowrap; }
+.trl-hook .ln .w { display: inline-block; }
+.trl-hook .ln.big { font-size: 168px; margin-top: 18px; }
+.trl-hook .ln.big .w { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, rgba(255,255,255,0) 42%, rgba(255,250,230,.95) 50%, rgba(255,255,255,0) 58%), linear-gradient(180deg, #fff6d0 0%, #f2d488 36%, #d2a04a 60%, #9c6a26 100%);
+  background-size: 320% 100%, 100% 100%; background-repeat: no-repeat; filter: drop-shadow(0 6px 22px rgba(0,0,0,.9)); }
+.trl-word { left: 0; right: 0; text-align: center; }
+.trl-word.bc { bottom: 120px; }
+.trl-word.c { top: 50%; transform: translateY(-50%); }
+.trl-word .wt { display: inline-block; font: 900 132px/1 TrlCinzel, Cinzel, serif; letter-spacing: .12em; white-space: nowrap; }
+.trl-word .ws { font: 700 34px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .3em; color: #cfe3dc; margin-top: 12px; text-shadow: 0 3px 12px rgba(0,0,0,.95); }
+.trl-count { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-count.l { align-items: flex-start; padding-left: 130px; text-align: left; }
+.trl-count .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 52% 40% at 50% 50%, rgba(3,16,21,.86) 0%, rgba(3,16,21,.55) 55%, rgba(3,16,21,0) 100%); }
+.trl-count.l .bd { background: linear-gradient(90deg, rgba(3,16,21,.9) 0%, rgba(3,16,21,.7) 40%, rgba(3,16,21,0) 75%); }
+.trl-count .ck { position: relative; font: 700 30px/1 TrlCinzel, Cinzel, serif; letter-spacing: .5em; color: #9fd0c4; margin-bottom: 18px; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
+.trl-count .cn { position: relative; font: 900 210px/1 TrlCinzel, Cinzel, serif; letter-spacing: .02em; white-space: nowrap; filter: drop-shadow(0 6px 22px rgba(0,0,0,.9)); font-variant-numeric: tabular-nums; }
+.trl-count .cl { position: relative; font: 600 48px/1.2 TrlCinzel, Cinzel, serif; color: #f3ead2; margin-top: 18px; letter-spacing: .06em; text-shadow: 0 3px 14px rgba(0,0,0,.95); }
+.trl-count .cl i { font: italic 500 46px/1.2 TrlCorm, 'Cormorant Garamond', serif; letter-spacing: 0; color: #e9dcbc; }
+.trl-count .cs { position: relative; font: 500 26px/1.3 TrlCorm, 'Cormorant Garamond', serif; color: #cfc3a6; margin-top: 14px; }
+.trl-end .cta { position: relative; margin-top: 46px; font: 700 54px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .14em; color: #f3ead2; text-shadow: 0 3px 14px rgba(0,0,0,.95); }
+.trl-end .cta .url { display: inline-block; margin-left: 18px; padding: 10px 28px 12px; border: 2px solid #e9c46a; border-radius: 6px; color: #fff3cf; letter-spacing: .06em;
+  background: linear-gradient(180deg, rgba(233,196,106,.25), rgba(233,196,106,.08)); box-shadow: 0 0 24px rgba(233,196,106,.35); font-family: TrlCinzel, Cinzel, serif; }
+.trl-cap .t { font-size: 66px; }
+.trl-cap .s { font-size: 34px; }
+.trl-cap.big .t { font-size: 116px; line-height: 1; }
+.trl-cap.big .s { font-size: 40px; }
+.trl-cap.big .s b { font-family: TrlCinzel, Cinzel, serif; font-weight: 700; letter-spacing: .04em; }
+
+/* --- suspense cut ------------------------------------------------------------------------------ */
+.trl-line { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.trl-line .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 40% at 50% 50%, rgba(2,8,11,.8) 0%, rgba(2,8,11,.5) 55%, rgba(2,8,11,0) 100%); }
+.trl-line .tl { position: relative; font: 700 96px/1.12 TrlCinzel, Cinzel, serif; color: #f4ecd8; text-shadow: 0 4px 26px rgba(0,0,0,.95); white-space: nowrap; }
+.trl-line .tl.gold { font-weight: 900; font-size: 120px; color: transparent; text-shadow: none; }
+.trl-ticker { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-ticker .tk { font: 900 230px/1 TrlCinzel, Cinzel, serif; letter-spacing: .02em; white-space: nowrap; filter: drop-shadow(0 6px 26px rgba(0,0,0,.95)); font-variant-numeric: tabular-nums; }
+.trl-ticker .tkl { font: 700 34px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .5em; color: #cfe3dc; margin-top: 14px; text-shadow: 0 3px 12px rgba(0,0,0,.95); padding-left: .5em; }

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "wikipedia_en",
+  "name": "English Wikipedia — city articles (lead, infobox, History/Culture/Cuisine/Tourism sections)",
+  "publisher": "Wikimedia Foundation / Wikipedia contributors",
+  "url": "https://en.wikipedia.org/w/api.php",
+  "license": "CC BY-SA 4.0 (text); attribute 'Wikipedia contributors' and link wiki_url",
+  "year": 2026,
+  "used_for": "summaries, founding dates/text, history, known_for, nicknames, languages, dishes, elevation/area/demonym (infobox)",
+  "notes": "Fetched Nov 2026 via action=query (batched wikitext revisions + exintro plain-text extracts, 20 titles/request; the REST /page/summary endpoint was 429-throttled on the shared IP, so the lead comes from TextExtracts). Revision ids stored per row (wiki_revid). Derived text is a verbatim/condensed excerpt and inherits CC BY-SA 4.0."
+ },
+ {
+  "id": "wikidata",
+  "name": "Wikidata (entities via wbgetentities; WDQS SPARQL)",
+  "publisher": "Wikimedia Foundation / Wikidata contributors",
+  "url": "https://www.wikidata.org/",
+  "license": "CC0 1.0",
+  "year": 2026,
+  "used_for": "P571 inception, P1249 earliest record, P1449 nickname, P190 sister cities, P2044 elevation, P2046 area, P1549 demonym, P19 people born in the city, nearby items (landmarks/institutions, wikibase:around), sitelink counts",
+  "notes": "query.wikidata.org and www.wikidata.org were intermittently 429/504 (shared IP); requests cached under data/raw/cityinfo/."
+ },
+ {
+  "id": "curated_cityinfo",
+  "name": "Hand-checked overrides (pipeline/71_cityinfo/make_curated.py)",
+  "publisher": "Subcontinent Civ pipeline",
+  "url": "pipeline/71_cityinfo/make_curated.py",
+  "license": "CC BY-SA 4.0 (restates Wikipedia content)",
+  "year": 2026,
+  "used_for": "founding dates of ~30 ancient/flagship cities (hedged text, each citing the Wikipedia article section it restates), famous food of ~60 major cities (common culinary associations), a few nicknames, and the extended Lahore entry (history_long, culture_text, known_for, institutions, people, fun facts)",
+  "notes": "Every curated founding date restates the city's English Wikipedia article (section in founded_source). Lahore texts were written from the Wikipedia articles on Lahore, Lahore Fort, Badshahi Mosque, Shalimar Gardens, Wazir Khan Mosque, Minar-e-Pakistan, Lahore Resolution and linked biographies."
+ }
+]

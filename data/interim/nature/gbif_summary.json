@@ -1,0 +1,1114 @@
+{
+ "max_coordinate_uncertainty_m": 40000,
+ "license_mix_all": {
+  "CC0 1.0": 4126,
+  "CC BY-NC 4.0": 24964,
+  "CC BY 4.0": 64958
+ },
+ "species": {
+  "bengal_tiger": {
+   "records_fetched": 5178,
+   "records_used": 4998,
+   "dropped_uncertainty_or_offgrid": 180,
+   "hexes": 313,
+   "licenses": {
+    "CC0 1.0": 2557,
+    "CC BY-NC 4.0": 2113,
+    "CC BY 4.0": 328
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 4570,
+    "MACHINE_OBSERVATION": 285,
+    "MATERIAL_CITATION": 138,
+    "MATERIAL_SAMPLE": 3,
+    "PRESERVED_SPECIMEN": 2
+   },
+   "n_datasets": 15,
+   "top_datasets": {
+    "ff8a7785-27c8-4162-907e-658e28a09ba1": 2296,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 2157,
+    "e61455a4-352d-4c55-83ea-dbca254e3b29": 284,
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 138,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 63
+   },
+   "years": [
+    1992,
+    2026
+   ],
+   "gbif_total_in_bbox": 5178,
+   "sampled": false,
+   "taxon_key": 5219416,
+   "query_date": "2026-11-26"
+  },
+  "asian_elephant": {
+   "records_fetched": 4454,
+   "records_used": 3434,
+   "dropped_uncertainty_or_offgrid": 1020,
+   "hexes": 388,
+   "licenses": {
+    "CC BY-NC 4.0": 1701,
+    "CC BY 4.0": 1650,
+    "CC0 1.0": 83
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 3421,
+    "MACHINE_OBSERVATION": 5,
+    "MATERIAL_CITATION": 4,
+    "PRESERVED_SPECIMEN": 3,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 18,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 2187,
+    "3732112e-848c-4fcc-b62d-e5acb9d12099": 396,
+    "b045f965-8a06-4b9c-a1b1-a9b5a1628b52": 245,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 203,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 154
+   },
+   "years": [
+    1994,
+    2026
+   ],
+   "gbif_total_in_bbox": 6444,
+   "sampled": false,
+   "taxon_key": 5219461,
+   "query_date": "2026-11-26"
+  },
+  "sri_lankan_elephant": {
+   "records_fetched": 1990,
+   "records_used": 1942,
+   "dropped_uncertainty_or_offgrid": 48,
+   "hexes": 109,
+   "licenses": {
+    "CC BY-NC 4.0": 1634,
+    "CC BY 4.0": 253,
+    "CC0 1.0": 55
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1933,
+    "MACHINE_OBSERVATION": 8,
+    "PRESERVED_SPECIMEN": 1
+   },
+   "n_datasets": 4,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 1876,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 57,
+    "7f6dd0f7-9ed4-49c0-bb71-b2a9c7fed9f1": 8,
+    "b211f32f-326b-43d3-8012-2fbce0cc6dcc": 1
+   },
+   "years": [
+    1994,
+    2026
+   ],
+   "gbif_total_in_bbox": 1990,
+   "sampled": false,
+   "taxon_key": 5219461,
+   "query_date": "2026-11-26"
+  },
+  "indian_rhinoceros": {
+   "records_fetched": 1438,
+   "records_used": 1411,
+   "dropped_uncertainty_or_offgrid": 27,
+   "hexes": 69,
+   "licenses": {
+    "CC BY-NC 4.0": 1137,
+    "CC BY 4.0": 218,
+    "CC0 1.0": 56
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1404,
+    "PRESERVED_SPECIMEN": 4,
+    "MATERIAL_SAMPLE": 2,
+    "MACHINE_OBSERVATION": 1
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 1322,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 51,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 26,
+    "dc0167b0-0bec-40cc-bbf7-ec353baa73a7": 5,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 5
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 1438,
+   "sampled": false,
+   "taxon_key": 5220113,
+   "query_date": "2026-11-26"
+  },
+  "snow_leopard": {
+   "records_fetched": 183,
+   "records_used": 101,
+   "dropped_uncertainty_or_offgrid": 82,
+   "hexes": 50,
+   "licenses": {
+    "CC BY-NC 4.0": 75,
+    "CC BY 4.0": 18,
+    "CC0 1.0": 8
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 91,
+    "MACHINE_OBSERVATION": 3,
+    "MATERIAL_SAMPLE": 3,
+    "MATERIAL_CITATION": 3,
+    "PRESERVED_SPECIMEN": 1
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 88,
+    "99aaf87c-d4a5-4239-a42a-63df6eb7dbe9": 3,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 3,
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 3,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 2
+   },
+   "years": [
+    1998,
+    2026
+   ],
+   "gbif_total_in_bbox": 183,
+   "sampled": false,
+   "taxon_key": 2435238,
+   "query_date": "2026-11-26"
+  },
+  "asiatic_lion": {
+   "records_fetched": 224,
+   "records_used": 222,
+   "dropped_uncertainty_or_offgrid": 2,
+   "hexes": 27,
+   "licenses": {
+    "CC BY-NC 4.0": 177,
+    "CC BY 4.0": 45
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 219,
+    "MATERIAL_SAMPLE": 3
+   },
+   "n_datasets": 4,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 207,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 9,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 3,
+    "040c5662-da76-4782-a48e-cdea1892d14c": 3
+   },
+   "years": [
+    2008,
+    2026
+   ],
+   "gbif_total_in_bbox": 224,
+   "sampled": false,
+   "taxon_key": 5219404,
+   "query_date": "2026-11-26"
+  },
+  "indian_leopard": {
+   "records_fetched": 1418,
+   "records_used": 1316,
+   "dropped_uncertainty_or_offgrid": 102,
+   "hexes": 378,
+   "licenses": {
+    "CC BY-NC 4.0": 698,
+    "CC BY 4.0": 465,
+    "CC0 1.0": 153
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1196,
+    "MATERIAL_CITATION": 118,
+    "MACHINE_OBSERVATION": 2
+   },
+   "n_datasets": 17,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 821,
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 118,
+    "b045f965-8a06-4b9c-a1b1-a9b5a1628b52": 115,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 92,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 46
+   },
+   "years": [
+    2001,
+    2026
+   ],
+   "gbif_total_in_bbox": 1972,
+   "sampled": false,
+   "taxon_key": 5219436,
+   "query_date": "2026-11-26"
+  },
+  "sri_lankan_leopard": {
+   "records_fetched": 554,
+   "records_used": 542,
+   "dropped_uncertainty_or_offgrid": 12,
+   "hexes": 50,
+   "licenses": {
+    "CC BY-NC 4.0": 458,
+    "CC BY 4.0": 65,
+    "CC0 1.0": 19
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 540,
+    "MATERIAL_SAMPLE": 2
+   },
+   "n_datasets": 3,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 521,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 19,
+    "040c5662-da76-4782-a48e-cdea1892d14c": 2
+   },
+   "years": [
+    2004,
+    2026
+   ],
+   "gbif_total_in_bbox": 554,
+   "sampled": false,
+   "taxon_key": 5219436,
+   "query_date": "2026-11-26"
+  },
+  "clouded_leopard": {
+   "records_fetched": 54,
+   "records_used": 24,
+   "dropped_uncertainty_or_offgrid": 30,
+   "hexes": 21,
+   "licenses": {
+    "CC0 1.0": 12,
+    "CC BY-NC 4.0": 8,
+    "CC BY 4.0": 4
+   },
+   "basis_of_record": {
+    "MATERIAL_CITATION": 12,
+    "HUMAN_OBSERVATION": 11,
+    "PRESERVED_SPECIMEN": 1
+   },
+   "n_datasets": 4,
+   "top_datasets": {
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 12,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 10,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 1,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 1
+   },
+   "years": [
+    2006,
+    2026
+   ],
+   "gbif_total_in_bbox": 54,
+   "sampled": false,
+   "taxon_key": 2435079,
+   "query_date": "2026-11-26"
+  },
+  "red_panda": {
+   "records_fetched": 81,
+   "records_used": 78,
+   "dropped_uncertainty_or_offgrid": 3,
+   "hexes": 31,
+   "licenses": {
+    "CC BY-NC 4.0": 56,
+    "CC BY 4.0": 12,
+    "CC0 1.0": 10
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 67,
+    "MATERIAL_CITATION": 7,
+    "PRESERVED_SPECIMEN": 4
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 62,
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 7,
+    "8da6980a-7ebb-456c-94eb-5f6086de6570": 4,
+    "926f3dd4-89d9-4cbd-8ed7-32fb6fcfa861": 2,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 1
+   },
+   "years": [
+    2000,
+    2026
+   ],
+   "gbif_total_in_bbox": 81,
+   "sampled": false,
+   "taxon_key": 5219446,
+   "query_date": "2026-11-26"
+  },
+  "sloth_bear": {
+   "records_fetched": 866,
+   "records_used": 844,
+   "dropped_uncertainty_or_offgrid": 22,
+   "hexes": 206,
+   "licenses": {
+    "CC BY-NC 4.0": 557,
+    "CC BY 4.0": 265,
+    "CC0 1.0": 22
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 843,
+    "MATERIAL_CITATION": 1
+   },
+   "n_datasets": 11,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 667,
+    "b045f965-8a06-4b9c-a1b1-a9b5a1628b52": 69,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 23,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 21,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 19
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 866,
+   "sampled": false,
+   "taxon_key": 2433395,
+   "query_date": "2026-11-26"
+  },
+  "dhole": {
+   "records_fetched": 660,
+   "records_used": 570,
+   "dropped_uncertainty_or_offgrid": 90,
+   "hexes": 151,
+   "licenses": {
+    "CC BY-NC 4.0": 300,
+    "CC BY 4.0": 247,
+    "CC0 1.0": 23
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 563,
+    "MATERIAL_CITATION": 6,
+    "MACHINE_OBSERVATION": 1
+   },
+   "n_datasets": 14,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 388,
+    "b045f965-8a06-4b9c-a1b1-a9b5a1628b52": 68,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 31,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 27,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 20
+   },
+   "years": [
+    1994,
+    2026
+   ],
+   "gbif_total_in_bbox": 660,
+   "sampled": false,
+   "taxon_key": 2434317,
+   "query_date": "2026-11-26"
+  },
+  "gaur": {
+   "records_fetched": 3607,
+   "records_used": 3289,
+   "dropped_uncertainty_or_offgrid": 318,
+   "hexes": 304,
+   "licenses": {
+    "CC BY 4.0": 2022,
+    "CC BY-NC 4.0": 1184,
+    "CC0 1.0": 83
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 3282,
+    "PRESERVED_SPECIMEN": 3,
+    "MATERIAL_CITATION": 3,
+    "MACHINE_OBSERVATION": 1
+   },
+   "n_datasets": 12,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 1522,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 768,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 603,
+    "f6a1c126-1719-4a8f-be6a-299b389ce86a": 113,
+    "3732112e-848c-4fcc-b62d-e5acb9d12099": 100
+   },
+   "years": [
+    1992,
+    2026
+   ],
+   "gbif_total_in_bbox": 3607,
+   "sampled": false,
+   "taxon_key": 4262588,
+   "query_date": "2026-11-26"
+  },
+  "nilgai": {
+   "records_fetched": 2323,
+   "records_used": 2282,
+   "dropped_uncertainty_or_offgrid": 41,
+   "hexes": 377,
+   "licenses": {
+    "CC BY-NC 4.0": 1821,
+    "CC BY 4.0": 412,
+    "CC0 1.0": 49
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 2282
+   },
+   "n_datasets": 10,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 1957,
+    "8a863029-f435-446a-821e-275f4f641165": 209,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 44,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 36,
+    "788c8e0d-d775-49c6-aba6-eedb0341d7a3": 19
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 2323,
+   "sampled": false,
+   "taxon_key": 2441133,
+   "query_date": "2026-11-26"
+  },
+  "blackbuck": {
+   "records_fetched": 1350,
+   "records_used": 1338,
+   "dropped_uncertainty_or_offgrid": 12,
+   "hexes": 197,
+   "licenses": {
+    "CC BY-NC 4.0": 1072,
+    "CC BY 4.0": 217,
+    "CC0 1.0": 49
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1316,
+    "MATERIAL_SAMPLE": 16,
+    "PRESERVED_SPECIMEN": 6
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 1209,
+    "8a863029-f435-446a-821e-275f4f641165": 56,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 30,
+    "040c5662-da76-4782-a48e-cdea1892d14c": 15,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 13
+   },
+   "years": [
+    1992,
+    2026
+   ],
+   "gbif_total_in_bbox": 1350,
+   "sampled": false,
+   "taxon_key": 2441065,
+   "query_date": "2026-11-26"
+  },
+  "markhor": {
+   "records_fetched": 67,
+   "records_used": 65,
+   "dropped_uncertainty_or_offgrid": 2,
+   "hexes": 13,
+   "licenses": {
+    "CC BY 4.0": 42,
+    "CC BY-NC 4.0": 21,
+    "CC0 1.0": 2
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 64,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 4,
+   "top_datasets": {
+    "4c06b9f4-19ad-42c0-b832-17e1b96ba699": 40,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 23,
+    "8a863029-f435-446a-821e-275f4f641165": 1,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 1
+   },
+   "years": [
+    2008,
+    2026
+   ],
+   "gbif_total_in_bbox": 67,
+   "sampled": false,
+   "taxon_key": 2441050,
+   "query_date": "2026-11-26"
+  },
+  "himalayan_ibex": {
+   "records_fetched": 138,
+   "records_used": 126,
+   "dropped_uncertainty_or_offgrid": 12,
+   "hexes": 40,
+   "licenses": {
+    "CC BY-NC 4.0": 94,
+    "CC BY 4.0": 22,
+    "CC0 1.0": 10
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 117,
+    "MACHINE_OBSERVATION": 9
+   },
+   "n_datasets": 5,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 74,
+    "8a863029-f435-446a-821e-275f4f641165": 39,
+    "99aaf87c-d4a5-4239-a42a-63df6eb7dbe9": 9,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 3,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 1
+   },
+   "years": [
+    2012,
+    2026
+   ],
+   "gbif_total_in_bbox": 138,
+   "sampled": false,
+   "taxon_key": 2441052,
+   "query_date": "2026-11-26"
+  },
+  "nilgiri_tahr": {
+   "records_fetched": 558,
+   "records_used": 555,
+   "dropped_uncertainty_or_offgrid": 3,
+   "hexes": 30,
+   "licenses": {
+    "CC BY 4.0": 275,
+    "CC BY-NC 4.0": 238,
+    "CC0 1.0": 42
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 555
+   },
+   "n_datasets": 8,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 360,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 103,
+    "f6a1c126-1719-4a8f-be6a-299b389ce86a": 37,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 24,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 19
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 558,
+   "sampled": false,
+   "taxon_key": 5220175,
+   "query_date": "2026-11-26"
+  },
+  "takin": {
+   "records_fetched": 72,
+   "records_used": 52,
+   "dropped_uncertainty_or_offgrid": 20,
+   "hexes": 22,
+   "licenses": {
+    "CC BY-NC 4.0": 29,
+    "CC BY 4.0": 15,
+    "CC0 1.0": 8
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 49,
+    "MATERIAL_CITATION": 3
+   },
+   "n_datasets": 6,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 39,
+    "926f3dd4-89d9-4cbd-8ed7-32fb6fcfa861": 6,
+    "84b5b072-2832-4c72-ad17-eb90bcb0c5ac": 3,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 2,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 1
+   },
+   "years": [
+    2002,
+    2026
+   ],
+   "gbif_total_in_bbox": 72,
+   "sampled": false,
+   "taxon_key": 2441046,
+   "query_date": "2026-11-26"
+  },
+  "lion_tailed_macaque": {
+   "records_fetched": 1281,
+   "records_used": 1278,
+   "dropped_uncertainty_or_offgrid": 3,
+   "hexes": 45,
+   "licenses": {
+    "CC BY 4.0": 961,
+    "CC BY-NC 4.0": 200,
+    "CC0 1.0": 117
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1206,
+    "MACHINE_OBSERVATION": 72
+   },
+   "n_datasets": 14,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 314,
+    "b219d9b5-ab67-46a2-85b6-278cd7e30f93": 310,
+    "4b286126-5658-44ac-b958-cc8fc0f511e1": 254,
+    "f6a1c126-1719-4a8f-be6a-299b389ce86a": 102,
+    "b045f965-8a06-4b9c-a1b1-a9b5a1628b52": 93
+   },
+   "years": [
+    1997,
+    2026
+   ],
+   "gbif_total_in_bbox": 1281,
+   "sampled": false,
+   "taxon_key": 2436617,
+   "query_date": "2026-11-26"
+  },
+  "purple_faced_langur": {
+   "records_fetched": 977,
+   "records_used": 966,
+   "dropped_uncertainty_or_offgrid": 11,
+   "hexes": 86,
+   "licenses": {
+    "CC BY-NC 4.0": 788,
+    "CC BY 4.0": 148,
+    "CC0 1.0": 30
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 963,
+    "MACHINE_OBSERVATION": 3
+   },
+   "n_datasets": 5,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 926,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 34,
+    "80f94317-a61f-477f-af06-037632ad6e3b": 4,
+    "e1beb83c-9b83-4d17-ac5e-d24e09507ec5": 1,
+    "7f6dd0f7-9ed4-49c0-bb71-b2a9c7fed9f1": 1
+   },
+   "years": [
+    1999,
+    2026
+   ],
+   "gbif_total_in_bbox": 977,
+   "sampled": false,
+   "taxon_key": 7460229,
+   "query_date": "2026-11-26"
+  },
+  "ganges_river_dolphin": {
+   "records_fetched": 347,
+   "records_used": 344,
+   "dropped_uncertainty_or_offgrid": 3,
+   "hexes": 81,
+   "licenses": {
+    "CC BY-NC 4.0": 319,
+    "CC BY 4.0": 20,
+    "CC0 1.0": 5
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 335,
+    "MATERIAL_SAMPLE": 5,
+    "PRESERVED_SPECIMEN": 3,
+    "MATERIAL_CITATION": 1
+   },
+   "n_datasets": 8,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 180,
+    "588f99b4-9a8c-457c-8b3a-48534dcac317": 127,
+    "8a863029-f435-446a-821e-275f4f641165": 24,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 6,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 2
+   },
+   "years": [
+    2001,
+    2026
+   ],
+   "gbif_total_in_bbox": 714,
+   "sampled": false,
+   "taxon_key": 2440764,
+   "query_date": "2026-11-26"
+  },
+  "indus_river_dolphin": {
+   "records_fetched": 367,
+   "records_used": 367,
+   "dropped_uncertainty_or_offgrid": 0,
+   "hexes": 51,
+   "licenses": {
+    "CC BY-NC 4.0": 367
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 367
+   },
+   "n_datasets": 2,
+   "top_datasets": {
+    "b5234065-c150-4184-aa2a-2fd94b843e59": 364,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 3
+   },
+   "years": [
+    2001,
+    2023
+   ],
+   "gbif_total_in_bbox": 367,
+   "sampled": false,
+   "taxon_key": 6165031,
+   "query_date": "2026-11-26"
+  },
+  "gharial": {
+   "records_fetched": 944,
+   "records_used": 925,
+   "dropped_uncertainty_or_offgrid": 19,
+   "hexes": 96,
+   "licenses": {
+    "CC BY-NC 4.0": 690,
+    "CC BY 4.0": 206,
+    "CC0 1.0": 29
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 850,
+    "PRESERVED_SPECIMEN": 73,
+    "MATERIAL_SAMPLE": 2
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 637,
+    "8a863029-f435-446a-821e-275f4f641165": 162,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 73,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 30,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 18
+   },
+   "years": [
+    1994,
+    2026
+   ],
+   "gbif_total_in_bbox": 944,
+   "sampled": false,
+   "taxon_key": 2441360,
+   "query_date": "2026-11-26"
+  },
+  "mugger_crocodile": {
+   "records_fetched": 3539,
+   "records_used": 3478,
+   "dropped_uncertainty_or_offgrid": 61,
+   "hexes": 432,
+   "licenses": {
+    "CC BY-NC 4.0": 2766,
+    "CC BY 4.0": 583,
+    "CC0 1.0": 129
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 3477,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 3015,
+    "8a863029-f435-446a-821e-275f4f641165": 235,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 130,
+    "6ac3f774-d9fb-4796-b3e9-92bf6c81c084": 77,
+    "65908f95-5ab6-48d9-bf6d-6da274ed730e": 19
+   },
+   "years": [
+    1992,
+    2026
+   ],
+   "gbif_total_in_bbox": 3539,
+   "sampled": false,
+   "taxon_key": 2441350,
+   "query_date": "2026-11-26"
+  },
+  "king_cobra": {
+   "records_fetched": 638,
+   "records_used": 561,
+   "dropped_uncertainty_or_offgrid": 77,
+   "hexes": 111,
+   "licenses": {
+    "CC0 1.0": 385,
+    "CC BY-NC 4.0": 117,
+    "CC BY 4.0": 59
+   },
+   "basis_of_record": {
+    "MACHINE_OBSERVATION": 383,
+    "HUMAN_OBSERVATION": 154,
+    "MATERIAL_CITATION": 19,
+    "PRESERVED_SPECIMEN": 5
+   },
+   "n_datasets": 11,
+   "top_datasets": {
+    "7f6dd0f7-9ed4-49c0-bb71-b2a9c7fed9f1": 383,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 114,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 28,
+    "78e2c7a4-4ee4-40bf-8401-e45be3c004ba": 19,
+    "926f3dd4-89d9-4cbd-8ed7-32fb6fcfa861": 4
+   },
+   "years": [
+    1997,
+    2026
+   ],
+   "gbif_total_in_bbox": 638,
+   "sampled": false,
+   "taxon_key": 2469850,
+   "query_date": "2026-11-26"
+  },
+  "olive_ridley": {
+   "records_fetched": 757,
+   "records_used": 483,
+   "dropped_uncertainty_or_offgrid": 274,
+   "hexes": 191,
+   "licenses": {
+    "CC BY-NC 4.0": 405,
+    "CC BY 4.0": 71,
+    "CC0 1.0": 7
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 477,
+    "PRESERVED_SPECIMEN": 4,
+    "MATERIAL_SAMPLE": 2
+   },
+   "n_datasets": 9,
+   "top_datasets": {
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 414,
+    "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2": 27,
+    "8a863029-f435-446a-821e-275f4f641165": 17,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 15,
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 3
+   },
+   "years": [
+    1998,
+    2026
+   ],
+   "gbif_total_in_bbox": 757,
+   "sampled": false,
+   "taxon_key": 2442153,
+   "query_date": "2026-11-26"
+  },
+  "indian_peafowl": {
+   "records_fetched": 21057,
+   "records_used": 20786,
+   "dropped_uncertainty_or_offgrid": 271,
+   "hexes": 2602,
+   "licenses": {
+    "CC BY 4.0": 18025,
+    "CC BY-NC 4.0": 2659,
+    "CC0 1.0": 102
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 20785,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 14,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 17520,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 2666,
+    "8a863029-f435-446a-821e-275f4f641165": 313,
+    "6ff8b3b0-ef0f-4f79-a310-5a5615c6aa0b": 234,
+    "e3ce628e-9683-4af7-b7a9-47eef785d3bb": 20
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 509083,
+   "sampled": true,
+   "taxon_key": 9451184,
+   "query_date": "2026-11-26"
+  },
+  "great_hornbill": {
+   "records_fetched": 12133,
+   "records_used": 7538,
+   "dropped_uncertainty_or_offgrid": 4595,
+   "hexes": 504,
+   "licenses": {
+    "CC BY 4.0": 6860,
+    "CC BY-NC 4.0": 655,
+    "CC0 1.0": 23
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 7532,
+    "MACHINE_OBSERVATION": 3,
+    "MATERIAL_SAMPLE": 2,
+    "PRESERVED_SPECIMEN": 1
+   },
+   "n_datasets": 17,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 6447,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 564,
+    "8a863029-f435-446a-821e-275f4f641165": 191,
+    "de3da1ee-6946-4d54-97a0-779599721359": 158,
+    "3732112e-848c-4fcc-b62d-e5acb9d12099": 90
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 26819,
+   "sampled": true,
+   "taxon_key": 2476012,
+   "query_date": "2026-11-26"
+  },
+  "bengal_florican": {
+   "records_fetched": 1702,
+   "records_used": 1685,
+   "dropped_uncertainty_or_offgrid": 17,
+   "hexes": 50,
+   "licenses": {
+    "CC BY 4.0": 1599,
+    "CC BY-NC 4.0": 86
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 1683,
+    "OCCURRENCE": 2
+   },
+   "n_datasets": 7,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 1587,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 47,
+    "8a863029-f435-446a-821e-275f4f641165": 40,
+    "c6b86c40-ff71-4e5e-902c-111f400d0d56": 5,
+    "b1047888-ae52-4179-9dd5-5448ea342a24": 2
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 1702,
+   "sampled": false,
+   "taxon_key": 2474855,
+   "query_date": "2026-11-26"
+  },
+  "himalayan_monal": {
+   "records_fetched": 7930,
+   "records_used": 7880,
+   "dropped_uncertainty_or_offgrid": 50,
+   "hexes": 326,
+   "licenses": {
+    "CC BY 4.0": 7399,
+    "CC BY-NC 4.0": 463,
+    "CC0 1.0": 18
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 7867,
+    "MACHINE_OBSERVATION": 11,
+    "MATERIAL_CITATION": 1,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 15,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 7166,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 377,
+    "d740f242-6c26-4229-9a8f-b63bfab63dc6": 130,
+    "8a863029-f435-446a-821e-275f4f641165": 123,
+    "b1047888-ae52-4179-9dd5-5448ea342a24": 35
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 7930,
+   "sampled": false,
+   "taxon_key": 5227747,
+   "query_date": "2026-11-26"
+  },
+  "chukar": {
+   "records_fetched": 12619,
+   "records_used": 7395,
+   "dropped_uncertainty_or_offgrid": 5224,
+   "hexes": 607,
+   "licenses": {
+    "CC BY 4.0": 7037,
+    "CC BY-NC 4.0": 356,
+    "CC0 1.0": 2
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 7392,
+    "PRESERVED_SPECIMEN": 2,
+    "MATERIAL_SAMPLE": 1
+   },
+   "n_datasets": 14,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 6945,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 186,
+    "8a863029-f435-446a-821e-275f4f641165": 176,
+    "d740f242-6c26-4229-9a8f-b63bfab63dc6": 45,
+    "ba19fc1d-670c-426b-b99d-49f003792ac4": 20
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 12619,
+   "sampled": false,
+   "taxon_key": 2474029,
+   "query_date": "2026-11-26"
+  },
+  "sri_lanka_junglefowl": {
+   "records_fetched": 16104,
+   "records_used": 16044,
+   "dropped_uncertainty_or_offgrid": 60,
+   "hexes": 183,
+   "licenses": {
+    "CC BY 4.0": 14441,
+    "CC BY-NC 4.0": 1582,
+    "CC0 1.0": 21
+   },
+   "basis_of_record": {
+    "HUMAN_OBSERVATION": 16037,
+    "MACHINE_OBSERVATION": 6,
+    "PRESERVED_SPECIMEN": 1
+   },
+   "n_datasets": 8,
+   "top_datasets": {
+    "4fa7b334-ce0d-4e88-aaae-2e0c138d049e": 14096,
+    "8a863029-f435-446a-821e-275f4f641165": 851,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 837,
+    "d740f242-6c26-4229-9a8f-b63bfab63dc6": 100,
+    "6ff8b3b0-ef0f-4f79-a310-5a5615c6aa0b": 61
+   },
+   "years": [
+    1990,
+    2026
+   ],
+   "gbif_total_in_bbox": 16104,
+   "sampled": false,
+   "taxon_key": 5227766,
+   "query_date": "2026-11-26"
+  },
+  "whale_shark": {
+   "records_fetched": 661,
+   "records_used": 505,
+   "dropped_uncertainty_or_offgrid": 156,
+   "hexes": 73,
+   "licenses": {
+    "CC BY 4.0": 382,
+    "CC BY-NC 4.0": 120,
+    "CC0 1.0": 3
+   },
+   "basis_of_record": {
+    "MACHINE_OBSERVATION": 363,
+    "HUMAN_OBSERVATION": 138,
+    "MATERIAL_SAMPLE": 4
+   },
+   "n_datasets": 9,
+   "top_datasets": {
+    "0092c19c-aadb-44ce-8e57-7908ff7fb67a": 363,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 110,
+    "66f6192f-6cc0-45fd-a2d1-e76f5ae3eab2": 18,
+    "8a863029-f435-446a-821e-275f4f641165": 7,
+    "040c5662-da76-4782-a48e-cdea1892d14c": 3
+   },
+   "years": [
+    2007,
+    2026
+   ],
+   "gbif_total_in_bbox": 661,
+   "sampled": false,
+   "taxon_key": 2417522,
+   "query_date": "2026-11-26"
+  },
+  "hilsa": {
+   "records_fetched": 626,
+   "records_used": 624,
+   "dropped_uncertainty_or_offgrid": 2,
+   "hexes": 48,
+   "licenses": {
+    "CC BY 4.0": 592,
+    "CC BY-NC 4.0": 18,
+    "CC0 1.0": 14
+   },
+   "basis_of_record": {
+    "MATERIAL_SAMPLE": 581,
+    "HUMAN_OBSERVATION": 20,
+    "PRESERVED_SPECIMEN": 19,
+    "MACHINE_OBSERVATION": 3,
+    "MATERIAL_CITATION": 1
+   },
+   "n_datasets": 10,
+   "top_datasets": {
+    "d8cd16ba-bb74-4420-821e-083f2bac17c2": 352,
+    "040c5662-da76-4782-a48e-cdea1892d14c": 236,
+    "50c9509d-22c7-4a22-a47d-8c48425ef4a7": 20,
+    "5d6c10bd-ea31-4363-8b79-58c96d859f5b": 4,
+    "701b3ecf-3c35-4373-81cc-a570d3be7368": 3
+   },
+   "years": [
+    1996,
+    2026
+   ],
+   "gbif_total_in_bbox": 626,
+   "sampled": false,
+   "taxon_key": 2413382,
+   "query_date": "2026-11-26"
+  }
+ }
+}

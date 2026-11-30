@@ -1,0 +1,1029 @@
+// MapView: camera, cached tile pyramid for static content, per-frame overlays, input.
+import { interpolateZoom } from 'd3-interpolate';
+import type { Data } from '../data';
+import type { LensScale } from '../lens';
+import { bus, state } from '../state';
+import type { City, FeatureLayer, Wonder } from '../types';
+import { parseColor, rgb, scale as scaleC, lighten } from '../color';
+import { CORNERS, S, clamp, hash01 } from './geom';
+import { Painter, FOG_BG, type PaintStyle } from './painter';
+import { wonderFame } from './fame';
+import { derive, describeHex, type Derived } from './derive';
+import { MapLabels } from './labels';
+import { districtStyle } from '../ui/icons';
+
+const T = 512; // tile size (device px)
+const BASE = 1 / 16; // level 0 scale, device px per km
+const MAX_LEVEL = 10;
+const MAX_TILES = 110;
+
+interface Tile { c: HTMLCanvasElement; gen: number; used: number; key: string }
+interface Hit { x0: number; y0: number; x1: number; y1: number; kind: 'city' | 'feature' | 'wonder' | 'cluster'; id: unknown; extra?: unknown }
+interface Anim { from: [number, number, number]; to: [number, number, number]; interp: (t: number) => number[]; dur: number; start: number | null; resolve: () => void }
+
+export const DISPLAY_FONT = "'Cinzel', 'Cormorant Garamond', Georgia, serif";
+export const UI_FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
+const EMOJI_FONT = "'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+
+export class MapView {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = 0; H = 0;
+  cam = { x: 0, y: 0, s: 0.2 };
+  minS = 0.05; maxS = 14;
+  painter: Painter;
+  style: PaintStyle;
+  gen = 0;
+  tiles = new Map<string, Tile>();
+  queue: string[] = [];
+  dirty = true;
+  frameNo = 0;
+  syncTiles = false;
+  maxTilesPerFrame = 6;
+  anim: Anim | null = null;
+  hits: Hit[] = [];
+  private spriteCache = new Map<string, HTMLCanvasElement>();
+  private idleWaiters: (() => void)[] = [];
+  private pendingVisible = 0;
+  private districtEdgeCache = new Map<number, Float32Array>();
+  dv: Derived;
+  labels: MapLabels;
+  showLabels = true;
+  /** what the hex art on hex i represents (tooltip line) */
+  describeHex(i: number) { return describeHex(this.d, this.dv, i); }
+  private lastTs = 0;
+  private vel = { x: 0, y: 0, t: 0 };
+  onHover: (i: number, ev: PointerEvent | null) => void = () => {};
+  onClickHex: (i: number) => void = () => {};
+  onHoverCity: (c: City, ev: PointerEvent) => void = () => {};
+  onClickCity: (c: City) => void = () => {};
+  onClickFeature: (layer: string, idx: number, x: number, y: number) => void = () => {};
+  onClickWonder: (w: Wonder) => void = () => {};
+  onView: () => void = () => {};
+
+  constructor(private host: HTMLElement, public d: Data) {
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'map-canvas';
+    host.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d', { alpha: false })!;
+    this.painter = new Painter(d);
+    this.dv = derive(d);
+    this.painter.dv = this.dv;
+    this.districtAt = this.dv.districtAt;
+    this.cityCentres = this.dv.cityCentres;
+    this.labels = new MapLabels(this, d, this.dv);
+    this.style = { lens: null, worldview: 'defacto', lineLayers: [...state.lineLayers], grid: true };
+    const b = d.meta.bounds;
+    this.cam.x = (b.minx + b.maxx) / 2;
+    this.cam.y = (b.miny + b.maxy) / 2;
+    this.resize();
+    new ResizeObserver(() => this.resize()).observe(host);
+    this.bindInput();
+    const loop = (ts: number) => { this.frame(ts); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  }
+
+  // ------------------------------------------------------------------ camera
+  resize() {
+    const r = this.host.getBoundingClientRect();
+    this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(this.W * this.dpr);
+    this.canvas.height = Math.round(this.H * this.dpr);
+    this.canvas.style.width = this.W + 'px';
+    this.canvas.style.height = this.H + 'px';
+    const b = this.d.meta.bounds;
+    this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
+    if (this.cam.s < this.minS) this.cam.s = this.minS;
+    this.dirty = true;
+  }
+
+  fitScale(pad = 0.92) {
+    const b = this.d.meta.bounds;
+    return Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * pad;
+  }
+
+  toScreen(x: number, y: number): [number, number] {
+    return [(x - this.cam.x) * this.cam.s + this.W / 2, -(y - this.cam.y) * this.cam.s + this.H / 2];
+  }
+
+  toWorld(sx: number, sy: number): [number, number] {
+    return [(sx - this.W / 2) / this.cam.s + this.cam.x, -(sy - this.H / 2) / this.cam.s + this.cam.y];
+  }
+
+  setView(x: number, y: number, s: number) {
+    this.cam.x = x; this.cam.y = y; this.cam.s = clamp(s, this.minS, this.maxS);
+    this.clampCam();
+    this.dirty = true;
+    this.onView();
+  }
+
+  private clampCam() {
+    const b = this.d.meta.bounds;
+    this.cam.x = clamp(this.cam.x, b.minx - 200, b.maxx + 200);
+    this.cam.y = clamp(this.cam.y, b.miny - 200, b.maxy + 200);
+  }
+
+  /** van Wijk smooth zoom/pan. Resolves when done. ms<=0 jumps. */
+  flyTo(x: number, y: number, s?: number, ms?: number): Promise<void> {
+    const s1 = clamp(s ?? this.cam.s, this.minS, this.maxS);
+    if (this.anim) { this.anim.resolve(); this.anim = null; }
+    if (ms !== undefined && ms <= 0) { this.setView(x, y, s1); return Promise.resolve(); }
+    const from: [number, number, number] = [this.cam.x, this.cam.y, this.W / this.cam.s];
+    const to: [number, number, number] = [x, y, this.W / s1];
+    const interp = ((interpolateZoom as any).rho ? (interpolateZoom as any).rho(1.3) : interpolateZoom)(from, to);
+    const dur = ms ?? clamp(interp.duration * 0.75, 450, 3200);
+    return new Promise((resolve) => {
+      this.anim = { from, to, interp: interp as unknown as (t: number) => number[], dur, start: null, resolve };
+      this.dirty = true;
+    });
+  }
+
+  cancelAnim() {
+    if (this.anim) { this.anim.resolve(); this.anim = null; }
+  }
+
+  // ------------------------------------------------------------------ style
+  setStyle(p: Partial<PaintStyle>) {
+    Object.assign(this.style, p);
+    this.painter.invalidate();
+    this.gen++;
+    this.dirty = true;
+  }
+
+  invalidate() { this.dirty = true; }
+
+  /** cross-dissolve: snapshot the current frame and fade it out over `ms` while the new style paints
+   *  underneath (hides tile re-render latency for animated lenses such as the monsoon). Dropped as soon
+   *  as the camera moves. Timed on rAF timestamps. */
+  private ghost: { c: HTMLCanvasElement; start: number | null; dur: number; cam: string } | null = null;
+  crossfade(ms = 260) {
+    if (!this.canvas.width || ms <= 0) return;
+    let c = this.ghost?.c;
+    if (!c) c = document.createElement('canvas');
+    if (c.width !== this.canvas.width || c.height !== this.canvas.height) { c.width = this.canvas.width; c.height = this.canvas.height; }
+    const g = c.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.drawImage(this.canvas, 0, 0);
+    this.ghost = { c, start: null, dur: ms, cam: this.camKey() };
+    this.dirty = true;
+  }
+  private camKey() { return `${this.cam.x.toFixed(2)},${this.cam.y.toFixed(2)},${this.cam.s.toFixed(5)},${this.W},${this.H}`; }
+
+  /** resolves when every visible tile is rendered at the current style */
+  idle(): Promise<void> {
+    if (!this.pendingVisible && !this.anim && !this.dirty) return Promise.resolve();
+    return new Promise((r) => this.idleWaiters.push(r));
+  }
+
+  // ------------------------------------------------------------------ frame
+  private level(sDev: number) {
+    return clamp(Math.ceil(Math.log2(sDev / BASE) - 0.15), 0, MAX_LEVEL);
+  }
+
+  frame(ts: number) {
+    this.frameNo++;
+    const dt = ts - (this.lastTs || ts);
+    this.lastTs = ts;
+    if (this.anim) {
+      const a = this.anim;
+      if (a.start === null) a.start = ts;
+      const t = clamp((ts - a.start) / a.dur, 0, 1);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const v = a.interp(e);
+      this.cam.x = v[0]; this.cam.y = v[1]; this.cam.s = clamp(this.W / v[2], this.minS, this.maxS);
+      this.dirty = true;
+      if (t >= 1) { this.anim = null; this.cam.x = a.to[0]; this.cam.y = a.to[1]; this.cam.s = clamp(this.W / a.to[2], this.minS, this.maxS); a.resolve(); }
+      this.onView();
+    } else if (!this.dragging && (Math.abs(this.vel.x) > 0.02 || Math.abs(this.vel.y) > 0.02)) {
+      // inertia (px/ms)
+      const k = Math.min(dt, 50);
+      this.cam.x -= (this.vel.x * k) / this.cam.s;
+      this.cam.y += (this.vel.y * k) / this.cam.s;
+      const decay = Math.pow(0.92, k / 16.7);
+      this.vel.x *= decay; this.vel.y *= decay;
+      this.clampCam();
+      this.dirty = true;
+      this.onView();
+    }
+    if (!this.dirty && !this.queue.length) return;
+    this.draw();
+  }
+
+  private tileKey(L: number, i: number, j: number) { return `${L}/${i}/${j}`; }
+
+  private renderTile(key: string) {
+    const [L, i, j] = key.split('/').map(Number);
+    const sl = BASE * 2 ** L;
+    let t = this.tiles.get(key);
+    if (!t) {
+      // reuse an evicted canvas if over budget
+      let c: HTMLCanvasElement | null = null;
+      if (this.tiles.size >= MAX_TILES) {
+        let oldest: Tile | null = null;
+        for (const tt of this.tiles.values()) if (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used)) oldest = tt;
+        if (oldest) { this.tiles.delete(oldest.key); c = oldest.c; }
+      }
+      if (!c) { c = document.createElement('canvas'); c.width = c.height = T; }
+      t = { c, gen: -1, used: this.frameNo, key };
+      this.tiles.set(key, t);
+    }
+    const g = t.c.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    this.painter.paint(g, sl, i * T, j * T, T, this.style);
+    t.gen = this.gen;
+    t.used = this.frameNo;
+  }
+
+  draw() {
+    const ctx = this.ctx;
+    const dpr = this.dpr;
+    const Wd = this.canvas.width, Hd = this.canvas.height;
+    const sDev = this.cam.s * dpr;
+    const L = this.level(sDev);
+    const sl = BASE * 2 ** L;
+    const k = sDev / sl; // level px -> device px
+    // level-space px of screen origin
+    const lx0 = this.cam.x * sl - (Wd / 2) / k;
+    const ly0 = -this.cam.y * sl - (Hd / 2) / k;
+    const i0 = Math.floor(lx0 / T), i1 = Math.floor((lx0 + Wd / k) / T);
+    const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
+    // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
+    //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
+    const cxT = (i0 + i1) / 2, cyT = (j0 + j1) / 2;
+    const need: { key: string; d: number }[] = [];
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const key = this.tileKey(L, i, j);
+      const t = this.tiles.get(key);
+      if (!t || t.gen !== this.gen) need.push({ key, d: (i - cxT) ** 2 + (j - cyT) ** 2 });
+    }
+    need.sort((a, b) => a.d - b.d);
+    let done = 0;
+    if (need.length) {
+      const t0 = performance.now();
+      const limit = this.syncTiles ? Infinity : this.maxTilesPerFrame;
+      for (const n of need) {
+        this.renderTile(n.key);
+        done++;
+        if (done >= limit || (!this.syncTiles && performance.now() - t0 > 14)) break;
+      }
+    }
+    this.queue = need.slice(done).map((n) => n.key);
+    this.pendingVisible = need.length - done;
+    // 2. fog, then every visible tile (current, else stale / coarser / finer fallback)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    this.drawFog(Wd, Hd);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = k > 1.5 ? 'low' : 'medium';
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const key = this.tileKey(L, i, j);
+      const t = this.tiles.get(key);
+      const dx = (i * T - lx0) * k, dy = (j * T - ly0) * k, sz = T * k;
+      if (t) { if (t.gen === this.gen) t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
+      let drawn = false;
+      for (let up = 1; up <= 4 && L - up >= 0 && !drawn; up++) {
+        const f = 2 ** up;
+        const pt = this.tiles.get(this.tileKey(L - up, Math.floor(i / f), Math.floor(j / f)));
+        if (pt) {
+          const sub = T / f;
+          const sx = (i - Math.floor(i / f) * f) * sub, sy = (j - Math.floor(j / f) * f) * sub;
+          blit(ctx, pt.c, sx, sy, sub, dx, dy, sz);
+          drawn = true;
+        }
+      }
+      if (!drawn) {
+        // finer children (zooming out)
+        for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+          const ct = this.tiles.get(this.tileKey(L + 1, i * 2 + a, j * 2 + b));
+          if (ct) blit(ctx, ct.c, 0, 0, T, dx + a * sz / 2, dy + b * sz / 2, sz / 2);
+        }
+      }
+    }
+    this.dirty = this.pendingVisible > 0;
+    const gh = this.ghost;
+    if (gh) {
+      if (gh.start === null) gh.start = this.lastTs;
+      const t = (this.lastTs - gh.start) / gh.dur;
+      if (t >= 1 || gh.cam !== this.camKey()) this.ghost = null;
+      else {
+        ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
+        ctx.drawImage(gh.c, 0, 0);
+        ctx.globalAlpha = 1;
+        this.dirty = true;
+      }
+    }
+    // overlays in CSS px
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.drawOverlays();
+    if (!this.pendingVisible && !this.anim) {
+      const w = this.idleWaiters; this.idleWaiters = [];
+      w.forEach((f) => f());
+    }
+    bus.emit('frame');
+  }
+
+  private fogPat: CanvasPattern | null = null;
+  /** Everything beyond the hex grid is unexplored: dark Civ-style fog with slow, soft cloud banks.
+   *  The texture is anchored to the world (it pans and zooms with the map) and drawn at two scales
+   *  so the tiling never shows; the sea exists only where water hexes exist and dissolves into it. */
+  private drawFog(Wd: number, Hd: number) {
+    const ctx = this.ctx;
+    if (!this.fogPat) this.fogPat = ctx.createPattern(fogTexture(), 'repeat');
+    const p = this.fogPat!;
+    const ox = Wd / 2 - this.cam.x * this.cam.s * this.dpr, oy = Hd / 2 + this.cam.y * this.cam.s * this.dpr;
+    ctx.fillStyle = rgb(FOG_BG);
+    ctx.fillRect(0, 0, Wd, Hd);
+    const k = this.dpr * this.cam.s;
+    // broad cloud banks (one texel = 14 km) and a finer, fainter layer (5 km) offset against them
+    p.setTransform(new DOMMatrix().translate(ox, oy).scale(k * 14));
+    ctx.fillStyle = p;
+    ctx.fillRect(0, 0, Wd, Hd);
+    p.setTransform(new DOMMatrix().translate(ox + 0.37 * Wd, oy + 0.21 * Hd).scale(k * 5).rotate(31));
+    ctx.globalAlpha = 0.45;
+    ctx.fillRect(0, 0, Wd, Hd);
+    ctx.globalAlpha = 1;
+    // vignette toward the screen edges
+    const gr = ctx.createRadialGradient(Wd / 2, Hd / 2, Math.min(Wd, Hd) * 0.35, Wd / 2, Hd / 2, Math.max(Wd, Hd) * 0.75);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(4,6,10,0.4)');
+    ctx.fillStyle = gr;
+    ctx.fillRect(0, 0, Wd, Hd);
+  }
+
+  // ------------------------------------------------------------------ overlays
+  get R() { return S * this.cam.s; } // css px corner radius
+
+  private visibleHexes(margin = 1): number[] {
+    const d = this.d;
+    const [x0, y1] = this.toWorld(-40 * margin, -40 * margin);
+    const [x1, y0] = this.toWorld(this.W + 40 * margin, this.H + 40 * margin);
+    const RS = 17.3205;
+    const out: number[] = [];
+    for (let r = Math.ceil(y1 / RS) + 1; r >= Math.floor(y0 / RS) - 1; r--) {
+      const qa = Math.floor(x0 / 20 - r / 2) - 1, qb = Math.ceil(x1 / 20 - r / 2) + 1;
+      for (let q = qa; q <= qb; q++) { const i = d.index(q, r); if (i >= 0) out.push(i); }
+    }
+    return out;
+  }
+
+  private hexPathScreen(ctx: CanvasRenderingContext2D, i: number, Rr = this.R) {
+    const [cx, cy] = this.toScreen(this.d.x[i], this.d.y[i]);
+    ctx.moveTo(cx + CORNERS[0][0] * Rr, cy + CORNERS[0][1] * Rr);
+    for (let k = 1; k < 6; k++) ctx.lineTo(cx + CORNERS[k][0] * Rr, cy + CORNERS[k][1] * Rr);
+    ctx.closePath();
+  }
+
+  private drawOverlays() {
+    const ctx = this.ctx;
+    this.hits = [];
+    const R = this.R;
+    const d = this.d;
+    // highlighted district / hex set
+    if (state.highlightDistrict >= 0) this.drawDistrictOutline(state.highlightDistrict, '#ffd66b');
+    if (state.highlightHexes && state.highlightHexes.length) {
+      ctx.beginPath();
+      for (const i of state.highlightHexes) this.hexPathScreen(ctx, i);
+      ctx.fillStyle = 'rgba(255,214,107,0.28)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,214,107,0.9)';
+      ctx.lineWidth = Math.max(1, R * 0.08);
+      ctx.stroke();
+    }
+    // yields, then city centres + districts on top
+    if (state.showYields && R >= 56) this.drawYields();
+    this.drawCityTiles();
+    // selected / hover
+    if (state.selectedHex >= 0) {
+      ctx.beginPath(); this.hexPathScreen(ctx, state.selectedHex, R * 0.96);
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = Math.max(2, R * 0.1); ctx.stroke();
+    }
+    if (state.hover >= 0 && R >= 3) {
+      ctx.beginPath(); this.hexPathScreen(ctx, state.hover, R * 0.97);
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = Math.max(1.5, R * 0.07);
+      ctx.shadowColor = 'rgba(255,255,255,0.8)'; ctx.shadowBlur = 6;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    // placement order: city banners, then wonder medallions, then map labels around both; drawing
+    // order: labels, feature icons, wonders, banners on top
+    const banners = this.layoutCities();
+    const rects = banners.map((b) => b.rect);
+    // wonders appear from regional zoom (at national zoom they would bury the country & city names)
+    const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
+    const wrects = wonders.map((w) => w.rect);
+    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects]) : [];
+    this.drawFeatures();
+    if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
+    this.drawBanners(banners);
+  }
+
+  private districtEdges(di: number): Float32Array {
+    let e = this.districtEdgeCache.get(di);
+    if (e) return e;
+    const d = this.d;
+    const hexes = d.districtHexes.get(di) || [];
+    const out: number[] = [];
+    for (const i of hexes) {
+      for (let k = 0; k < 6; k++) {
+        const j = d.neighbors[i * 6 + k];
+        if (j >= 0 && d.district[j] === di) continue;
+        const a = CORNERS[k], b = CORNERS[(k + 1) % 6];
+        // world coords (screen y down -> world y up)
+        out.push(d.x[i] + a[0] * S, d.y[i] - a[1] * S, d.x[i] + b[0] * S, d.y[i] - b[1] * S);
+      }
+    }
+    e = Float32Array.from(out);
+    this.districtEdgeCache.set(di, e);
+    return e;
+  }
+
+  private drawDistrictOutline(di: number, color: string) {
+    const ctx = this.ctx;
+    const hexes = this.d.districtHexes.get(di) || [];
+    if (!hexes.length) return;
+    ctx.beginPath();
+    for (const i of hexes) this.hexPathScreen(ctx, i, this.R + 0.5);
+    ctx.fillStyle = 'rgba(255,214,107,0.22)';
+    ctx.fill();
+    const e = this.districtEdges(di);
+    ctx.beginPath();
+    for (let t = 0; t < e.length; t += 4) {
+      const [ax, ay] = this.toScreen(e[t], e[t + 1]);
+      const [bx, by] = this.toScreen(e[t + 2], e[t + 3]);
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(20,10,0,0.7)'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+
+  /** district medallions (the buildings themselves are painted into the tiles) */
+  private drawCityTiles() {
+    const ctx = this.ctx;
+    const d = this.d;
+    const R = this.R;
+    if (R < 20) return;
+    const sz = clamp(R * 0.3, 15, 26);
+    for (const i of this.visibleHexes()) {
+      const dd = this.districtAt.get(i);
+      if (!dd) continue;
+      const [px, py0] = this.toScreen(d.x[i], d.y[i]);
+      const st = districtStyle(dd.type);
+      const spr = this.sprite(`dist:${dd.type}`, () => medallion(st.icon, st.color, 13, this.dpr));
+      const py = py0 - R * 0.62;
+      ctx.drawImage(spr, px - sz / 2, py - sz / 2, sz, sz);
+      if (R >= 64) {
+        ctx.font = `600 11px ${UI_FONT}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(10,20,30,0.75)';
+        const tw = ctx.measureText(dd.type).width;
+        ctx.fillRect(px - tw / 2 - 4, py0 + R * 0.62, tw + 8, 15);
+        ctx.fillStyle = '#fff4d6';
+        ctx.fillText(dd.type, px, py0 + R * 0.62 + 11);
+      }
+    }
+  }
+
+  /** hex -> district placed on it (derive.ts) */
+  districtAt = new Map<number, { type: string; city: number }>();
+  cityCentres = new Map<number, City>();
+
+  private drawYields() {
+    const ctx = this.ctx;
+    const d = this.d;
+    const R = this.R;
+    const ys = d.meta.yields || [];
+    const cols = ys.map((y) => d.cols[y.key] as (number | null)[] | undefined);
+    const pr = clamp(R * 0.09, 6.5, 10);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${Math.round(pr * 1.15)}px ${UI_FONT}`;
+    for (const i of this.visibleHexes()) {
+      if (d.water[i] === 2 || !d.scope[i]) continue;
+      if (this.districtAt.has(i) || this.cityCentres.has(i)) continue;
+      const vals: [number, number][] = [];
+      for (let k = 0; k < ys.length; k++) { const v = cols[k]?.[i]; if (v && v > 0) vals.push([k, v]); }
+      if (!vals.length) continue;
+      const [cx, cy] = this.toScreen(d.x[i], d.y[i]);
+      const per = vals.length > 3 ? Math.ceil(vals.length / 2) : vals.length;
+      vals.forEach(([k, v], n) => {
+        const row = Math.floor(n / per), col = n % per;
+        const cnt = Math.min(per, vals.length - row * per);
+        const px = cx + (col - (cnt - 1) / 2) * pr * 2.15;
+        const py = cy + R * 0.72 - pr + row * pr * 2.1 - (vals.length > per ? pr * 2.1 : 0);
+        const c = parseColor(ys[k].color);
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, 6.283);
+        ctx.fillStyle = rgb(scaleC(c, 0.55)); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, pr - 1.5, 0, 6.283);
+        ctx.fillStyle = rgb(c); ctx.fill();
+        ctx.fillStyle = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) > 150 ? '#1b1b1b' : '#fff';
+        ctx.fillText(String(v), px, py + 0.5);
+      });
+    }
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  private sprite(key: string, make: () => HTMLCanvasElement) {
+    let s = this.spriteCache.get(key);
+    if (!s) { s = make(); this.spriteCache.set(key, s); }
+    return s;
+  }
+
+  clearSprites() { this.spriteCache.clear(); this.dirty = true; }
+
+  private drawFeatures() {
+    const ctx = this.ctx;
+    const d = this.d;
+    const [x0, y1] = this.toWorld(-20, -20);
+    const [x1, y0] = this.toWorld(this.W + 20, this.H + 20);
+    const cell = this.cam.s > 3 ? 26 : 34;
+    for (const key of state.featureLayers) {
+      const L: FeatureLayer | undefined = d.features[key];
+      if (!L || !L.items) continue;
+      const color = L.color || layerColor(key);
+      const spr = this.sprite(`feat:${key}`, () => medallion(L.icon || '•', color, 11, this.dpr));
+      const cells = new Map<string, { i: number; n: number; x: number; y: number }>();
+      L.items.forEach((it, idx) => {
+        if (it.x < x0 || it.x > x1 || it.y < y0 || it.y > y1) return;
+        const [sx, sy] = this.toScreen(it.x, it.y);
+        const ck = `${Math.floor(sx / cell)},${Math.floor(sy / cell)}`;
+        const c = cells.get(ck);
+        if (c) c.n++; else cells.set(ck, { i: idx, n: 1, x: sx, y: sy });
+      });
+      const sz = 22;
+      for (const c of cells.values()) {
+        ctx.drawImage(spr, c.x - sz / 2, c.y - sz / 2, sz, sz);
+        if (c.n > 1) {
+          const t = c.n > 999 ? Math.round(c.n / 1000) + 'k' : String(c.n);
+          ctx.font = `700 9px ${UI_FONT}`;
+          const tw = ctx.measureText(t).width + 6;
+          ctx.fillStyle = '#c9a64a';
+          roundRect(ctx, c.x + 4, c.y - 13, tw, 12, 6); ctx.fill();
+          ctx.fillStyle = '#10202c'; ctx.textAlign = 'center';
+          ctx.fillText(t, c.x + 4 + tw / 2, c.y - 4);
+        }
+        this.hits.push({ x0: c.x - sz / 2, y0: c.y - sz / 2, x1: c.x + sz / 2, y1: c.y + sz / 2, kind: c.n > 1 ? 'cluster' : 'feature', id: key, extra: c.i });
+      }
+    }
+  }
+
+  /** wonder medallions on screen, decluttered: no two overlap, and below zoom 1.5 none sits under a
+   *  city banner (they reappear as you zoom in) */
+  private wondersByFame: Wonder[] | null = null;
+  private layoutWonders(banners: [number, number, number, number][]) {
+    const R = this.R;
+    const out: { w: Wonder; sx: number; sy: number; sz: number; yOff: number; rect: [number, number, number, number] }[] = [];
+    const sz = clamp(18 + R * 0.6, 22, 46);
+    const yOff = R >= 20 ? -R * 0.15 : 0;
+    const ov = (a: [number, number, number, number], b: [number, number, number, number]) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
+    // the most famous first (Taj Mahal before Agra Fort); a wonder whose spot is taken (two wonders in
+    // one hex, or a city banner) steps to a free neighbouring position, as Civ wonders take their own tile
+    if (!this.wondersByFame) this.wondersByFame = this.d.wonders.slice().sort((a, b) => wonderFame(b) - wonderFame(a));
+    const ring = [[0, 0], [1, 0], [-1, 0], [0.5, 0.87], [-0.5, 0.87], [0.5, -0.87], [-0.5, -0.87]];
+    const step = Math.max(sz * 1.08, Math.min(R * 1.6, sz * 2.2));
+    for (const w of this.wondersByFame) {
+      if (typeof w.x !== 'number' || typeof w.y !== 'number') continue;
+      const [cx, cy] = this.toScreen(w.x, w.y);
+      if (cx < -40 || cy < -40 || cx > this.W + 40 || cy > this.H + 40) continue;
+      for (const [ox, oy] of this.cam.s >= 1 ? ring : ring.slice(0, 1)) {
+        const sx = cx + ox * step, sy = cy + oy * step;
+        const rect: [number, number, number, number] = [sx - sz / 2, sy - sz / 2 + yOff, sx + sz / 2, sy + sz / 2 + yOff];
+        if (out.some((o) => ov(o.rect, rect))) continue;
+        if (banners.some((b) => ov(b, rect))) continue;
+        out.push({ w, sx, sy, sz, yOff, rect });
+        break;
+      }
+    }
+    return out;
+  }
+
+  private drawWonders(list: ReturnType<MapView['layoutWonders']>, placed: [number, number, number, number][]) {
+    const ctx = this.ctx;
+    const labels: [number, number, number, number][] = [...placed];
+    for (const { w, sx, sy, sz, yOff } of list) {
+      const spr = this.sprite(`wonder:${w.icon || '★'}`, () => wonderSprite(w.icon || '★', this.dpr));
+      ctx.drawImage(spr, sx - sz / 2, sy - sz / 2 + yOff, sz, sz);
+      this.hits.push({ x0: sx - sz / 2, y0: sy - sz / 2 + yOff, x1: sx + sz / 2, y1: sy + sz / 2 + yOff, kind: 'wonder', id: w });
+      if (this.cam.s >= 0.9) {
+        ctx.font = `italic 600 13px 'Cormorant Garamond', Georgia, serif`;
+        const tw = ctx.measureText(w.name).width;
+        const ly = sy + sz / 2 + yOff + 12;
+        const rect: [number, number, number, number] = [sx - tw / 2 - 2, ly - 11, sx + tw / 2 + 2, ly + 3];
+        // other wonders' medallions are in `placed`; skip only this wonder's own icon
+        if (labels.some((p) => (p[0] !== sx - sz / 2 || p[1] !== sy - sz / 2 + yOff) && !(rect[2] < p[0] || rect[0] > p[2] || rect[3] < p[1] || rect[1] > p[3]))) continue;
+        labels.push(rect);
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(15,20,25,0.85)';
+        ctx.strokeText(w.name, sx, ly);
+        ctx.fillStyle = '#ffe7a8';
+        ctx.fillText(w.name, sx, ly);
+      }
+    }
+  }
+
+  private minCitySize(): number {
+    // strict by size (Civ population, 1-43): only the great cities at national zoom
+    const s = this.cam.s;
+    return s < 0.3 ? 15 : s < 0.42 ? 12 : s < 0.6 ? 9 : s < 0.9 ? 7 : s < 1.4 ? 5 : s < 2.2 ? 3 : 0;
+  }
+
+  /** banner level of detail: 0 name only, 1 + population, 2 + yields row & epithet ribbon */
+  private bannerTier() {
+    const s = this.cam.s;
+    return s < 0.6 ? 0 : s < 2.2 ? 1 : 2;
+  }
+
+  private layoutCities() {
+    const ctx = this.ctx;
+    const d = this.d;
+    // history mode: today's city banners would bury the realm names, so they wait for regional zoom
+    const minSize = state.lens === 'history' && this.cam.s < 0.9 ? 99 : this.minCitySize();
+    const R = this.R;
+    const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: [number, number, number, number]; bx: number; by: number; w: number; h: number }[] = [];
+    const vis: { c: City; sx: number; sy: number }[] = [];
+    for (const c of d.cities) {
+      const big = c.capital === 'national';
+      if (c.size < minSize && !(big && this.cam.s > 0.12 && minSize < 99)) continue;
+      const [sx, sy] = this.toScreen(c.x, c.y);
+      if (sx < -150 || sy < -40 || sx > this.W + 150 || sy > this.H + 60) continue;
+      vis.push({ c, sx, sy });
+    }
+    const sel0 = state.selectedCity;
+    vis.sort((a, b) => (b.c.id === sel0 ? 1 : 0) - (a.c.id === sel0 ? 1 : 0) || (b.c.capital === 'national' ? 1 : 0) - (a.c.capital === 'national' ? 1 : 0) || b.c.size - a.c.size || (b.c.pop || 0) - (a.c.pop || 0));
+    const tier = this.bannerTier();
+    for (const { c, sx, sy } of vis) {
+      const sel = state.selectedCity === c.id;
+      const spr = this.sprite(`city:${c.id}:${tier}:${sel ? 1 : 0}`, () => citySprite(c, d.meta.countries[c.country]?.color || '#888', tier, this.dpr, sel, d.meta.yields || []));
+      const w = spr.width / this.dpr, h = spr.height / this.dpr;
+      // above the city first; when a bigger city's banner is there, try below it, then nudged sideways
+      // (from regional zoom: a size-14 city like Amritsar must not vanish next to Lahore)
+      const above = R >= 9 ? sy - R * 0.55 - h : sy - h - 5;
+      const below = R >= 9 ? sy + Math.max(R * 0.45, 9) : sy + 7;
+      const cands: [number, number][] = [[sx - w / 2, above]];
+      if (this.cam.s >= 0.6) cands.push([sx - w / 2, below], [sx - w * 0.15, above], [sx - w * 0.85, above], [sx - w * 0.15, below], [sx - w * 0.85, below]);
+      let placed = false;
+      for (const [bx, by] of cands) {
+        const rect: [number, number, number, number] = [bx - 2, by - 2, bx + w + 2, by + h + 2];
+        if (!sel && out.some((p) => !(rect[2] < p.rect[0] || rect[0] > p.rect[2] || rect[3] < p.rect[1] || rect[1] > p.rect[3]))) continue;
+        out.push({ c, sx, sy, spr, rect, bx, by, w, h });
+        placed = true;
+        break;
+      }
+      if (!placed && R < 9) { ctx.fillStyle = 'rgba(255,243,208,0.85)'; ctx.beginPath(); ctx.arc(sx, sy, 1.6 + Math.min(1.4, c.size / 20), 0, 6.283); ctx.fill(); }
+    }
+    return out;
+  }
+
+  private drawBanners(list: ReturnType<MapView['layoutCities']>) {
+    const ctx = this.ctx;
+    const R = this.R;
+    for (const { c, sx, sy, spr, bx, by, w, h } of list) {
+      if (R < 9) {
+        ctx.beginPath(); ctx.arc(sx, sy, 3, 0, 6.283);
+        ctx.fillStyle = '#fff3d0'; ctx.fill();
+        ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1d0c'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx, sy + (by > sy ? 3 : -3)); ctx.lineTo(sx, by > sy ? by : by + h); ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke();
+      }
+      ctx.drawImage(spr, bx, by, w, h);
+      this.hits.push({ x0: bx, y0: by, x1: bx + w, y1: by + h, kind: 'city', id: c.id });
+    }
+  }
+
+  // ------------------------------------------------------------------ input
+  private dragging = false;
+  private pointers = new Map<number, { x: number; y: number }>();
+  private downAt: { x: number; y: number; t: number } | null = null;
+  private pinch: { d: number; s: number; wx: number; wy: number } | null = null;
+  private moves: { x: number; y: number; t: number }[] = [];
+
+  hitTest(x: number, y: number): Hit | null {
+    for (let k = this.hits.length - 1; k >= 0; k--) {
+      const h = this.hits[k];
+      if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h;
+    }
+    return null;
+  }
+
+  private bindInput() {
+    const el = this.canvas;
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', (e) => {
+      el.setPointerCapture(e.pointerId);
+      this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+      this.cancelAnim();
+      this.vel.x = this.vel.y = 0;
+      if (this.pointers.size === 1) {
+        this.downAt = { x: e.offsetX, y: e.offsetY, t: performance.now() };
+        this.moves = [{ x: e.offsetX, y: e.offsetY, t: performance.now() }];
+      } else if (this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        const [wx, wy] = this.toWorld((a.x + b.x) / 2, (a.y + b.y) / 2);
+        this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: this.cam.s, wx, wy };
+        this.downAt = null;
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      const p = this.pointers.get(e.pointerId);
+      if (!p) {
+        const hit = this.hitTest(e.offsetX, e.offsetY);
+        el.style.cursor = hit ? 'pointer' : 'default';
+        const [wx, wy] = this.toWorld(e.offsetX, e.offsetY);
+        const i = this.d.pick(wx, wy);
+        if (i !== state.hover) { state.hover = i; this.dirty = true; }
+        if (hit && hit.kind === 'city') { const c = this.d.cityById.get(hit.id as number); if (c) { this.onHoverCity(c, e); return; } }
+        this.onHover(hit ? -1 : i, e);
+        return;
+      }
+      const dx = e.offsetX - p.x, dy = e.offsetY - p.y;
+      p.x = e.offsetX; p.y = e.offsetY;
+      if (this.pinch && this.pointers.size >= 2) {
+        const [a, b] = [...this.pointers.values()];
+        const dd = Math.hypot(a.x - b.x, a.y - b.y);
+        const s = clamp(this.pinch.s * dd / this.pinch.d, this.minS, this.maxS);
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        this.cam.s = s;
+        this.cam.x = this.pinch.wx - (mx - this.W / 2) / s;
+        this.cam.y = this.pinch.wy + (my - this.H / 2) / s;
+        this.dirty = true; this.onView();
+        return;
+      }
+      if (this.downAt && Math.hypot(e.offsetX - this.downAt.x, e.offsetY - this.downAt.y) > 4) this.dragging = true;
+      if (this.dragging) {
+        this.cam.x -= dx / this.cam.s;
+        this.cam.y += dy / this.cam.s;
+        this.clampCam();
+        this.dirty = true;
+        this.onHover(-1, null);
+        const now = performance.now();
+        this.moves.push({ x: e.offsetX, y: e.offsetY, t: now });
+        while (this.moves.length > 2 && now - this.moves[0].t > 90) this.moves.shift();
+        this.onView();
+      }
+    });
+    const up = (e: PointerEvent) => {
+      const wasDrag = this.dragging;
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size < 2) this.pinch = null;
+      if (wasDrag && this.moves.length >= 2) {
+        const a = this.moves[0], b = this.moves[this.moves.length - 1];
+        const dt = Math.max(16, b.t - a.t);
+        if (performance.now() - b.t < 60) { this.vel.x = (b.x - a.x) / dt; this.vel.y = (b.y - a.y) / dt; }
+      }
+      if (!wasDrag && this.downAt && e.type === 'pointerup') this.click(e.offsetX, e.offsetY);
+      this.dragging = false;
+      this.downAt = null;
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', () => { if (!this.pointers.size) { state.hover = -1; this.dirty = true; this.onHover(-1, null); } });
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.cancelAnim();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+      const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016));
+      this.zoomAt(e.offsetX, e.offsetY, f);
+    }, { passive: false });
+    el.addEventListener('dblclick', (e) => {
+      const [wx, wy] = this.toWorld(e.offsetX, e.offsetY);
+      this.flyTo(wx, wy, this.cam.s * (e.shiftKey ? 0.5 : 2.2), 450);
+    });
+  }
+
+  zoomAt(sx: number, sy: number, f: number) {
+    const [wx, wy] = this.toWorld(sx, sy);
+    const s = clamp(this.cam.s * f, this.minS, this.maxS);
+    this.cam.s = s;
+    this.cam.x = wx - (sx - this.W / 2) / s;
+    this.cam.y = wy + (sy - this.H / 2) / s;
+    this.clampCam();
+    this.dirty = true;
+    this.onView();
+  }
+
+  private click(x: number, y: number) {
+    const h = this.hitTest(x, y);
+    if (h) {
+      if (h.kind === 'city') { const c = this.d.cityById.get(h.id as number); if (c) this.onClickCity(c); return; }
+      if (h.kind === 'wonder') { this.onClickWonder(h.id as Wonder); return; }
+      if (h.kind === 'cluster') {
+        const it = this.d.features[h.id as string].items[h.extra as number];
+        this.flyTo(it.x, it.y, this.cam.s * 2.5, 600);
+        return;
+      }
+      if (h.kind === 'feature') { this.onClickFeature(h.id as string, h.extra as number, x, y); return; }
+    }
+    const [wx, wy] = this.toWorld(x, y);
+    const i = this.d.pick(wx, wy);
+    if (i >= 0) {
+      const ci = this.d.city[i];
+      if (ci >= 0 && this.R >= 9) { const c = this.d.cityRef(ci); if (c) { this.onClickCity(c); return; } }
+      this.onClickHex(i);
+    }
+  }
+}
+
+/** draw a square tile region snapped to whole device pixels: neighbouring tiles share their edges
+ *  exactly (no gaps, and no overlap that would double translucent sea/fog pixels into seams) */
+function blit(ctx: CanvasRenderingContext2D, c: HTMLCanvasElement, sx: number, sy: number, ss: number, dx: number, dy: number, sz: number) {
+  const x0 = Math.round(dx), y0 = Math.round(dy), x1 = Math.round(dx + sz), y1 = Math.round(dy + sz);
+  if (x1 > x0 && y1 > y0) ctx.drawImage(c, sx, sy, ss, ss, x0, y0, x1 - x0, y1 - y0);
+}
+
+// ------------------------------------------------------------------ sprites
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export function layerColor(key: string): string {
+  const h = Math.floor(hash01(key.length * 7, key.charCodeAt(0), key.charCodeAt(1) || 3) * 360);
+  return `hsl(${h},55%,55%)`;
+}
+
+export function medallion(icon: string, color: string, r: number, dpr: number): HTMLCanvasElement {
+  const size = (r * 2 + 4) * dpr;
+  const c = document.createElement('canvas');
+  c.width = c.height = Math.ceil(size);
+  const g = c.getContext('2d')!;
+  g.scale(dpr, dpr);
+  const m = r + 2;
+  g.beginPath(); g.arc(m, m + 0.8, r, 0, 6.283); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
+  const gr = g.createRadialGradient(m - r * 0.3, m - r * 0.3, 1, m, m, r);
+  gr.addColorStop(0, '#24465e'); gr.addColorStop(1, '#0d2233');
+  g.beginPath(); g.arc(m, m, r, 0, 6.283); g.fillStyle = gr; g.fill();
+  g.lineWidth = 2; g.strokeStyle = color; g.stroke();
+  g.font = `${Math.round(r * 1.05)}px ${EMOJI_FONT}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#fff';
+  g.fillText(icon, m, m + r * 0.08);
+  return c;
+}
+
+function wonderSprite(icon: string, dpr: number): HTMLCanvasElement {
+  const r = 22;
+  const size = (r * 2 + 6) * dpr;
+  const c = document.createElement('canvas');
+  c.width = c.height = Math.ceil(size);
+  const g = c.getContext('2d')!;
+  g.scale(dpr, dpr);
+  const m = r + 3;
+  g.shadowColor = 'rgba(255,210,120,0.8)'; g.shadowBlur = 6;
+  g.beginPath(); g.arc(m, m, r, 0, 6.283);
+  const gr = g.createLinearGradient(0, 0, 0, 2 * m);
+  gr.addColorStop(0, '#fbe7a1'); gr.addColorStop(0.5, '#c99a3a'); gr.addColorStop(1, '#7a5a1c');
+  g.fillStyle = gr; g.fill();
+  g.shadowBlur = 0;
+  g.beginPath(); g.arc(m, m, r - 4, 0, 6.283);
+  const gi = g.createRadialGradient(m - 5, m - 6, 2, m, m, r);
+  gi.addColorStop(0, '#2c5470'); gi.addColorStop(1, '#0b1d2b');
+  g.fillStyle = gi; g.fill();
+  g.font = `${r}px ${EMOJI_FONT}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(icon, m, m + 1.5);
+  return c;
+}
+
+function fmtPopShort(v: number | null | undefined) {
+  if (v == null || !Number.isFinite(v) || v <= 0) return '';
+  if (v >= 1e7) return (v / 1e6).toFixed(0) + 'M';
+  if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+  if (v >= 1e3) return Math.round(v / 1e3) + 'K';
+  return String(Math.round(v));
+}
+
+/** Civ VI-style city banner: country-coloured size badge, name plate, optional population,
+ *  yields row (tier 2) and an epithet ribbon (tier 2). Font grows with city size at low zoom. */
+function citySprite(c: City, color: string, tier: number, dpr: number, selected: boolean, ys: { key: string; color: string }[]): HTMLCanvasElement {
+  const big = c.size >= 30 ? 2 : c.size >= 18 ? 1 : 0;
+  const fs = tier === 0 ? [11, 12, 13.5][big] : tier === 1 ? [12, 12.5, 14][big] : 14;
+  const h = Math.round(fs * 1.8);
+  const meas = document.createElement('canvas').getContext('2d')!;
+  meas.font = `700 ${fs}px ${DISPLAY_FONT}`;
+  const star = c.capital === 'national';
+  const name = c.name.toUpperCase();
+  const nameW = meas.measureText(name).width;
+  const starW = star ? fs * 1.05 : 0;
+  const badgeW = Math.round(h * (c.size >= 10 ? 1.25 : 1.05));
+  const popTxt = tier >= 1 ? fmtPopShort(c.pop) : '';
+  meas.font = `600 ${fs * 0.78}px ${UI_FONT}`;
+  const popW = popTxt ? meas.measureText(popTxt).width + 12 : 0;
+  // yields row
+  const yv = tier >= 2 && c.yields ? ys.map((y) => [y.color, (c.yields as Record<string, number>)[y.key]] as [string, number]).filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v !== 0) : [];
+  const yfs = 10.5;
+  meas.font = `700 ${yfs}px ${UI_FONT}`;
+  const yItems = yv.map(([col, v]) => ({ col, t: String(v), w: meas.measureText(String(v)).width + 13 }));
+  const yRowW = yItems.reduce((a, b) => a + b.w, 0) + 10;
+  const yRowH = yItems.length ? 15 : 0;
+  const ep = tier >= 2 && c.epithet ? String(c.epithet).toUpperCase() : '';
+  meas.font = `700 ${8.5}px ${UI_FONT}`;
+  const epW = ep ? meas.measureText(ep).width + 22 : 0;
+  const epH = ep ? 12 : 0;
+  const plateW = Math.ceil(badgeW + 8 + starW + nameW + 10 + popW);
+  const w = Math.max(plateW, yRowW, epW);
+  const H = epH + h + yRowH;
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil((w + 6) * dpr); cv.height = Math.ceil((H + 6) * dpr);
+  const g = cv.getContext('2d')!;
+  g.scale(dpr, dpr);
+  g.translate(3, 3);
+  const col = parseColor(color);
+  const px0 = (w - plateW) / 2, py0 = epH;
+  // ribbon (epithet) behind the plate top
+  if (ep) {
+    const ex = (w - epW) / 2;
+    g.fillStyle = '#6e4f17';
+    g.beginPath(); g.moveTo(ex, 0); g.lineTo(ex + epW, 0); g.lineTo(ex + epW - 6, epH / 2); g.lineTo(ex + epW, epH); g.lineTo(ex, epH); g.lineTo(ex + 6, epH / 2); g.closePath(); g.fill();
+    const rg = g.createLinearGradient(0, 0, 0, epH);
+    rg.addColorStop(0, '#f3d78e'); rg.addColorStop(1, '#b68b34');
+    g.fillStyle = rg;
+    g.fillRect(ex + 7, 1, epW - 14, epH - 1);
+    g.fillStyle = '#2a1a05'; g.font = `700 8.5px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    (g as any).letterSpacing = '0.6px';
+    g.fillText(ep, w / 2, epH / 2 + 0.5);
+    (g as any).letterSpacing = '0px';
+  }
+  // yields row (under the plate)
+  if (yItems.length) {
+    const yx = (w - yRowW) / 2, yy = py0 + h - 3;
+    roundRect(g, yx, yy, yRowW, yRowH + 2, 4);
+    g.fillStyle = 'rgba(8,18,26,0.92)'; g.fill();
+    g.lineWidth = 1; g.strokeStyle = 'rgba(201,166,74,0.55)'; g.stroke();
+    let x = yx + 6;
+    g.font = `700 ${yfs}px ${UI_FONT}`; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (const it of yItems) {
+      g.beginPath(); g.arc(x + 4, yy + 3 + yRowH / 2, 3.6, 0, 6.283); g.fillStyle = it.col; g.fill();
+      g.fillStyle = '#f3e9cf'; g.fillText(it.t, x + 10, yy + 3.5 + yRowH / 2);
+      x += it.w;
+    }
+  }
+  // plate
+  g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 5; g.shadowOffsetY = 1.5;
+  roundRect(g, px0, py0 + 1, plateW, h - 2, 4);
+  const gr = g.createLinearGradient(0, py0, 0, py0 + h);
+  gr.addColorStop(0, '#203f52'); gr.addColorStop(0.5, '#122b3a'); gr.addColorStop(1, '#0a1c27');
+  g.fillStyle = gr; g.fill();
+  g.shadowBlur = 0; g.shadowOffsetY = 0;
+  // size badge in country colour
+  g.save();
+  roundRect(g, px0, py0 + 1, plateW, h - 2, 4); g.clip();
+  const bg = g.createLinearGradient(0, py0, 0, py0 + h);
+  bg.addColorStop(0, rgb(lighten(col, 0.18))); bg.addColorStop(1, rgb(scaleC(col, 0.62)));
+  g.fillStyle = bg;
+  g.beginPath(); g.moveTo(px0, py0); g.lineTo(px0 + badgeW, py0); g.lineTo(px0 + badgeW - 5, py0 + h); g.lineTo(px0, py0 + h); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(px0, py0 + 1, plateW, (h - 2) * 0.42);
+  g.restore();
+  g.lineWidth = selected ? 2 : 1.1; g.strokeStyle = selected ? '#fff2b8' : '#c9a64a';
+  roundRect(g, px0, py0 + 1, plateW, h - 2, 4); g.stroke();
+  // size number
+  g.font = `800 ${fs * 0.95}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillText(String(c.size), px0 + badgeW / 2 - 1.5, py0 + h / 2 + 1.3);
+  g.fillStyle = '#fff'; g.fillText(String(c.size), px0 + badgeW / 2 - 2, py0 + h / 2 + 0.5);
+  // name
+  g.textAlign = 'left';
+  let x = px0 + badgeW + 6;
+  if (star) { g.fillStyle = '#ffd54a'; g.font = `${fs}px ${UI_FONT}`; g.fillText('★', x - 1, py0 + h / 2 + 0.5); x += starW; }
+  g.font = `700 ${fs}px ${DISPLAY_FONT}`;
+  g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillText(name, x + 0.8, py0 + h / 2 + 1.6);
+  g.fillStyle = '#fbf3dc'; g.fillText(name, x, py0 + h / 2 + 0.7);
+  if (popTxt) {
+    g.font = `600 ${fs * 0.78}px ${UI_FONT}`; g.textAlign = 'right';
+    g.fillStyle = '#e8c979'; g.fillText(popTxt, px0 + plateW - 7, py0 + h / 2 + 0.8);
+  }
+  return cv;
+}
+
+/** tileable fog texture: soft value-noise cloud banks in dark slate, alpha-blended over FOG_BG */
+function fogTexture(): HTMLCanvasElement {
+  const N = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d')!;
+  const img = g.createImageData(N, N);
+  const oct: [number, number][] = [[3, 0.5], [6, 0.26], [12, 0.14], [24, 0.07], [48, 0.03]];
+  const grids = oct.map(([f]) => { const a = new Float32Array(f * f); for (let k = 0; k < a.length; k++) a[k] = hash01(k, f, 131); return a; });
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0;
+    oct.forEach(([f, w], o) => {
+      const gx = (x / N) * f, gy = (y / N) * f;
+      const x0 = Math.floor(gx), y0 = Math.floor(gy), tx = gx - x0, ty = gy - y0;
+      const G = grids[o];
+      const at = (a: number, b: number) => G[((b % f) * f) + (a % f)];
+      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      v += w * ((at(x0, y0) * (1 - sx) + at(x0 + 1, y0) * sx) * (1 - sy) + (at(x0, y0 + 1) * (1 - sx) + at(x0 + 1, y0 + 1) * sx) * sy);
+    });
+    // billowy clouds: bright crests, dark troughs
+    const t = clamp((v - 0.36) / 0.4, 0, 1);
+    const cl = t * t * (3 - 2 * t);
+    const k = (y * N + x) * 4;
+    if (cl > 0.5) { img.data[k] = 120; img.data[k + 1] = 128; img.data[k + 2] = 140; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 70); }
+    else { img.data[k] = 6; img.data[k + 1] = 8; img.data[k + 2] = 12; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 120); }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}

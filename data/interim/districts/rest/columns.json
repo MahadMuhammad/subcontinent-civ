@@ -1,0 +1,2099 @@
+{
+ "districts.parquet": {
+  "district_id": {
+   "label": "District ID",
+   "unit": "",
+   "desc": "<ISO3>-<COD-AB pcode>; PAK-PK7KEA is a project code for Keamari (Karachi), absent from COD-AB 2022",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "name": {
+   "label": "District",
+   "unit": "",
+   "desc": "English name (census spelling where different from COD-AB)",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "admin1": {
+   "label": "Province / division",
+   "unit": "",
+   "desc": "First-level unit (province, division, AJK/GB, atoll, dzongkhag)",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "De facto administering country",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "census_year": {
+   "label": "Census year",
+   "unit": "year",
+   "desc": "Reference year of pop_total for the row",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "pop_total": {
+   "label": "Population",
+   "unit": "persons",
+   "desc": "Census population (PAK/BGD/LKA/MDV/BTN/NPL census counts; AJK/GB from their own 2023 figures)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "pop_male": {
+   "label": "Male population",
+   "unit": "persons",
+   "desc": "Males (PAK excl. transgender, BGD excl. hijra)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN (not in mirror), NPL except Darchula"
+  },
+  "pop_female": {
+   "label": "Female population",
+   "unit": "persons",
+   "desc": "Females",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN, NPL except Darchula"
+  },
+  "pop_urban": {
+   "label": "Urban population",
+   "unit": "persons",
+   "desc": "PAK: census urban areas; BGD: urban (city corp./paurashava/other urban); LKA: Urban + Estate Urban sector; NPL: population of municipalities (Nepal's 2021 urban definition)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN, MDV, AJK/GB, 4 NPL districts where Wikipedia count and % disagree"
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km2",
+   "desc": "Polygon area in the project Albers equal-area projection (MDV: land area of islands)",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "households": {
+   "label": "Households",
+   "unit": "households",
+   "desc": "PAK: Table 21 total (regular+institutional+homeless); BGD: all households incl. slum/floating; LKA: households (Table A7); MDV: Malé + inhabited-island households; NPL: infobox where available",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN, AJK/GB, 66 NPL districts"
+  },
+  "literacy_rate": {
+   "label": "Literacy rate",
+   "unit": "%",
+   "desc": "PAK: age 10+; BGD: age 7+; NPL: age 5+; LKA: age 10+ literate in at least one language; MDV: age 10+ literate in mother tongue (atolls: inhabited islands only)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_report",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN, AJK/GB, Taplejung & Darchula (NPL)"
+  },
+  "literacy_male": {
+   "label": "Male literacy",
+   "unit": "%",
+   "desc": "Same age bases as literacy_rate",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "mbs_census2022"
+   ],
+   "coverage_note": "PAK, BGD, MDV only"
+  },
+  "literacy_female": {
+   "label": "Female literacy",
+   "unit": "%",
+   "desc": "Same age bases as literacy_rate",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "mbs_census2022"
+   ],
+   "coverage_note": "PAK, BGD, MDV only"
+  },
+  "sex_ratio": {
+   "label": "Sex ratio",
+   "unit": "females per 1000 males",
+   "desc": "Computed from counts (NPL: as published)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ],
+   "coverage_note": "Missing: BTN, AJK/GB"
+  },
+  "rel_hindu": {
+   "label": "Hindu share",
+   "unit": "share 0-1",
+   "desc": "PAK: Hindu (jati) + Scheduled Castes",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_muslim": {
+   "label": "Muslim share",
+   "unit": "share 0-1",
+   "desc": "PAK: Muslim (Ahmadis counted under rel_other); LKA: Islam",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_christian": {
+   "label": "Christian share",
+   "unit": "share 0-1",
+   "desc": "LKA: Roman Catholic + other Christian",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_sikh": {
+   "label": "Sikh share",
+   "unit": "share 0-1",
+   "desc": "Only PAK (and MDV=0) enumerate Sikhs separately; NaN where Sikhs are inside 'others'",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_buddhist": {
+   "label": "Buddhist share",
+   "unit": "share 0-1",
+   "desc": "NaN for PAK (not a census category; inside 'others')",
+   "year": 2024,
+   "years_by_country": {
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_jain": {
+   "label": "Jain share",
+   "unit": "share 0-1",
+   "desc": "NaN except MDV (0)",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_other": {
+   "label": "Other religions share",
+   "unit": "share 0-1",
+   "desc": "PAK: Ahmadi+Parsi+others; BGD: others; NPL: Kirat+Prakriti+Bon+others; LKA: other; MDV: 0",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ],
+   "coverage_note": "No district religion data for BTN or AJK/GB"
+  },
+  "rel_year": {
+   "label": "Religion data year",
+   "unit": "year",
+   "desc": "Year of the religion figures",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "maldives_constitution"
+   ]
+  },
+  "workers_total": {
+   "label": "Employed persons",
+   "unit": "persons",
+   "desc": "PAK: employed aged 10+ (Table 14); BGD: employed aged 5+ (by sector table); LKA: employed in labour force aged 15+ (Final Report Table 8.10)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_report"
+   ],
+   "coverage_note": "Missing: NPL, BTN, MDV, AJK/GB"
+  },
+  "work_participation": {
+   "label": "Work participation",
+   "unit": "% of total population",
+   "desc": "workers_total / pop_total x 100 (India definition)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_report"
+   ]
+  },
+  "w_cultivators": {
+   "label": "Cultivators / agriculture share",
+   "unit": "share of workers 0-1",
+   "desc": "Not the India cultivator category. PAK: own-account agricultural workers + unpaid family helpers in agriculture (Table 14; paid agricultural labour is inside 'paid employees' and cannot be separated). BGD: ALL employed in agriculture sector (cultivators + agricultural labourers + fishing/livestock)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx"
+   ],
+   "coverage_note": "PAK and BGD only"
+  },
+  "w_ag_labourers": {
+   "label": "Agricultural labourers share",
+   "unit": "share of workers 0-1",
+   "desc": "Not separable in any of these censuses (NaN)",
+   "year": null,
+   "years_by_country": {},
+   "sources": []
+  },
+  "w_household_industry": {
+   "label": "Household industry share",
+   "unit": "share of workers 0-1",
+   "desc": "Not tabulated (NaN)",
+   "year": null,
+   "years_by_country": {},
+   "sources": []
+  },
+  "w_other": {
+   "label": "Other workers share",
+   "unit": "share of workers 0-1",
+   "desc": "BGD: industry + services sectors (= 1 - w_cultivators). PAK: NaN because paid agricultural labour cannot be separated",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "hh_electricity": {
+   "label": "Households with electricity",
+   "unit": "share 0-1",
+   "desc": "PAK: electricity as main lighting source; BGD: any electricity connection (grid/solar/other); LKA: grid or solar main lighting",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ],
+   "coverage_note": "Missing: NPL, BTN, MDV, AJK/GB"
+  },
+  "hh_tap_water": {
+   "label": "Households with tap water",
+   "unit": "share 0-1",
+   "desc": "Main drinking-water source is tap/pipe-borne supply (PAK: 'tap water'; BGD: tap/pipe supply; LKA: NWSDB + local authority + community + private pipe schemes)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ],
+   "coverage_note": "Missing: NPL, BTN, MDV (see x_hh_safe_drinking_water), AJK/GB"
+  },
+  "hh_toilet": {
+   "label": "Households with a toilet",
+   "unit": "share 0-1",
+   "desc": "1 - share with no toilet (PAK: flush + non-flush; BGD: 1 - open defecation/no latrine; LKA: 1 - 'not using a toilet')",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ]
+  },
+  "emp_agriculture": {
+   "label": "Employment in agriculture",
+   "unit": "persons",
+   "desc": "BGD only: employed persons (5+) in agriculture, census 'Employed Population by Sector' (counts; until 2026-11-26 this column held shares). PAK/LKA/NPL/BTN/MDV: NaN - no district sector breakdown published (PBS 2023 district tables give employment status only; LKA CPH 2024 'sector' = urban/rural/estate; Nepal census site unreachable)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "emp_industry": {
+   "label": "Employment in industry",
+   "unit": "persons",
+   "desc": "BGD only: employed persons (5+) in industry, census 'Employed Population by Sector' (counts)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "emp_services": {
+   "label": "Employment in services",
+   "unit": "persons",
+   "desc": "BGD only: employed persons (5+) in services, census 'Employed Population by Sector' (counts)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "lang_main": {
+   "label": "Main mother tongue",
+   "unit": "",
+   "desc": "Largest mother tongue in the district (NPL, Census 2021)",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_lang_main_share": {
+   "label": "Main mother tongue share",
+   "unit": "share 0-1",
+   "desc": "Share speaking lang_main as first language",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_area_census_km2": {
+   "label": "Official area",
+   "unit": "km2",
+   "desc": "Area published in the census / statistical yearbook (PAK Table 1, AJK/GB yearbooks)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024"
+   ]
+  },
+  "x_area_official_km2": {
+   "label": "Official area",
+   "unit": "km2",
+   "desc": "Dzongkhag area as listed with PHCB 2017 on Wikipedia",
+   "year": 2017,
+   "years_by_country": {
+    "BTN": 2017
+   },
+   "sources": [
+    "nsb_phcb2017_wiki"
+   ]
+  },
+  "x_avg_hh_size": {
+   "label": "Average household size (census)",
+   "unit": "persons",
+   "desc": "PBS Table 1",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_hh_size": {
+   "label": "Household size",
+   "unit": "persons",
+   "desc": "pop_total / households",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "x_pop_density": {
+   "label": "Population density",
+   "unit": "persons/km2",
+   "desc": "pop_total / area_km2",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022",
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "x_urban_share": {
+   "label": "Urban share",
+   "unit": "share 0-1",
+   "desc": "pop_urban / pop_total",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "x_lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "Representative point inside the polygon",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "x_lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "Representative point inside the polygon",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "x_disputed": {
+   "label": "Disputed territory",
+   "unit": "bool",
+   "desc": "True for Azad Jammu & Kashmir and Gilgit-Baltistan districts (Pakistani-administered, claimed by India)",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021,
+    "LKA": 2024,
+    "BTN": 2017,
+    "MDV": 2022
+   },
+   "sources": [
+    "ajk_glance2025",
+    "gb_glance2024"
+   ]
+  },
+  "x_note": {
+   "label": "Note",
+   "unit": "",
+   "desc": "Free-text caveat (AJK/GB)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "ajk_glance2025",
+    "gb_glance2024"
+   ]
+  },
+  "x_pop_source": {
+   "label": "Population source",
+   "unit": "",
+   "desc": "Which table supplied pop_total",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BTN": 2017
+   },
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "x_crosswalk": {
+   "label": "Boundary crosswalk",
+   "unit": "",
+   "desc": "How the polygon was assembled when the census district differs from COD-AB adm2",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "hdx_codab_pak"
+   ]
+  },
+  "x_pop_2017": {
+   "label": "Population 2017",
+   "unit": "persons",
+   "desc": "2017 census population in 2023 district boundaries (PBS Table 1)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_growth_2017_2023": {
+   "label": "Growth 2017-2023",
+   "unit": "% per year",
+   "desc": "Average annual growth rate (PBS Table 1)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_pop_transgender": {
+   "label": "Transgender population",
+   "unit": "persons",
+   "desc": "PBS Table 1",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_pop_hijra": {
+   "label": "Hijra (third gender) population",
+   "unit": "persons",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_rel_ahmadi": {
+   "label": "Ahmadi share",
+   "unit": "share 0-1",
+   "desc": "Qadiani/Ahmadi (PBS Table 9); included in rel_other",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_rel_scheduled_caste": {
+   "label": "Scheduled Caste share",
+   "unit": "share 0-1",
+   "desc": "Scheduled Castes (PBS Table 9); included in rel_hindu",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_rel_kirat": {
+   "label": "Kirat share",
+   "unit": "share 0-1",
+   "desc": "Kirat (Mundhum); included in rel_other",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_rel_prakriti": {
+   "label": "Prakriti share",
+   "unit": "share 0-1",
+   "desc": "Prakriti (nature worship); included in rel_other",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_rel_bon": {
+   "label": "Bon share",
+   "unit": "share 0-1",
+   "desc": "Bon; included in rel_other",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_rel_roman_catholic": {
+   "label": "Roman Catholic share",
+   "unit": "share 0-1",
+   "desc": "Included in rel_christian",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_rel_note": {
+   "label": "Religion note",
+   "unit": "",
+   "desc": "Maldives religion basis",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "maldives_constitution"
+   ]
+  },
+  "x_pop10plus": {
+   "label": "Population 10+",
+   "unit": "persons",
+   "desc": "Denominator of PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_paid_employee": {
+   "label": "Paid employees",
+   "unit": "persons",
+   "desc": "PBS Table 14 (10+)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_own_account_agri": {
+   "label": "Own-account workers, agriculture",
+   "unit": "persons",
+   "desc": "PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_own_account_nonagri": {
+   "label": "Own-account workers, non-agriculture",
+   "unit": "persons",
+   "desc": "PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_employer": {
+   "label": "Employers",
+   "unit": "persons",
+   "desc": "PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_unpaid_helper_agri": {
+   "label": "Unpaid family helpers, agriculture",
+   "unit": "persons",
+   "desc": "PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_emp_unpaid_helper_nonagri": {
+   "label": "Unpaid family helpers, non-agriculture",
+   "unit": "persons",
+   "desc": "PBS Table 14",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_unemployed": {
+   "label": "Unemployed",
+   "unit": "persons",
+   "desc": "PBS Table 14 (10+)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_unemployment_rate": {
+   "label": "Unemployment rate",
+   "unit": "% of labour force",
+   "desc": "LKA: Final Report Table 8.10 (15+); MDV: atoll indicator sheet (15+)",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024,
+    "MDV": 2022
+   },
+   "sources": [
+    "dcs_cph2024_report",
+    "mbs_census2022"
+   ]
+  },
+  "x_labour_force": {
+   "label": "Labour force",
+   "unit": "persons",
+   "desc": "LKA Final Report Table 8.10",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_lfpr_15plus": {
+   "label": "Labour force participation (15+)",
+   "unit": "%",
+   "desc": "MBS atoll indicator sheet",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_emp_to_pop_15plus": {
+   "label": "Employment-to-population ratio (15+)",
+   "unit": "%",
+   "desc": "MBS atoll indicator sheet",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_hh_solar_lighting": {
+   "label": "Solar lighting",
+   "unit": "share 0-1",
+   "desc": "Households with solar panel as main lighting (PBS Table 22)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_hh_grid_electricity": {
+   "label": "Grid electricity",
+   "unit": "share 0-1",
+   "desc": "National grid as main electricity/lighting source",
+   "year": 2024,
+   "years_by_country": {
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_solar_electricity": {
+   "label": "Solar electricity",
+   "unit": "share 0-1",
+   "desc": "Solar as main electricity source",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_hh_lpg_png": {
+   "label": "Gas for cooking",
+   "unit": "share 0-1",
+   "desc": "Piped natural gas or LPG as main cooking fuel",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_firewood": {
+   "label": "Firewood for cooking",
+   "unit": "share 0-1",
+   "desc": "Firewood as main cooking fuel",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_improved_water": {
+   "label": "Improved drinking water",
+   "unit": "share 0-1",
+   "desc": "PBS 'improved drinking water' (Table 23)",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_hh_tubewell_water": {
+   "label": "Tube-well drinking water",
+   "unit": "share 0-1",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_hh_protected_well_water": {
+   "label": "Protected-well drinking water",
+   "unit": "share 0-1",
+   "desc": "DCS 2024 Housing A5",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_safe_drinking_water": {
+   "label": "Safe drinking water",
+   "unit": "share 0-1",
+   "desc": "MBS H7 (desalinated, bottled, treated rain water); atolls: inhabited islands only",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_hh_desalinated_water": {
+   "label": "Desalinated drinking water",
+   "unit": "share 0-1",
+   "desc": "MBS H7",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_hh_flush_toilet": {
+   "label": "Flush toilet",
+   "unit": "share 0-1",
+   "desc": "PBS Table 24",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023
+   },
+   "sources": [
+    "pbs_census2023"
+   ]
+  },
+  "x_hh_open_defecation": {
+   "label": "No toilet / open defecation",
+   "unit": "share 0-1",
+   "desc": "PAK: no toilet; BGD: open defecation / no latrine; LKA: not using a toilet",
+   "year": 2024,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "LKA": 2024
+   },
+   "sources": [
+    "pbs_census2023",
+    "bbs_phc2022_hdx",
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_improved_toilet": {
+   "label": "Safe-disposal toilet",
+   "unit": "share 0-1",
+   "desc": "BBS: safe disposal with flushing/pouring water (3 categories)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_hh_toilet_exclusive": {
+   "label": "Exclusive toilet",
+   "unit": "share 0-1",
+   "desc": "Toilet used exclusively by the household (inside or outside the unit)",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_hh_pucca_house": {
+   "label": "Pucca house",
+   "unit": "share 0-1",
+   "desc": "BBS household structure: pucca",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_hh_scope": {
+   "label": "Household data scope",
+   "unit": "",
+   "desc": "MDV: which households are covered",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_internet_use_5plus": {
+   "label": "Internet use (5+)",
+   "unit": "share 0-1",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_mobile_phone_5plus": {
+   "label": "Mobile phone use (5+)",
+   "unit": "share 0-1",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_financial_account": {
+   "label": "Has financial account",
+   "unit": "share 0-1",
+   "desc": "BBS 2022 (population with a bank/financial account)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_ethnic_pop_share": {
+   "label": "Ethnic minority population share",
+   "unit": "share 0-1",
+   "desc": "BBS 2022 'ethnic population' (indigenous/small ethnic groups)",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_pop_slum": {
+   "label": "Slum population",
+   "unit": "persons",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_pop_floating": {
+   "label": "Floating population",
+   "unit": "persons",
+   "desc": "BBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "BGD": 2022
+   },
+   "sources": [
+    "bbs_phc2022_hdx"
+   ]
+  },
+  "x_pop_estate": {
+   "label": "Estate (plantation) sector population",
+   "unit": "persons",
+   "desc": "DCS 2024 'Estate Rural' sector",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_eth_sinhalese": {
+   "label": "Sinhalese share",
+   "unit": "share 0-1",
+   "desc": "DCS 2024 A2",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_eth_sl_tamil": {
+   "label": "Sri Lankan Tamil share",
+   "unit": "share 0-1",
+   "desc": "DCS 2024 A2",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_eth_indian_tamil": {
+   "label": "Indian Tamil / Malaiyaga Thamilar share",
+   "unit": "share 0-1",
+   "desc": "DCS 2024 A2",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_eth_moor": {
+   "label": "Sri Lankan Moor/Muslim share",
+   "unit": "share 0-1",
+   "desc": "DCS 2024 A2",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_ethnic_majority": {
+   "label": "Largest ethnic group",
+   "unit": "",
+   "desc": "DCS 2024 A2",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_tables"
+   ]
+  },
+  "x_lit_sinhala": {
+   "label": "Literate in Sinhala (10+)",
+   "unit": "%",
+   "desc": "LKA Final Report Table 7.10",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_lit_tamil": {
+   "label": "Literate in Tamil (10+)",
+   "unit": "%",
+   "desc": "LKA Final Report Table 7.10",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_lit_english": {
+   "label": "Literate in English (10+)",
+   "unit": "%",
+   "desc": "LKA Final Report Table 7.10",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_computer_literacy": {
+   "label": "Computer literacy (5+)",
+   "unit": "%",
+   "desc": "LKA Final Report Table 7.13",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_digital_literacy": {
+   "label": "Digital literacy (5+)",
+   "unit": "%",
+   "desc": "LKA Final Report Table 7.13",
+   "year": 2024,
+   "years_by_country": {
+    "LKA": 2024
+   },
+   "sources": [
+    "dcs_cph2024_report"
+   ]
+  },
+  "x_pop_maldivian": {
+   "label": "Resident Maldivians",
+   "unit": "persons",
+   "desc": "MBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_pop_foreign": {
+   "label": "Resident foreigners",
+   "unit": "persons",
+   "desc": "MBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_foreign_share": {
+   "label": "Foreign residents share",
+   "unit": "share 0-1",
+   "desc": "MBS 2022",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_maldivian_growth_2014_2022": {
+   "label": "Growth of Maldivian residents 2014-2022",
+   "unit": "% per year",
+   "desc": "MBS atoll indicator sheet",
+   "year": 2022,
+   "years_by_country": {
+    "MDV": 2022
+   },
+   "sources": [
+    "mbs_census2022"
+   ]
+  },
+  "x_pop_wiki_article": {
+   "label": "Population in district article",
+   "unit": "persons",
+   "desc": "Population quoted in the Nepal district article (cross-check of pop_total)",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_wiki_article": {
+   "label": "Wikipedia article",
+   "unit": "",
+   "desc": "Mirror article parsed for Nepal census figures",
+   "year": 2021,
+   "years_by_country": {
+    "NPL": 2021
+   },
+   "sources": [
+    "nso_nepal_census2021_wiki"
+   ]
+  },
+  "x_dhs_stunting_pct": {
+   "label": "Child stunting (region)",
+   "unit": "% of children <5",
+   "desc": "DHS height-for-age < -2 SD, value of the DHS survey region containing the district",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021
+   },
+   "sources": [
+    "dhs_statcompiler"
+   ]
+  },
+  "x_dhs_institutional_births_pct": {
+   "label": "Institutional births (region)",
+   "unit": "% of live births",
+   "desc": "DHS births delivered in a health facility (5-year, else 3-year reference period), survey region value",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021
+   },
+   "sources": [
+    "dhs_statcompiler"
+   ]
+  },
+  "x_dhs_u5_mortality": {
+   "label": "Under-5 mortality (region)",
+   "unit": "per 1000 live births",
+   "desc": "DHS under-5 mortality, 10 years preceding the survey, survey region value",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021
+   },
+   "sources": [
+    "dhs_statcompiler"
+   ]
+  },
+  "x_dhs_region": {
+   "label": "DHS region",
+   "unit": "",
+   "desc": "Survey region whose values are repeated for the district",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021
+   },
+   "sources": [
+    "dhs_statcompiler"
+   ]
+  },
+  "x_dhs_survey": {
+   "label": "DHS survey",
+   "unit": "",
+   "desc": "BD2022DHS / NP2022DHS / PK2017DHS",
+   "year": 2023,
+   "years_by_country": {
+    "PAK": 2023,
+    "BGD": 2022,
+    "NPL": 2021
+   },
+   "sources": [
+    "dhs_statcompiler"
+   ]
+  }
+ },
+ "districts.geojson": {
+  "district_id": {
+   "label": "District ID",
+   "unit": "",
+   "desc": "<ISO3>-<COD-AB pcode>; PAK-PK7KEA is a project code for Keamari (Karachi), absent from COD-AB 2022",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "name": {
+   "label": "District",
+   "unit": "",
+   "desc": "English name (census spelling where different from COD-AB)",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "pbs_census2023",
+    "ajk_glance2025",
+    "gb_glance2024",
+    "bbs_phc2022_hdx",
+    "nso_nepal_census2021_wiki",
+    "dcs_cph2024_tables",
+    "nsb_phcb2017_wiki",
+    "mbs_census2022"
+   ]
+  },
+  "admin1": {
+   "label": "Province / division",
+   "unit": "",
+   "desc": "First-level unit (province, division, AJK/GB, atoll, dzongkhag)",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "De facto administering country",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  }
+ },
+ "hex_district_weights.parquet": {
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex id",
+   "year": null,
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "district_id": {
+   "label": "District ID",
+   "unit": "",
+   "desc": "<ISO3>-<COD-AB pcode>; PAK-PK7KEA is a project code for Keamari (Karachi), absent from COD-AB 2022",
+   "year": null,
+   "years_by_country": {},
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "area_km2": {
+   "label": "Overlap area",
+   "unit": "km2",
+   "desc": "Area of hex ∩ district (Albers)",
+   "year": null,
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "frac_of_hex": {
+   "label": "Fraction of hex",
+   "unit": "0-1",
+   "desc": "overlap / hex area",
+   "year": null,
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  },
+  "frac_of_poly": {
+   "label": "Fraction of district",
+   "unit": "0-1",
+   "desc": "overlap / district area",
+   "year": null,
+   "sources": [
+    "hdx_codab_pak",
+    "hdx_codab_bgd",
+    "hdx_codab_npl",
+    "hdx_codab_lka",
+    "hdx_codab_btn",
+    "hdx_codab_mdv"
+   ]
+  }
+ },
+ "_coverage_by_country": {
+  "PAK": {
+   "rows": 156,
+   "census_year": [
+    2023
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "pop_male",
+    "pop_female",
+    "pop_urban",
+    "area_km2",
+    "households",
+    "literacy_rate",
+    "literacy_male",
+    "literacy_female",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_sikh",
+    "rel_other",
+    "rel_year",
+    "workers_total",
+    "work_participation",
+    "w_cultivators",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet"
+   ],
+   "schema_columns_missing": [
+    "rel_buddhist",
+    "rel_jain",
+    "w_ag_labourers",
+    "w_household_industry",
+    "w_other"
+   ],
+   "note": "135 Census-2023 districts (4 provinces + ICT; Keamari polygon approximated from 2001-era towns) + 10 AJK + 10 GB districts (x_disputed=True, population only). Religion/literacy/employment/housing from PBS 2023 tables."
+  },
+  "BGD": {
+   "rows": 64,
+   "census_year": [
+    2022
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "pop_male",
+    "pop_female",
+    "pop_urban",
+    "area_km2",
+    "households",
+    "literacy_rate",
+    "literacy_male",
+    "literacy_female",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_buddhist",
+    "rel_other",
+    "rel_year",
+    "workers_total",
+    "work_participation",
+    "w_cultivators",
+    "w_other",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet",
+    "emp_agriculture",
+    "emp_industry",
+    "emp_services"
+   ],
+   "schema_columns_missing": [
+    "rel_sikh",
+    "rel_jain",
+    "w_ag_labourers",
+    "w_household_industry"
+   ],
+   "note": "64 zilas, BBS PHC 2022 enumerated counts (not PEC-adjusted). Most complete country."
+  },
+  "NPL": {
+   "rows": 77,
+   "census_year": [
+    2021
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "pop_male",
+    "pop_female",
+    "pop_urban",
+    "area_km2",
+    "households",
+    "literacy_rate",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_buddhist",
+    "rel_other",
+    "rel_year",
+    "lang_main"
+   ],
+   "schema_columns_missing": [
+    "literacy_male",
+    "literacy_female",
+    "rel_sikh",
+    "rel_jain",
+    "workers_total",
+    "work_participation",
+    "w_cultivators",
+    "w_ag_labourers",
+    "w_household_industry",
+    "w_other",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet"
+   ],
+   "note": "77 districts; Census 2021 via Wikipedia mirrors; no amenities/workers (NSO site unreachable)."
+  },
+  "LKA": {
+   "rows": 25,
+   "census_year": [
+    2024
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "pop_male",
+    "pop_female",
+    "pop_urban",
+    "area_km2",
+    "households",
+    "literacy_rate",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_buddhist",
+    "rel_other",
+    "rel_year",
+    "workers_total",
+    "work_participation",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet"
+   ],
+   "schema_columns_missing": [
+    "literacy_male",
+    "literacy_female",
+    "rel_sikh",
+    "rel_jain",
+    "w_cultivators",
+    "w_ag_labourers",
+    "w_household_industry",
+    "w_other"
+   ],
+   "note": "25 districts; Census 2024 (final) tables + final report; no sex-specific literacy, no industry split."
+  },
+  "BTN": {
+   "rows": 20,
+   "census_year": [
+    2017
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "area_km2"
+   ],
+   "schema_columns_missing": [
+    "pop_male",
+    "pop_female",
+    "pop_urban",
+    "households",
+    "literacy_rate",
+    "literacy_male",
+    "literacy_female",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_sikh",
+    "rel_buddhist",
+    "rel_jain",
+    "rel_other",
+    "rel_year",
+    "workers_total",
+    "work_participation",
+    "w_cultivators",
+    "w_ag_labourers",
+    "w_household_industry",
+    "w_other",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet"
+   ],
+   "note": "20 dzongkhags; PHCB 2017 population only (nsb.gov.bt unreachable). Religion deliberately NaN (no dzongkhag-level source)."
+  },
+  "MDV": {
+   "rows": 21,
+   "census_year": [
+    2022
+   ],
+   "columns_with_data": [
+    "district_id",
+    "name",
+    "admin1",
+    "country",
+    "census_year",
+    "pop_total",
+    "pop_male",
+    "pop_female",
+    "area_km2",
+    "households",
+    "literacy_rate",
+    "literacy_male",
+    "literacy_female",
+    "sex_ratio",
+    "rel_hindu",
+    "rel_muslim",
+    "rel_christian",
+    "rel_sikh",
+    "rel_buddhist",
+    "rel_jain",
+    "rel_other",
+    "rel_year"
+   ],
+   "schema_columns_missing": [
+    "pop_urban",
+    "workers_total",
+    "work_participation",
+    "w_cultivators",
+    "w_ag_labourers",
+    "w_household_industry",
+    "w_other",
+    "hh_electricity",
+    "hh_tap_water",
+    "hh_toilet"
+   ],
+   "note": "20 atolls + Malé; Census 2022. Atoll rows include resort/industrial islands in population, but literacy/households/water cover inhabited (administrative) islands only. rel_muslim=1.0 by constitutional definition."
+  }
+ }
+}

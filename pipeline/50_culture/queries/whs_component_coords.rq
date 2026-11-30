@@ -1,0 +1,5 @@
+SELECT ?item ?part ?pcoord ?pwhs WHERE {
+  ?item wdt:P1435 wd:Q9259 . FILTER NOT EXISTS { ?item wdt:P625 [] }
+  { ?part wdt:P361 ?item } UNION { ?item wdt:P527 ?part }
+  ?part wdt:P625 ?pcoord . OPTIONAL { ?part wdt:P757 ?pwhs }
+}

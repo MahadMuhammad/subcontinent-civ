@@ -1,0 +1,5213 @@
+{
+ "_meta": {
+  "generated_by": "pipeline/73_society/04_culture.py",
+  "note": "Every item: name, country (ISO3 list; 'REG' = region-wide), region, lon/lat (representative city, optional), period, text (1-2 neutral sentences), url (source article), sources (ids in pipeline/sources/society.json).",
+  "sources_file": "pipeline/sources/society.json"
+ },
+ "cuisine": [
+  {
+   "name": "Hyderabadi biryani",
+   "country": [
+    "IND"
+   ],
+   "region": "Hyderabad, Telangana",
+   "lon": 78.47,
+   "lat": 17.39,
+   "period": "Asaf Jahi (Nizam) era, 18th-19th c.",
+   "text": "Layered rice and meat cooked in the dum (sealed pot) style, associated with the kitchens of the Nizams of Hyderabad.",
+   "url": "https://en.wikipedia.org/wiki/Hyderabadi_biryani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lucknowi (Awadhi) biryani",
+   "country": [
+    "IND"
+   ],
+   "region": "Lucknow, Uttar Pradesh",
+   "lon": 80.95,
+   "lat": 26.85,
+   "period": "Nawabs of Awadh, 18th-19th c.",
+   "text": "A milder dum pukht biryani in which rice and meat are cooked separately and then layered and sealed.",
+   "url": "https://en.wikipedia.org/wiki/Awadhi_cuisine",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kolkata biryani",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolkata, West Bengal",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "from 1856",
+   "text": "Lightly spiced biryani with potato and egg, traced to the cooks of Wajid Ali Shah, the last Nawab of Awadh, exiled to Kolkata.",
+   "url": "https://en.wikipedia.org/wiki/Kolkata_biryani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sindhi biryani",
+   "country": [
+    "PAK"
+   ],
+   "region": "Sindh / Karachi",
+   "lon": 67.01,
+   "lat": 24.86,
+   "text": "Spicy biryani with potatoes, dried plums and green chillies, a staple of Karachi and Sindh.",
+   "url": "https://en.wikipedia.org/wiki/Sindhi_biryani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kacchi biryani (Old Dhaka)",
+   "country": [
+    "BGD"
+   ],
+   "region": "Old Dhaka",
+   "lon": 90.41,
+   "lat": 23.81,
+   "text": "Mutton biryani in which marinated raw meat is cooked together with rice, a signature of Old Dhaka's Mughal-era food culture.",
+   "url": "https://en.wikipedia.org/wiki/Kacchi_biryani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Thalassery biryani",
+   "country": [
+    "IND"
+   ],
+   "region": "Malabar, Kerala",
+   "lon": 75.78,
+   "lat": 11.25,
+   "text": "Malabar biryani made with the short-grained kaima rice, reflecting Arab-Malabar trade links.",
+   "url": "https://en.wikipedia.org/wiki/Thalassery_cuisine",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Nihari",
+   "country": [
+    "PAK",
+    "IND",
+    "BGD"
+   ],
+   "region": "Old Delhi, Lucknow, Karachi, Lahore, Dhaka",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "Mughal period, 18th c.",
+   "text": "Slow-cooked meat stew traditionally eaten after dawn prayers; a breakfast classic of Old Delhi, Lucknow, Karachi and Dhaka.",
+   "url": "https://en.wikipedia.org/wiki/Nihari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Haleem",
+   "country": [
+    "IND",
+    "PAK",
+    "BGD"
+   ],
+   "region": "Hyderabad, Karachi, Dhaka",
+   "lon": 78.47,
+   "lat": 17.39,
+   "text": "Wheat, lentils and meat pounded into a thick porridge; Hyderabad haleem holds an Indian GI tag (2010-11) and is a Ramadan staple.",
+   "url": "https://en.wikipedia.org/wiki/Haleem",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Butter chicken (murgh makhani)",
+   "country": [
+    "IND"
+   ],
+   "region": "Delhi",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "c. 1950s",
+   "text": "Tandoor-cooked chicken in a tomato-butter gravy popularised by Delhi's Moti Mahal restaurant; its exact inventor is disputed in a 2024 Delhi High Court case.",
+   "url": "https://en.wikipedia.org/wiki/Butter_chicken",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tandoori chicken",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Peshawar / Delhi (Punjab region)",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "20th c.",
+   "text": "Yoghurt-and-spice marinated chicken roasted in a clay tandoor, popularised by Kundan Lal Gujral's Moti Mahal after Partition.",
+   "url": "https://en.wikipedia.org/wiki/Tandoori_chicken",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chapli kebab",
+   "country": [
+    "PAK"
+   ],
+   "region": "Peshawar, Khyber Pakhtunkhwa",
+   "lon": 71.58,
+   "lat": 34.01,
+   "text": "Flat minced-meat patty spiced with coriander and pomegranate seeds, a Pashtun speciality of Peshawar.",
+   "url": "https://en.wikipedia.org/wiki/Chapli_kebab",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sajji",
+   "country": [
+    "PAK"
+   ],
+   "region": "Balochistan",
+   "lon": 67.0,
+   "lat": 30.18,
+   "text": "Whole lamb or chicken skewered and slow-roasted around an open fire, a Baloch speciality.",
+   "url": "https://en.wikipedia.org/wiki/Sajji",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sarson da saag and makki di roti",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab",
+   "lon": 74.87,
+   "lat": 31.63,
+   "text": "Mustard-greens curry with maize flatbread, the iconic winter meal of rural Punjab on both sides of the border.",
+   "url": "https://en.wikipedia.org/wiki/Sarson_da_saag",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rogan josh and Wazwan",
+   "country": [
+    "IND"
+   ],
+   "region": "Kashmir Valley",
+   "lon": 74.8,
+   "lat": 34.08,
+   "text": "Rogan josh is a red lamb curry central to the Wazwan, the multi-course Kashmiri feast prepared by hereditary cooks (wazas).",
+   "url": "https://en.wikipedia.org/wiki/Wazwan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Masala dosa",
+   "country": [
+    "IND"
+   ],
+   "region": "Udupi / Karnataka, South India",
+   "lon": 74.75,
+   "lat": 13.34,
+   "text": "Fermented rice-and-lentil crepe filled with spiced potato; the masala dosa is associated with Udupi-style restaurants.",
+   "url": "https://en.wikipedia.org/wiki/Masala_dosa",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Idli and sambar",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "South India",
+   "lon": 80.27,
+   "lat": 13.08,
+   "text": "Steamed fermented rice-lentil cakes served with lentil-vegetable sambar, a staple South Indian breakfast.",
+   "url": "https://en.wikipedia.org/wiki/Idli",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chettinad cuisine",
+   "country": [
+    "IND"
+   ],
+   "region": "Chettinad, Tamil Nadu",
+   "lon": 78.12,
+   "lat": 9.93,
+   "text": "Fiery, aromatic cooking of the Nattukottai Chettiar community, using kalpasi and marathi mokku spices.",
+   "url": "https://en.wikipedia.org/wiki/Chettinad_cuisine",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Onam sadya",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 76.94,
+   "lat": 8.52,
+   "text": "Vegetarian feast of more than twenty dishes served on a banana leaf during the Onam harvest festival.",
+   "url": "https://en.wikipedia.org/wiki/Sadya",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Appam and stew",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "Kerala / Sri Lanka",
+   "lon": 76.27,
+   "lat": 9.93,
+   "text": "Lacy fermented rice pancakes eaten with coconut-milk stew, typical of Kerala's Syrian Christian kitchens and, as 'appa', of Sri Lanka.",
+   "url": "https://en.wikipedia.org/wiki/Appam",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Goan vindaloo and fish curry",
+   "country": [
+    "IND"
+   ],
+   "region": "Goa",
+   "lon": 73.83,
+   "lat": 15.49,
+   "period": "Portuguese era, 16th c. onwards",
+   "text": "Vindaloo derives from the Portuguese carne de vinha d'alhos (meat in wine and garlic); coconut fish curry with rice is Goa's everyday staple.",
+   "url": "https://en.wikipedia.org/wiki/Vindaloo",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Vada pav",
+   "country": [
+    "IND"
+   ],
+   "region": "Mumbai",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "1960s",
+   "text": "Spiced potato fritter in a bread roll, Mumbai's cheapest and most iconic street food, said to have started near Dadar station in 1966.",
+   "url": "https://en.wikipedia.org/wiki/Vada_pav",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pav bhaji",
+   "country": [
+    "IND"
+   ],
+   "region": "Mumbai",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "19th-20th c.",
+   "text": "Buttery mashed-vegetable curry with soft bread rolls, created as a quick meal for Mumbai's textile-mill workers.",
+   "url": "https://en.wikipedia.org/wiki/Pav_bhaji",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dhokla and Gujarati thali",
+   "country": [
+    "IND"
+   ],
+   "region": "Gujarat",
+   "lon": 72.57,
+   "lat": 23.02,
+   "text": "Steamed fermented gram-flour cake; the Gujarati thali balances sweet, salty and sour vegetarian dishes.",
+   "url": "https://en.wikipedia.org/wiki/Dhokla",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dal baati churma",
+   "country": [
+    "IND"
+   ],
+   "region": "Rajasthan",
+   "lon": 75.79,
+   "lat": 26.91,
+   "text": "Baked wheat dumplings with lentils and sweet crumbled wheat, a desert-friendly Rajasthani classic.",
+   "url": "https://en.wikipedia.org/wiki/Dal_bati_churma",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Litti chokha",
+   "country": [
+    "IND"
+   ],
+   "region": "Bihar",
+   "lon": 85.14,
+   "lat": 25.59,
+   "text": "Wheat balls stuffed with roasted gram flour (sattu), eaten with mashed roasted aubergine, tomato and potato.",
+   "url": "https://en.wikipedia.org/wiki/Litti_chokha",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Momo",
+   "country": [
+    "NPL",
+    "BTN",
+    "IND"
+   ],
+   "region": "Nepal, Tibet, Sikkim, Darjeeling, Bhutan",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Steamed dumplings brought across the Himalaya with Newar-Tibetan trade, now a street food from Kathmandu to Delhi.",
+   "url": "https://en.wikipedia.org/wiki/Momo_(food)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dal bhat",
+   "country": [
+    "NPL"
+   ],
+   "region": "Nepal",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Lentil soup with steamed rice and vegetable tarkari, eaten twice daily across Nepal.",
+   "url": "https://en.wikipedia.org/wiki/Dal_bhat",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ema datshi",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan",
+   "lon": 89.64,
+   "lat": 27.47,
+   "text": "Bhutan's national dish: chillies cooked as a vegetable in a cheese sauce, eaten with red rice.",
+   "url": "https://en.wikipedia.org/wiki/Ema_datshi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Shorshe ilish (hilsa in mustard)",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal delta",
+   "lon": 90.41,
+   "lat": 23.81,
+   "text": "Hilsa, Bangladesh's national fish (a Bangladeshi GI), steamed or curried in mustard paste - the signature dish of Bengali cuisine.",
+   "url": "https://en.wikipedia.org/wiki/Hilsa",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Panta bhat",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 90.41,
+   "lat": 23.81,
+   "text": "Fermented leftover rice soaked in water, eaten with fried hilsa, onion and chilli, especially on Pohela Boishakh.",
+   "url": "https://en.wikipedia.org/wiki/Panta_bhat",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Mishti doi",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bogura and West Bengal",
+   "lon": 89.37,
+   "lat": 24.85,
+   "text": "Sweetened, caramelised yoghurt set in earthen pots; 'Curd of Bogra' is a Bangladeshi GI (2023).",
+   "url": "https://en.wikipedia.org/wiki/Mishti_doi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rasgulla / rosogolla",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Odisha and West Bengal",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "19th c. (origin disputed)",
+   "text": "Chhena balls in syrup; West Bengal (2017) and Odisha (2019) both hold GI tags, and the dessert's origin is disputed between them.",
+   "url": "https://en.wikipedia.org/wiki/Rasgulla",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Mysore pak",
+   "country": [
+    "IND"
+   ],
+   "region": "Mysuru, Karnataka",
+   "lon": 76.64,
+   "lat": 12.3,
+   "period": "early 20th c.",
+   "text": "Rich gram-flour and ghee fudge said to have been created in the Mysore Palace kitchens.",
+   "url": "https://en.wikipedia.org/wiki/Mysore_pak",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sohan halwa",
+   "country": [
+    "PAK"
+   ],
+   "region": "Multan, Punjab",
+   "lon": 71.47,
+   "lat": 30.2,
+   "text": "Dense, nutty sweet of milk, sugar, flour and ghee associated with Multan.",
+   "url": "https://en.wikipedia.org/wiki/Sohan_halwa",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Jalebi",
+   "country": [
+    "REG"
+   ],
+   "region": "Across South Asia",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "medieval, from West Asian zulbia",
+   "text": "Deep-fried batter spirals soaked in syrup, eaten from Lahore to Dhaka; it derives from the West Asian zulbia.",
+   "url": "https://en.wikipedia.org/wiki/Jalebi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Masala chai",
+   "country": [
+    "REG"
+   ],
+   "region": "Across South Asia",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "20th c. mass popularity",
+   "text": "Milky tea boiled with spices; tea drinking spread with the British-era plantations of Assam, Darjeeling and Ceylon.",
+   "url": "https://en.wikipedia.org/wiki/Masala_chai",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kottu roti",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 81.7,
+   "lat": 7.72,
+   "period": "1970s",
+   "text": "Chopped godamba roti stir-fried with vegetables, egg or meat on a griddle, with its rhythmic clatter a street-food icon.",
+   "url": "https://en.wikipedia.org/wiki/Kottu",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Hoppers (appa) and string hoppers",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 79.86,
+   "lat": 6.93,
+   "text": "Bowl-shaped fermented rice pancakes and steamed rice-noodle nests, served with sambols and curries.",
+   "url": "https://en.wikipedia.org/wiki/Appam",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lamprais",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka (Dutch Burgher)",
+   "lon": 79.86,
+   "lat": 6.93,
+   "period": "Dutch period, 17th-18th c.",
+   "text": "Rice, meat curry and accompaniments baked in a banana leaf, a dish of the Dutch Burgher community.",
+   "url": "https://en.wikipedia.org/wiki/Lamprais",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rice and curry",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 80.63,
+   "lat": 7.29,
+   "text": "Rice with an array of vegetable, fish or meat curries and coconut sambol, Sri Lanka's daily meal.",
+   "url": "https://en.wikipedia.org/wiki/Sri_Lankan_cuisine",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Mas huni",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "text": "Shredded smoked tuna with coconut, onion and chilli eaten with roshi flatbread - the classic Maldivian breakfast.",
+   "url": "https://en.wikipedia.org/wiki/Mas_huni",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Garudhiya",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "text": "Clear tuna broth eaten with rice, lime and chilli, the foundation of Maldivian home cooking.",
+   "url": "https://en.wikipedia.org/wiki/Garudhiya",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "dance": [
+  {
+   "name": "Bharatanatyam",
+   "country": [
+    "IND"
+   ],
+   "region": "Tamil Nadu",
+   "lon": 79.14,
+   "lat": 10.79,
+   "period": "codified 19th c. from temple traditions",
+   "text": "Classical dance of Tamil Nadu combining precise footwork, geometry and expressive abhinaya; one of the eight Sangeet Natak Akademi classical dances.",
+   "url": "https://en.wikipedia.org/wiki/Bharatanatyam",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kathak",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "North India (Lucknow, Jaipur, Banaras gharanas)",
+   "lon": 80.95,
+   "lat": 26.85,
+   "text": "North Indian classical storytelling dance with fast footwork and spins, shaped in Hindu temples and Mughal courts; its main schools are Lucknow, Jaipur and Banaras.",
+   "url": "https://en.wikipedia.org/wiki/Kathak",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kathakali",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 76.21,
+   "lat": 10.52,
+   "period": "17th c.",
+   "text": "Dance-drama of Kerala with elaborate make-up and costumes enacting epics through codified hand gestures (mudras).",
+   "url": "https://en.wikipedia.org/wiki/Kathakali",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kuchipudi",
+   "country": [
+    "IND"
+   ],
+   "region": "Andhra Pradesh",
+   "lon": 80.44,
+   "lat": 16.31,
+   "text": "Dance-drama named after the village of Kuchipudi in Krishna district, known for the brass-plate tarangam.",
+   "url": "https://en.wikipedia.org/wiki/Kuchipudi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Odissi",
+   "country": [
+    "IND"
+   ],
+   "region": "Odisha",
+   "lon": 85.82,
+   "lat": 20.3,
+   "period": "revived 1950s from temple tradition",
+   "text": "Classical dance of Odisha built on the tribhangi (three-bend) posture, linked to the temple sculpture of Konark and Puri.",
+   "url": "https://en.wikipedia.org/wiki/Odissi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Manipuri (Jagoi)",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Manipur (also Sylhet)",
+   "lon": 93.94,
+   "lat": 24.82,
+   "text": "Gentle, flowing Vaishnava dance of Manipur, centred on the Ras Lila of Radha and Krishna.",
+   "url": "https://en.wikipedia.org/wiki/Manipuri_dance",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Mohiniyattam",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 76.94,
+   "lat": 8.52,
+   "text": "Graceful solo dance of Kerala performed in white-and-gold costume, named after the enchantress Mohini.",
+   "url": "https://en.wikipedia.org/wiki/Mohiniyattam",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sattriya",
+   "country": [
+    "IND"
+   ],
+   "region": "Assam",
+   "lon": 91.74,
+   "lat": 26.14,
+   "period": "15th-16th c. (Srimanta Sankardeva)",
+   "text": "Dance tradition of the Vaishnava monasteries (sattras) of Assam, recognised as classical in 2000.",
+   "url": "https://en.wikipedia.org/wiki/Sattriya",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chhau",
+   "country": [
+    "IND"
+   ],
+   "region": "Purulia, Seraikela, Mayurbhanj",
+   "lon": 85.82,
+   "lat": 20.3,
+   "text": "Martial, often masked dance of eastern India in three styles; UNESCO Intangible Cultural Heritage (2010).",
+   "url": "https://en.wikipedia.org/wiki/Chhau_dance",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bhangra",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab",
+   "lon": 74.87,
+   "lat": 31.63,
+   "period": "harvest dance; global from 1980s",
+   "text": "Energetic harvest dance of Punjab danced to the dhol, which became a global pop genre through the British-Punjabi diaspora.",
+   "url": "https://en.wikipedia.org/wiki/Bhangra_(dance)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Giddha",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab",
+   "lon": 74.34,
+   "lat": 31.55,
+   "text": "Women's folk dance of Punjab performed with clapping and witty sung couplets (boliyan).",
+   "url": "https://en.wikipedia.org/wiki/Giddha",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Garba",
+   "country": [
+    "IND"
+   ],
+   "region": "Gujarat",
+   "lon": 72.57,
+   "lat": 23.02,
+   "text": "Circular devotional dance around a lamp during Navratri; UNESCO Intangible Cultural Heritage (2023).",
+   "url": "https://en.wikipedia.org/wiki/Garba_(dance)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lavani",
+   "country": [
+    "IND"
+   ],
+   "region": "Maharashtra",
+   "lon": 73.86,
+   "lat": 18.52,
+   "text": "Fast-paced song-and-dance form of Maharashtra performed to the dholki.",
+   "url": "https://en.wikipedia.org/wiki/Lavani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ghoomar",
+   "country": [
+    "IND"
+   ],
+   "region": "Rajasthan",
+   "lon": 75.79,
+   "lat": 26.91,
+   "text": "Twirling women's folk dance of Rajasthan in flowing ghagra skirts.",
+   "url": "https://en.wikipedia.org/wiki/Ghoomar",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bihu dance",
+   "country": [
+    "IND"
+   ],
+   "region": "Assam",
+   "lon": 91.74,
+   "lat": 26.14,
+   "text": "Joyful dance of the Assamese New Year (Rongali Bihu) to dhol, pepa and gogona.",
+   "url": "https://en.wikipedia.org/wiki/Bihu_dance",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Yakshagana",
+   "country": [
+    "IND"
+   ],
+   "region": "Coastal Karnataka",
+   "lon": 74.75,
+   "lat": 13.34,
+   "text": "All-night dance-theatre of coastal Karnataka with towering headgear and epic stories.",
+   "url": "https://en.wikipedia.org/wiki/Yakshagana",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kandyan dance",
+   "country": [
+    "LKA"
+   ],
+   "region": "Kandy, Sri Lanka",
+   "lon": 80.63,
+   "lat": 7.29,
+   "text": "Sri Lanka's national dance, rooted in the Kohomba Kankariya ritual and performed in the Kandy Esala Perahera.",
+   "url": "https://en.wikipedia.org/wiki/Kandyan_dance",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Cham dance",
+   "country": [
+    "BTN",
+    "IND",
+    "NPL"
+   ],
+   "region": "Bhutan, Ladakh, Sikkim",
+   "lon": 89.41,
+   "lat": 27.43,
+   "text": "Masked Buddhist dances performed by monks and laymen at tshechu festivals; Bhutan's Drametse Ngacham is UNESCO-listed.",
+   "url": "https://en.wikipedia.org/wiki/Cham_dance",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lakhey dance",
+   "country": [
+    "NPL"
+   ],
+   "region": "Kathmandu Valley",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Newar masked demon dance performed during Indra Jatra in Kathmandu.",
+   "url": "https://en.wikipedia.org/wiki/Lakhey",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bodu beru",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "text": "Big-drum music and dance of the Maldives that builds to a frenzied tempo; thought to have East African roots.",
+   "url": "https://en.wikipedia.org/wiki/Boduberu",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Attan",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pashtun regions",
+   "lon": 71.58,
+   "lat": 34.01,
+   "text": "Circular Pashtun dance performed to the dhol, accelerating with the beat.",
+   "url": "https://en.wikipedia.org/wiki/Attan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lewa",
+   "country": [
+    "PAK"
+   ],
+   "region": "Makran coast, Balochistan / Karachi",
+   "lon": 67.01,
+   "lat": 24.86,
+   "text": "Baloch song-and-dance genre of the Makran coast, counted among the fishermen's songs of Balochi music.",
+   "url": "https://en.wikipedia.org/wiki/Balochi_music",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dhamal",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Sufi shrines (Sehwan Sharif)",
+   "lon": 67.87,
+   "lat": 26.42,
+   "text": "Ecstatic Sufi devotional dance to the naqqara drum, famous at the shrine of Lal Shahbaz Qalandar in Sehwan.",
+   "url": "https://en.wikipedia.org/wiki/Dhamaal",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "music": [
+  {
+   "name": "Hindustani classical music",
+   "country": [
+    "IND",
+    "PAK",
+    "BGD",
+    "NPL"
+   ],
+   "region": "North India and Pakistan",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "13th c. onwards",
+   "text": "Raga-based classical music of the north, organised in hereditary gharanas, with forms such as dhrupad, khyal and thumri.",
+   "url": "https://en.wikipedia.org/wiki/Hindustani_classical_music",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Carnatic music",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "South India",
+   "lon": 80.27,
+   "lat": 13.08,
+   "text": "South Indian classical music built on the kriti compositions of the 18th-19th c. Trinity (Tyagaraja, Dikshitar, Syama Sastri); Chennai's December season is its showcase.",
+   "url": "https://en.wikipedia.org/wiki/Carnatic_music",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Vedic chanting",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "Whole India",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "c. 1500 BCE onwards (oral)",
+   "text": "Oral recitation of the Vedas with strict pitch and mnemonic techniques; UNESCO Intangible Cultural Heritage (2008).",
+   "url": "https://en.wikipedia.org/wiki/Vedic_chant",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Qawwali",
+   "country": [
+    "PAK",
+    "IND",
+    "BGD"
+   ],
+   "region": "Sufi shrines of Punjab and Delhi",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "13th c. (Amir Khusrau)",
+   "text": "Devotional Sufi music traced to Amir Khusrau; Nusrat Fateh Ali Khan brought it to world audiences.",
+   "url": "https://en.wikipedia.org/wiki/Qawwali",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sufi kafi",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Punjab and Sindh",
+   "lon": 71.47,
+   "lat": 30.2,
+   "period": "17th-18th c.",
+   "text": "Sufi poetry of Bulleh Shah, Shah Abdul Latif Bhittai and Khwaja Ghulam Farid sung in Punjabi, Sindhi and Saraiki.",
+   "url": "https://en.wikipedia.org/wiki/Kafi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ghazal",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Urdu-speaking north",
+   "lon": 80.95,
+   "lat": 26.85,
+   "text": "Lyric poetry set to light-classical music; Mehdi Hassan, Begum Akhtar and Jagjit Singh are its best-known voices.",
+   "url": "https://en.wikipedia.org/wiki/Ghazal",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Baul",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 87.68,
+   "lat": 23.68,
+   "text": "Mystic minstrel songs of Bengal associated with Lalon; UNESCO Intangible Cultural Heritage (2008).",
+   "url": "https://en.wikipedia.org/wiki/Baul",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rabindra Sangeet",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 87.68,
+   "lat": 23.68,
+   "period": "1880s-1941",
+   "text": "More than 2,000 songs by Rabindranath Tagore, including the national anthems of India and Bangladesh.",
+   "url": "https://en.wikipedia.org/wiki/Rabindra_Sangeet",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Nazrul Geeti",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "1920s-1940s",
+   "text": "Songs of Kazi Nazrul Islam, Bangladesh's national poet, spanning ghazals, devotional and revolutionary songs.",
+   "url": "https://en.wikipedia.org/wiki/Nazrul_Geeti",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Hindi film music (Bollywood)",
+   "country": [
+    "IND"
+   ],
+   "region": "Mumbai",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "1931 onwards",
+   "text": "Playback songs of Hindi cinema, the most widely heard popular music of the subcontinent, defined by singers like Lata Mangeshkar and Mohammed Rafi.",
+   "url": "https://en.wikipedia.org/wiki/Filmi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bhangra music",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab and British-Punjabi diaspora",
+   "lon": 74.87,
+   "lat": 31.63,
+   "period": "1980s fusion",
+   "text": "Punjabi folk rhythms fused with Western pop in Britain in the 1980s, now a global dance-floor genre.",
+   "url": "https://en.wikipedia.org/wiki/Bhangra_(music)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Coke Studio Pakistan",
+   "country": [
+    "PAK"
+   ],
+   "region": "Karachi",
+   "lon": 67.01,
+   "lat": 24.86,
+   "period": "2008 onwards",
+   "text": "Television music series fusing folk, Sufi, classical and pop, whose songs reached global audiences (e.g. 'Pasoori', 2022).",
+   "url": "https://en.wikipedia.org/wiki/Coke_Studio_Pakistan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Baila",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 79.86,
+   "lat": 6.93,
+   "period": "16th c. Portuguese influence",
+   "text": "Dance music with roots in Portuguese and African (Kaffirinna) traditions, a fixture of Sri Lankan celebrations.",
+   "url": "https://en.wikipedia.org/wiki/Baila",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Zhungdra and Boedra",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan",
+   "lon": 89.64,
+   "lat": 27.47,
+   "period": "17th c. onwards",
+   "text": "Bhutan's traditional song forms: the slow Zhungdra and the court-derived Boedra.",
+   "url": "https://en.wikipedia.org/wiki/Music_of_Bhutan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dohori",
+   "country": [
+    "NPL"
+   ],
+   "region": "Nepal hills",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Improvised sung duels between men and women, the most popular Nepali folk form.",
+   "url": "https://en.wikipedia.org/wiki/Dohori",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Shehnai and tabla traditions of Banaras",
+   "country": [
+    "IND"
+   ],
+   "region": "Varanasi",
+   "lon": 83.0,
+   "lat": 25.32,
+   "text": "Banaras is home to the shehnai of Bismillah Khan and a major tabla gharana; Banaras Tabla and Shehnai hold GI tags (2023-24).",
+   "url": "https://en.wikipedia.org/wiki/Bismillah_Khan",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "festivals": [
+  {
+   "name": "Diwali / Deepavali",
+   "country": [
+    "IND",
+    "NPL",
+    "LKA",
+    "PAK",
+    "BGD"
+   ],
+   "region": "Across South Asia",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "Kartika month (Oct-Nov)",
+   "text": "Festival of lights celebrated by Hindus, Jains and Sikhs; inscribed on UNESCO's Representative List in 2025.",
+   "url": "https://en.wikipedia.org/wiki/Diwali",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Holi",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "North India and Nepal",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "Phalguna (Mar)",
+   "text": "Spring festival of colours marking the victory of good over evil and the end of winter.",
+   "url": "https://en.wikipedia.org/wiki/Holi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Eid al-Fitr",
+   "country": [
+    "PAK",
+    "BGD",
+    "IND",
+    "MDV",
+    "LKA"
+   ],
+   "region": "Across South Asia",
+   "lon": 74.34,
+   "lat": 31.55,
+   "period": "end of Ramadan",
+   "text": "Celebration ending the Ramadan fast; the subcontinent is home to roughly a third of the world's Muslims.",
+   "url": "https://en.wikipedia.org/wiki/Eid_al-Fitr",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Eid al-Adha",
+   "country": [
+    "PAK",
+    "BGD",
+    "IND",
+    "MDV",
+    "LKA"
+   ],
+   "region": "Across South Asia",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "Dhu al-Hijjah",
+   "text": "Festival of sacrifice commemorating Ibrahim's devotion, with animal sacrifice and sharing of meat.",
+   "url": "https://en.wikipedia.org/wiki/Eid_al-Adha",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Durga Puja",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Bengal",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "Ashvin (Sep-Oct)",
+   "text": "Ten-day worship of the goddess Durga in elaborate pandals; Durga Puja in Kolkata is UNESCO Intangible Cultural Heritage (2021).",
+   "url": "https://en.wikipedia.org/wiki/Durga_Puja",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Vaisakhi",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab",
+   "lon": 74.87,
+   "lat": 31.63,
+   "period": "13/14 April",
+   "text": "Punjabi harvest festival and, for Sikhs, the anniversary of the founding of the Khalsa in 1699.",
+   "url": "https://en.wikipedia.org/wiki/Vaisakhi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pohela Boishakh",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "14 April",
+   "text": "Bengali New Year; Dhaka's Mangal Shobhajatra procession is UNESCO Intangible Cultural Heritage (2016).",
+   "url": "https://en.wikipedia.org/wiki/Pohela_Boishakh",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Vesak",
+   "country": [
+    "LKA",
+    "NPL",
+    "BTN",
+    "IND",
+    "BGD"
+   ],
+   "region": "Buddhist South Asia",
+   "lon": 79.86,
+   "lat": 6.93,
+   "period": "full moon of Vesak (May)",
+   "text": "Commemorates the birth, enlightenment and passing of the Buddha, with lanterns and pandals in Sri Lanka.",
+   "url": "https://en.wikipedia.org/wiki/Vesak",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dashain",
+   "country": [
+    "NPL",
+    "BTN",
+    "IND"
+   ],
+   "region": "Nepal",
+   "lon": 85.32,
+   "lat": 27.71,
+   "period": "Ashvin-Kartika (Sep-Oct)",
+   "text": "Nepal's longest and most important festival, honouring Durga, with tika blessings from elders.",
+   "url": "https://en.wikipedia.org/wiki/Dashain",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tihar",
+   "country": [
+    "NPL"
+   ],
+   "region": "Nepal",
+   "lon": 85.32,
+   "lat": 27.71,
+   "period": "Kartika (Oct-Nov)",
+   "text": "Five-day festival of lights in Nepal that honours crows, dogs, cows and siblings.",
+   "url": "https://en.wikipedia.org/wiki/Tihar_(festival)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Losar",
+   "country": [
+    "BTN",
+    "NPL",
+    "IND"
+   ],
+   "region": "Himalaya",
+   "lon": 89.64,
+   "lat": 27.47,
+   "period": "Tibetan lunar new year",
+   "text": "Tibetan-Buddhist New Year celebrated in Bhutan, Ladakh, Sikkim and Nepal's highlands.",
+   "url": "https://en.wikipedia.org/wiki/Losar",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tshechu",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan (Paro, Thimphu)",
+   "lon": 89.41,
+   "lat": 27.43,
+   "period": "annual, dates by dzong",
+   "text": "Annual religious festivals of masked cham dances at each dzong, honouring Guru Rinpoche.",
+   "url": "https://en.wikipedia.org/wiki/Tshechu",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Onam",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 76.94,
+   "lat": 8.52,
+   "period": "Chingam (Aug-Sep)",
+   "text": "Kerala's harvest festival recalling King Mahabali, with snake-boat races, flower carpets and the sadya feast.",
+   "url": "https://en.wikipedia.org/wiki/Onam",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pongal / Makar Sankranti",
+   "country": [
+    "IND",
+    "LKA",
+    "NPL"
+   ],
+   "region": "Tamil Nadu and across India",
+   "lon": 78.12,
+   "lat": 9.93,
+   "period": "mid-January",
+   "text": "Harvest festival named after the dish of new rice boiled with milk and jaggery; celebrated as Makar Sankranti across India.",
+   "url": "https://en.wikipedia.org/wiki/Pongal_(festival)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Basant",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Punjab (Lahore)",
+   "lon": 74.34,
+   "lat": 31.55,
+   "period": "late winter",
+   "text": "Spring festival of kite flying, historically centred on Lahore; Punjab (Pakistan) restricted it from 2007 over injuries from coated kite strings.",
+   "url": "https://en.wikipedia.org/wiki/Basant_Panchami",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kumbh Mela",
+   "country": [
+    "IND"
+   ],
+   "region": "Prayagraj, Haridwar, Ujjain, Nashik",
+   "lon": 81.85,
+   "lat": 25.44,
+   "period": "every 12 years per site",
+   "text": "Hindu pilgrimage of ritual bathing that rotates among four river sites, among the largest peaceful gatherings on Earth; UNESCO-listed (2017).",
+   "url": "https://en.wikipedia.org/wiki/Kumbh_Mela",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Navaratri and Garba",
+   "country": [
+    "IND"
+   ],
+   "region": "Gujarat and across India",
+   "lon": 72.57,
+   "lat": 23.02,
+   "period": "Ashvin (Sep-Oct)",
+   "text": "Nine nights of worship of the goddess; in Gujarat celebrated with the circular garba dance.",
+   "url": "https://en.wikipedia.org/wiki/Navaratri",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ganesh Chaturthi",
+   "country": [
+    "IND"
+   ],
+   "region": "Maharashtra",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "Bhadrapada (Aug-Sep)",
+   "text": "Festival of Ganesha whose public celebration was promoted by Bal Gangadhar Tilak in 1893.",
+   "url": "https://en.wikipedia.org/wiki/Ganesh_Chaturthi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chhath",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "Bihar, eastern UP, Nepal's Terai",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "Kartika (Oct-Nov)",
+   "text": "Sun-worship festival with offerings at river banks at sunset and sunrise.",
+   "url": "https://en.wikipedia.org/wiki/Chhath",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rongali Bihu",
+   "country": [
+    "IND"
+   ],
+   "region": "Assam",
+   "lon": 91.74,
+   "lat": 26.14,
+   "period": "mid-April",
+   "text": "Assamese New Year and spring festival with Bihu songs and dance.",
+   "url": "https://en.wikipedia.org/wiki/Bihu",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Hornbill Festival",
+   "country": [
+    "IND"
+   ],
+   "region": "Nagaland",
+   "lon": 94.11,
+   "lat": 25.67,
+   "period": "1-10 December, since 2000",
+   "text": "Ten-day festival showcasing the cultures of Nagaland's tribes at Kisama heritage village.",
+   "url": "https://en.wikipedia.org/wiki/Hornbill_Festival",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kandy Esala Perahera",
+   "country": [
+    "LKA"
+   ],
+   "region": "Kandy",
+   "lon": 80.63,
+   "lat": 7.29,
+   "period": "Esala (Jul-Aug)",
+   "text": "Grand procession of elephants, dancers and drummers honouring the Sacred Tooth Relic of the Buddha.",
+   "url": "https://en.wikipedia.org/wiki/Kandy_Esala_Perahera",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sinhala and Tamil New Year",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 79.86,
+   "lat": 6.93,
+   "period": "13/14 April",
+   "text": "Shared New Year of Sinhalese and Tamils, marking the sun's entry into Aries, with auspicious-time rituals.",
+   "url": "https://en.wikipedia.org/wiki/Sinhalese_New_Year",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Indra Jatra",
+   "country": [
+    "NPL"
+   ],
+   "region": "Kathmandu",
+   "lon": 85.32,
+   "lat": 27.71,
+   "period": "Bhadra (Sep)",
+   "text": "Kathmandu's street festival with the chariot of the Kumari, the living goddess.",
+   "url": "https://en.wikipedia.org/wiki/Indra_Jatra",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rath Yatra",
+   "country": [
+    "IND"
+   ],
+   "region": "Puri, Odisha",
+   "lon": 85.83,
+   "lat": 19.81,
+   "period": "Ashadha (Jun-Jul)",
+   "text": "Chariot festival of Jagannath at Puri, drawing enormous crowds to pull the temple cars.",
+   "url": "https://en.wikipedia.org/wiki/Ratha_Yatra_(Puri)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Hemis festival",
+   "country": [
+    "IND"
+   ],
+   "region": "Ladakh",
+   "lon": 77.58,
+   "lat": 34.16,
+   "period": "Tibetan 5th month",
+   "text": "Masked dances at Hemis monastery honouring Padmasambhava.",
+   "url": "https://en.wikipedia.org/wiki/Hemis_Monastery",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Urs of Lal Shahbaz Qalandar",
+   "country": [
+    "PAK"
+   ],
+   "region": "Sehwan, Sindh",
+   "lon": 67.87,
+   "lat": 26.42,
+   "period": "18 Sha'ban",
+   "text": "Annual death-anniversary festival at the shrine of the 13th-century Sufi saint, with dhamal and qawwali.",
+   "url": "https://en.wikipedia.org/wiki/Lal_Shahbaz_Qalandar",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Christmas in Goa, Kerala and the North-East",
+   "country": [
+    "IND",
+    "LKA",
+    "BGD",
+    "PAK"
+   ],
+   "region": "Goa, Kerala, Meghalaya, Mizoram, Nagaland",
+   "lon": 73.83,
+   "lat": 15.49,
+   "period": "25 December",
+   "text": "Celebrated by South Asia's Christian communities, notably in Goa, Kerala and the majority-Christian states of the North-East.",
+   "url": "https://en.wikipedia.org/wiki/Christianity_in_India",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Muharram / Ashura",
+   "country": [
+    "PAK",
+    "IND",
+    "BGD"
+   ],
+   "region": "Across South Asia",
+   "lon": 80.95,
+   "lat": 26.85,
+   "period": "10 Muharram",
+   "text": "Commemoration of the martyrdom of Husayn ibn Ali at Karbala, with processions (taziya) notably in Lucknow, Karachi and Dhaka.",
+   "url": "https://en.wikipedia.org/wiki/Mourning_of_Muharram",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Guru Nanak Gurpurab",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab, Nankana Sahib",
+   "lon": 74.87,
+   "lat": 31.63,
+   "period": "Kartik Purnima",
+   "text": "Birth anniversary of Guru Nanak, founder of Sikhism, celebrated at Nankana Sahib (Pakistan) and gurdwaras worldwide.",
+   "url": "https://en.wikipedia.org/wiki/Guru_Nanak_Gurpurab",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Independence Day (Maldives) and Eid on the islands",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "period": "26 July",
+   "text": "The Maldives marks independence from British protection (1965) with parades and bodu beru.",
+   "url": "https://en.wikipedia.org/wiki/Independence_Day_(Maldives)",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "crafts": [
+  {
+   "name": "Banarasi silk and brocade",
+   "country": [
+    "IND"
+   ],
+   "region": "Varanasi",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "Mughal-era flowering",
+   "text": "Silk saris woven with gold and silver zari brocade; Banaras brocades hold an Indian GI tag (2009-10).",
+   "url": "https://en.wikipedia.org/wiki/Banarasi_sari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kanchipuram silk",
+   "country": [
+    "IND"
+   ],
+   "region": "Kanchipuram, Tamil Nadu",
+   "lon": 79.7,
+   "lat": 12.83,
+   "text": "Heavy mulberry-silk saris with contrasting temple borders; one of India's first GIs (2004-05).",
+   "url": "https://en.wikipedia.org/wiki/Kanchipuram_silk_sari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pashmina",
+   "country": [
+    "IND",
+    "NPL",
+    "PAK"
+   ],
+   "region": "Kashmir, Ladakh, Nepal",
+   "lon": 74.8,
+   "lat": 34.08,
+   "text": "Fine cashmere from Changthangi goats, hand-spun and woven in Kashmir into shawls such as the kani; Kashmir Pashmina is a GI (2008-09).",
+   "url": "https://en.wikipedia.org/wiki/Pashmina",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Jamdani",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Dhaka (Narayanganj)",
+   "lon": 90.41,
+   "lat": 23.81,
+   "text": "Fine muslin with motifs woven in on the loom; UNESCO Intangible Cultural Heritage (2013) and Bangladesh's first GI.",
+   "url": "https://en.wikipedia.org/wiki/Jamdani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Muslin of Dhaka",
+   "country": [
+    "BGD"
+   ],
+   "region": "Dhaka",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "ancient to 19th c.; revival 2010s",
+   "text": "Gossamer cotton from Phuti karpas cotton prized from Rome to the Mughal court; revived and registered as a Bangladeshi GI.",
+   "url": "https://en.wikipedia.org/wiki/Muslin",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ajrak",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Sindh and Kutch",
+   "lon": 68.42,
+   "lat": 25.81,
+   "text": "Resist-dyed, block-printed cotton in indigo and madder red, a marker of Sindhi identity; Kutch Ajrakh is an Indian GI.",
+   "url": "https://en.wikipedia.org/wiki/Ajrak",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Phulkari",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab",
+   "lon": 74.87,
+   "lat": 31.63,
+   "text": "Floss-silk darning embroidery on hand-spun cotton, traditionally made by women of Punjab; Indian GI (2010-11).",
+   "url": "https://en.wikipedia.org/wiki/Phulkari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Madhubani (Mithila) painting",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "Mithila region",
+   "lon": 86.08,
+   "lat": 26.35,
+   "text": "Line paintings with natural pigments by women of Mithila, once on walls and now on paper; Indian GI (2006-07).",
+   "url": "https://en.wikipedia.org/wiki/Madhubani_art",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Jaipur blue pottery",
+   "country": [
+    "IND"
+   ],
+   "region": "Jaipur, Rajasthan",
+   "lon": 75.79,
+   "lat": 26.91,
+   "period": "Turko-Persian origin",
+   "text": "Quartz-based, low-fired pottery glazed in cobalt blue, of Turko-Persian origin.",
+   "url": "https://en.wikipedia.org/wiki/Blue_Pottery_of_Jaipur",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bidriware",
+   "country": [
+    "IND"
+   ],
+   "region": "Bidar, Karnataka",
+   "lon": 77.52,
+   "lat": 17.91,
+   "period": "Bahmani era, 14th-15th c.",
+   "text": "Blackened zinc-alloy metalwork inlaid with silver, from Bidar; Indian GI (2004-05).",
+   "url": "https://en.wikipedia.org/wiki/Bidriware",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kalamkari",
+   "country": [
+    "IND"
+   ],
+   "region": "Srikalahasti and Machilipatnam, Andhra Pradesh",
+   "lon": 79.7,
+   "lat": 13.75,
+   "text": "Hand-painted or block-printed cotton using natural dyes, in pen (Srikalahasti) and block (Machilipatnam) styles.",
+   "url": "https://en.wikipedia.org/wiki/Kalamkari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chikankari",
+   "country": [
+    "IND"
+   ],
+   "region": "Lucknow",
+   "lon": 80.95,
+   "lat": 26.85,
+   "text": "Delicate white-on-white shadow embroidery of Lucknow; Indian GI (2008-09).",
+   "url": "https://en.wikipedia.org/wiki/Chikan_(embroidery)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Patan patola",
+   "country": [
+    "IND"
+   ],
+   "region": "Patan, Gujarat",
+   "lon": 72.12,
+   "lat": 23.85,
+   "text": "Double-ikat silk in which both warp and weft are resist-dyed before weaving, made by a few Salvi families.",
+   "url": "https://en.wikipedia.org/wiki/Patola",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pochampally ikat",
+   "country": [
+    "IND"
+   ],
+   "region": "Telangana",
+   "lon": 78.47,
+   "lat": 17.39,
+   "text": "Geometric ikat saris from Bhoodan Pochampally, one of India's first GIs (2004-05).",
+   "url": "https://en.wikipedia.org/wiki/Pochampally_Saree",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Nakshi kantha",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal",
+   "lon": 90.41,
+   "lat": 23.81,
+   "text": "Embroidered quilts made by layering old saris and stitching narrative motifs; a Bangladeshi GI (Jamalpur).",
+   "url": "https://en.wikipedia.org/wiki/Nakshi_kantha",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Pattachitra",
+   "country": [
+    "IND"
+   ],
+   "region": "Odisha and West Bengal",
+   "lon": 85.83,
+   "lat": 19.81,
+   "text": "Cloth-scroll paintings of Jagannath and epic tales, made by chitrakar families near Puri.",
+   "url": "https://en.wikipedia.org/wiki/Pattachitra",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Warli painting",
+   "country": [
+    "IND"
+   ],
+   "region": "Maharashtra",
+   "lon": 72.88,
+   "lat": 19.08,
+   "text": "Tribal wall paintings of stick figures in white rice paste on mud walls.",
+   "url": "https://en.wikipedia.org/wiki/Warli_painting",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dhokra metal casting",
+   "country": [
+    "IND"
+   ],
+   "region": "Bastar, Jharkhand, West Bengal, Odisha",
+   "lon": 82.02,
+   "lat": 19.07,
+   "text": "Lost-wax bronze casting practised for over 4,000 years, from the Mohenjo-daro 'dancing girl' to Bastar today.",
+   "url": "https://en.wikipedia.org/wiki/Dhokra",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Thangka",
+   "country": [
+    "NPL",
+    "BTN",
+    "IND"
+   ],
+   "region": "Himalaya",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Buddhist scroll paintings on cotton or silk depicting deities and mandalas.",
+   "url": "https://en.wikipedia.org/wiki/Thangka",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kishuthara and Bhutanese weaving",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan (Lhuentse)",
+   "lon": 89.64,
+   "lat": 27.47,
+   "text": "Intricate supplementary-weft silk kira cloth, the most prized of Bhutan's back-strap loom textiles.",
+   "url": "https://en.wikipedia.org/wiki/Kira_(Bhutan)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Lokta paper",
+   "country": [
+    "NPL"
+   ],
+   "region": "Nepal",
+   "lon": 85.32,
+   "lat": 27.71,
+   "text": "Handmade paper from Daphne bark, durable enough for centuries-old government records.",
+   "url": "https://en.wikipedia.org/wiki/Lokta_paper",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Maldivian lacquerwork (liyelaa jehun)",
+   "country": [
+    "MDV"
+   ],
+   "region": "Thulhaadhoo, Baa Atoll",
+   "lon": 73.51,
+   "lat": 4.18,
+   "text": "Turned wooden boxes and vases coated in layered lacquer and carved with floral motifs.",
+   "url": "https://en.wikipedia.org/wiki/Culture_of_the_Maldives",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Multani blue pottery (kashi kari)",
+   "country": [
+    "PAK"
+   ],
+   "region": "Multan",
+   "lon": 71.47,
+   "lat": 30.2,
+   "text": "Blue-and-white glazed tile and pottery work adorning Multan's shrines.",
+   "url": "https://en.wikipedia.org/wiki/Multan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Truck art",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pakistan (Karachi, Rawalpindi)",
+   "lon": 67.01,
+   "lat": 24.86,
+   "period": "from 1920s-50s",
+   "text": "Elaborately painted and mirror-studded trucks that became an internationally recognised folk art.",
+   "url": "https://en.wikipedia.org/wiki/Truck_art_in_South_Asia",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Rickshaw art",
+   "country": [
+    "BGD"
+   ],
+   "region": "Dhaka",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "1950s onwards",
+   "text": "Painted cycle-rickshaws of Dhaka; UNESCO Intangible Cultural Heritage (2023).",
+   "url": "https://en.wikipedia.org/wiki/Rickshaw_art_in_Bangladesh",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Channapatna toys",
+   "country": [
+    "IND"
+   ],
+   "region": "Channapatna, Karnataka",
+   "lon": 77.59,
+   "lat": 12.97,
+   "period": "Tipu Sultan era",
+   "text": "Lacquered wooden toys turned on lathes; Indian GI (2004-05).",
+   "url": "https://en.wikipedia.org/wiki/Channapatna_toys",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kolhapuri chappal",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolhapur, Maharashtra",
+   "lon": 73.86,
+   "lat": 18.52,
+   "text": "Hand-crafted vegetable-tanned leather sandals; Indian GI (2018-19).",
+   "url": "https://en.wikipedia.org/wiki/Kolhapuri_chappal",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Thathera brass and copper craft",
+   "country": [
+    "IND"
+   ],
+   "region": "Jandiala Guru, Punjab",
+   "lon": 75.03,
+   "lat": 31.56,
+   "text": "Hand-beaten brass and copper utensils of the Thathera community; UNESCO Intangible Cultural Heritage (2014).",
+   "url": "https://en.wikipedia.org/wiki/Jandiala_Guru",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "ich": [
+  {
+   "name": "Kutiyattam, Sanskrit theatre",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "period": "2008",
+   "year_inscribed": 2008,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/kutiyattam-sanskrit-theatre-00010",
+   "shared_with": null,
+   "text": "Koodiyattam or Kutiyattam is performed by Chakyar and Nangyaramma castes of Kerala. It is a performing art that dates back to Sangam era.",
+   "url": "https://en.wikipedia.org/wiki/Koodiyattam",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Tradition of Vedic chanting",
+   "country": [
+    "IND"
+   ],
+   "region": "Whole India",
+   "period": "2008",
+   "year_inscribed": 2008,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/tradition-of-vedic-chanting-00062",
+   "shared_with": null,
+   "text": "Vedic chanting is chanting of Sanskrit mantras or pathas. It is also a part of Sanskrit or Vedic study memorization.",
+   "url": "https://en.wikipedia.org/wiki/Vedic_chant",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Ramlila, the traditional performance of the Ramayana",
+   "country": [
+    "IND"
+   ],
+   "region": "Whole India (mainly North India)",
+   "period": "2008",
+   "year_inscribed": 2008,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/ramlila-the-traditional-performance-of-the-ramayana-00110",
+   "shared_with": null,
+   "text": "It is a re-enactment of God Rama's life according to Ramayana.",
+   "url": "https://en.wikipedia.org/wiki/Ramlila",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Ramman, religious festival and ritual theatre of the Garhwal Himalayas, India",
+   "country": [
+    "IND"
+   ],
+   "region": "Salur Dungra, Uttarakhand",
+   "period": "2009",
+   "year_inscribed": 2009,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/ramman-religious-festival-and-ritual-theatre-of-the-garhwal-himalayas-india-00281",
+   "shared_with": null,
+   "text": "It is a festival of the Garhwali people of Salur Dungra village of Chamoli district. Not performed anywhere in the Himalayas.",
+   "url": "https://en.wikipedia.org/wiki/Ramman_(festival)",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Chhau dance",
+   "country": [
+    "IND"
+   ],
+   "region": "West Bengal, Jharkhand and Odisha",
+   "period": "2010",
+   "year_inscribed": 2010,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/chhau-dance-00337",
+   "shared_with": null,
+   "text": "Purulia Chhau, Saraikela Chhau and Mayurbhanj Chhau are various styles of the dance.",
+   "url": "https://en.wikipedia.org/wiki/Chhau_dance",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Kalbelia folk songs and dances of Rajasthan",
+   "country": [
+    "IND"
+   ],
+   "region": "Rajasthan",
+   "period": "2010",
+   "year_inscribed": 2010,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/kalbelia-folk-songs-and-dances-of-rajasthan-00340",
+   "shared_with": null,
+   "text": "Kalbeliya is a snake charming tribe. They perform dance on traditional music.",
+   "url": "https://en.wikipedia.org/wiki/Kalbelia",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Mudiyettu, ritual theatre and dance drama of Kerala",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "period": "2010",
+   "year_inscribed": 2010,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/mudiyettu-ritual-theatre-and-dance-drama-of-kerala-00345",
+   "shared_with": null,
+   "text": "It is a dance drama that enacts stories and tales of a battle between Kali and Darika.",
+   "url": "https://en.wikipedia.org/wiki/Mudiyett",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Buddhist chanting of Ladakh: recitation of sacred Buddhist texts in the trans-Himalayan Ladakh region, Jammu and Kashmir, India",
+   "country": [
+    "IND"
+   ],
+   "region": "Ladakh",
+   "period": "2012",
+   "year_inscribed": 2012,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/buddhist-chanting-of-ladakh-recitation-of-sacred-buddhist-texts-in-the-trans-himalayan-ladakh-region-jammu-and-kashmir-india-00839",
+   "shared_with": null,
+   "text": "It refers to the recitation of sacred Buddhist texts mainly performed by various sects such as Kagyud, Nyngma, Geluk, and Shakya.",
+   "url": "https://en.wikipedia.org/wiki/Buddhist_chant",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Sankirtana, ritual singing, drumming and dancing of Manipur",
+   "country": [
+    "IND"
+   ],
+   "region": "Manipur",
+   "period": "2013",
+   "year_inscribed": 2013,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/sankirtana-ritual-singing-drumming-and-dancing-of-manipur-00843",
+   "shared_with": null,
+   "text": "It refers to narration of Vaishnava God Krishna's story through singing, drumming and dancing.",
+   "url": "https://en.wikipedia.org/wiki/Meitei_Sankirtana",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Traditional brass and copper craft of utensil making among the Thatheras of Jandiala Guru, Punjab, India",
+   "country": [
+    "IND"
+   ],
+   "region": "Jandiala Guru, Punjab",
+   "period": "2014",
+   "year_inscribed": 2014,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/traditional-brass-and-copper-craft-of-utensil-making-among-the-thatheras-of-jandiala-guru-punjab-india-00845",
+   "shared_with": null,
+   "text": "Thateras are artisan cast of Punjab who makes brass and copper craft utensils.",
+   "url": null,
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Navroz",
+   "country": [
+    "IND"
+   ],
+   "region": "Whole India",
+   "period": "2016",
+   "year_inscribed": 2016,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097",
+   "shared_with": "Afghanistan, Azerbaijan, Iran, Iraq, Kazakhstan, Kyrgyzstan, Uzbekistan, Mongolia, Pakistan, Tajikistan, Turkmenistan, and Turkey",
+   "text": "Navroz in India is mainly celebrated by Parsi community.",
+   "url": "https://en.wikipedia.org/wiki/Nowruz",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Yoga",
+   "country": [
+    "IND"
+   ],
+   "region": "Whole India",
+   "period": "2016",
+   "year_inscribed": 2016,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/yoga-01163",
+   "shared_with": null,
+   "text": "Yoga is physical and spiritual practice originated in Ancient India. Every year 21 June is celebrated as International Yoga Day.",
+   "url": "https://en.wikipedia.org/wiki/Yoga",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Kumbh Mela",
+   "country": [
+    "IND"
+   ],
+   "region": "Cities of Haridwar, Prayagraj, Nashik-Trimbak and Ujjain",
+   "period": "2017",
+   "year_inscribed": 2017,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/kumbh-mela-01258",
+   "shared_with": null,
+   "text": "Cities of Haridwar, Prayagraj, Nashik-Trimbak and Ujjain",
+   "url": "https://en.wikipedia.org/wiki/Kumbh_Mela",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Durga Puja in Kolkata",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolkata, West Bengal",
+   "period": "2021",
+   "year_inscribed": 2021,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/durga-puja-in-kolkata-00703",
+   "shared_with": null,
+   "text": "It is a festival of worshipping of Goddess Durga.",
+   "url": "https://en.wikipedia.org/wiki/Durga_Puja_in_Kolkata",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Garba of Gujarat",
+   "country": [
+    "IND"
+   ],
+   "region": "Gujarat",
+   "period": "2023",
+   "year_inscribed": 2023,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/garba-of-gujarat-01962",
+   "shared_with": null,
+   "text": "It is a form of dance and performed on festivals and occasions.",
+   "url": "https://en.wikipedia.org/wiki/Garba_(dance)",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Deepavali",
+   "country": [
+    "IND"
+   ],
+   "region": "Whole of India",
+   "period": "2025",
+   "year_inscribed": 2025,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/deepavali-02312",
+   "shared_with": null,
+   "text": "It is the festival of lights symbolising victory of light over darkness.",
+   "url": "https://en.wikipedia.org/wiki/Diwali",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Baul songs",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2008",
+   "year_inscribed": 2008,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/baul-songs-00107",
+   "shared_with": null,
+   "text": "The Baul are a group of mystic minstrels of mixed elements of Sufism and Vaishnava Sahajiya from different parts of Bangladesh.",
+   "url": "https://en.wikipedia.org/wiki/Baul",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Traditional art of Jamdani weaving",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2013",
+   "year_inscribed": 2013,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/traditional-art-of-jamdani-weaving-00879",
+   "shared_with": null,
+   "text": "Jamdani is a fine muslin textile (figured with different patterns) produced for centuries in South Rupshi of Narayanganj district on the bank of Shitalakshya River.",
+   "url": "https://en.wikipedia.org/wiki/Jamdani",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Mangal Shobhajatra on Pahela Baishakh",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2016",
+   "year_inscribed": 2016,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/mangal-shobhajatra-on-pahela-baishakh-01091",
+   "shared_with": null,
+   "text": "Mangal Shobhajatra is a mass procession that takes place at dawn on the first day of the Bengali New Year.",
+   "url": "https://en.wikipedia.org/wiki/Mangal_Shobhajatra",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Traditional art of Shital Pati weaving of Sylhet",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2017",
+   "year_inscribed": 2017,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/traditional-art-of-shital-pati-weaving-of-sylhet-01112",
+   "shared_with": null,
+   "text": "Shitalpati is a kind of mat which feels cold by nature. It is made from murta plants (Schumannianthus dichotomus).",
+   "url": "https://en.wikipedia.org/wiki/Shital_Pati",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Rickshaws and rickshaw painting in Dhaka",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2023",
+   "year_inscribed": 2023,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/rickshaws-and-rickshaw-painting-in-dhaka-01589",
+   "shared_with": null,
+   "text": "The art in question consists of oil paintings on the rear of the canvas roof of rickshaws, done by local street artists.",
+   "url": "https://en.wikipedia.org/wiki/Rickshaw_painting_of_Bangladesh",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Traditional Saree weaving art of Tangail",
+   "country": [
+    "BGD"
+   ],
+   "region": "Bangladesh",
+   "period": "2025",
+   "year_inscribed": 2025,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/traditional-saree-weaving-art-of-tangail-02322",
+   "shared_with": null,
+   "text": "Traditional Saree handweaving art in Tangail.",
+   "url": "https://en.wikipedia.org/wiki/Tangail_saree",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Nowruz (Nawrouz)",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pakistan",
+   "period": "2016",
+   "year_inscribed": 2016,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/nawrouz-novruz-nowrouz-nowrouz-nawrouz-nauryz-nooruz-nowruz-navruz-nevruz-nowruz-navruz-02097",
+   "shared_with": "Afghanistan, Azerbaijan, India, Iran, Iraq, Kazakhstan, Kyrgyzstan, Uzbekistan, Tajikistan, Turkmenistan, Mongolia, and Turkey",
+   "text": "New Year is often a time when people wish for prosperity and new beginnings. March 21 marks the start of the year when a variety of rituals, ceremonies and other cultural events take place for a period of about two weeks.",
+   "url": "https://en.wikipedia.org/wiki/Nowruz",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Falconry, a living human heritage",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pakistan",
+   "period": "2021",
+   "year_inscribed": 2021,
+   "list": "Representative List",
+   "ich_url": "https://ich.unesco.org/en/RL/falconry-a-living-human-heritage-01708",
+   "shared_with": "Austria, Belgium, Croatia, Czechia, France, Germany, Hungary, Ireland, Italy, Kazakhstan, Republic of Korea, Kyrgyzstan, Mongolia, Morocco, Netherlands, Poland, Portugal, Qatar, Saudi Arabia, Slovakia, Spain, Syria, and the United Arab Emirates",
+   "text": "Falconry, a living human heritage",
+   "url": "https://en.wikipedia.org/wiki/Falconry",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Suri Jagek (observing the sun), traditional meteorological and astronomical practice based on the observation of the sun, moon and stars in reference to the local topography",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pakistan",
+   "period": "2018",
+   "year_inscribed": 2018,
+   "list": "Urgent Safeguarding List",
+   "ich_url": "https://ich.unesco.org/en/USL/suri-jagek-observing-the-sun-traditional-meteorological-and-astronomical-practice-based-on-the-observation-of-the-sun-moon-and-stars-in-reference-to-the-local-topography-01381",
+   "shared_with": null,
+   "text": "Suri Jagek (literally, observation of the Sun) is the body of traditional and empirical knowledge in meteorology and astronomy of the Kalash people. Agriculture, prevention of natural damage and the constitution of the calendar arise from this system.",
+   "url": "https://en.wikipedia.org/wiki/Suri_Jagek",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Boreendo, Bhorindo: ancient dying folk musical instrument, its melodies, knowledge, and skills",
+   "country": [
+    "PAK"
+   ],
+   "region": "Pakistan",
+   "period": "2025",
+   "year_inscribed": 2025,
+   "list": "Urgent Safeguarding List",
+   "ich_url": "https://ich.unesco.org/en/USL/boreendo-bhorindo-ancient-dying-folk-musical-instrument-its-melodies-knowledge-and-skills-02328",
+   "shared_with": null,
+   "text": "The boreendo, or bhorindo, is a traditional musical instrument of the Thari community.",
+   "url": "https://en.wikipedia.org/wiki/Bhorindo",
+   "sources": [
+    "wikipedia_ich_lists",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Rūkada Nātya, traditional string puppet drama in Sri Lanka",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "period": "2018",
+   "year_inscribed": 2018,
+   "list": "Representative List",
+   "text": "Rūkada Nātya, traditional string puppet drama in Sri Lanka: element of UNESCO's Representative List (Sri Lanka).",
+   "wikidata": "Q113025310",
+   "url": "https://www.wikidata.org/wiki/Q113025310",
+   "sources": [
+    "wikidata",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Traditional craftsmanship of making Dumbara Ratā Kalāla",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "period": "2021",
+   "year_inscribed": 2021,
+   "list": "Representative List",
+   "text": "Traditional craftsmanship of making Dumbara Ratā Kalāla: element of UNESCO's Representative List (Sri Lanka).",
+   "wikidata": "Q113025333",
+   "url": "https://www.wikidata.org/wiki/Q113025333",
+   "sources": [
+    "wikidata",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Kithul Madeema",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "period": "2025",
+   "year_inscribed": 2025,
+   "list": "Representative List",
+   "text": "Kithul Madeema: element of UNESCO's Representative List (Sri Lanka).",
+   "wikidata": "Q137381778",
+   "url": "https://www.wikidata.org/wiki/Q137381778",
+   "sources": [
+    "wikidata",
+    "unesco_ich"
+   ]
+  },
+  {
+   "name": "Drametse Ngacham",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan",
+   "period": "2005",
+   "year_inscribed": 2005,
+   "list": "Representative List",
+   "text": "Drametse Ngacham: element of UNESCO's Representative List (Bhutan).",
+   "wikidata": "Q2177108",
+   "url": "https://www.wikidata.org/wiki/Q2177108",
+   "sources": [
+    "wikidata",
+    "unesco_ich"
+   ]
+  }
+ ],
+ "languages": [
+  {
+   "name": "Hindi",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "hind1269",
+   "iso639_3": "hin",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 528347193
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 271,
+   "official_status": "Official language of the Union of India (with English); spoken across the Hindi belt.",
+   "text": "Hindi (Indo-Aryan; Devanagari script). Official language of the Union of India (with English); spoken across the Hindi belt.",
+   "url": "https://en.wikipedia.org/wiki/Hindi",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Bengali",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "beng1280",
+   "iso639_3": "ben",
+   "script": "Bengali-Assamese",
+   "speakers": {
+    "IND_2011": 97237669
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 96,
+   "official_status": "National language of Bangladesh; official in West Bengal, Tripura and Assam's Barak Valley.",
+   "text": "Bengali (Indo-Aryan; Bengali-Assamese script). National language of Bangladesh; official in West Bengal, Tripura and Assam's Barak Valley.",
+   "url": "https://en.wikipedia.org/wiki/Bengali_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Urdu",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "urdu1245",
+   "iso639_3": "urd",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "IND_2011": 50772631,
+    "PAK_2023": 22249307
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 6,
+   "official_status": "National language of Pakistan; official in several Indian states (e.g. Telangana, J&K, Bihar).",
+   "text": "Urdu (Indo-Aryan; Perso-Arabic (Nastaliq) script). National language of Pakistan; official in several Indian states (e.g. Telangana, J&K, Bihar).",
+   "url": "https://en.wikipedia.org/wiki/Urdu",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Punjabi",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "panj1256",
+   "iso639_3": "pan",
+   "script": "Gurmukhi / Perso-Arabic (Shahmukhi)",
+   "speakers": {
+    "IND_2011": 33124726,
+    "PAK_2023": 88915544
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 51,
+   "official_status": "Largest mother tongue of Pakistan; official in India's Punjab (Gurmukhi) and written in Shahmukhi in Pakistan.",
+   "text": "Punjabi (Indo-Aryan; Gurmukhi / Perso-Arabic (Shahmukhi) script). Largest mother tongue of Pakistan; official in India's Punjab (Gurmukhi) and written in Shahmukhi in Pakistan.",
+   "url": "https://en.wikipedia.org/wiki/Punjabi_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Marathi",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "mara1378",
+   "iso639_3": "mar",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 83026680
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 35,
+   "official_status": "Official language of Maharashtra.",
+   "text": "Marathi (Indo-Aryan; Devanagari script). Official language of Maharashtra.",
+   "url": "https://en.wikipedia.org/wiki/Marathi_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Telugu",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Dravidian",
+   "family_top": "Dravidian",
+   "subgroup": "South Dravidian",
+   "glottocode": "telu1262",
+   "iso639_3": "tel",
+   "script": "Telugu",
+   "speakers": {
+    "IND_2011": 81127740
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 24,
+   "official_status": "Official language of Andhra Pradesh and Telangana; classical language of India.",
+   "text": "Telugu (Dravidian; Telugu script). Official language of Andhra Pradesh and Telangana; classical language of India.",
+   "url": "https://en.wikipedia.org/wiki/Telugu_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Tamil",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": null,
+   "family": "Dravidian",
+   "family_top": "Dravidian",
+   "subgroup": "South Dravidian",
+   "glottocode": "tami1289",
+   "iso639_3": "tam",
+   "script": "Tamil",
+   "speakers": {
+    "IND_2011": 69026881
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 43,
+   "official_status": "Official in Tamil Nadu, Puducherry and Sri Lanka (also Singapore); India's first declared classical language (2004).",
+   "text": "Tamil (Dravidian; Tamil script). Official in Tamil Nadu, Puducherry and Sri Lanka (also Singapore); India's first declared classical language (2004).",
+   "url": "https://en.wikipedia.org/wiki/Tamil_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Gujarati",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "guja1252",
+   "iso639_3": "guj",
+   "script": "Gujarati",
+   "speakers": {
+    "IND_2011": 55492554
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 26,
+   "official_status": "Official language of Gujarat.",
+   "text": "Gujarati (Indo-Aryan; Gujarati script). Official language of Gujarat.",
+   "url": "https://en.wikipedia.org/wiki/Gujarati_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Kannada",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Dravidian",
+   "family_top": "Dravidian",
+   "subgroup": "South Dravidian",
+   "glottocode": "nucl1305",
+   "iso639_3": "kan",
+   "script": "Kannada",
+   "speakers": {
+    "IND_2011": 43706512
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 29,
+   "official_status": "Official language of Karnataka; classical language of India.",
+   "text": "Kannada (Dravidian; Kannada script). Official language of Karnataka; classical language of India.",
+   "url": "https://en.wikipedia.org/wiki/Kannada",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Odia",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "oriy1255",
+   "iso639_3": "ory",
+   "script": "Odia",
+   "speakers": {
+    "IND_2011": 37521324
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 30,
+   "official_status": "Official language of Odisha; classical language of India.",
+   "text": "Odia (Indo-Aryan; Odia script). Official language of Odisha; classical language of India.",
+   "url": "https://en.wikipedia.org/wiki/Odia_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Malayalam",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Dravidian",
+   "family_top": "Dravidian",
+   "subgroup": "South Dravidian",
+   "glottocode": "mala1464",
+   "iso639_3": "mal",
+   "script": "Malayalam",
+   "speakers": {
+    "IND_2011": 34838819
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 16,
+   "official_status": "Official language of Kerala and Lakshadweep; classical language of India.",
+   "text": "Malayalam (Dravidian; Malayalam script). Official language of Kerala and Lakshadweep; classical language of India.",
+   "url": "https://en.wikipedia.org/wiki/Malayalam",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Pashto",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Iranian",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "nort2646",
+   "iso639_3": "pbu",
+   "script": "Perso-Arabic (Pashto)",
+   "speakers": {
+    "PAK_2023": 43633946
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 39,
+   "official_status": "Majority language of Khyber Pakhtunkhwa and northern Balochistan (also national language of Afghanistan).",
+   "text": "Pashto (Iranian; Perso-Arabic (Pashto) script). Majority language of Khyber Pakhtunkhwa and northern Balochistan (also national language of Afghanistan).",
+   "url": "https://en.wikipedia.org/wiki/Pashto",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Sindhi",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "sind1272",
+   "iso639_3": "snd",
+   "script": "Perso-Arabic (Sindhi)",
+   "speakers": {
+    "IND_2011": 2772264,
+    "PAK_2023": 34401564
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 23,
+   "official_status": "Official language of Sindh; scheduled language of India.",
+   "text": "Sindhi (Indo-Aryan; Perso-Arabic (Sindhi) script). Official language of Sindh; scheduled language of India.",
+   "url": "https://en.wikipedia.org/wiki/Sindhi_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Saraiki",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "sera1259",
+   "iso639_3": "skr",
+   "script": "Perso-Arabic (Shahmukhi)",
+   "speakers": {
+    "PAK_2023": 28849579
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 11,
+   "official_status": "Mother tongue of southern Punjab (Pakistan).",
+   "text": "Saraiki (Indo-Aryan; Perso-Arabic (Shahmukhi) script). Mother tongue of southern Punjab (Pakistan).",
+   "url": "https://en.wikipedia.org/wiki/Saraiki_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Nepali",
+   "country": [
+    "BTN",
+    "IND",
+    "NPL"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "nepa1254",
+   "iso639_3": "npi",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 2926168
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 68,
+   "official_status": "Official language of Nepal; scheduled language of India (Sikkim, Darjeeling); spoken in southern Bhutan.",
+   "text": "Nepali (Indo-Aryan; Devanagari script). Official language of Nepal; scheduled language of India (Sikkim, Darjeeling); spoken in southern Bhutan.",
+   "url": "https://en.wikipedia.org/wiki/Nepali_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Assamese",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "assa1263",
+   "iso639_3": "asm",
+   "script": "Bengali-Assamese",
+   "speakers": {
+    "IND_2011": 15311351
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 18,
+   "official_status": "Official language of Assam.",
+   "text": "Assamese (Indo-Aryan; Bengali-Assamese script). Official language of Assam.",
+   "url": "https://en.wikipedia.org/wiki/Assamese_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Maithili",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "mait1250",
+   "iso639_3": "mai",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 13583464
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 8,
+   "official_status": "Second-largest language of Nepal; scheduled language of India (Bihar).",
+   "text": "Maithili (Indo-Aryan; Devanagari script). Second-largest language of Nepal; scheduled language of India (Bihar).",
+   "url": "https://en.wikipedia.org/wiki/Maithili_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Balochi",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Iranian",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "east2304",
+   "iso639_3": "bgp",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "PAK_2023": 8117795
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 17,
+   "official_status": "Main language of Balochistan's Baloch population.",
+   "text": "Balochi (Iranian; Perso-Arabic (Nastaliq) script). Main language of Balochistan's Baloch population.",
+   "url": "https://en.wikipedia.org/wiki/Balochi_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Sinhala",
+   "country": [
+    "LKA"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "sinh1246",
+   "iso639_3": "sin",
+   "script": "Sinhala",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 16,
+   "official_status": "Official language of Sri Lanka, mother tongue of the Sinhalese majority.",
+   "text": "Sinhala (Indo-Aryan; Sinhala script). Official language of Sri Lanka, mother tongue of the Sinhalese majority.",
+   "url": "https://en.wikipedia.org/wiki/Sinhala_language",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Santali",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Austroasiatic (Munda)",
+   "family_top": "Austroasiatic",
+   "subgroup": "Mundaic",
+   "glottocode": "sant1410",
+   "iso639_3": "sat",
+   "script": "Ol Chiki",
+   "speakers": {
+    "IND_2011": 7368192
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 0,
+   "official_status": "Scheduled language of India, written in Ol Chiki.",
+   "text": "Santali (Austroasiatic (Munda); Ol Chiki script). Scheduled language of India, written in Ol Chiki.",
+   "url": "https://en.wikipedia.org/wiki/Santali_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Kashmiri",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Dardic (Indo-Aryan)",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "kash1277",
+   "iso639_3": "kas",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "IND_2011": 6797587,
+    "PAK_2023": 274080
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 13,
+   "official_status": "Scheduled language of India; spoken in the Kashmir Valley and parts of Azad Kashmir.",
+   "text": "Kashmiri (Dardic (Indo-Aryan); Perso-Arabic (Nastaliq) script). Scheduled language of India; spoken in the Kashmir Valley and parts of Azad Kashmir.",
+   "url": "https://en.wikipedia.org/wiki/Kashmiri_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Hindko",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "nort2662",
+   "iso639_3": "hno",
+   "script": "Perso-Arabic (Shahmukhi)",
+   "speakers": {
+    "PAK_2023": 5590559
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 4,
+   "official_status": "Spoken in Hazara and Peshawar.",
+   "text": "Hindko (Indo-Aryan; Perso-Arabic (Shahmukhi) script). Spoken in Hazara and Peshawar.",
+   "url": "https://en.wikipedia.org/wiki/Hindko",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Brahui",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Dravidian",
+   "family_top": "Dravidian",
+   "subgroup": "North Dravidian",
+   "glottocode": "brah1256",
+   "iso639_3": "brh",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "PAK_2023": 2778670
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 5,
+   "official_status": "North Dravidian language of central Balochistan, isolated far from other Dravidian languages.",
+   "text": "Brahui (Dravidian; Perso-Arabic (Nastaliq) script). North Dravidian language of central Balochistan, isolated far from other Dravidian languages.",
+   "url": "https://en.wikipedia.org/wiki/Brahui_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Dzongkha",
+   "country": [
+    "BTN"
+   ],
+   "region": null,
+   "family": "Tibeto-Burman (Sino-Tibetan)",
+   "family_top": "Sino-Tibetan",
+   "subgroup": "Bodic",
+   "glottocode": "dzon1239",
+   "iso639_3": "dzo",
+   "script": "Tibetan (Dzongkha)",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 7,
+   "official_status": "National language of Bhutan.",
+   "text": "Dzongkha (Tibeto-Burman (Sino-Tibetan); Tibetan (Dzongkha) script). National language of Bhutan.",
+   "url": "https://en.wikipedia.org/wiki/Dzongkha",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tshangla",
+   "country": [
+    "BTN"
+   ],
+   "region": null,
+   "family": "Tibeto-Burman (Sino-Tibetan)",
+   "family_top": "Sino-Tibetan",
+   "subgroup": "Bodic",
+   "glottocode": "tsha1245",
+   "iso639_3": "tsj",
+   "script": "Tibetan (Dzongkha)",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 4,
+   "official_status": "Lingua franca of eastern Bhutan.",
+   "text": "Tshangla (Tibeto-Burman (Sino-Tibetan); Tibetan (Dzongkha) script). Lingua franca of eastern Bhutan.",
+   "url": "https://en.wikipedia.org/wiki/Tshangla_language",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dhivehi",
+   "country": [
+    "MDV"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "dhiv1236",
+   "iso639_3": "div",
+   "script": "Thaana",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 21,
+   "official_status": "National language of the Maldives, written in Thaana.",
+   "text": "Dhivehi (Indo-Aryan; Thaana script). National language of the Maldives, written in Thaana.",
+   "url": "https://en.wikipedia.org/wiki/Maldivian_language",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Manipuri",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Tibeto-Burman (Sino-Tibetan)",
+   "family_top": "Sino-Tibetan",
+   "subgroup": "Kuki-Chin-Naga",
+   "glottocode": "mani1292",
+   "iso639_3": "mni",
+   "script": "Meitei (Meetei Mayek)",
+   "speakers": {
+    "IND_2011": 1761079
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 4,
+   "official_status": "Official language of Manipur, written in Meitei Mayek.",
+   "text": "Manipuri (Tibeto-Burman (Sino-Tibetan); Meitei (Meetei Mayek) script). Official language of Manipur, written in Meitei Mayek.",
+   "url": "https://en.wikipedia.org/wiki/Meitei_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Konkani",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "goan1235",
+   "iso639_3": "gom",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 2256502
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 2,
+   "official_status": "Official language of Goa.",
+   "text": "Konkani (Indo-Aryan; Devanagari script). Official language of Goa.",
+   "url": "https://en.wikipedia.org/wiki/Konkani_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Burushaski",
+   "country": [
+    "PAK"
+   ],
+   "region": null,
+   "family": "Language isolate (Burushaski)",
+   "family_top": "Isolate",
+   "subgroup": null,
+   "glottocode": "buru1296",
+   "iso639_3": "bsk",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 2,
+   "official_status": "Language isolate of Hunza, Nagar and Yasin (Gilgit-Baltistan).",
+   "text": "Burushaski (Language isolate (Burushaski); Perso-Arabic (Nastaliq) script). Language isolate of Hunza, Nagar and Yasin (Gilgit-Baltistan).",
+   "url": "https://en.wikipedia.org/wiki/Burushaski",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Khasi",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Austroasiatic",
+   "family_top": "Austroasiatic",
+   "subgroup": "Khasi-Palaung",
+   "glottocode": "khas1269",
+   "iso639_3": "kha",
+   "script": "Latin",
+   "speakers": {
+    "IND_2011": 1431344
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 4,
+   "official_status": "Austroasiatic language, associate official language of Meghalaya.",
+   "text": "Khasi (Austroasiatic; Latin script). Austroasiatic language, associate official language of Meghalaya.",
+   "url": "https://en.wikipedia.org/wiki/Khasi_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Bodo",
+   "country": [
+    "IND"
+   ],
+   "region": null,
+   "family": "Tibeto-Burman (Sino-Tibetan)",
+   "family_top": "Sino-Tibetan",
+   "subgroup": "Brahmaputran",
+   "glottocode": "bodo1269",
+   "iso639_3": "brx",
+   "script": "Devanagari",
+   "speakers": {
+    "IND_2011": 1482929
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 3,
+   "official_status": "Scheduled language of India, co-official in Assam.",
+   "text": "Bodo (Tibeto-Burman (Sino-Tibetan); Devanagari script). Scheduled language of India, co-official in Assam.",
+   "url": "https://en.wikipedia.org/wiki/Boro_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16"
+   ]
+  },
+  {
+   "name": "Shina",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Dardic (Indo-Aryan)",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "shin1264",
+   "iso639_3": "scl",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "IND_2011": 32247,
+    "PAK_2023": 116951
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 4,
+   "official_status": "Dardic language of Gilgit, Diamer and Astore.",
+   "text": "Shina (Dardic (Indo-Aryan); Perso-Arabic (Nastaliq) script). Dardic language of Gilgit, Diamer and Astore.",
+   "url": "https://en.wikipedia.org/wiki/Shina_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Balti",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": null,
+   "family": "Tibeto-Burman (Sino-Tibetan)",
+   "family_top": "Sino-Tibetan",
+   "subgroup": "Bodic",
+   "glottocode": "balt1258",
+   "iso639_3": "bft",
+   "script": "Perso-Arabic (Nastaliq)",
+   "speakers": {
+    "IND_2011": 13774,
+    "PAK_2023": 52134
+   },
+   "speakers_note": "Mother-tongue speakers: Census of India 2011 (C-16 language group) and PBS Census 2023 (Table 11, excl. AJK/GB)",
+   "n_districts_main": 4,
+   "official_status": "Tibetic language of Baltistan.",
+   "text": "Balti (Tibeto-Burman (Sino-Tibetan); Perso-Arabic (Nastaliq) script). Tibetic language of Baltistan.",
+   "url": "https://en.wikipedia.org/wiki/Balti_language",
+   "sources": [
+    "glottolog",
+    "wikipedia",
+    "census2011_c16",
+    "pbs_census2023_t11"
+   ]
+  },
+  {
+   "name": "Chakma",
+   "country": [
+    "BGD"
+   ],
+   "region": null,
+   "family": "Indo-Aryan",
+   "family_top": "Indo-European",
+   "subgroup": null,
+   "glottocode": "chak1266",
+   "iso639_3": "ccp",
+   "script": "Chakma (Ajhapat)",
+   "speakers": null,
+   "speakers_note": null,
+   "n_districts_main": 1,
+   "official_status": "Language of the Chakma people of the Chittagong Hill Tracts and Mizoram/Tripura.",
+   "text": "Chakma (Indo-Aryan; Chakma (Ajhapat) script). Language of the Chakma people of the Chittagong Hill Tracts and Mizoram/Tripura.",
+   "url": "https://en.wikipedia.org/wiki/Chakma_language",
+   "sources": [
+    "glottolog",
+    "wikipedia"
+   ]
+  }
+ ],
+ "scripts": [
+  {
+   "name": "Indus script",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Indus Valley",
+   "lon": 72.86,
+   "lat": 30.63,
+   "period": "c. 2600-1900 BCE",
+   "text": "Short sign sequences on seals and tablets of the Indus Civilisation; still undeciphered.",
+   "url": "https://en.wikipedia.org/wiki/Indus_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Brahmi",
+   "country": [
+    "REG"
+   ],
+   "region": "Mauryan India",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "attested 3rd c. BCE (Ashokan edicts)",
+   "text": "Ancestor of nearly all scripts of South, Southeast and Central Asia, from Devanagari and Tamil to Thai, Khmer and Tibetan.",
+   "url": "https://en.wikipedia.org/wiki/Brahmi_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kharosthi",
+   "country": [
+    "PAK"
+   ],
+   "region": "Gandhara (north-west)",
+   "lon": 72.79,
+   "lat": 33.75,
+   "period": "c. 3rd c. BCE - 3rd c. CE",
+   "text": "Right-to-left script derived from Aramaic, used in Gandhara for Prakrit and Gandhari Buddhist texts.",
+   "url": "https://en.wikipedia.org/wiki/Kharosthi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tamil-Brahmi and Tamil",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "Tamil Nadu and Sri Lanka",
+   "lon": 78.12,
+   "lat": 9.93,
+   "period": "Tamil-Brahmi from c. 3rd c. BCE",
+   "text": "Tamil script grew out of Tamil-Brahmi cave inscriptions; Tamil has a continuous literary tradition from the Sangam period.",
+   "url": "https://en.wikipedia.org/wiki/Tamil_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Gupta script",
+   "country": [
+    "IND"
+   ],
+   "region": "Gupta Empire",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "4th-6th c. CE",
+   "text": "Brahmic script of the Gupta age, parent of Siddham, Sharada and Tibetan.",
+   "url": "https://en.wikipedia.org/wiki/Gupta_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Siddham",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "North India",
+   "lon": 85.44,
+   "lat": 25.14,
+   "period": "6th-12th c. CE",
+   "text": "Script of Buddhist Sanskrit carried to China and Japan, where it is still used for mantras.",
+   "url": "https://en.wikipedia.org/wiki/Siddha%E1%B9%83_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Devanagari",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "North India and Nepal",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "from c. 10th c. CE",
+   "text": "Abugida used for Hindi, Marathi, Nepali, Sanskrit and over 120 languages; the most widely used Brahmic script.",
+   "url": "https://en.wikipedia.org/wiki/Devanagari",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Bengali-Assamese script",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal and Assam",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "from c. 11th c. CE",
+   "text": "Eastern Nagari script for Bengali, Assamese, Bishnupriya Manipuri and Sylheti-region writing.",
+   "url": "https://en.wikipedia.org/wiki/Bengali%E2%80%93Assamese_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Gurmukhi",
+   "country": [
+    "IND"
+   ],
+   "region": "Punjab",
+   "lon": 74.87,
+   "lat": 31.63,
+   "period": "standardised 16th c. (Guru Angad)",
+   "text": "Script standardised by the second Sikh Guru for Punjabi and the Guru Granth Sahib.",
+   "url": "https://en.wikipedia.org/wiki/Gurmukhi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Odia, Telugu, Kannada and Malayalam scripts",
+   "country": [
+    "IND"
+   ],
+   "region": "Eastern and South India",
+   "lon": 77.59,
+   "lat": 12.97,
+   "period": "medieval",
+   "text": "Rounded southern Brahmic scripts whose curves suited writing on palm leaves.",
+   "url": "https://en.wikipedia.org/wiki/Brahmic_scripts",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Grantha",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "Tamil Nadu",
+   "lon": 79.7,
+   "lat": 12.83,
+   "period": "6th c. CE onwards",
+   "text": "Pallava-era script for writing Sanskrit in the Tamil country, ancestor of Malayalam script.",
+   "url": "https://en.wikipedia.org/wiki/Grantha_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Sinhala script",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 80.4,
+   "lat": 8.31,
+   "period": "from Brahmi, c. 3rd c. BCE",
+   "text": "Brahmic script of Sinhala, with inscriptions on the island from the 3rd c. BCE.",
+   "url": "https://en.wikipedia.org/wiki/Sinhala_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tibetan script",
+   "country": [
+    "BTN",
+    "NPL",
+    "IND"
+   ],
+   "region": "Tibet, Bhutan, Ladakh, Sikkim",
+   "lon": 89.64,
+   "lat": 27.47,
+   "period": "7th c. CE",
+   "text": "Derived from a Gupta-era Indian script under Songtsen Gampo; used for Tibetan, Dzongkha, Ladakhi and Sikkimese.",
+   "url": "https://en.wikipedia.org/wiki/Tibetan_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ranjana and Prachalit (Newar)",
+   "country": [
+    "NPL"
+   ],
+   "region": "Kathmandu Valley",
+   "lon": 85.32,
+   "lat": 27.67,
+   "period": "11th c. CE onwards",
+   "text": "Ornate Brahmic scripts of the Newars, still used for Buddhist texts and inscriptions.",
+   "url": "https://en.wikipedia.org/wiki/Ranjana_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Thaana",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "period": "c. 18th c.",
+   "text": "Right-to-left Maldivian alphabet whose letters derive from Arabic and Indic numerals; it replaced Dhives Akuru.",
+   "url": "https://en.wikipedia.org/wiki/Thaana",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Dhives Akuru",
+   "country": [
+    "MDV"
+   ],
+   "region": "Maldives",
+   "lon": 73.51,
+   "lat": 4.18,
+   "period": "c. 6th/7th - 18th c.",
+   "text": "Brahmic script formerly used for Dhivehi, related to Sinhala and Grantha.",
+   "url": "https://en.wikipedia.org/wiki/Dhives_Akuru",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Perso-Arabic: Nastaliq (Urdu), Shahmukhi, Sindhi, Pashto",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Pakistan, Kashmir, North India",
+   "lon": 74.34,
+   "lat": 31.55,
+   "period": "from 11th-13th c.",
+   "text": "Arabic script adapted with extra letters for retroflex sounds; Urdu is written in the hanging Nastaliq style.",
+   "url": "https://en.wikipedia.org/wiki/Urdu_alphabet",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Meitei Mayek",
+   "country": [
+    "IND"
+   ],
+   "region": "Manipur",
+   "lon": 93.94,
+   "lat": 24.82,
+   "period": "revived 1980s-2000s",
+   "text": "Brahmic script of the Meitei language, officially reintroduced in Manipur in place of Bengali script.",
+   "url": "https://en.wikipedia.org/wiki/Meitei_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Ol Chiki",
+   "country": [
+    "IND"
+   ],
+   "region": "Santal regions (Jharkhand, Odisha, West Bengal)",
+   "lon": 85.82,
+   "lat": 20.3,
+   "period": "1925 (Raghunath Murmu)",
+   "text": "Alphabet created for Santali by Raghunath Murmu, now used in schools and the Indian Constitution's Santali text.",
+   "url": "https://en.wikipedia.org/wiki/Ol_Chiki_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chakma, Limbu (Sirijonga) and Lepcha scripts",
+   "country": [
+    "BGD",
+    "NPL",
+    "IND"
+   ],
+   "region": "Chittagong Hill Tracts, east Nepal, Sikkim",
+   "lon": 88.61,
+   "lat": 27.33,
+   "text": "Brahmic-derived scripts of three Tibeto-Burman/Indo-Aryan minority languages of the eastern Himalaya and hills.",
+   "url": "https://en.wikipedia.org/wiki/Lepcha_script",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Spread of Brahmic scripts to Southeast Asia",
+   "country": [
+    "REG"
+   ],
+   "region": "South to Southeast Asia",
+   "lon": 79.7,
+   "lat": 12.83,
+   "period": "4th c. CE onwards",
+   "text": "Pallava-derived scripts gave rise to Khmer, Thai, Lao, Burmese, Javanese and Balinese writing.",
+   "url": "https://en.wikipedia.org/wiki/Pallava_script",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "sports": [
+  {
+   "name": "Cricket",
+   "country": [
+    "IND",
+    "PAK",
+    "LKA",
+    "BGD",
+    "NPL"
+   ],
+   "region": "Across South Asia",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "introduced 18th c.; Tests from 1932 (India)",
+   "text": "The region's dominant sport: India (1983, 2011), Pakistan (1992) and Sri Lanka (1996) have won the men's ODI World Cup, and the IPL (2008) is cricket's richest league.",
+   "url": "https://en.wikipedia.org/wiki/Cricket_in_South_Asia",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Field hockey",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "India and Pakistan",
+   "lon": 74.34,
+   "lat": 31.55,
+   "period": "Olympic golds 1928-1984",
+   "text": "India won eight Olympic gold medals (1928-1980) and Pakistan three (1960, 1968, 1984).",
+   "url": "https://en.wikipedia.org/wiki/Field_hockey_at_the_Summer_Olympics",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kabaddi",
+   "country": [
+    "IND",
+    "BGD",
+    "PAK",
+    "NPL"
+   ],
+   "region": "Across South Asia",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "ancient folk game; Pro Kabaddi League 2014",
+   "text": "Contact tag sport of holding one's breath while raiding; national sport of Bangladesh.",
+   "url": "https://en.wikipedia.org/wiki/Kabaddi",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Polo (Sagol Kangjei)",
+   "country": [
+    "IND"
+   ],
+   "region": "Manipur",
+   "lon": 93.94,
+   "lat": 24.82,
+   "period": "modern rules from 1859 (Silchar)",
+   "text": "British planters learnt polo in Manipur and founded the first modern polo club at Silchar in 1859.",
+   "url": "https://en.wikipedia.org/wiki/Sagol_Kangjei",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Freestyle polo of Gilgit-Baltistan and Chitral",
+   "country": [
+    "PAK"
+   ],
+   "region": "Shandur Pass",
+   "lon": 72.52,
+   "lat": 36.07,
+   "period": "annual Shandur Polo Festival",
+   "text": "Rule-light mountain polo; the Shandur ground (c. 3,700 m) hosts a famous Gilgit-Chitral tournament.",
+   "url": "https://en.wikipedia.org/wiki/Shandur_Polo_Festival",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Chess (chaturanga)",
+   "country": [
+    "IND"
+   ],
+   "region": "Gupta-era India",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "c. 6th c. CE",
+   "text": "Chess descends from chaturanga, which spread from India to Persia as chatrang.",
+   "url": "https://en.wikipedia.org/wiki/Chaturanga",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Squash",
+   "country": [
+    "PAK"
+   ],
+   "region": "Peshawar / Nawakille",
+   "lon": 71.58,
+   "lat": 34.01,
+   "period": "1950s-1990s",
+   "text": "Pakistani players dominated world squash; Jahangir Khan went unbeaten in some 555 matches (1981-86).",
+   "url": "https://en.wikipedia.org/wiki/Jahangir_Khan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Archery (datse)",
+   "country": [
+    "BTN"
+   ],
+   "region": "Bhutan",
+   "lon": 89.64,
+   "lat": 27.47,
+   "text": "Bhutan's national sport, played over long ranges with festive singing and dancing.",
+   "url": "https://en.wikipedia.org/wiki/Archery_in_Bhutan",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kho kho",
+   "country": [
+    "IND"
+   ],
+   "region": "Maharashtra",
+   "lon": 73.86,
+   "lat": 18.52,
+   "period": "rules 1914",
+   "text": "Chasing game of teams squatting in a row; first Kho Kho World Cup held in New Delhi in 2025.",
+   "url": "https://en.wikipedia.org/wiki/Kho_kho",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kalaripayattu",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 75.78,
+   "lat": 11.25,
+   "period": "medieval",
+   "text": "Martial art of Kerala combining strikes, weapons and healing massage.",
+   "url": "https://en.wikipedia.org/wiki/Kalaripayattu",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Kushti (pehlwani)",
+   "country": [
+    "IND",
+    "PAK"
+   ],
+   "region": "Punjab and North India",
+   "lon": 74.34,
+   "lat": 31.55,
+   "text": "Traditional mud-pit wrestling in akharas; Gama Pehlwan of Amritsar/Lahore was undefeated.",
+   "url": "https://en.wikipedia.org/wiki/Pehlwani",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Badminton (Poona)",
+   "country": [
+    "IND"
+   ],
+   "region": "Pune",
+   "lon": 73.86,
+   "lat": 18.52,
+   "period": "1870s",
+   "text": "The modern game took shape among British officers in Poona (Pune) before the 1877 rules in England.",
+   "url": "https://en.wikipedia.org/wiki/Badminton",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Snooker",
+   "country": [
+    "IND"
+   ],
+   "region": "Jabalpur / Ooty",
+   "lon": 79.94,
+   "lat": 23.18,
+   "period": "1875",
+   "text": "Snooker was devised by British Army officers in India, traditionally credited to Jabalpur in 1875.",
+   "url": "https://en.wikipedia.org/wiki/Snooker",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Mallakhamb",
+   "country": [
+    "IND"
+   ],
+   "region": "Maharashtra / Madhya Pradesh",
+   "lon": 73.86,
+   "lat": 18.52,
+   "period": "documented 12th c.",
+   "text": "Gymnastic poses performed on a vertical wooden pole or rope.",
+   "url": "https://en.wikipedia.org/wiki/Mallakhamba",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Football in Bengal",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Kolkata",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "Mohun Bagan's 1911 IFA Shield",
+   "text": "Kolkata's clubs (Mohun Bagan, East Bengal) made Bengal the heartland of South Asian football.",
+   "url": "https://en.wikipedia.org/wiki/Mohun_Bagan_AC",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Elle",
+   "country": [
+    "LKA"
+   ],
+   "region": "Sri Lanka",
+   "lon": 79.86,
+   "lat": 6.93,
+   "text": "Bat-and-ball game, often called Sri Lanka's traditional national game, played during New Year festivities.",
+   "url": "https://en.wikipedia.org/wiki/Elle_(sport)",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ],
+ "world_impact": [
+  {
+   "name": "Decimal place-value numerals and zero",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 75.78,
+   "lat": 23.18,
+   "period": "5th-9th c. CE",
+   "text": "The place-value decimal system with zero as a number developed in India and reached Europe via Arabic scholars (al-Khwarizmi, Fibonacci 1202) as 'Hindu-Arabic numerals'.",
+   "url": "https://en.wikipedia.org/wiki/Hindu%E2%80%93Arabic_numeral_system",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Brahmagupta's Brahmasphutasiddhanta (628 CE) gives arithmetic rules for zero; a zero is inscribed at the Chaturbhuj temple, Gwalior (876 CE). The Bakhshali manuscript's date (3rd-10th c.) is debated.",
+   "status": "established (earliest-date details debated)",
+   "contested": true
+  },
+  {
+   "name": "Chess (chaturanga)",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "c. 6th c. CE",
+   "text": "Chess evolved from the Indian game chaturanga, reaching Persia as chatrang and Europe via the Islamic world.",
+   "url": "https://en.wikipedia.org/wiki/Chaturanga",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Persian texts (e.g. Chatrang-namag) describe chess arriving from India; a minority of historians argue for other origins.",
+   "status": "widely accepted",
+   "contested": false
+  },
+  {
+   "name": "Yoga",
+   "country": [
+    "IND",
+    "NPL"
+   ],
+   "region": "India",
+   "lon": 78.16,
+   "lat": 29.95,
+   "period": "classical texts c. 2nd c. BCE-5th c. CE",
+   "text": "Systems of meditation and posture codified in Patanjali's Yoga Sutras; modern postural yoga spread worldwide in the 20th century.",
+   "url": "https://en.wikipedia.org/wiki/Yoga",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Yoga Sutras of Patanjali; UN International Day of Yoga (21 June) adopted 2014; UNESCO ICH 2016.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Ayurveda and early surgery",
+   "country": [
+    "IND",
+    "NPL",
+    "LKA"
+   ],
+   "region": "India",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "Charaka and Sushruta Samhitas, c. 1st millennium BCE-CE",
+   "text": "Traditional medical system; the Sushruta Samhita describes surgical techniques including a forehead-flap nose reconstruction.",
+   "url": "https://en.wikipedia.org/wiki/Sushruta_Samhita",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "A 1794 report of the 'Indian method' of rhinoplasty in London influenced European plastic surgery.",
+   "status": "established (as historical medicine)",
+   "contested": false
+  },
+  {
+   "name": "Cotton cultivation and fine textiles",
+   "country": [
+    "PAK",
+    "IND",
+    "BGD"
+   ],
+   "region": "Indus Valley and Bengal",
+   "lon": 67.62,
+   "lat": 29.39,
+   "period": "c. 5000 BCE onwards",
+   "text": "South Asia was among the first places to domesticate and weave cotton; Indian chintz, calico and Dhaka muslin dominated world textile trade until the 18th century.",
+   "url": "https://en.wikipedia.org/wiki/History_of_cotton",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Mineralised cotton fibres from Mehrgarh (6th-5th millennium BCE); cotton textiles at Mohenjo-daro.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Crystallised sugar",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "c. Gupta period (4th-6th c. CE)",
+   "text": "Indians first crystallised cane sugar; the words sugar and candy derive from Sanskrit sharkara and khanda.",
+   "url": "https://en.wikipedia.org/wiki/History_of_sugar",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Sanskrit texts on khanda; Chinese missions learned sugar-refining in India in the 7th c.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Indus urban planning and standard weights",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Indus Valley",
+   "lon": 68.14,
+   "lat": 27.33,
+   "period": "c. 2600-1900 BCE",
+   "text": "Indus cities had grid streets, covered drains and household baths, and used standardised cubic chert weights in a binary-decimal series.",
+   "url": "https://en.wikipedia.org/wiki/Indus_Valley_Civilisation",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Excavations at Mohenjo-daro, Harappa, Dholavira and Lothal; Lothal's 'dockyard' interpretation is debated.",
+   "status": "established (Lothal dock debated)",
+   "contested": true
+  },
+  {
+   "name": "Ornamental buttons",
+   "country": [
+    "PAK"
+   ],
+   "region": "Mohenjo-daro",
+   "lon": 68.14,
+   "lat": 27.33,
+   "period": "c. 2800-2600 BCE",
+   "text": "Carved shell buttons from the Indus Valley are among the oldest known; they were ornaments rather than fasteners.",
+   "url": "https://en.wikipedia.org/wiki/Button",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Shell objects with holes from Mohenjo-daro.",
+   "status": "established (ornamental use)",
+   "contested": false
+  },
+  {
+   "name": "Spread of Buddhism across Asia",
+   "country": [
+    "NPL",
+    "IND",
+    "LKA"
+   ],
+   "region": "Lumbini, Bodh Gaya, Sarnath",
+   "lon": 84.99,
+   "lat": 24.69,
+   "period": "5th c. BCE onwards",
+   "text": "Buddhism, founded by Siddhartha Gautama (born Lumbini), spread via Ashoka's missions and Sri Lanka to Southeast Asia, and via Gandhara to China, Korea and Japan.",
+   "url": "https://en.wikipedia.org/wiki/History_of_Buddhism",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Ashokan edicts; Mahavamsa (Sri Lanka); Gandharan manuscripts.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Pāṇini's Sanskrit grammar",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Gandhara",
+   "lon": 72.79,
+   "lat": 33.75,
+   "period": "c. 4th c. BCE",
+   "text": "The Ashtadhyayi is a generative grammar of some 4,000 rules, admired by modern linguists; some compare its notation to Backus-Naur form.",
+   "url": "https://en.wikipedia.org/wiki/P%C4%81%E1%B9%87ini",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Text of the Ashtadhyayi; Panini traditionally from Shalatula near Attock.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Arthashastra",
+   "country": [
+    "IND"
+   ],
+   "region": "Magadha",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "composed c. 2nd c. BCE - 3rd c. CE",
+   "text": "Treatise on statecraft, economics and diplomacy attributed to Kautilya (Chanakya).",
+   "url": "https://en.wikipedia.org/wiki/Arthashastra",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Text rediscovered in 1905; dating and authorship debated.",
+   "status": "established (dating debated)",
+   "contested": true
+  },
+  {
+   "name": "Kerala school infinite series",
+   "country": [
+    "IND"
+   ],
+   "region": "Kerala",
+   "lon": 76.21,
+   "lat": 10.34,
+   "period": "14th-16th c.",
+   "text": "Madhava of Sangamagrama found infinite series for pi, sine, cosine and arctangent centuries before Gregory, Newton and Leibniz.",
+   "url": "https://en.wikipedia.org/wiki/Kerala_school_of_astronomy_and_mathematics",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Yuktibhasha (c. 1530) and Tantrasangraha; whether this knowledge was transmitted to Europe is contested.",
+   "status": "established (transmission to Europe contested)",
+   "contested": true
+  },
+  {
+   "name": "Aryabhata's astronomy and trigonometry",
+   "country": [
+    "IND"
+   ],
+   "region": "Kusumapura (Patna)",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "499 CE",
+   "text": "Aryabhata proposed the Earth's rotation, gave pi as 3.1416 and tabulated sines; the word 'sine' comes from Sanskrit jya via Arabic jiba.",
+   "url": "https://en.wikipedia.org/wiki/Aryabhata",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Aryabhatiya (499 CE).",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Wootz crucible steel",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "South India and Sri Lanka",
+   "lon": 77.51,
+   "lat": 11.12,
+   "period": "c. 6th c. BCE onwards",
+   "text": "High-carbon crucible steel exported to the Middle East as the raw material for Damascus blades.",
+   "url": "https://en.wikipedia.org/wiki/Wootz_steel",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Crucible remains at Kodumanal (Tamil Nadu) and wind-driven furnaces at Samanalawewa (Sri Lanka); start dates vary by study.",
+   "status": "established (dates vary)",
+   "contested": false
+  },
+  {
+   "name": "Rust-resistant Iron Pillar of Delhi",
+   "country": [
+    "IND"
+   ],
+   "region": "Delhi",
+   "lon": 77.21,
+   "lat": 28.61,
+   "period": "c. 400 CE",
+   "text": "A 7-metre wrought-iron pillar that has resisted corrosion for 1,600 years thanks to a phosphorus-rich protective layer.",
+   "url": "https://en.wikipedia.org/wiki/Iron_pillar_of_Delhi",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Metallurgical studies (IIT Kanpur).",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Zinc distillation",
+   "country": [
+    "IND"
+   ],
+   "region": "Zawar, Rajasthan",
+   "lon": 73.7,
+   "lat": 24.35,
+   "period": "c. 9th c. CE",
+   "text": "Zawar has the earliest known large-scale zinc smelting by distillation, a technique later developed in Europe.",
+   "url": "https://en.wikipedia.org/wiki/Zinc",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Retorts excavated at Zawar mines.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Golconda diamonds",
+   "country": [
+    "IND"
+   ],
+   "region": "Krishna river (Kollur mine)",
+   "lon": 80.03,
+   "lat": 16.7,
+   "period": "ancient to 18th c.",
+   "text": "India was the world's only known source of diamonds until Brazilian finds in the 1720s; Golconda gave the Koh-i-Noor and the Hope diamond.",
+   "url": "https://en.wikipedia.org/wiki/Golconda_diamonds",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Historical trade records; Kollur mine.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Mysorean rockets",
+   "country": [
+    "IND"
+   ],
+   "region": "Mysore",
+   "lon": 76.69,
+   "lat": 12.42,
+   "period": "1780s-1790s",
+   "text": "Iron-cased war rockets of Hyder Ali and Tipu Sultan inspired Britain's Congreve rocket (1804).",
+   "url": "https://en.wikipedia.org/wiki/Mysorean_rockets",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Captured rockets examined at Woolwich.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Shampoo",
+   "country": [
+    "IND"
+   ],
+   "region": "Bengal / Bihar",
+   "lon": 85.14,
+   "lat": 25.59,
+   "period": "18th-19th c.",
+   "text": "The word comes from Hindi champo (to press/knead); Sake Dean Mahomed opened 'shampooing' baths in Brighton in 1814.",
+   "url": "https://en.wikipedia.org/wiki/Shampoo",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Etymology; Dean Mahomed's baths.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Jute, the 'golden fibre'",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Bengal delta",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "19th c. industry",
+   "text": "Bengal supplied the world's jute for sacking; India and Bangladesh still produce most of it.",
+   "url": "https://en.wikipedia.org/wiki/Jute",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "FAO production statistics.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Spices: pepper and cinnamon",
+   "country": [
+    "IND",
+    "LKA"
+   ],
+   "region": "Malabar Coast and Sri Lanka",
+   "lon": 75.78,
+   "lat": 11.25,
+   "period": "antiquity onwards",
+   "text": "Black pepper of Malabar and Ceylon cinnamon drew Roman, Arab, Chinese and European traders and shaped the age of maritime empires.",
+   "url": "https://en.wikipedia.org/wiki/Spice_trade",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Muziris papyrus; Portuguese arrival at Calicut (1498).",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Assam and Ceylon tea",
+   "country": [
+    "IND",
+    "LKA",
+    "NPL"
+   ],
+   "region": "Assam, Darjeeling, Sri Lanka",
+   "lon": 91.74,
+   "lat": 26.14,
+   "period": "1830s onwards",
+   "text": "The Assam tea plant, known to the Singpho people, and British-era plantations made South Asia a world tea centre.",
+   "url": "https://en.wikipedia.org/wiki/Assam_tea",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Robert Bruce's 1823 report; tea board statistics.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Snakes and ladders, pachisi (ludo)",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 78.01,
+   "lat": 27.18,
+   "period": "medieval",
+   "text": "Moksha Patam (snakes and ladders) and pachisi, from which ludo derives, are Indian board games.",
+   "url": "https://en.wikipedia.org/wiki/Snakes_and_ladders",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Historical game boards; Akbar's life-size pachisi court at Fatehpur Sikri.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Sanskrit and comparative linguistics",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolkata",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "1786",
+   "text": "William Jones's 1786 Calcutta lecture on Sanskrit's kinship with Greek and Latin launched Indo-European studies.",
+   "url": "https://en.wikipedia.org/wiki/Indo-European_studies",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Third Anniversary Discourse, Asiatic Society.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Satyagraha (non-violent resistance)",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 72.57,
+   "lat": 23.02,
+   "period": "1906-1948",
+   "text": "Gandhi's method of mass non-violent civil disobedience influenced Martin Luther King Jr., Nelson Mandela and civil-rights movements worldwide.",
+   "url": "https://en.wikipedia.org/wiki/Satyagraha",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "King's writings on Gandhi.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Raman effect",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolkata",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "1928",
+   "text": "C. V. Raman discovered inelastic light scattering, the basis of Raman spectroscopy; Nobel Prize in Physics 1930.",
+   "url": "https://en.wikipedia.org/wiki/Raman_scattering",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Nature 1928; Nobel 1930.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "J. C. Bose and millimetre waves",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Kolkata",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "1894-1900",
+   "text": "Jagadish Chandra Bose demonstrated millimetre-wave generation and detection and studied plant responses.",
+   "url": "https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "IEEE Milestone (2012) for his millimetre-wave work; claims that he should share credit for radio with Marconi are debated.",
+   "status": "established (radio priority contested)",
+   "contested": true
+  },
+  {
+   "name": "Bose-Einstein statistics",
+   "country": [
+    "IND",
+    "BGD"
+   ],
+   "region": "Dhaka",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "1924",
+   "text": "Satyendra Nath Bose, then at Dhaka University, derived the statistics of photons; particles called bosons are named after him.",
+   "url": "https://en.wikipedia.org/wiki/Bose%E2%80%93Einstein_statistics",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Bose's 1924 paper translated by Einstein.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Ramanujan's mathematics",
+   "country": [
+    "IND"
+   ],
+   "region": "Tamil Nadu",
+   "lon": 78.7,
+   "lat": 10.79,
+   "period": "1910s",
+   "text": "Srinivasa Ramanujan's work on partitions, infinite series and mock theta functions still drives research.",
+   "url": "https://en.wikipedia.org/wiki/Srinivasa_Ramanujan",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Collected papers; Hardy-Ramanujan formula.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Mahalanobis distance and Indian statistics",
+   "country": [
+    "IND"
+   ],
+   "region": "Kolkata",
+   "lon": 88.36,
+   "lat": 22.57,
+   "period": "1931-1936",
+   "text": "P. C. Mahalanobis founded the Indian Statistical Institute (1931) and defined the Mahalanobis distance (1936).",
+   "url": "https://en.wikipedia.org/wiki/Prasanta_Chandra_Mahalanobis",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "1936 paper; ISI.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Chandrasekhar limit",
+   "country": [
+    "PAK",
+    "IND"
+   ],
+   "region": "Born Lahore",
+   "lon": 74.34,
+   "lat": 31.55,
+   "period": "1930",
+   "text": "Subrahmanyan Chandrasekhar showed that white dwarfs above about 1.4 solar masses must collapse; Nobel Prize in Physics 1983.",
+   "url": "https://en.wikipedia.org/wiki/Chandrasekhar_limit",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "1931 papers.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Electroweak unification",
+   "country": [
+    "PAK"
+   ],
+   "region": "Born Jhang",
+   "lon": 72.32,
+   "lat": 31.27,
+   "period": "1960s-1979",
+   "text": "Abdus Salam shared the 1979 Nobel Prize in Physics for unifying the weak and electromagnetic forces, and founded the ICTP in Trieste.",
+   "url": "https://en.wikipedia.org/wiki/Electroweak_interaction",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Nobel 1979.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Oral rehydration therapy",
+   "country": [
+    "BGD",
+    "IND"
+   ],
+   "region": "Dhaka and Kolkata",
+   "lon": 90.41,
+   "lat": 23.81,
+   "period": "1960s-1971",
+   "text": "Clinical trials in Dhaka (Cholera Research Laboratory, now icddr,b) and Kolkata established ORS, which has saved tens of millions of lives.",
+   "url": "https://en.wikipedia.org/wiki/Oral_rehydration_therapy",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "The Lancet (1978) called it potentially the most important medical advance of the 20th century; Dilip Mahalanabis used it in 1971 refugee camps.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Microcredit (Grameen Bank)",
+   "country": [
+    "BGD"
+   ],
+   "region": "Jobra, Chittagong",
+   "lon": 91.83,
+   "lat": 22.47,
+   "period": "1976-1983",
+   "text": "Muhammad Yunus's Grameen Bank model of small collateral-free loans spread worldwide; Nobel Peace Prize 2006 (impact on poverty is debated in research).",
+   "url": "https://en.wikipedia.org/wiki/Grameen_Bank",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Nobel 2006; randomised evaluations of microfinance.",
+   "status": "established (impact debated)",
+   "contested": true
+  },
+  {
+   "name": "Indian cinema",
+   "country": [
+    "IND"
+   ],
+   "region": "Mumbai, Chennai, Hyderabad",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "1913 onwards",
+   "text": "India produces more feature films than any other country; Hindi cinema (Bollywood) and other industries reach a global diaspora.",
+   "url": "https://en.wikipedia.org/wiki/Cinema_of_India",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Dadasaheb Phalke's Raja Harishchandra (1913); CBFC certification counts.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Cricket's economic centre",
+   "country": [
+    "IND",
+    "PAK",
+    "LKA",
+    "BGD"
+   ],
+   "region": "South Asia",
+   "lon": 72.88,
+   "lat": 19.08,
+   "period": "2008 onwards",
+   "text": "South Asia supplies most of cricket's audience and revenue, with the Indian Premier League among the world's most valuable sports leagues.",
+   "url": "https://en.wikipedia.org/wiki/Indian_Premier_League",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "ICC and IPL media-rights figures.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "South Asian cuisine abroad",
+   "country": [
+    "BGD",
+    "PAK",
+    "IND"
+   ],
+   "region": "Sylhet, Punjab, Gujarat diasporas",
+   "lon": 91.87,
+   "lat": 24.89,
+   "period": "20th c.",
+   "text": "Most of Britain's 'Indian' curry houses were founded by Sylheti Bangladeshis; dishes like chicken tikka masala arose in the diaspora (origin claims disputed).",
+   "url": "https://en.wikipedia.org/wiki/Curry_house",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Studies of the UK curry-house industry.",
+   "status": "established (dish origins disputed)",
+   "contested": true
+  },
+  {
+   "name": "Lunar and Mars missions",
+   "country": [
+    "IND"
+   ],
+   "region": "Sriharikota",
+   "lon": 80.23,
+   "lat": 13.72,
+   "period": "2008-2023",
+   "text": "Chandrayaan-1 helped detect water on the Moon (2009), Mangalyaan reached Mars orbit on the first attempt (2014), and Chandrayaan-3 made the first landing near the lunar south pole (2023).",
+   "url": "https://en.wikipedia.org/wiki/Chandrayaan-3",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "ISRO and NASA mission results.",
+   "status": "established",
+   "contested": false
+  },
+  {
+   "name": "Fibre optics pioneer",
+   "country": [
+    "IND"
+   ],
+   "region": "Born Moga, Punjab",
+   "lon": 75.17,
+   "lat": 30.82,
+   "period": "1950s",
+   "text": "Narinder Singh Kapany's 1950s work on light transmission in glass fibres made him known as a 'father of fibre optics', a title others also claim.",
+   "url": "https://en.wikipedia.org/wiki/Narinder_Singh_Kapany",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Nature 1954 (with Hopkins).",
+   "status": "contested (credit shared)",
+   "contested": true
+  },
+  {
+   "name": "Atomism (Vaisheshika)",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "c. 6th-2nd c. BCE",
+   "text": "Kanada's Vaisheshika school taught that matter is made of indivisible atoms (paramanu) - a philosophical, not experimental, theory.",
+   "url": "https://en.wikipedia.org/wiki/Vaisheshika",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Vaisheshika Sutra; dating uncertain.",
+   "status": "philosophical precursor",
+   "contested": true
+  },
+  {
+   "name": "Śulba Sūtra geometry",
+   "country": [
+    "IND"
+   ],
+   "region": "India",
+   "lon": 83.0,
+   "lat": 25.32,
+   "period": "c. 800-500 BCE",
+   "text": "Vedic altar-building manuals state the Pythagorean relation and approximate the square root of two.",
+   "url": "https://en.wikipedia.org/wiki/Shulba_Sutras",
+   "sources": [
+    "wikipedia"
+   ],
+   "evidence": "Baudhayana Shulba Sutra; whether this was independent of or earlier than Greek work is debated.",
+   "status": "established (priority debated)",
+   "contested": true
+  }
+ ],
+ "nobel": [
+  {
+   "name": "Ronald Ross",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Almora (today India)",
+   "lon": 79.67,
+   "lat": 29.62,
+   "period": "1902",
+   "year": 1902,
+   "field": "Physiology or Medicine",
+   "birthplace": "Almora",
+   "birth_year": 1857,
+   "death_year": 1932,
+   "wikidata": "Q102034",
+   "sitelinks": 94,
+   "text": "Ronald Ross (1857-1932), Nobel Prize in Physiology or Medicine 1902; born in Almora, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q102034",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Rudyard Kipling",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Mumbai (today India)",
+   "lon": 72.8775,
+   "lat": 19.0758,
+   "period": "1907",
+   "year": 1907,
+   "field": "Literature",
+   "birthplace": "Mumbai",
+   "birth_year": 1865,
+   "death_year": 1936,
+   "wikidata": "Q34743",
+   "sitelinks": 190,
+   "text": "Rudyard Kipling (1865-1936), Nobel Prize in Literature 1907; born in Mumbai, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q34743",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Rabindranath Tagore",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Kolkata (today India)",
+   "lon": 88.37,
+   "lat": 22.5675,
+   "period": "1913",
+   "year": 1913,
+   "field": "Literature",
+   "birthplace": "Kolkata",
+   "birth_year": 1861,
+   "death_year": 1941,
+   "wikidata": "Q7241",
+   "sitelinks": 250,
+   "text": "Rabindranath Tagore (1861-1941), Nobel Prize in Literature 1913; born in Kolkata, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q7241",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Chandrasekhara Venkata Raman",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Tiruchirappalli (today India)",
+   "lon": 78.6928,
+   "lat": 10.8269,
+   "period": "1930",
+   "year": 1930,
+   "field": "Physics",
+   "birthplace": "Tiruchirappalli",
+   "birth_year": 1888,
+   "death_year": 1970,
+   "wikidata": "Q60429",
+   "sitelinks": 117,
+   "text": "Chandrasekhara Venkata Raman (1888-1970), Nobel Prize in Physics 1930; born in Tiruchirappalli, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q60429",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Har Gobind Khorana",
+   "country": [
+    "PAK"
+   ],
+   "region": "born in Raipur (today Pakistan)",
+   "lon": 73.3503,
+   "lat": 30.8531,
+   "period": "1968",
+   "year": 1968,
+   "field": "Physiology or Medicine",
+   "birthplace": "Raipur",
+   "birth_year": 1922,
+   "death_year": 2011,
+   "wikidata": "Q107462",
+   "sitelinks": 77,
+   "text": "Har Gobind Khorana (1922-2011), Nobel Prize in Physiology or Medicine 1968; born in Raipur, in present-day Pakistan.",
+   "url": "https://www.wikidata.org/wiki/Q107462",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Abdus Salam",
+   "country": [
+    "PAK"
+   ],
+   "region": "born in Jhang (today Pakistan)",
+   "lon": 72.3181,
+   "lat": 31.2681,
+   "period": "1979",
+   "year": 1979,
+   "field": "Physics",
+   "birthplace": "Jhang",
+   "birth_year": 1926,
+   "death_year": 1996,
+   "wikidata": "Q28189",
+   "sitelinks": 87,
+   "text": "Abdus Salam (1926-1996), Nobel Prize in Physics 1979; born in Jhang, in present-day Pakistan.",
+   "url": "https://www.wikidata.org/wiki/Q28189",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Subrahmanyan Chandrasekhar",
+   "country": [
+    "PAK"
+   ],
+   "region": "born in Lahore (today Pakistan)",
+   "lon": 74.3436,
+   "lat": 31.5497,
+   "period": "1983",
+   "year": 1983,
+   "field": "Physics",
+   "birthplace": "Lahore",
+   "birth_year": 1910,
+   "death_year": 1995,
+   "wikidata": "Q148109",
+   "sitelinks": 93,
+   "text": "Subrahmanyan Chandrasekhar (1910-1995), Nobel Prize in Physics 1983; born in Lahore, in present-day Pakistan.",
+   "url": "https://www.wikidata.org/wiki/Q148109",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Amartya Sen",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Santiniketan (today India)",
+   "lon": 87.6852,
+   "lat": 23.6776,
+   "period": "1998",
+   "year": 1998,
+   "field": "Economic Sciences",
+   "birthplace": "Santiniketan",
+   "birth_year": 1933,
+   "death_year": null,
+   "wikidata": "Q132489",
+   "sitelinks": 107,
+   "text": "Amartya Sen (1933-), Nobel Memorial Prize in Economic Sciences 1998; born in Santiniketan, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q132489",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Muhammad Yunus",
+   "country": [
+    "BGD"
+   ],
+   "region": "born in Shikarpur Union (today Bangladesh)",
+   "lon": 91.8667,
+   "lat": 22.4167,
+   "period": "2006",
+   "year": 2006,
+   "field": "Peace",
+   "birthplace": "Shikarpur Union",
+   "birth_year": 1940,
+   "death_year": null,
+   "wikidata": "Q43969",
+   "sitelinks": 122,
+   "text": "Muhammad Yunus (1940-), Nobel Peace Prize 2006; born in Shikarpur Union, in present-day Bangladesh.",
+   "url": "https://www.wikidata.org/wiki/Q43969",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Venkatraman Ramakrishnan",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Chidambaram (today India)",
+   "lon": 79.6936,
+   "lat": 11.3994,
+   "period": "2009",
+   "year": 2009,
+   "field": "Chemistry",
+   "birthplace": "Chidambaram",
+   "birth_year": 1952,
+   "death_year": null,
+   "wikidata": "Q60061",
+   "sitelinks": 76,
+   "text": "Venkatraman Ramakrishnan (1952-), Nobel Prize in Chemistry 2009; born in Chidambaram, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q60061",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Malala Yousafzai",
+   "country": [
+    "PAK"
+   ],
+   "region": "born in Mingora (today Pakistan)",
+   "lon": 72.36,
+   "lat": 34.7717,
+   "period": "2014",
+   "year": 2014,
+   "field": "Peace",
+   "birthplace": "Mingora",
+   "birth_year": 1997,
+   "death_year": null,
+   "wikidata": "Q32732",
+   "sitelinks": 159,
+   "text": "Malala Yousafzai (1997-), Nobel Peace Prize 2014; born in Mingora, in present-day Pakistan.",
+   "url": "https://www.wikidata.org/wiki/Q32732",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Kailash Satyarthi",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Vidisha (today India)",
+   "lon": 77.8061,
+   "lat": 23.5239,
+   "period": "2014",
+   "year": 2014,
+   "field": "Peace",
+   "birthplace": "Vidisha",
+   "birth_year": 1954,
+   "death_year": null,
+   "wikidata": "Q3442375",
+   "sitelinks": 82,
+   "text": "Kailash Satyarthi (1954-), Nobel Peace Prize 2014; born in Vidisha, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q3442375",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  {
+   "name": "Abhijit Banerjee",
+   "country": [
+    "IND"
+   ],
+   "region": "born in Mumbai (today India)",
+   "lon": 72.8775,
+   "lat": 19.0758,
+   "period": "2019",
+   "year": 2019,
+   "field": "Economic Sciences",
+   "birthplace": "Mumbai",
+   "birth_year": 1961,
+   "death_year": null,
+   "wikidata": "Q320578",
+   "sitelinks": 61,
+   "text": "Abhijit Banerjee (1961-), Nobel Memorial Prize in Economic Sciences 2019; born in Mumbai, in present-day India.",
+   "url": "https://www.wikidata.org/wiki/Q320578",
+   "sources": [
+    "wikidata"
+   ]
+  }
+ ],
+ "nobel_associated": [
+  {
+   "name": "Mother Teresa",
+   "country": [
+    "IND"
+   ],
+   "region": "not born in the region",
+   "period": "1979",
+   "year": 1979,
+   "field": "Peace",
+   "relation": "resident/citizen, born outside the 7 countries",
+   "text": "Born in Skopje; Indian citizen who worked in Kolkata.",
+   "url": "https://en.wikipedia.org/wiki/Mother_Teresa",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  {
+   "name": "Tenzin Gyatso, 14th Dalai Lama",
+   "country": [
+    "IND"
+   ],
+   "region": "not born in the region",
+   "period": "1989",
+   "year": 1989,
+   "field": "Peace",
+   "relation": "resident/citizen, born outside the 7 countries",
+   "text": "Born in Amdo (Tibet); resident of Dharamshala, India since 1959.",
+   "url": "https://en.wikipedia.org/wiki/14th_Dalai_Lama",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ ]
+}

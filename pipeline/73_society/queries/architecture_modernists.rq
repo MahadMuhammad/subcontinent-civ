@@ -1,0 +1,8 @@
+SELECT ?item ?itemLabel ?coord ?inception ?country ?sl ?archLabel WHERE {
+  VALUES ?country { wd:Q668 wd:Q843 wd:Q902 wd:Q837 wd:Q917 wd:Q854 wd:Q826 }
+  VALUES ?an { "Le Corbusier"@en "Louis Kahn"@en "Geoffrey Bawa"@en "Charles Correa"@en "Balkrishna Doshi"@en "Muzharul Islam"@en "Laurie Baker"@en "Habib Rahman"@en "Raj Rewal"@en "Achyut Kanvinde"@en "Anant Raje"@en "Pierre Jeanneret"@en "Minnette de Silva"@en "Joseph Allen Stein"@en "Mazharul Islam"@en }
+  ?arch rdfs:label ?an; wdt:P31 wd:Q5.
+  ?item wdt:P84 ?arch; wdt:P17 ?country; wdt:P625 ?coord; wikibase:sitelinks ?sl.
+  OPTIONAL { ?item wdt:P571 ?inception }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}

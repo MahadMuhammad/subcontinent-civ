@@ -1,0 +1,172 @@
+[
+ {
+  "id": "pbs_census2023",
+  "name": "7th Population and Housing Census 2023 - detailed district tables (Tables 1, 9, 12, 14, 21-24)",
+  "publisher": "Pakistan Bureau of Statistics (PBS)",
+  "url": "https://www.pbs.gov.pk/result-excel/",
+  "license": "Public government statistics",
+  "year": 2023,
+  "used_for": "Pakistan (4 provinces + ICT): population, sex, urban, households, religion, literacy (10+), employment, lighting, drinking water, toilets",
+  "notes": "Excel files downloaded from www.pbs.gov.pk/wp-content/uploads/2020/07/table_<n>_<province>_districts.xlsx. Excludes AJK and Gilgit-Baltistan."
+ },
+ {
+  "id": "ajk_glance2025",
+  "name": "Azad Jammu & Kashmir at a Glance 2025 (district population, 2023 census preliminary)",
+  "publisher": "AJ&K Bureau of Statistics, Planning & Development Department (mirror: English Wikipedia 'Azad Kashmir')",
+  "url": "https://en.wikipedia.org/wiki/Azad_Kashmir",
+  "license": "Originator: public government statistics; mirror text CC BY-SA 4.0",
+  "year": 2023,
+  "used_for": "AJK district population and official area",
+  "notes": "Originator PDF https://pndajk.gov.pk/uploadfiles/downloads/AJK%20At%20a%20Glance%202025.pdf not reachable from the pipeline network. Wikipedia table header says '2017 Census' but the district values sum to 4,333,467 which the same article (and the cited report) gives as the 2023 census result; the 2017 AJK total was 4,045,366."
+ },
+ {
+  "id": "gb_glance2024",
+  "name": "Gilgit-Baltistan at a Glance 2024 (district population 2023)",
+  "publisher": "Planning & Development Department, Statistical & Research Cell, Government of Gilgit-Baltistan (mirror: English Wikipedia 'Gilgit-Baltistan')",
+  "url": "https://en.wikipedia.org/wiki/Gilgit-Baltistan",
+  "license": "Originator: public government statistics; mirror text CC BY-SA 4.0",
+  "year": 2023,
+  "used_for": "GB district population (10 districts) and official area",
+  "notes": "Originator PDF on portal.pnd.gog.pk not reachable from the pipeline network."
+ },
+ {
+  "id": "bbs_phc2022_hdx",
+  "name": "Bangladesh Population and Housing Census 2022 - district (zila) dataset",
+  "publisher": "Bangladesh Bureau of Statistics (BBS); published on HDX by UN Resident Coordinator's Office Bangladesh",
+  "url": "https://data.humdata.org/dataset/populationa-and-housing-census-dataset",
+  "license": "HDX dataset (BBS public statistics)",
+  "year": 2022,
+  "used_for": "Bangladesh: population, sex, urban, households, religion, literacy (7+), employment by sector, electricity, drinking water, toilets, housing, ICT use",
+  "notes": "Enumerated (unadjusted) counts: national 165,158,616. BBS's PEC-adjusted national population 169,828,911 is not published by district. BBS district reports are hosted on objectstorage.ap-dcc-gazipur-1.oraclecloud15.com which is blocked from the pipeline network."
+ },
+ {
+  "id": "dcs_cph2024_tables",
+  "name": "Census of Population and Housing 2024 - basic population and housing tables by district (A1-A8 pop, A1-A16 housing, GN-level population by sector)",
+  "publisher": "Department of Census and Statistics (DCS), Sri Lanka",
+  "url": "https://www.statistics.gov.lk/Population/StaticalInformation/CPH2024",
+  "license": "Public government statistics",
+  "year": 2024,
+  "used_for": "Sri Lanka: population, sex, urban, households, religion, ethnicity, lighting, drinking water, toilets, cooking fuel",
+  "notes": ""
+ },
+ {
+  "id": "dcs_cph2024_report",
+  "name": "Census of Population and Housing 2024 - Final Report (English)",
+  "publisher": "Department of Census and Statistics (DCS), Sri Lanka",
+  "url": "https://www.statistics.gov.lk//Resource/en/Population/CPH_2024/CPH2024_Final_Eng.pdf",
+  "license": "Public government statistics",
+  "year": 2024,
+  "used_for": "Sri Lanka: literacy in at least one language (10+, Table 7.10), computer/digital literacy (Table 7.13), employed persons & unemployment (Table 8.10)",
+  "notes": "Parsed from PDF text with pypdf."
+ },
+ {
+  "id": "mbs_census2022",
+  "name": "Population and Housing Census 2022 - atoll-level indicator sheets and tables ED2, H7",
+  "publisher": "Maldives Bureau of Statistics (MBS)",
+  "url": "https://statisticsmaldives.gov.mv/census-2022/",
+  "license": "Public government statistics",
+  "year": 2022,
+  "used_for": "Maldives: population by sex & nationality, literacy (10+, mother tongue), households & drinking water (inhabited islands), labour force indicators",
+  "notes": ""
+ },
+ {
+  "id": "maldives_constitution",
+  "name": "Constitution of the Republic of Maldives (2008), Article 9(d)",
+  "publisher": "Government of Maldives",
+  "url": "https://en.wikipedia.org/wiki/Constitution_of_the_Maldives",
+  "license": "Public law",
+  "year": 2008,
+  "used_for": "Maldives rel_muslim = 1.0 (citizens must be Muslim; census does not tabulate religion)",
+  "notes": "Foreign residents (25.7% of residents) are not asked religion; shares therefore describe the citizen-legal definition, not a census count."
+ },
+ {
+  "id": "nso_nepal_census2021_wiki",
+  "name": "National Population and Housing Census 2021 (district results)",
+  "publisher": "National Statistics Office (formerly CBS), Nepal; mirror: English Wikipedia ('List of districts of Nepal' and the 77 district articles)",
+  "url": "https://en.wikipedia.org/wiki/List_of_districts_of_Nepal",
+  "license": "Originator: public government statistics; mirror text CC BY-SA 4.0",
+  "year": 2021,
+  "used_for": "Nepal: population, literacy (5+), sex ratio, municipal (urban) population, religion shares, main mother tongue",
+  "notes": "censusnepal.cbs.gov.np resets TLS connections from the pipeline network. District articles cite censusnepal.cbs.gov.np Tables 1/5 and the provincial reports. Wikipedia values checked against national census totals (see NOTES.md)."
+ },
+ {
+  "id": "nsb_phcb2017_wiki",
+  "name": "Population and Housing Census of Bhutan 2017 (dzongkhag population)",
+  "publisher": "National Statistics Bureau (NSB), Bhutan; mirror: English Wikipedia 'Districts of Bhutan'",
+  "url": "https://en.wikipedia.org/wiki/Districts_of_Bhutan",
+  "license": "Originator: public government statistics; mirror text CC BY-SA 4.0",
+  "year": 2017,
+  "used_for": "Bhutan dzongkhag population and official area",
+  "notes": "www.nsb.gov.bt redirects to nsb.gov.bt which is not reachable from the pipeline network."
+ },
+ {
+  "id": "hdx_codab_pak",
+  "name": "Pakistan - Subnational Administrative Boundaries (COD-AB) adm2/adm3",
+  "publisher": "World Food Programme SDI; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-pak",
+  "license": "CC BY-IGO",
+  "year": 2022,
+  "used_for": "Pakistan district polygons (tehsils dissolved into 2023 census districts)",
+  "notes": "valid_on 2022-09-09; see crosswalk in NOTES.md"
+ },
+ {
+  "id": "hdx_codab_bgd",
+  "name": "Bangladesh - Subnational Administrative Boundaries (COD-AB) adm2",
+  "publisher": "Bangladesh Bureau of Statistics; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-bgd",
+  "license": "CC BY-IGO",
+  "year": 2023,
+  "used_for": "Bangladesh zila polygons",
+  "notes": ""
+ },
+ {
+  "id": "hdx_codab_npl",
+  "name": "Nepal - Subnational Administrative Boundaries (COD-AB) adm2",
+  "publisher": "Survey Department of Nepal, UN RCO Nepal; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-npl",
+  "license": "CC BY-IGO",
+  "year": 2024,
+  "used_for": "Nepal district polygons",
+  "notes": ""
+ },
+ {
+  "id": "hdx_codab_lka",
+  "name": "Sri Lanka - Subnational Administrative Boundaries (COD-AB) adm2",
+  "publisher": "Survey Department of Sri Lanka; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-lka",
+  "license": "CC BY-IGO",
+  "year": 2022,
+  "used_for": "Sri Lanka district polygons",
+  "notes": ""
+ },
+ {
+  "id": "hdx_codab_btn",
+  "name": "Bhutan - Subnational Administrative Boundaries (COD-AB) adm1",
+  "publisher": "OCHA ROAP; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-btn",
+  "license": "CC BY-IGO",
+  "year": 2020,
+  "used_for": "Bhutan dzongkhag polygons",
+  "notes": ""
+ },
+ {
+  "id": "hdx_codab_mdv",
+  "name": "Maldives - Subnational Administrative Boundaries (COD-AB) adm1/adm2",
+  "publisher": "Government of the Republic of Maldives; OCHA FIS / HDX",
+  "url": "https://data.humdata.org/dataset/cod-ab-mdv",
+  "license": "CC BY-IGO",
+  "year": 2024,
+  "used_for": "Maldives atoll & Malé polygons (island polygons dissolved per atoll)",
+  "notes": "adm1 polygons are atoll outlines incl. lagoon/ocean, so island (adm2) polygons were unioned instead."
+ },
+ {
+  "id": "dhs_statcompiler",
+  "name": "DHS Program API (STATcompiler) - subnational indicators",
+  "publisher": "The DHS Program (ICF/USAID); surveys by NIPORT Bangladesh, MoHP Nepal, NIPS Pakistan",
+  "url": "https://api.dhsprogram.com/rest/dhs/data",
+  "license": "DHS Program terms of use (aggregate indicators public)",
+  "year": 2022,
+  "used_for": "Region-level stunting, institutional births, under-5 mortality (BD 2022 DHS, NP 2022 DHS, PK 2017-18 DHS)",
+  "notes": "Values are for the survey region (division/province) and repeated for every district in it; see x_dhs_region."
+ }
+]

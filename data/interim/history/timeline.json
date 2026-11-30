@@ -1,0 +1,3372 @@
+[
+ {
+  "year": -7000,
+  "end_year": -2500,
+  "title": "Mehrgarh: early farming village",
+  "text": "Mehrgarh in Balochistan is one of the earliest known farming and herding settlements in South Asia (c. 7000–2500 BCE), with early wheat and barley, domesticated cattle and evidence of drilled teeth (early dentistry).",
+  "kind": "culture",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 67.62,
+  "lat": 29.38,
+  "hex_id": "-91_63",
+  "wiki": "https://en.wikipedia.org/wiki/Mehrgarh",
+  "wiki_verified": true,
+  "wikidata": "Q242148",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -2600,
+  "end_year": -1900,
+  "title": "Mature Harappan cities",
+  "text": "The Indus (Harappan) civilisation reaches its urban peak: Mohenjo-daro, Harappa, Dholavira, Rakhigarhi and Ganweriwala have planned streets, drains and granaries; its script remains undeciphered.",
+  "kind": "culture",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 68.138,
+  "lat": 27.329,
+  "hex_id": "-83_50",
+  "wiki": "https://en.wikipedia.org/wiki/Mohenjo-daro",
+  "wiki_verified": true,
+  "wikidata": "Q5725",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -2400,
+  "title": "Lothal's brick basin",
+  "text": "Lothal in Gujarat has a large brick basin often interpreted as one of the world's earliest dockyards (c. 2400 BCE); some archaeologists consider it a reservoir.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.249,
+  "lat": 22.522,
+  "hex_id": "-48_18",
+  "wiki": "https://en.wikipedia.org/wiki/Lothal",
+  "wiki_verified": true,
+  "wikidata": "Q9443",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -1900,
+  "end_year": -1300,
+  "title": "Decline of the Harappan cities",
+  "text": "The big Indus cities are gradually abandoned; climate change and shifting rivers are among proposed causes. Smaller Late Harappan settlements continue.",
+  "kind": "event",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 72.866,
+  "lat": 30.631,
+  "hex_id": "-69_70",
+  "polity_id": "indus_valley",
+  "polity_snapshot": -2200,
+  "wiki": "https://en.wikipedia.org/wiki/Indus_Valley_Civilisation",
+  "wiki_verified": true,
+  "wikidata": "Q42534",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -1500,
+  "end_year": -1200,
+  "title": "Composition of the Rigveda",
+  "text": "The oldest Vedic hymns are composed in an early form of Sanskrit in the north-western subcontinent (dates approximate and debated).",
+  "kind": "culture",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 74.0,
+  "lat": 31.0,
+  "hex_id": "-65_72",
+  "polity_id": "indus_valley",
+  "polity_snapshot": -2200,
+  "wiki": "https://en.wikipedia.org/wiki/Rigveda",
+  "wiki_verified": true,
+  "wikidata": "Q727413",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -1100,
+  "end_year": -500,
+  "title": "Later Vedic period: Kuru and Panchala",
+  "text": "Vedic culture shifts to the Ganges–Yamuna plain, where the Kuru realm becomes an early state-level society; iron tools and Painted Grey Ware spread.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 78.01,
+  "lat": 29.16,
+  "hex_id": "-40_60",
+  "wiki": "https://en.wikipedia.org/wiki/Kuru_kingdom",
+  "wiki_verified": true,
+  "wikidata": "Q1068408",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -800,
+  "end_year": -300,
+  "title": "The Principal Upanishads",
+  "text": "Philosophical texts exploring brahman and atman are composed; they become central to later Hindu philosophy (Vedanta).",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 82.97,
+  "lat": 25.32,
+  "hex_id": "-3_35",
+  "polity_id": "vedic_culture",
+  "polity_snapshot": -1000,
+  "wiki": "https://en.wikipedia.org/wiki/Upanishads",
+  "wiki_verified": true,
+  "wikidata": "Q6113985",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -600,
+  "end_year": -345,
+  "title": "Sixteen Mahajanapadas",
+  "text": "Sixteen 'great realms', kingdoms and republics, span northern India; Magadha gradually absorbs its rivals.",
+  "kind": "empire",
+  "countries": [
+   "IND",
+   "NPL",
+   "PAK",
+   "AFG"
+  ],
+  "lon": 85.42,
+  "lat": 25.03,
+  "hex_id": "10_33",
+  "wiki": "https://en.wikipedia.org/wiki/Mahajanapadas",
+  "wiki_verified": true,
+  "wikidata": "Q846025",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -599,
+  "end_year": -527,
+  "title": "Mahavira",
+  "text": "Vardhamana Mahavira, the 24th Tirthankara of Jainism, is born near Vaishali (traditional dates; some scholars place him later, c. 540–468 BCE).",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.13,
+  "lat": 25.99,
+  "hex_id": "5_40",
+  "wiki": "https://en.wikipedia.org/wiki/Mahavira",
+  "wiki_verified": true,
+  "wikidata": "Q9422",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -563,
+  "title": "Birth of the Buddha at Lumbini",
+  "text": "Siddhartha Gautama is born at Lumbini (now in Nepal). Traditional dates are c. 563–483 BCE; many scholars now prefer c. 480–400 BCE.",
+  "kind": "culture",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 83.276,
+  "lat": 27.469,
+  "hex_id": "-9_49",
+  "wiki": "https://en.wikipedia.org/wiki/Lumbini",
+  "wiki_verified": true,
+  "wikidata": "Q9213",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -528,
+  "title": "Enlightenment at Bodh Gaya",
+  "text": "According to tradition the Buddha attains enlightenment at Bodh Gaya and gives his first sermon at Sarnath (dates follow the traditional chronology).",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 84.991,
+  "lat": 24.695,
+  "hex_id": "9_31",
+  "wiki": "https://en.wikipedia.org/wiki/Mahabodhi_Temple",
+  "wiki_verified": true,
+  "wikidata": "Q4513",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -518,
+  "title": "Achaemenid Persia annexes Gandhara",
+  "text": "Darius I adds Gandhara and the lower Indus ('Hindush') to the Persian Empire.",
+  "kind": "empire",
+  "countries": [
+   "PAK",
+   "AFG"
+  ],
+  "lon": 72.83,
+  "lat": 33.746,
+  "hex_id": "-78_90",
+  "polity_id": "gandhara_grave",
+  "polity_snapshot": -1000,
+  "wiki": "https://en.wikipedia.org/wiki/Achaemenid_conquest_of_the_Indus_Valley",
+  "wiki_verified": true,
+  "wikidata": "Q16001607",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -400,
+  "title": "Pāṇini's grammar",
+  "text": "Pāṇini of Gandhara composes the Aṣṭādhyāyī (c. 4th century BCE), a formal grammar of Sanskrit with nearly 4,000 rules, often cited as a precursor of formal linguistics.",
+  "kind": "science",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 72.4,
+  "lat": 34.0,
+  "hex_id": "-81_91",
+  "wiki": "https://en.wikipedia.org/wiki/Pāṇini",
+  "wiki_verified": true,
+  "wikidata": "Q189725",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -326,
+  "title": "Alexander at the Hydaspes",
+  "text": "Alexander of Macedon defeats King Porus at the Jhelum; his army refuses to march beyond the Beas.",
+  "kind": "war",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 73.73,
+  "lat": 32.93,
+  "hex_id": "-72_85",
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_the_Hydaspes",
+  "wiki_verified": true,
+  "wikidata": "Q213074",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -322,
+  "title": "Chandragupta founds the Maurya Empire",
+  "text": "Chandragupta Maurya, with his adviser Chanakya, overthrows the Nandas and rules from Pataliputra (c. 322 BCE).",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "polity_id": "magadha",
+  "polity_snapshot": -500,
+  "wiki": "https://en.wikipedia.org/wiki/Maurya_Empire",
+  "wiki_verified": true,
+  "wikidata": "Q62943",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -303,
+  "title": "Treaty with Seleucus; Megasthenes",
+  "text": "Chandragupta and Seleucus I make peace (c. 305–303 BCE); the Greek envoy Megasthenes writes the Indica about Pataliputra.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "AFG",
+   "PAK"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "polity_id": "nanda",
+  "polity_snapshot": -320,
+  "wiki": "https://en.wikipedia.org/wiki/Seleucid–Mauryan_War",
+  "wiki_verified": true,
+  "wikidata": "Q7447941",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -300,
+  "end_year": 300,
+  "title": "Sangam literature",
+  "text": "Tamil poets of the Sangam anthologies describe the Chera, Chola and Pandya kingdoms and their trade (dates approximate).",
+  "kind": "culture",
+  "countries": [
+   "IND",
+   "LKA"
+  ],
+  "lon": 78.119,
+  "lat": 9.925,
+  "hex_id": "22_-65",
+  "wiki": "https://en.wikipedia.org/wiki/Sangam_literature",
+  "wiki_verified": true,
+  "wikidata": "Q3219940",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -261,
+  "title": "Ashoka's Kalinga War",
+  "text": "Ashoka conquers Kalinga; his 13th Rock Edict records the great loss of life and his remorse.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.84,
+  "lat": 20.19,
+  "hex_id": "29_2",
+  "wiki": "https://en.wikipedia.org/wiki/Kalinga_War",
+  "wiki_verified": true,
+  "wikidata": "Q714557",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -250,
+  "title": "Buddhism reaches Sri Lanka",
+  "text": "Mahinda, son of Ashoka, brings Buddhism to the court of Devanampiya Tissa at Mihintale (c. 250 BCE).",
+  "kind": "culture",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.5,
+  "lat": 8.35,
+  "hex_id": "41_-76",
+  "polity_id": "anuradhapura",
+  "polity_snapshot": -250,
+  "wiki": "https://en.wikipedia.org/wiki/Mihintale",
+  "wiki_verified": true,
+  "wikidata": "Q1478212",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -250,
+  "end_year": -200,
+  "title": "Great Stupa at Sanchi",
+  "text": "Ashoka commissions the core of the Great Stupa at Sanchi; its gateways are carved in the following centuries.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.74,
+  "lat": 23.48,
+  "hex_id": "-23_23",
+  "polity_id": "maurya",
+  "polity_snapshot": -250,
+  "wiki": "https://en.wikipedia.org/wiki/Sanchi_Stupa",
+  "wiki_verified": true,
+  "wikidata": "Q181123",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -185,
+  "title": "End of the Maurya Empire",
+  "text": "General Pushyamitra Shunga kills the last Maurya emperor and founds the Shunga dynasty.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "polity_id": "maurya",
+  "polity_snapshot": -250,
+  "wiki": "https://en.wikipedia.org/wiki/Shunga_Empire",
+  "wiki_verified": true,
+  "wikidata": "Q651377",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -150,
+  "title": "Menander and the Indo-Greeks",
+  "text": "Indo-Greek king Menander I rules from Sagala (Sialkot); Buddhist tradition remembers him as King Milinda.",
+  "kind": "empire",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 74.53,
+  "lat": 32.49,
+  "hex_id": "-67_82",
+  "polity_id": "maurya",
+  "polity_snapshot": -250,
+  "wiki": "https://en.wikipedia.org/wiki/Menander_I",
+  "wiki_verified": true,
+  "wikidata": "Q347878",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": -80,
+  "title": "Pali Canon written down",
+  "text": "Theravada monks commit the Pali Canon to writing at Aluvihare, Sri Lanka (1st century BCE, per tradition).",
+  "kind": "culture",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.62,
+  "lat": 7.5,
+  "hex_id": "44_-81",
+  "polity_id": "anuradhapura",
+  "polity_snapshot": -100,
+  "wiki": "https://en.wikipedia.org/wiki/Pali_Canon",
+  "wiki_verified": true,
+  "wikidata": "Q215685",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1,
+  "end_year": 200,
+  "title": "Indo-Roman trade",
+  "text": "Roman ships use the monsoon winds to reach Muziris, Arikamedu and other Indian ports for pepper, textiles and gems.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "LKA"
+  ],
+  "lon": 79.85,
+  "lat": 11.9,
+  "hex_id": "26_-53",
+  "wiki": "https://en.wikipedia.org/wiki/Indo-Roman_trade_relations",
+  "wiki_verified": true,
+  "wikidata": "Q513839",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 50,
+  "end_year": 500,
+  "title": "Gandharan Greco-Buddhist art",
+  "text": "Gandhara develops a Buddhist art blending Hellenistic and Indian styles, among the first to show the Buddha in human form.",
+  "kind": "culture",
+  "countries": [
+   "PAK",
+   "AFG"
+  ],
+  "lon": 71.578,
+  "lat": 34.008,
+  "hex_id": "-85_92",
+  "polity_id": "indo_greeks",
+  "polity_snapshot": -100,
+  "wiki": "https://en.wikipedia.org/wiki/Greco-Buddhist_art",
+  "wiki_verified": true,
+  "wikidata": "Q1008014",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 52,
+  "title": "Thomas the Apostle (tradition)",
+  "text": "Saint Thomas Christians hold that the apostle Thomas arrived in Kerala in 52 CE; the tradition's historicity is debated, but Christianity is attested in Kerala by the early centuries CE.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.2,
+  "lat": 10.22,
+  "hex_id": "11_-63",
+  "polity_id": "early_cheras",
+  "polity_snapshot": -100,
+  "wiki": "https://en.wikipedia.org/wiki/Thomas_the_Apostle",
+  "wiki_verified": true,
+  "wikidata": "Q43669",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 127,
+  "end_year": 150,
+  "title": "Kanishka and the Kushan Empire",
+  "text": "Kushan emperor Kanishka rules from Purushapura (Peshawar) to the Ganges; Mahayana Buddhism spreads along the Silk Road.",
+  "kind": "empire",
+  "countries": [
+   "PAK",
+   "IND",
+   "AFG"
+  ],
+  "lon": 71.578,
+  "lat": 34.008,
+  "hex_id": "-85_92",
+  "polity_id": "indo_greeks",
+  "polity_snapshot": -100,
+  "wiki": "https://en.wikipedia.org/wiki/Kanishka",
+  "wiki_verified": true,
+  "wikidata": "Q312544",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 150,
+  "title": "Junagadh rock inscription",
+  "text": "Western Satrap Rudradaman I's inscription at Junagadh is the earliest long inscription in Sanskrit.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 70.47,
+  "lat": 21.52,
+  "hex_id": "-54_11",
+  "polity_id": "western_satraps",
+  "polity_snapshot": 150,
+  "wiki": "https://en.wikipedia.org/wiki/Junagadh_rock_inscription_of_Rudradaman",
+  "wiki_verified": true,
+  "wikidata": "Q41381828",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 320,
+  "title": "Gupta Empire founded",
+  "text": "Chandragupta I begins the Gupta era (319/320 CE); his successors unify much of northern India.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "wiki": "https://en.wikipedia.org/wiki/Gupta_Empire",
+  "wiki_verified": true,
+  "wikidata": "Q11774",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 399,
+  "end_year": 412,
+  "title": "Faxian's pilgrimage",
+  "text": "The Chinese monk Faxian travels through Gupta India and Sri Lanka collecting Buddhist texts.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "LKA",
+   "NPL"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "wiki": "https://en.wikipedia.org/wiki/Faxian",
+  "wiki_verified": true,
+  "wikidata": "Q312978",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 427,
+  "end_year": 1200,
+  "title": "Nalanda Mahavihara",
+  "text": "Nalanda, founded under the Guptas (c. 427 CE, traditional date), becomes one of the great centres of learning of the ancient world, drawing scholars from across Asia.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.443,
+  "lat": 25.136,
+  "hex_id": "10_34",
+  "polity_id": "gupta",
+  "polity_snapshot": 400,
+  "wiki": "https://en.wikipedia.org/wiki/Nalanda_mahavihara",
+  "wiki_verified": true,
+  "wikidata": "Q216243",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 450,
+  "end_year": 500,
+  "title": "Ajanta murals",
+  "text": "The later Buddhist caves of Ajanta are excavated and painted under the Vakataka king Harishena's reign.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 75.7,
+  "lat": 20.55,
+  "hex_id": "-24_4",
+  "polity_id": "vakataka",
+  "polity_snapshot": 400,
+  "wiki": "https://en.wikipedia.org/wiki/Ajanta_Caves",
+  "wiki_verified": true,
+  "wikidata": "Q184427",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 477,
+  "end_year": 495,
+  "title": "Sigiriya rock fortress",
+  "text": "Kashyapa I builds a palace on the Sigiriya rock in Sri Lanka, with celebrated frescoes and gardens.",
+  "kind": "culture",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.76,
+  "lat": 7.957,
+  "hex_id": "43_-78",
+  "polity_id": "anuradhapura",
+  "polity_snapshot": 400,
+  "wiki": "https://en.wikipedia.org/wiki/Sigiriya",
+  "wiki_verified": true,
+  "wikidata": "Q272153",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 499,
+  "title": "Aryabhata's Aryabhatiya",
+  "text": "Aryabhata writes the Aryabhatiya, using a place-value system, approximating π as 3.1416 and proposing that the Earth rotates.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.137,
+  "lat": 25.594,
+  "hex_id": "7_37",
+  "polity_id": "gupta",
+  "polity_snapshot": 400,
+  "wiki": "https://en.wikipedia.org/wiki/Aryabhata",
+  "wiki_verified": true,
+  "wikidata": "Q11359",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 510,
+  "end_year": 528,
+  "title": "Alchon Hun invasions",
+  "text": "Toramana and Mihirakula's Alchon Huns overrun Gandhara and Punjab; they are pushed back around 528.",
+  "kind": "war",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 74.53,
+  "lat": 32.49,
+  "hex_id": "-67_82",
+  "polity_id": "hephthalites",
+  "polity_snapshot": 500,
+  "wiki": "https://en.wikipedia.org/wiki/Alchon_Huns",
+  "wiki_verified": true,
+  "wikidata": "Q21050766",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 606,
+  "end_year": 647,
+  "title": "Harsha rules from Kannauj",
+  "text": "Harshavardhana unifies much of northern India; Xuanzang visits his court and studies at Nalanda.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 79.918,
+  "lat": 27.055,
+  "hex_id": "-23_46",
+  "polity_id": "gupta",
+  "polity_snapshot": 500,
+  "wiki": "https://en.wikipedia.org/wiki/Harsha",
+  "wiki_verified": true,
+  "wikidata": "Q216895",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 628,
+  "title": "Brahmagupta's rules for zero",
+  "text": "In the Brahmasphutasiddhanta, Brahmagupta of Bhillamala gives rules for arithmetic with zero and negative numbers.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.27,
+  "lat": 25.0,
+  "hex_id": "-55_34",
+  "polity_id": "hephthalites",
+  "polity_snapshot": 500,
+  "wiki": "https://en.wikipedia.org/wiki/Brahmagupta",
+  "wiki_verified": true,
+  "wikidata": "Q202943",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 650,
+  "end_year": 700,
+  "title": "Mahabalipuram monuments",
+  "text": "Pallava kings carve the rock temples and reliefs of Mahabalipuram and later build the Shore Temple.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 80.199,
+  "lat": 12.617,
+  "hex_id": "25_-48",
+  "polity_id": "pallava",
+  "polity_snapshot": 640,
+  "wiki": "https://en.wikipedia.org/wiki/Group_of_Monuments_at_Mahabalipuram",
+  "wiki_verified": true,
+  "wikidata": "Q3522747",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 712,
+  "title": "Umayyad conquest of Sindh",
+  "text": "Muhammad ibn al-Qasim conquers Sindh for the Umayyad Caliphate (711–713); Muslim traders were already present on the western coast.",
+  "kind": "war",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 67.52,
+  "lat": 24.75,
+  "hex_id": "-79_34",
+  "wiki": "https://en.wikipedia.org/wiki/Umayyad_campaigns_in_India",
+  "wiki_verified": true,
+  "wikidata": "Q4087317",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 760,
+  "end_year": 790,
+  "title": "Kailasa temple, Ellora",
+  "text": "Rashtrakuta king Krishna I has the Kailasa temple carved from a single rock at Ellora.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 75.18,
+  "lat": 20.024,
+  "hex_id": "-25_1",
+  "polity_id": "chalukya_badami",
+  "polity_snapshot": 640,
+  "wiki": "https://en.wikipedia.org/wiki/Kailasa_Temple,_Ellora",
+  "wiki_verified": true,
+  "wikidata": "Q1268562",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 788,
+  "end_year": 820,
+  "title": "Adi Shankaracharya",
+  "text": "The philosopher Adi Shankara (traditional dates; some scholars place him earlier) systematises Advaita Vedanta.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.44,
+  "lat": 10.17,
+  "hex_id": "13_-64",
+  "polity_id": "pandya",
+  "polity_snapshot": 640,
+  "wiki": "https://en.wikipedia.org/wiki/Adi_Shankara",
+  "wiki_verified": true,
+  "wikidata": "Q180967",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 800,
+  "title": "Vikramashila founded",
+  "text": "Pala king Dharmapala founds Vikramashila monastery, a major centre of Vajrayana Buddhism.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 87.28,
+  "lat": 25.32,
+  "hex_id": "18_36",
+  "polity_id": "pala",
+  "polity_snapshot": 800,
+  "wiki": "https://en.wikipedia.org/wiki/Vikramashila",
+  "wiki_verified": true,
+  "wikidata": "Q1634624",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1010,
+  "title": "Brihadisvara temple, Thanjavur",
+  "text": "Rajaraja I completes the Brihadisvara temple, then among the tallest temples in India.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 79.132,
+  "lat": 10.783,
+  "hex_id": "25_-60",
+  "polity_id": "chola",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Brihadisvara_Temple",
+  "wiki_verified": true,
+  "wikidata": "Q916943",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1017,
+  "title": "Cholas conquer Anuradhapura",
+  "text": "Chola forces capture the Sri Lankan king Mahinda V, ending the Anuradhapura Kingdom.",
+  "kind": "war",
+  "countries": [
+   "LKA",
+   "IND"
+  ],
+  "lon": 80.403,
+  "lat": 8.311,
+  "hex_id": "40_-76",
+  "polity_id": "anuradhapura",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Chola_conquest_of_the_Anuradhapura_Kingdom",
+  "wiki_verified": true,
+  "wikidata": "Q5104273",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1025,
+  "title": "Mahmud sacks Somnath",
+  "text": "Mahmud of Ghazni raids and plunders the Somnath temple in Gujarat.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 70.4,
+  "lat": 20.89,
+  "hex_id": "-52_7",
+  "polity_id": "chaulukya",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Somnath_Temple",
+  "wiki_verified": true,
+  "wikidata": "Q1143887",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1025,
+  "title": "Rajendra Chola's Srivijaya expedition",
+  "text": "Rajendra I's navy raids the Srivijaya empire in Sumatra and Malaya, a rare Indian overseas expedition.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 79.449,
+  "lat": 11.206,
+  "hex_id": "26_-57",
+  "polity_id": "chola",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Chola_invasion_of_Srivijaya",
+  "wiki_verified": true,
+  "wikidata": "Q16957926",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1030,
+  "title": "Al-Biruni's India",
+  "text": "Al-Biruni completes Tarikh al-Hind, a pioneering study of Indian science, religion and society.",
+  "kind": "science",
+  "countries": [
+   "AFG",
+   "PAK",
+   "IND"
+  ],
+  "lon": 68.42,
+  "lat": 33.55,
+  "hex_id": "-99_90",
+  "polity_id": "ghaznavid",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Al-Biruni",
+  "wiki_verified": true,
+  "wikidata": "Q11826",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1042,
+  "title": "Atisha goes to Tibet",
+  "text": "The Bengali scholar Atisha leaves Vikramashila for Tibet, shaping the 'second diffusion' of Buddhism there.",
+  "kind": "culture",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 87.28,
+  "lat": 25.32,
+  "hex_id": "18_36",
+  "polity_id": "pala",
+  "polity_snapshot": 1000,
+  "wiki": "https://en.wikipedia.org/wiki/Atiśa",
+  "wiki_verified": true,
+  "wikidata": "Q320150",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1153,
+  "title": "Maldives adopts Islam",
+  "text": "Maldivian tradition dates the conversion of the king and islanders from Buddhism to Islam to 1153.",
+  "kind": "culture",
+  "countries": [
+   "MDV"
+  ],
+  "lon": 73.509,
+  "lat": 4.175,
+  "hex_id": "14_-101",
+  "wiki": "https://en.wikipedia.org/wiki/Islam_in_the_Maldives",
+  "wiki_verified": true,
+  "wikidata": "Q3081535",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1153,
+  "end_year": 1186,
+  "title": "Parakramabahu I",
+  "text": "Parakramabahu I reunites Sri Lanka from Polonnaruwa and builds vast irrigation reservoirs.",
+  "kind": "empire",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 81.0,
+  "lat": 7.94,
+  "hex_id": "45_-78",
+  "polity_id": "polonnaruwa",
+  "polity_snapshot": 1100,
+  "wiki": "https://en.wikipedia.org/wiki/Parakramabahu_I",
+  "wiki_verified": true,
+  "wikidata": "Q3610015",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1192,
+  "title": "Second Battle of Tarain",
+  "text": "Muhammad of Ghor defeats Prithviraj Chauhan, opening northern India to Ghurid conquest.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.92,
+  "lat": 29.8,
+  "hex_id": "-47_64",
+  "polity_id": "ghaznavid",
+  "polity_snapshot": 1100,
+  "wiki": "https://en.wikipedia.org/wiki/Second_Battle_of_Tarain",
+  "wiki_verified": true,
+  "wikidata": "Q2890128",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1193,
+  "end_year": 1200,
+  "title": "Nalanda sacked",
+  "text": "Nalanda is sacked during Bakhtiyar Khalji's raids in Bihar (c. 1193–1200; details debated); Buddhist monastic learning in India declines.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 85.443,
+  "lat": 25.136,
+  "hex_id": "10_34",
+  "polity_id": "pala",
+  "polity_snapshot": 1100,
+  "wiki": "https://en.wikipedia.org/wiki/Nalanda_mahavihara",
+  "wiki_verified": true,
+  "wikidata": "Q216243",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1206,
+  "title": "Delhi Sultanate founded",
+  "text": "Qutb ud-Din Aibak becomes the first sultan of Delhi; work continues on the Qutb Minar.",
+  "kind": "empire",
+  "countries": [
+   "IND",
+   "PAK",
+   "BGD"
+  ],
+  "lon": 77.185,
+  "lat": 28.524,
+  "hex_id": "-42_56",
+  "polity_id": "ghurid",
+  "polity_snapshot": 1200,
+  "wiki": "https://en.wikipedia.org/wiki/Delhi_Sultanate",
+  "wiki_verified": true,
+  "wikidata": "Q229411",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1228,
+  "title": "Ahom kingdom founded",
+  "text": "The Tai prince Sukaphaa enters the Brahmaputra valley and founds the Ahom kingdom of Assam.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 94.88,
+  "lat": 26.95,
+  "hex_id": "48_49",
+  "wiki": "https://en.wikipedia.org/wiki/Ahom_kingdom",
+  "wiki_verified": true,
+  "wikidata": "Q2308237",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1250,
+  "title": "Konark Sun Temple",
+  "text": "Eastern Ganga king Narasimha Deva I builds the Sun Temple at Konark as a giant stone chariot.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 86.095,
+  "lat": 19.887,
+  "hex_id": "31_0",
+  "polity_id": "eastern_ganga",
+  "polity_snapshot": 1200,
+  "wiki": "https://en.wikipedia.org/wiki/Konark_Sun_Temple",
+  "wiki_verified": true,
+  "wikidata": "Q752091",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1333,
+  "end_year": 1346,
+  "title": "Ibn Battuta in South Asia",
+  "text": "The Moroccan traveller serves as a judge in Delhi and the Maldives and describes Bengal and Sri Lanka.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "MDV",
+   "LKA",
+   "BGD"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1300,
+  "wiki": "https://en.wikipedia.org/wiki/Ibn_Battuta",
+  "wiki_verified": true,
+  "wikidata": "Q7331",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1336,
+  "title": "Vijayanagara founded",
+  "text": "Harihara and Bukka found Vijayanagara on the Tungabhadra, the capital of South India's dominant empire.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.46,
+  "lat": 15.335,
+  "hex_id": "-4_-30",
+  "polity_id": "kakatiya",
+  "polity_snapshot": 1300,
+  "wiki": "https://en.wikipedia.org/wiki/Vijayanagara_Empire",
+  "wiki_verified": true,
+  "wikidata": "Q167639",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1347,
+  "title": "Bahmani Sultanate founded",
+  "text": "Alauddin Bahman Shah revolts against Delhi and founds the Bahmani Sultanate of the Deccan.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.834,
+  "lat": 17.329,
+  "hex_id": "-8_-17",
+  "polity_id": "kakatiya",
+  "polity_snapshot": 1300,
+  "wiki": "https://en.wikipedia.org/wiki/Bahmani_Kingdom",
+  "wiki_verified": true,
+  "wikidata": "Q374521",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1352,
+  "title": "Bengal unified as a sultanate",
+  "text": "Shamsuddin Ilyas Shah unites Bengal into an independent sultanate.",
+  "kind": "empire",
+  "countries": [
+   "BGD",
+   "IND"
+  ],
+  "lon": 88.133,
+  "lat": 24.867,
+  "hex_id": "24_33",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1300,
+  "wiki": "https://en.wikipedia.org/wiki/Bengal_Sultanate",
+  "wiki_verified": true,
+  "wikidata": "Q4083686",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1398,
+  "title": "Timur sacks Delhi",
+  "text": "Timur invades India and sacks Delhi, leaving the Sultanate a regional power.",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "PAK"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1300,
+  "wiki": "https://en.wikipedia.org/wiki/Timur",
+  "wiki_verified": true,
+  "wikidata": "Q8462",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1469,
+  "title": "Birth of Guru Nanak",
+  "text": "Guru Nanak, founder of Sikhism, is born at Talwandi (Nankana Sahib, Punjab).",
+  "kind": "culture",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 73.69,
+  "lat": 31.45,
+  "hex_id": "-67_75",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1400,
+  "wiki": "https://en.wikipedia.org/wiki/Guru_Nanak",
+  "wiki_verified": true,
+  "wikidata": "Q83322",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1498,
+  "title": "Vasco da Gama reaches Calicut",
+  "text": "The Portuguese navigator reaches the Malabar coast, opening a direct European sea route to India.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 75.72,
+  "lat": 11.38,
+  "hex_id": "5_-56",
+  "polity_id": "vijayanagara",
+  "polity_snapshot": 1400,
+  "wiki": "https://en.wikipedia.org/wiki/Vasco_da_Gama",
+  "wiki_verified": true,
+  "wikidata": "Q7328",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1510,
+  "title": "Portuguese capture Goa",
+  "text": "Afonso de Albuquerque takes Goa from the Bijapur Sultanate; it becomes the capital of Portuguese India.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 73.91,
+  "lat": 15.5,
+  "hex_id": "-18_-29",
+  "polity_id": "bijapur",
+  "polity_snapshot": 1500,
+  "wiki": "https://en.wikipedia.org/wiki/Portuguese_conquest_of_Goa",
+  "wiki_verified": true,
+  "wikidata": "Q2357384",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1526,
+  "title": "First Battle of Panipat",
+  "text": "Babur defeats Ibrahim Lodi using field artillery and founds the Mughal Empire.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.97,
+  "lat": 29.39,
+  "hex_id": "-45_61",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1500,
+  "wiki": "https://en.wikipedia.org/wiki/First_Battle_of_Panipat",
+  "wiki_verified": true,
+  "wikidata": "Q605321",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1540,
+  "end_year": 1545,
+  "title": "Sher Shah Suri",
+  "text": "Sher Shah defeats Humayun, issues the silver rupiya and rebuilds the road later called the Grand Trunk Road.",
+  "kind": "empire",
+  "countries": [
+   "IND",
+   "PAK",
+   "BGD"
+  ],
+  "lon": 84.02,
+  "lat": 24.95,
+  "hex_id": "4_32",
+  "polity_id": "delhi_sultanate",
+  "polity_snapshot": 1500,
+  "wiki": "https://en.wikipedia.org/wiki/Sher_Shah_Suri",
+  "wiki_verified": true,
+  "wikidata": "Q83680",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1556,
+  "title": "Second Battle of Panipat; Akbar",
+  "text": "Akbar's forces defeat Hemu; Akbar's 49-year reign builds the Mughal imperial system.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.97,
+  "lat": 29.39,
+  "hex_id": "-45_61",
+  "polity_id": "sur",
+  "polity_snapshot": 1550,
+  "wiki": "https://en.wikipedia.org/wiki/Second_Battle_of_Panipat",
+  "wiki_verified": true,
+  "wikidata": "Q233414",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1559,
+  "title": "Gorkha kingdom founded",
+  "text": "Dravya Shah founds the hill kingdom of Gorkha in central Nepal.",
+  "kind": "empire",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 84.629,
+  "lat": 28.0,
+  "hex_id": "-4_53",
+  "wiki": "https://en.wikipedia.org/wiki/Gorkha_kingdom",
+  "wiki_verified": true,
+  "wikidata": "Q3332217",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1565,
+  "title": "Battle of Talikota",
+  "text": "The allied Deccan Sultanates defeat Vijayanagara; the city of Hampi is sacked.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.32,
+  "lat": 16.47,
+  "hex_id": "-8_-23",
+  "polity_id": "bijapur",
+  "polity_snapshot": 1550,
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_Talikota",
+  "wiki_verified": true,
+  "wikidata": "Q1362188",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1571,
+  "end_year": 1585,
+  "title": "Fatehpur Sikri",
+  "text": "Akbar builds a new capital at Fatehpur Sikri, where the Ibadat Khana hosts debates between religions.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.661,
+  "lat": 27.094,
+  "hex_id": "-34_46",
+  "polity_id": "sur",
+  "polity_snapshot": 1550,
+  "wiki": "https://en.wikipedia.org/wiki/Fatehpur_Sikri",
+  "wiki_verified": true,
+  "wikidata": "Q179046",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1591,
+  "title": "Charminar and Hyderabad",
+  "text": "Muhammad Quli Qutb Shah founds Hyderabad, centred on the Charminar.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 78.4747,
+  "lat": 17.3616,
+  "hex_id": "1_-17",
+  "polity_id": "golconda",
+  "polity_snapshot": 1550,
+  "wiki": "https://en.wikipedia.org/wiki/Charminar",
+  "wiki_verified": true,
+  "wikidata": "Q1771696",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1600,
+  "title": "East India Company chartered",
+  "text": "Elizabeth I grants a charter to the English East India Company for trade with Asia.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "BGD",
+   "PAK",
+   "LKA"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/East_India_Company",
+  "wiki_verified": true,
+  "wikidata": "Q83164",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1604,
+  "title": "Adi Granth installed at Harmandir Sahib",
+  "text": "Guru Arjan compiles the Sikh scripture and installs it at the Harmandir Sahib in Amritsar.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 74.876,
+  "lat": 31.62,
+  "hex_id": "-62_76",
+  "polity_id": "mughal",
+  "polity_snapshot": 1600,
+  "wiki": "https://en.wikipedia.org/wiki/Guru_Granth_Sahib",
+  "wiki_verified": true,
+  "wikidata": "Q203249",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1616,
+  "end_year": 1651,
+  "title": "Zhabdrung unifies Bhutan",
+  "text": "The Tibetan lama Ngawang Namgyal arrives in Bhutan (1616), builds dzongs and creates its dual system of government.",
+  "kind": "empire",
+  "countries": [
+   "BTN"
+  ],
+  "lon": 89.86,
+  "lat": 27.59,
+  "hex_id": "22_51",
+  "wiki": "https://en.wikipedia.org/wiki/Ngawang_Namgyal",
+  "wiki_verified": true,
+  "wikidata": "Q337583",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1632,
+  "end_year": 1653,
+  "title": "Taj Mahal",
+  "text": "Shah Jahan builds the Taj Mahal at Agra as a tomb for Mumtaz Mahal.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 78.042,
+  "lat": 27.175,
+  "hex_id": "-33_47",
+  "polity_id": "mughal",
+  "polity_snapshot": 1600,
+  "wiki": "https://en.wikipedia.org/wiki/Taj_Mahal",
+  "wiki_verified": true,
+  "wikidata": "Q9141",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1639,
+  "title": "Madras founded",
+  "text": "The English East India Company builds Fort St George, the origin of Chennai.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 80.287,
+  "lat": 13.08,
+  "hex_id": "24_-45",
+  "polity_id": "dutch_india",
+  "polity_snapshot": 1600,
+  "wiki": "https://en.wikipedia.org/wiki/Fort_St._George",
+  "wiki_verified": true,
+  "wikidata": "Q1438739",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1658,
+  "title": "Dutch expel the Portuguese from Sri Lanka",
+  "text": "The VOC takes Jaffna, completing its conquest of Portuguese Ceylon's coastal lands.",
+  "kind": "war",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.03,
+  "lat": 9.67,
+  "hex_id": "34_-67",
+  "polity_id": "portuguese_ceylon",
+  "polity_snapshot": 1650,
+  "wiki": "https://en.wikipedia.org/wiki/Dutch_Ceylon",
+  "wiki_verified": true,
+  "wikidata": "Q1841483",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1671,
+  "title": "Battle of Saraighat",
+  "text": "Ahom forces under Lachit Borphukan defeat a Mughal fleet on the Brahmaputra near Guwahati.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 91.7,
+  "lat": 26.18,
+  "hex_id": "36_43",
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_Saraighat",
+  "wiki_verified": true,
+  "wikidata": "Q4872317",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1674,
+  "title": "Shivaji crowned at Raigad",
+  "text": "Shivaji is crowned Chhatrapati, founding the Maratha kingdom.",
+  "kind": "empire",
+  "countries": [
+   "IND"
+  ],
+  "lon": 73.44,
+  "lat": 18.235,
+  "hex_id": "-28_-11",
+  "polity_id": "bijapur",
+  "polity_snapshot": 1650,
+  "wiki": "https://en.wikipedia.org/wiki/Shivaji",
+  "wiki_verified": true,
+  "wikidata": "Q239505",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1687,
+  "title": "Mughals take Golconda",
+  "text": "Aurangzeb conquers Bijapur (1686) and Golconda (1687); the Mughal Empire reaches its greatest extent.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 78.401,
+  "lat": 17.383,
+  "hex_id": "0_-17",
+  "polity_id": "golconda",
+  "polity_snapshot": 1650,
+  "wiki": "https://en.wikipedia.org/wiki/Siege_of_Golconda",
+  "wiki_verified": true,
+  "wikidata": "Q16931432",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1699,
+  "title": "Founding of the Khalsa",
+  "text": "Guru Gobind Singh creates the Khalsa at Anandpur Sahib.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.5,
+  "lat": 31.24,
+  "hex_id": "-53_73",
+  "polity_id": "mughal",
+  "polity_snapshot": 1650,
+  "wiki": "https://en.wikipedia.org/wiki/Khalsa",
+  "wiki_verified": true,
+  "wikidata": "Q2004192",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1707,
+  "title": "Death of Aurangzeb",
+  "text": "Aurangzeb dies in the Deccan; regional powers soon become autonomous of the Mughal court.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 75.19,
+  "lat": 20.01,
+  "hex_id": "-25_1",
+  "polity_id": "mughal",
+  "polity_snapshot": 1700,
+  "wiki": "https://en.wikipedia.org/wiki/Aurangzeb",
+  "wiki_verified": true,
+  "wikidata": "Q485547",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1739,
+  "title": "Nader Shah sacks Delhi",
+  "text": "The Persian ruler defeats the Mughals at Karnal and carries off the Peacock Throne and the Koh-i-Noor.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.209,
+  "lat": 28.656,
+  "hex_id": "-42_57",
+  "polity_id": "mughal",
+  "polity_snapshot": 1700,
+  "wiki": "https://en.wikipedia.org/wiki/Nader_Shah's_invasion_of_India",
+  "wiki_verified": true,
+  "wikidata": "Q6957844",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1741,
+  "title": "Battle of Colachel",
+  "text": "Travancore's Marthanda Varma defeats a Dutch East India Company force.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.26,
+  "lat": 8.17,
+  "hex_id": "23_-76",
+  "polity_id": "madurai_nayaks",
+  "polity_snapshot": 1700,
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_Colachel",
+  "wiki_verified": true,
+  "wikidata": "Q2663849",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1757,
+  "title": "Battle of Plassey",
+  "text": "Robert Clive's East India Company army defeats Siraj ud-Daulah, the Nawab of Bengal, helped by defections.",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 88.25,
+  "lat": 23.8,
+  "hex_id": "28_26",
+  "polity_id": "mughal",
+  "polity_snapshot": 1700,
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_Plassey",
+  "wiki_verified": true,
+  "wikidata": "Q203233",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1761,
+  "title": "Third Battle of Panipat",
+  "text": "Ahmad Shah Durrani defeats the Marathas in one of the largest battles of the 18th century.",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "PAK",
+   "AFG"
+  ],
+  "lon": 76.97,
+  "lat": 29.39,
+  "hex_id": "-45_61",
+  "polity_id": "mughal",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Third_Battle_of_Panipat",
+  "wiki_verified": true,
+  "wikidata": "Q1259218",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1765,
+  "title": "Diwani of Bengal",
+  "text": "After Buxar (1764) the Mughal emperor grants the East India Company the revenue rights of Bengal, Bihar and Orissa.",
+  "kind": "empire",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 83.98,
+  "lat": 25.56,
+  "hex_id": "1_37",
+  "polity_id": "awadh",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Treaty_of_Allahabad",
+  "wiki_verified": true,
+  "wikidata": "Q4062556",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1768,
+  "end_year": 1769,
+  "title": "Unification of Nepal",
+  "text": "Prithvi Narayan Shah of Gorkha conquers the Kathmandu Valley and makes Kathmandu his capital.",
+  "kind": "empire",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 85.324,
+  "lat": 27.717,
+  "hex_id": "0_51",
+  "polity_id": "nepal_principalities",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Unification_of_Nepal",
+  "wiki_verified": true,
+  "wikidata": "Q7884900",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1770,
+  "title": "Great Bengal famine",
+  "text": "Famine kills perhaps a third of Bengal's population under Company administration (estimates vary).",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 88.36,
+  "lat": 23.5,
+  "hex_id": "30_24",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Great_Bengal_famine_of_1770",
+  "wiki_verified": true,
+  "wikidata": "Q2477522",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1784,
+  "title": "Asiatic Society founded",
+  "text": "William Jones founds the Asiatic Society in Calcutta; his 1786 lecture on Sanskrit's kinship with Greek and Latin launches comparative linguistics.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 88.35,
+  "lat": 22.56,
+  "hex_id": "33_18",
+  "polity_id": "danish_india",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/The_Asiatic_Society",
+  "wiki_verified": true,
+  "wikidata": "Q374902",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1799,
+  "title": "Fall of Srirangapatna",
+  "text": "Tipu Sultan dies defending his capital against the East India Company.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 76.68,
+  "lat": 12.42,
+  "hex_id": "7_-49",
+  "polity_id": "mysore",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Siege_of_Seringapatam_(1799)",
+  "wiki_verified": true,
+  "wikidata": "Q815204",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1799,
+  "title": "Ranjit Singh takes Lahore",
+  "text": "Ranjit Singh captures Lahore and goes on to found the Sikh Empire.",
+  "kind": "empire",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 74.344,
+  "lat": 31.55,
+  "hex_id": "-65_76",
+  "polity_id": "mughal",
+  "polity_snapshot": 1760,
+  "wiki": "https://en.wikipedia.org/wiki/Ranjit_Singh",
+  "wiki_verified": true,
+  "wikidata": "Q332620",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1815,
+  "title": "Kandyan Convention",
+  "text": "The Kingdom of Kandy is ceded to the British; all of Sri Lanka comes under British rule.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.636,
+  "lat": 7.291,
+  "hex_id": "45_-82",
+  "polity_id": "kandy",
+  "polity_snapshot": 1800,
+  "wiki": "https://en.wikipedia.org/wiki/Kandyan_Convention",
+  "wiki_verified": true,
+  "wikidata": "Q3538392",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1816,
+  "title": "Treaty of Sugauli",
+  "text": "The Anglo-Nepalese War (1814–16) ends with Nepal ceding territory; its borders take near-modern shape.",
+  "kind": "war",
+  "countries": [
+   "NPL",
+   "IND"
+  ],
+  "lon": 84.8,
+  "lat": 26.75,
+  "hex_id": "1_45",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1800,
+  "wiki": "https://en.wikipedia.org/wiki/Treaty_of_Sugauli",
+  "wiki_verified": true,
+  "wikidata": "Q2003866",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1818,
+  "title": "End of the Maratha Confederacy",
+  "text": "The Third Anglo-Maratha War ends with the surrender of Peshwa Baji Rao II.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 73.856,
+  "lat": 18.52,
+  "hex_id": "-27_-9",
+  "polity_id": "maratha",
+  "polity_snapshot": 1800,
+  "wiki": "https://en.wikipedia.org/wiki/Third_Anglo-Maratha_War",
+  "wiki_verified": true,
+  "wikidata": "Q617210",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1826,
+  "title": "Treaty of Yandabo",
+  "text": "Burma cedes Assam, Manipur and Arakan to the East India Company after the First Anglo-Burmese War.",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 94.64,
+  "lat": 26.985,
+  "hex_id": "47_49",
+  "polity_id": "ahom",
+  "polity_snapshot": 1800,
+  "wiki": "https://en.wikipedia.org/wiki/Treaty_of_Yandabo",
+  "wiki_verified": true,
+  "wikidata": "Q2639320",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1829,
+  "title": "Sati abolished",
+  "text": "Governor-General Bentinck bans sati (widow-burning), after campaigning by reformers such as Ram Mohan Roy.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 88.35,
+  "lat": 22.57,
+  "hex_id": "33_18",
+  "polity_id": "danish_india",
+  "polity_snapshot": 1800,
+  "wiki": "https://en.wikipedia.org/wiki/Sati_(practice)",
+  "wiki_verified": true,
+  "wikidata": "Q208088",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1843,
+  "title": "British conquest of Sindh",
+  "text": "Charles Napier defeats the Talpur mirs at Miani and annexes Sindh.",
+  "kind": "war",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 68.37,
+  "lat": 25.39,
+  "hex_id": "-76_37",
+  "polity_id": "talpur",
+  "polity_snapshot": 1830,
+  "wiki": "https://en.wikipedia.org/wiki/Battle_of_Miani",
+  "wiki_verified": true,
+  "wikidata": "Q3246392",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1849,
+  "title": "Annexation of Punjab",
+  "text": "After the Second Anglo-Sikh War the East India Company annexes the Sikh Empire.",
+  "kind": "war",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 74.344,
+  "lat": 31.55,
+  "hex_id": "-65_76",
+  "polity_id": "sikh_empire",
+  "polity_snapshot": 1830,
+  "wiki": "https://en.wikipedia.org/wiki/Second_Anglo-Sikh_War",
+  "wiki_verified": true,
+  "wikidata": "Q243590",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1853,
+  "title": "First passenger railway",
+  "text": "The first passenger train in India runs from Bombay to Thane.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.835,
+  "lat": 18.94,
+  "hex_id": "-34_-6",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Rail_transport_in_India",
+  "wiki_verified": true,
+  "wikidata": "Q914913",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1857,
+  "end_year": 1858,
+  "title": "Rebellion of 1857",
+  "text": "A sepoy mutiny at Meerut spreads into a widespread uprising across northern India; it is suppressed by 1858.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.706,
+  "lat": 28.984,
+  "hex_id": "-40_58",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Indian_Rebellion_of_1857",
+  "wiki_verified": true,
+  "wikidata": "Q129864",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1858,
+  "title": "Crown rule begins",
+  "text": "The Government of India Act transfers the Company's territories to the British Crown; the Mughal dynasty ends.",
+  "kind": "empire",
+  "countries": [
+   "IND",
+   "PAK",
+   "BGD"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "mughal",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Government_of_India_Act_1858",
+  "wiki_verified": true,
+  "wikidata": "Q1359529",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1876,
+  "end_year": 1878,
+  "title": "Great Famine",
+  "text": "Drought and famine in southern and western India kill several million people.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 78.0,
+  "lat": 15.0,
+  "hex_id": "6_-33",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Great_Famine_of_1876–1878",
+  "wiki_verified": true,
+  "wikidata": "Q3534685",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1885,
+  "title": "Indian National Congress founded",
+  "text": "The Indian National Congress holds its first session in Bombay.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.83,
+  "lat": 18.93,
+  "hex_id": "-34_-6",
+  "polity_id": "east_india_company",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Indian_National_Congress",
+  "wiki_verified": true,
+  "wikidata": "Q10225",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1887,
+  "title": "Maldives a British protected state",
+  "text": "The Sultan of the Maldives signs an agreement making the islands a British protected state.",
+  "kind": "event",
+  "countries": [
+   "MDV"
+  ],
+  "lon": 73.509,
+  "lat": 4.175,
+  "hex_id": "14_-101",
+  "polity_id": "maldives_sultanate",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Sultanate_of_the_Maldive_Islands",
+  "wiki_verified": true,
+  "wikidata": "Q11344632",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1893,
+  "title": "Durand Line",
+  "text": "Britain and Afghanistan agree the Durand Line, later the Afghanistan–Pakistan border.",
+  "kind": "event",
+  "countries": [
+   "PAK",
+   "AFG"
+  ],
+  "lon": 71.1,
+  "lat": 34.1,
+  "hex_id": "-88_93",
+  "polity_id": "emirate_afghanistan",
+  "polity_snapshot": 1850,
+  "wiki": "https://en.wikipedia.org/wiki/Durand_Line",
+  "wiki_verified": true,
+  "wikidata": "Q288292",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1893,
+  "title": "Vivekananda in Chicago",
+  "text": "Swami Vivekananda's addresses at the Parliament of the World's Religions introduce Vedanta and yoga to Western audiences.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Swami_Vivekananda",
+  "wiki_verified": true,
+  "wikidata": "Q47478",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1905,
+  "end_year": 1911,
+  "title": "Partition of Bengal",
+  "text": "Viceroy Curzon partitions Bengal; mass protests (the Swadeshi movement) lead to its reversal in 1911.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 90.4,
+  "lat": 23.73,
+  "hex_id": "39_26",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Partition_of_Bengal_(1905)",
+  "wiki_verified": true,
+  "wikidata": "Q2047143",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1906,
+  "title": "All-India Muslim League",
+  "text": "The All-India Muslim League is founded in Dhaka.",
+  "kind": "event",
+  "countries": [
+   "BGD",
+   "PAK",
+   "IND"
+  ],
+  "lon": 90.4,
+  "lat": 23.73,
+  "hex_id": "39_26",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/All-India_Muslim_League",
+  "wiki_verified": true,
+  "wikidata": "Q223898",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1907,
+  "title": "Monarchy in Bhutan",
+  "text": "Ugyen Wangchuck is chosen as the first hereditary king (Druk Gyalpo) of Bhutan at Punakha.",
+  "kind": "event",
+  "countries": [
+   "BTN"
+  ],
+  "lon": 89.86,
+  "lat": 27.59,
+  "hex_id": "22_51",
+  "polity_id": "bhutan",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Ugyen_Wangchuck",
+  "wiki_verified": true,
+  "wikidata": "Q333866",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1911,
+  "title": "Capital moves to Delhi",
+  "text": "At the Delhi Durbar, George V announces the transfer of British India's capital from Calcutta to Delhi.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Delhi_Durbar",
+  "wiki_verified": true,
+  "wikidata": "Q761614",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1913,
+  "title": "Tagore's Nobel Prize",
+  "text": "Rabindranath Tagore becomes the first non-European Nobel laureate (Literature).",
+  "kind": "culture",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 87.68,
+  "lat": 23.68,
+  "hex_id": "26_25",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Rabindranath_Tagore",
+  "wiki_verified": true,
+  "wikidata": "Q7241",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1919,
+  "title": "Jallianwala Bagh massacre",
+  "text": "British troops fire on an unarmed crowd in Amritsar, killing hundreds (official count 379; Indian estimates higher).",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 74.88,
+  "lat": 31.62,
+  "hex_id": "-62_76",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Jallianwala_Bagh_massacre",
+  "wiki_verified": true,
+  "wikidata": "Q208855",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1923,
+  "title": "Nepal–Britain Treaty of Friendship",
+  "text": "Britain formally recognises Nepal's independence.",
+  "kind": "independence",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 85.324,
+  "lat": 27.717,
+  "hex_id": "0_51",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Nepal–Britain_Treaty_of_1923",
+  "wiki_verified": true,
+  "wikidata": "Q6994574",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1928,
+  "title": "Raman effect",
+  "text": "C. V. Raman discovers inelastic light scattering in Calcutta (Nobel Prize in Physics 1930).",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 88.36,
+  "lat": 22.57,
+  "hex_id": "33_18",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Raman_scattering",
+  "wiki_verified": true,
+  "wikidata": "Q466824",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1930,
+  "title": "Salt March",
+  "text": "Gandhi marches to Dandi to make salt in defiance of the British salt tax, a model for later nonviolent campaigns worldwide.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.81,
+  "lat": 20.89,
+  "hex_id": "-40_7",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Salt_March",
+  "wiki_verified": true,
+  "wikidata": "Q239344",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1931,
+  "title": "Universal suffrage in Ceylon",
+  "text": "The Donoughmore Constitution gives Ceylon universal adult suffrage, among the first in Asia.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "british_ceylon",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Donoughmore_Constitution",
+  "wiki_verified": true,
+  "wikidata": "Q389044",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1940,
+  "title": "Lahore Resolution",
+  "text": "The Muslim League calls for independent states in Muslim-majority areas, the basis of the Pakistan demand.",
+  "kind": "event",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 74.31,
+  "lat": 31.59,
+  "hex_id": "-65_76",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Lahore_Resolution",
+  "wiki_verified": true,
+  "wikidata": "Q1800631",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1942,
+  "title": "Quit India Movement",
+  "text": "Congress launches a mass campaign demanding immediate British withdrawal; its leaders are jailed.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 72.81,
+  "lat": 18.96,
+  "hex_id": "-34_-6",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Quit_India_Movement",
+  "wiki_verified": true,
+  "wikidata": "Q1992677",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1943,
+  "title": "Bengal famine of 1943",
+  "text": "Famine in wartime Bengal kills an estimated 2–3 million people.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "lon": 88.36,
+  "lat": 23.5,
+  "hex_id": "30_24",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1900,
+  "wiki": "https://en.wikipedia.org/wiki/Bengal_famine_of_1943",
+  "wiki_verified": true,
+  "wikidata": "Q522837",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1947,
+  "end_year": 1949,
+  "title": "First Kashmir war",
+  "text": "India and Pakistan fight over Jammu and Kashmir; a UN-brokered ceasefire line divides the region.",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "PAK"
+  ],
+  "lon": 74.797,
+  "lat": 34.084,
+  "hex_id": "-70_92",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1946,
+  "wiki": "https://en.wikipedia.org/wiki/India–Pakistan_war_of_1947–1948",
+  "wiki_verified": true,
+  "wikidata": "Q652285",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1947,
+  "title": "Independence and partition",
+  "text": "British India is partitioned into Pakistan (14 August) and India (15 August); some 15 million people are displaced amid communal violence that kills hundreds of thousands to two million.",
+  "kind": "independence",
+  "countries": [
+   "IND",
+   "PAK",
+   "BGD"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1946,
+  "wiki": "https://en.wikipedia.org/wiki/Partition_of_India",
+  "wiki_verified": true,
+  "wikidata": "Q129053",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1948,
+  "title": "Assassination of Gandhi",
+  "text": "Mahatma Gandhi is shot dead in New Delhi on 30 January 1948.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.214,
+  "lat": 28.601,
+  "hex_id": "-41_56",
+  "polity_id": "british_raj",
+  "polity_snapshot": 1946,
+  "wiki": "https://en.wikipedia.org/wiki/Assassination_of_Mahatma_Gandhi",
+  "wiki_verified": true,
+  "wikidata": "Q3350154",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1948,
+  "title": "Ceylon independent",
+  "text": "Ceylon gains independence as a dominion on 4 February 1948.",
+  "kind": "independence",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "british_ceylon",
+  "polity_snapshot": 1946,
+  "wiki": "https://en.wikipedia.org/wiki/Dominion_of_Ceylon",
+  "wiki_verified": true,
+  "wikidata": "Q2670092",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1950,
+  "title": "India becomes a republic",
+  "text": "The Constitution of India comes into force on 26 January 1950.",
+  "kind": "independence",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "india",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Constitution_of_India",
+  "wiki_verified": true,
+  "wikidata": "Q477108",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1951,
+  "title": "End of Rana rule in Nepal",
+  "text": "A revolution backed by King Tribhuvan ends a century of hereditary Rana premiers.",
+  "kind": "event",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 85.324,
+  "lat": 27.717,
+  "hex_id": "0_51",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Tribhuvan_of_Nepal",
+  "wiki_verified": true,
+  "wikidata": "Q381928",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1952,
+  "title": "Bengali Language Movement",
+  "text": "Students in Dhaka are killed on 21 February while demanding recognition of Bengali; the day is now UNESCO's International Mother Language Day.",
+  "kind": "culture",
+  "countries": [
+   "BGD"
+  ],
+  "lon": 90.4,
+  "lat": 23.73,
+  "hex_id": "39_26",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Bengali_language_movement",
+  "wiki_verified": true,
+  "wikidata": "Q1975418",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1953,
+  "title": "First ascent of Everest",
+  "text": "Tenzing Norgay and Edmund Hillary reach the summit of Mount Everest on 29 May 1953.",
+  "kind": "event",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 86.925,
+  "lat": 27.988,
+  "hex_id": "7_53",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/1953_British_Mount_Everest_expedition",
+  "wiki_verified": true,
+  "wikidata": "Q4567715",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1956,
+  "title": "Pakistan's first constitution",
+  "text": "Pakistan adopts a constitution and becomes an Islamic republic.",
+  "kind": "event",
+  "countries": [
+   "PAK",
+   "BGD"
+  ],
+  "lon": 67.01,
+  "lat": 24.86,
+  "hex_id": "-82_35",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/1956_Constitution_of_Pakistan",
+  "wiki_verified": true,
+  "wikidata": "Q5164223",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1956,
+  "title": "Sinhala Only Act",
+  "text": "Sri Lanka makes Sinhala the sole official language, deepening Tamil grievances.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Sinhala_Only_Act",
+  "wiki_verified": true,
+  "wikidata": "Q3534911",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1960,
+  "title": "World's first woman prime minister",
+  "text": "Sirimavo Bandaranaike becomes Prime Minister of Ceylon.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Sirimavo_Bandaranaike",
+  "wiki_verified": true,
+  "wikidata": "Q194291",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1961,
+  "title": "India annexes Goa",
+  "text": "Indian forces end Portuguese rule in Goa, Daman and Diu (Portugal recognises it in 1974).",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 73.828,
+  "lat": 15.49,
+  "hex_id": "-18_-29",
+  "polity_id": "portuguese_india",
+  "polity_snapshot": 1950,
+  "wiki": "https://en.wikipedia.org/wiki/Indian_annexation_of_Goa",
+  "wiki_verified": true,
+  "wikidata": "Q626191",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1962,
+  "title": "Sino-Indian War",
+  "text": "China defeats India in a border war in Aksai Chin and the North-East Frontier.",
+  "kind": "war",
+  "countries": [
+   "IND"
+  ],
+  "lon": 79.3,
+  "lat": 35.0,
+  "hex_id": "-52_97",
+  "wiki": "https://en.wikipedia.org/wiki/Sino-Indian_War",
+  "wiki_verified": true,
+  "wikidata": "Q208694",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1965,
+  "title": "Indo-Pakistani war of 1965",
+  "text": "A war over Kashmir ends in stalemate and the Tashkent Declaration (1966).",
+  "kind": "war",
+  "countries": [
+   "IND",
+   "PAK"
+  ],
+  "lon": 74.3,
+  "lat": 32.5,
+  "hex_id": "-68_82",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/India–Pakistan_war_of_1965",
+  "wiki_verified": true,
+  "wikidata": "Q233583",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1965,
+  "title": "Maldives independence",
+  "text": "The Maldives becomes fully independent from British protection on 26 July 1965.",
+  "kind": "independence",
+  "countries": [
+   "MDV"
+  ],
+  "lon": 73.509,
+  "lat": 4.175,
+  "hex_id": "14_-101",
+  "polity_id": "maldives_sultanate",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/Maldives",
+  "wiki_verified": true,
+  "wikidata": "Q826",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1966,
+  "end_year": 1975,
+  "title": "Green Revolution",
+  "text": "High-yielding wheat and rice, irrigation and fertilisers raise grain output sharply, first in Punjab and Haryana.",
+  "kind": "science",
+  "countries": [
+   "IND",
+   "PAK"
+  ],
+  "lon": 75.85,
+  "lat": 30.9,
+  "hex_id": "-55_71",
+  "polity_id": "india",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/Green_Revolution_in_India",
+  "wiki_verified": true,
+  "wikidata": "Q3100540",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1968,
+  "title": "Maldives becomes a republic",
+  "text": "The Maldivian sultanate is abolished by referendum; Ibrahim Nasir becomes president.",
+  "kind": "event",
+  "countries": [
+   "MDV"
+  ],
+  "lon": 73.509,
+  "lat": 4.175,
+  "hex_id": "14_-101",
+  "polity_id": "maldives_sultanate",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/Maldives",
+  "wiki_verified": true,
+  "wikidata": "Q826",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1971,
+  "title": "Bangladesh Liberation War",
+  "text": "East Pakistan declares independence on 26 March; after a war with mass atrocities and Indian intervention, Pakistani forces surrender in Dhaka on 16 December.",
+  "kind": "independence",
+  "countries": [
+   "BGD",
+   "PAK",
+   "IND"
+  ],
+  "lon": 90.399,
+  "lat": 23.811,
+  "hex_id": "38_27",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/Bangladesh_Liberation_War",
+  "wiki_verified": true,
+  "wikidata": "Q371394",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1971,
+  "title": "Bhutan joins the UN",
+  "text": "Bhutan becomes a member of the United Nations.",
+  "kind": "event",
+  "countries": [
+   "BTN"
+  ],
+  "lon": 89.639,
+  "lat": 27.472,
+  "hex_id": "22_50",
+  "polity_id": "bhutan",
+  "polity_snapshot": 1965,
+  "wiki": "https://en.wikipedia.org/wiki/Foreign_relations_of_Bhutan",
+  "wiki_verified": true,
+  "wikidata": "Q869078",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1972,
+  "title": "Republic of Sri Lanka",
+  "text": "Ceylon adopts a republican constitution and the name Sri Lanka.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1972,
+  "wiki": "https://en.wikipedia.org/wiki/Constitution_of_Sri_Lanka",
+  "wiki_verified": true,
+  "wikidata": "Q2679022",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1972,
+  "title": "Simla Agreement",
+  "text": "India and Pakistan agree to settle disputes bilaterally; the Kashmir ceasefire line becomes the Line of Control.",
+  "kind": "event",
+  "countries": [
+   "IND",
+   "PAK"
+  ],
+  "lon": 77.17,
+  "lat": 31.1,
+  "hex_id": "-49_72",
+  "polity_id": "india",
+  "polity_snapshot": 1972,
+  "wiki": "https://en.wikipedia.org/wiki/Simla_Agreement",
+  "wiki_verified": true,
+  "wikidata": "Q1470998",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1974,
+  "title": "India's first nuclear test",
+  "text": "India tests a nuclear device ('Smiling Buddha') at Pokhran.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 71.75,
+  "lat": 27.08,
+  "hex_id": "-64_47",
+  "polity_id": "india",
+  "polity_snapshot": 1972,
+  "wiki": "https://en.wikipedia.org/wiki/Smiling_Buddha",
+  "wiki_verified": true,
+  "wikidata": "Q1426448",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1975,
+  "title": "Aryabhata satellite",
+  "text": "India's first satellite, Aryabhata, is launched on a Soviet rocket.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Aryabhata_(satellite)",
+  "wiki_verified": true,
+  "wikidata": "Q19706",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1975,
+  "title": "Sikkim joins India",
+  "text": "After a referendum, the Kingdom of Sikkim becomes a state of India.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 88.612,
+  "lat": 27.333,
+  "hex_id": "17_49",
+  "polity_id": "india",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/1975_Sikkimese_monarchy_referendum",
+  "wiki_verified": true,
+  "wikidata": "Q7513843",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1983,
+  "title": "Grameen Bank",
+  "text": "Muhammad Yunus's Grameen Bank is formally established, pioneering microcredit (Nobel Peace Prize 2006).",
+  "kind": "science",
+  "countries": [
+   "BGD"
+  ],
+  "lon": 90.37,
+  "lat": 23.78,
+  "hex_id": "39_26",
+  "polity_id": "bangladesh",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Grameen_Bank",
+  "wiki_verified": true,
+  "wikidata": "Q188567",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1983,
+  "end_year": 2009,
+  "title": "Sri Lankan Civil War",
+  "text": "War between the government and the LTTE begins after the anti-Tamil 'Black July' riots and ends with the LTTE's defeat in 2009.",
+  "kind": "war",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 80.03,
+  "lat": 9.67,
+  "hex_id": "34_-67",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Sri_Lankan_civil_war",
+  "wiki_verified": true,
+  "wikidata": "Q213394",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1984,
+  "title": "Bhopal gas disaster",
+  "text": "A methyl isocyanate leak at a Union Carbide plant kills thousands, one of the worst industrial disasters.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.41,
+  "lat": 23.27,
+  "hex_id": "-24_22",
+  "polity_id": "india",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Bhopal_disaster",
+  "wiki_verified": true,
+  "wikidata": "Q129029",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1990,
+  "title": "Nepal's People's Movement",
+  "text": "The Jana Andolan restores multi-party democracy under a constitutional monarchy.",
+  "kind": "event",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 85.324,
+  "lat": 27.717,
+  "hex_id": "0_51",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/1990_Nepalese_revolution",
+  "wiki_verified": true,
+  "wikidata": "Q1783955",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1991,
+  "title": "Indian economic liberalisation",
+  "text": "Facing a balance-of-payments crisis, India dismantles much of the licence raj and opens to trade and investment.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "india",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Economic_liberalisation_in_India",
+  "wiki_verified": true,
+  "wikidata": "Q5333520",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1995,
+  "end_year": 2010,
+  "title": "IT services boom",
+  "text": "Bengaluru, Hyderabad and other cities become global centres of software and IT services.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.59,
+  "lat": 12.97,
+  "hex_id": "10_-46",
+  "polity_id": "india",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Information_technology_in_India",
+  "wiki_verified": true,
+  "wikidata": "Q6031253",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1996,
+  "end_year": 2006,
+  "title": "Nepalese Civil War",
+  "text": "A Maoist insurgency costs about 17,000 lives before the 2006 Comprehensive Peace Accord.",
+  "kind": "war",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 82.5,
+  "lat": 28.4,
+  "hex_id": "-15_55",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Nepalese_Civil_War",
+  "wiki_verified": true,
+  "wikidata": "Q2002975",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 1998,
+  "title": "Nuclear tests",
+  "text": "India (Pokhran-II, May 1998) and then Pakistan (Chagai-I) conduct nuclear tests.",
+  "kind": "event",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 64.95,
+  "lat": 28.8,
+  "hex_id": "-103_61",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Chagai-I",
+  "wiki_verified": true,
+  "wikidata": "Q2658429",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2004,
+  "title": "Indian Ocean tsunami",
+  "text": "The 26 December tsunami kills over 35,000 people in Sri Lanka and thousands in India and the Maldives.",
+  "kind": "event",
+  "countries": [
+   "LKA",
+   "IND",
+   "MDV"
+  ],
+  "lon": 81.8,
+  "lat": 7.7,
+  "hex_id": "50_-80",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/2004_Indian_Ocean_earthquake_and_tsunami",
+  "wiki_verified": true,
+  "wikidata": "Q130754",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2005,
+  "title": "Kashmir earthquake",
+  "text": "A magnitude 7.6 earthquake kills over 80,000 people, mostly in Pakistan-administered Kashmir.",
+  "kind": "event",
+  "countries": [
+   "PAK",
+   "IND"
+  ],
+  "lon": 73.58,
+  "lat": 34.49,
+  "hex_id": "-77_94",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/2005_Kashmir_earthquake",
+  "wiki_verified": true,
+  "wikidata": "Q210137",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2008,
+  "title": "Bhutan's first parliamentary election",
+  "text": "Bhutan becomes a constitutional monarchy with an elected National Assembly.",
+  "kind": "event",
+  "countries": [
+   "BTN"
+  ],
+  "lon": 89.639,
+  "lat": 27.472,
+  "hex_id": "22_50",
+  "polity_id": "bhutan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Constitution_of_Bhutan",
+  "wiki_verified": true,
+  "wikidata": "Q4231519",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2008,
+  "title": "Chandrayaan-1",
+  "text": "India's first Moon mission; its NASA-built instrument helps confirm water molecules on the lunar surface.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Chandrayaan-1",
+  "wiki_verified": true,
+  "wikidata": "Q49011",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2008,
+  "title": "First multi-party election in the Maldives",
+  "text": "Mohamed Nasheed wins the Maldives' first multi-party presidential election.",
+  "kind": "event",
+  "countries": [
+   "MDV"
+  ],
+  "lon": 73.509,
+  "lat": 4.175,
+  "hex_id": "14_-101",
+  "polity_id": "maldives",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/2008_Maldivian_presidential_election",
+  "wiki_verified": true,
+  "wikidata": "Q3586620",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2008,
+  "title": "Nepal becomes a republic",
+  "text": "The Constituent Assembly abolishes the monarchy on 28 May 2008.",
+  "kind": "event",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 85.324,
+  "lat": 27.717,
+  "hex_id": "0_51",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Nepal",
+  "wiki_verified": true,
+  "wikidata": "Q837",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2010,
+  "title": "Pakistan floods",
+  "text": "Monsoon floods inundate about a fifth of Pakistan's land area.",
+  "kind": "event",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 69.5,
+  "lat": 28.5,
+  "hex_id": "-79_57",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/2010_Pakistan_floods",
+  "wiki_verified": true,
+  "wikidata": "Q333463",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2014,
+  "title": "Malala Yousafzai's Nobel Prize",
+  "text": "Malala Yousafzai of Swat becomes the youngest Nobel laureate (Peace).",
+  "kind": "culture",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 72.36,
+  "lat": 34.77,
+  "hex_id": "-84_97",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Malala_Yousafzai",
+  "wiki_verified": true,
+  "wikidata": "Q32732",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2014,
+  "title": "Mars Orbiter Mission",
+  "text": "India's Mangalyaan enters Mars orbit on its first attempt.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Mars_Orbiter_Mission",
+  "wiki_verified": true,
+  "wikidata": "Q2156739",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2015,
+  "title": "Nepal earthquake and new constitution",
+  "text": "The Gorkha earthquake kills nearly 9,000 people; a federal constitution is promulgated in September.",
+  "kind": "event",
+  "countries": [
+   "NPL"
+  ],
+  "lon": 84.73,
+  "lat": 28.23,
+  "hex_id": "-4_54",
+  "polity_id": "nepal_kingdom",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/April_2015_Nepal_earthquake",
+  "wiki_verified": true,
+  "wikidata": "Q19830062",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2022,
+  "title": "Pakistan floods of 2022",
+  "text": "Record monsoon floods affect over 30 million people.",
+  "kind": "event",
+  "countries": [
+   "PAK"
+  ],
+  "lon": 68.5,
+  "lat": 27.0,
+  "hex_id": "-80_48",
+  "polity_id": "pakistan",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/2022_Pakistan_floods",
+  "wiki_verified": true,
+  "wikidata": "Q113288859",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2022,
+  "title": "Sri Lankan economic crisis",
+  "text": "Default, shortages and mass protests ('Aragalaya') force the president to resign.",
+  "kind": "event",
+  "countries": [
+   "LKA"
+  ],
+  "lon": 79.861,
+  "lat": 6.927,
+  "hex_id": "42_-85",
+  "polity_id": "sri_lanka",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Sri_Lankan_economic_crisis_(2019–2024)",
+  "wiki_verified": true,
+  "wikidata": "Q107410571",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2023,
+  "title": "Chandrayaan-3 Moon landing",
+  "text": "India lands Vikram near the lunar south pole on 23 August 2023, the first landing in that region.",
+  "kind": "science",
+  "countries": [
+   "IND"
+  ],
+  "wiki": "https://en.wikipedia.org/wiki/Chandrayaan-3",
+  "wiki_verified": true,
+  "wikidata": "Q65049774",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2023,
+  "title": "India most populous country",
+  "text": "UN estimates show India overtaking China as the world's most populous country.",
+  "kind": "event",
+  "countries": [
+   "IND"
+  ],
+  "lon": 77.209,
+  "lat": 28.614,
+  "hex_id": "-41_56",
+  "polity_id": "india",
+  "polity_snapshot": 1975,
+  "wiki": "https://en.wikipedia.org/wiki/Demographics_of_India",
+  "wiki_verified": true,
+  "wikidata": "Q996189",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2024,
+  "title": "Bangladesh July uprising",
+  "text": "Student-led protests over job quotas become a mass uprising; Prime Minister Sheikh Hasina resigns and leaves the country (5 August), and an interim government led by Muhammad Yunus takes office.",
+  "kind": "event",
+  "countries": [
+   "BGD"
+  ],
+  "lon": 90.399,
+  "lat": 23.811,
+  "hex_id": "38_27",
+  "polity_id": "bangladesh",
+  "polity_snapshot": 2024,
+  "wiki": "https://en.wikipedia.org/wiki/July_Uprising",
+  "wiki_verified": true,
+  "wikidata": "Q130255015",
+  "sources": [
+   "wikipedia"
+  ]
+ },
+ {
+  "year": 2024,
+  "title": "Charaideo moidams inscribed",
+  "text": "The Ahom royal burial mounds at Charaideo become India's first cultural World Heritage Site from the North-East.",
+  "kind": "culture",
+  "countries": [
+   "IND"
+  ],
+  "lon": 94.88,
+  "lat": 26.95,
+  "hex_id": "48_49",
+  "polity_id": "india",
+  "polity_snapshot": 2024,
+  "wiki": "https://en.wikipedia.org/wiki/Charaideo",
+  "wiki_verified": true,
+  "wikidata": "Q5073874",
+  "sources": [
+   "wikipedia"
+  ]
+ }
+]

@@ -1,0 +1,708 @@
+nfhs_state,nfhs_district,census_code,method,n_nfhs_in_2011
+Andaman & Nicobar Island,Nicobar,638,same/renamed district (2011 name from source),1
+Andaman & Nicobar Island,North & Middle Andaman,639,same/renamed district (2011 name from source),1
+Andaman & Nicobar Island,South Andaman,640,same/renamed district (2011 name from source),1
+Andhra Pradesh,Anantapur,553,same/renamed district (2011 name from source),1
+Andhra Pradesh,Chittoor,554,same/renamed district (2011 name from source),1
+Andhra Pradesh,East Godavari,545,same/renamed district (2011 name from source),1
+Andhra Pradesh,Guntur,548,same/renamed district (2011 name from source),1
+Andhra Pradesh,Krishna,547,same/renamed district (2011 name from source),1
+Andhra Pradesh,Kurnool,552,same/renamed district (2011 name from source),1
+Andhra Pradesh,Prakasam,549,same/renamed district (2011 name from source),1
+Andhra Pradesh,Sri Potti Sriramulu Nellore,550,same/renamed district (2011 name from source),1
+Andhra Pradesh,Srikakulam,542,same/renamed district (2011 name from source),1
+Andhra Pradesh,Visakhapatnam,544,same/renamed district (2011 name from source),1
+Andhra Pradesh,Vizianagaram,543,same/renamed district (2011 name from source),1
+Andhra Pradesh,West Godavari,546,same/renamed district (2011 name from source),1
+Andhra Pradesh,Y.S.R.,551,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Anjaw,260,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Changlang,253,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Dibang Valley,257,same/renamed district (2011 name from source),1
+Arunachal Pradesh,East Kameng,247,same/renamed district (2011 name from source),1
+Arunachal Pradesh,East Siang,251,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Kra Daadi,256,post-2011 district -> principal 2011 parent,2
+Arunachal Pradesh,Kurung Kumey,256,same/renamed district (2011 name from source),2
+Arunachal Pradesh,Lohit,259,same/renamed district (2011 name from source),2
+Arunachal Pradesh,Longding,254,post-2011 district -> principal 2011 parent,2
+Arunachal Pradesh,Lower Dibang Valley,258,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Lower Subansiri,255,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Namsai,259,post-2011 district -> principal 2011 parent,2
+Arunachal Pradesh,Papum Pare,248,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Siang,250,post-2011 district -> principal 2011 parent,2
+Arunachal Pradesh,Tawang,245,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Tirap,254,same/renamed district (2011 name from source),2
+Arunachal Pradesh,Upper Siang,252,same/renamed district (2011 name from source),1
+Arunachal Pradesh,Upper Subansiri,249,same/renamed district (2011 name from source),1
+Arunachal Pradesh,West Kameng,246,same/renamed district (2011 name from source),1
+Arunachal Pradesh,West Siang,250,same/renamed district (2011 name from source),2
+Assam,Baksa,324,same/renamed district (2011 name from source),1
+Assam,Barpeta,303,same/renamed district (2011 name from source),1
+Assam,Biswanath,306,post-2011 district -> principal 2011 parent,2
+Assam,Bongaigaon,319,same/renamed district (2011 name from source),1
+Assam,Cachar,316,same/renamed district (2011 name from source),1
+Assam,Charaideo,311,post-2011 district -> principal 2011 parent,2
+Assam,Chirang,320,same/renamed district (2011 name from source),1
+Assam,Darrang,325,same/renamed district (2011 name from source),1
+Assam,Dhemaji,308,same/renamed district (2011 name from source),1
+Assam,Dhubri,301,same/renamed district (2011 name from source),2
+Assam,Dibrugarh,310,same/renamed district (2011 name from source),1
+Assam,Dima Hasao,315,same/renamed district (2011 name from source),1
+Assam,Goalpara,302,same/renamed district (2011 name from source),1
+Assam,Golaghat,313,same/renamed district (2011 name from source),1
+Assam,Hailakandi,318,same/renamed district (2011 name from source),1
+Assam,Hojai,305,post-2011 district -> principal 2011 parent,2
+Assam,Jorhat,312,same/renamed district (2011 name from source),2
+Assam,Kamrup Metropolitan,322,same/renamed district (2011 name from source),1
+Assam,Kamrup,321,same/renamed district (2011 name from source),1
+Assam,Karbi Anglong,314,same/renamed district (2011 name from source),2
+Assam,Karimganj,317,same/renamed district (2011 name from source),1
+Assam,Kokrajhar,300,same/renamed district (2011 name from source),1
+Assam,Lakhimpur,307,same/renamed district (2011 name from source),1
+Assam,Majuli,312,post-2011 district -> principal 2011 parent,2
+Assam,Morigaon,304,same/renamed district (2011 name from source),1
+Assam,Nagaon,305,same/renamed district (2011 name from source),2
+Assam,Nalbari,323,same/renamed district (2011 name from source),1
+Assam,Sivasagar,311,same/renamed district (2011 name from source),2
+Assam,Sonitpur,306,same/renamed district (2011 name from source),2
+Assam,South Salmara Mancachar,301,post-2011 district -> principal 2011 parent,2
+Assam,Tinsukia,309,same/renamed district (2011 name from source),1
+Assam,Udalguri,326,same/renamed district (2011 name from source),1
+Assam,West Karbi Anglong,314,post-2011 district -> principal 2011 parent,2
+Bihar,Araria,209,same/renamed district (2011 name from source),1
+Bihar,Arwal,240,same/renamed district (2011 name from source),1
+Bihar,Aurangabad,235,same/renamed district (2011 name from source),1
+Bihar,Banka,225,same/renamed district (2011 name from source),1
+Bihar,Begusarai,222,same/renamed district (2011 name from source),1
+Bihar,Bhagalpur,224,same/renamed district (2011 name from source),1
+Bihar,Bhojpur,231,same/renamed district (2011 name from source),1
+Bihar,Buxar,232,same/renamed district (2011 name from source),1
+Bihar,Darbhanga,215,same/renamed district (2011 name from source),1
+Bihar,Gaya,236,same/renamed district (2011 name from source),1
+Bihar,Gopalganj,217,same/renamed district (2011 name from source),1
+Bihar,Jamui,238,same/renamed district (2011 name from source),1
+Bihar,Jehanabad,239,same/renamed district (2011 name from source),1
+Bihar,Kaimur (Bhabua),233,same/renamed district (2011 name from source),1
+Bihar,Katihar,212,same/renamed district (2011 name from source),1
+Bihar,Khagaria,223,same/renamed district (2011 name from source),1
+Bihar,Kishanganj,210,same/renamed district (2011 name from source),1
+Bihar,Lakhisarai,227,same/renamed district (2011 name from source),1
+Bihar,Madhepura,213,same/renamed district (2011 name from source),1
+Bihar,Madhubani,207,same/renamed district (2011 name from source),1
+Bihar,Munger,226,same/renamed district (2011 name from source),1
+Bihar,Muzaffarpur,216,same/renamed district (2011 name from source),1
+Bihar,Nalanda,229,same/renamed district (2011 name from source),1
+Bihar,Nawada,237,same/renamed district (2011 name from source),1
+Bihar,Pashchim Champaran,203,same/renamed district (2011 name from source),1
+Bihar,Patna,230,same/renamed district (2011 name from source),1
+Bihar,Purba Champaran,204,same/renamed district (2011 name from source),1
+Bihar,Purnia,211,same/renamed district (2011 name from source),1
+Bihar,Rohtas,234,same/renamed district (2011 name from source),1
+Bihar,Saharsa,214,same/renamed district (2011 name from source),1
+Bihar,Samastipur,221,same/renamed district (2011 name from source),1
+Bihar,Saran,219,same/renamed district (2011 name from source),1
+Bihar,Sheikhpura,228,same/renamed district (2011 name from source),1
+Bihar,Sheohar,205,same/renamed district (2011 name from source),1
+Bihar,Sitamarhi,206,same/renamed district (2011 name from source),1
+Bihar,Siwan,218,same/renamed district (2011 name from source),1
+Bihar,Supaul,208,same/renamed district (2011 name from source),1
+Bihar,Vaishali,220,same/renamed district (2011 name from source),1
+Chandigarh,Chandigarh,55,same/renamed district (2011 name from source),1
+Chhattisgarh,Balod,409,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Baloda Bazar,410,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Balrampur,401,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Bastar,414,same/renamed district (2011 name from source),2
+Chhattisgarh,Bemetara,409,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Bijapur,417,same/renamed district (2011 name from source),1
+Chhattisgarh,Bilaspur,406,same/renamed district (2011 name from source),2
+Chhattisgarh,Dantewada,416,same/renamed district (2011 name from source),2
+Chhattisgarh,Dhamtari,412,same/renamed district (2011 name from source),1
+Chhattisgarh,Durg,409,same/renamed district (2011 name from source),3
+Chhattisgarh,Gariyaband,410,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Janjgir - Champa,405,same/renamed district (2011 name from source),1
+Chhattisgarh,Jashpur,402,same/renamed district (2011 name from source),1
+Chhattisgarh,Kabeerdham,407,same/renamed district (2011 name from source),1
+Chhattisgarh,Kodagaon,414,post-2011 district -> principal 2011 parent,2
+Chhattisgarh,Korba,404,same/renamed district (2011 name from source),1
+Chhattisgarh,Koriya,400,same/renamed district (2011 name from source),1
+Chhattisgarh,Mahasamund,411,same/renamed district (2011 name from source),1
+Chhattisgarh,Mungeli,406,post-2011 district -> principal 2011 parent,2
+Chhattisgarh,Narayanpur,415,same/renamed district (2011 name from source),1
+Chhattisgarh,Raigarh,403,same/renamed district (2011 name from source),1
+Chhattisgarh,Raipur,410,same/renamed district (2011 name from source),3
+Chhattisgarh,Rajnandgaon,408,same/renamed district (2011 name from source),1
+Chhattisgarh,Sukma,416,post-2011 district -> principal 2011 parent,2
+Chhattisgarh,Surajpur,401,post-2011 district -> principal 2011 parent,3
+Chhattisgarh,Surguja,401,same/renamed district (2011 name from source),3
+Chhattisgarh,Uttar Bastar Kanker,413,same/renamed district (2011 name from source),1
+Dadra & Nagar Haveli,Dadra & Nagar Haveli,496,same/renamed district (2011 name from source),1
+Daman & Diu,Daman,495,same/renamed district (2011 name from source),1
+Daman & Diu,Diu,494,same/renamed district (2011 name from source),1
+Goa,North Goa,585,same/renamed district (2011 name from source),1
+Goa,South Goa,586,same/renamed district (2011 name from source),1
+Gujarat,Ahmedabad,474,same/renamed district (2011 name from source),1
+Gujarat,Amreli,480,same/renamed district (2011 name from source),1
+Gujarat,Anand,482,same/renamed district (2011 name from source),1
+Gujarat,Aravali,472,post-2011 district -> principal 2011 parent,2
+Gujarat,Banaskantha,469,same/renamed district (2011 name from source),1
+Gujarat,Bharuch,488,same/renamed district (2011 name from source),1
+Gujarat,Bhavnagar,481,same/renamed district (2011 name from source),2
+Gujarat,Botad,481,post-2011 district -> principal 2011 parent,2
+Gujarat,Chhota Udaipur,486,post-2011 district -> principal 2011 parent,2
+Gujarat,Dahod,485,same/renamed district (2011 name from source),1
+Gujarat,Devbhumi Dwarka,477,post-2011 district -> principal 2011 parent,2
+Gujarat,Gandhinagar,473,same/renamed district (2011 name from source),1
+Gujarat,Gir Somnath,479,post-2011 district -> principal 2011 parent,2
+Gujarat,Jamnagar,477,same/renamed district (2011 name from source),2
+Gujarat,Junagadh,479,same/renamed district (2011 name from source),2
+Gujarat,Kachchh,468,same/renamed district (2011 name from source),1
+Gujarat,Kheda,483,same/renamed district (2011 name from source),1
+Gujarat,Mahesana,471,same/renamed district (2011 name from source),1
+Gujarat,Mahisagar,484,post-2011 district -> principal 2011 parent,2
+Gujarat,Morbi,476,post-2011 district -> principal 2011 parent,2
+Gujarat,Narmada,487,same/renamed district (2011 name from source),1
+Gujarat,Navsari,490,same/renamed district (2011 name from source),1
+Gujarat,Panchmahal,484,same/renamed district (2011 name from source),2
+Gujarat,Patan,470,same/renamed district (2011 name from source),1
+Gujarat,Porbandar,478,same/renamed district (2011 name from source),1
+Gujarat,Rajkot,476,same/renamed district (2011 name from source),2
+Gujarat,Sabarkantha,472,same/renamed district (2011 name from source),2
+Gujarat,Surat,492,same/renamed district (2011 name from source),1
+Gujarat,Surendranagar,475,same/renamed district (2011 name from source),1
+Gujarat,Tapi,493,same/renamed district (2011 name from source),1
+Gujarat,The Dangs,489,same/renamed district (2011 name from source),1
+Gujarat,Vadodara,486,same/renamed district (2011 name from source),2
+Gujarat,Valsad,491,same/renamed district (2011 name from source),1
+Haryana,Ambala,70,same/renamed district (2011 name from source),1
+Haryana,Bhiwani,81,same/renamed district (2011 name from source),2
+Haryana,Dadri,81,post-2011 district -> principal 2011 parent,2
+Haryana,Faridabad,88,same/renamed district (2011 name from source),1
+Haryana,Fatehabad,78,same/renamed district (2011 name from source),1
+Haryana,Gurgaon,86,same/renamed district (2011 name from source),1
+Haryana,Hisar,80,same/renamed district (2011 name from source),1
+Haryana,Jhajjar,83,same/renamed district (2011 name from source),1
+Haryana,Jind,77,same/renamed district (2011 name from source),1
+Haryana,Kaithal,73,same/renamed district (2011 name from source),1
+Haryana,Karnal,74,same/renamed district (2011 name from source),1
+Haryana,Kurukshetra,72,same/renamed district (2011 name from source),1
+Haryana,Mahendragarh,84,same/renamed district (2011 name from source),1
+Haryana,Mewat,87,same/renamed district (2011 name from source),1
+Haryana,Palwal,89,same/renamed district (2011 name from source),1
+Haryana,Panchkula,69,same/renamed district (2011 name from source),1
+Haryana,Panipat,75,same/renamed district (2011 name from source),1
+Haryana,Rewari,85,same/renamed district (2011 name from source),1
+Haryana,Rohtak,82,same/renamed district (2011 name from source),1
+Haryana,Sirsa,79,same/renamed district (2011 name from source),1
+Haryana,Sonipat,76,same/renamed district (2011 name from source),1
+Haryana,Yamunanagar,71,same/renamed district (2011 name from source),1
+Himachal Pradesh,Bilaspur,30,same/renamed district (2011 name from source),1
+Himachal Pradesh,Chamba,23,same/renamed district (2011 name from source),1
+Himachal Pradesh,Hamirpur,28,same/renamed district (2011 name from source),1
+Himachal Pradesh,Kangra,24,same/renamed district (2011 name from source),1
+Himachal Pradesh,Kinnaur,34,same/renamed district (2011 name from source),1
+Himachal Pradesh,Kullu,26,same/renamed district (2011 name from source),1
+Himachal Pradesh,Lahul and Spiti,25,same/renamed district (2011 name from source),1
+Himachal Pradesh,Mandi,27,same/renamed district (2011 name from source),1
+Himachal Pradesh,Shimla,33,same/renamed district (2011 name from source),1
+Himachal Pradesh,Sirmaur,32,same/renamed district (2011 name from source),1
+Himachal Pradesh,Solan,31,same/renamed district (2011 name from source),1
+Himachal Pradesh,Una,29,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Anantnag,14,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Badgam,2,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Bandipore,9,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Baramula,8,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Doda,16,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Ganderbal,11,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Jammu,21,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Kathua,7,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Kishtwar,18,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Kulgam,15,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Kupwara,1,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Pulwama,12,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Punch,5,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Rajouri,6,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Ramban,17,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Reasi,20,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Samba,22,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Shupiyan,13,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Srinagar,10,same/renamed district (2011 name from source),1
+Jammu & Kashmir,Udhampur,19,same/renamed district (2011 name from source),1
+Jharkhand,Bokaro,355,same/renamed district (2011 name from source),1
+Jharkhand,Chatra,347,same/renamed district (2011 name from source),1
+Jharkhand,Deoghar,350,same/renamed district (2011 name from source),1
+Jharkhand,Dhanbad,354,same/renamed district (2011 name from source),1
+Jharkhand,Dumka,362,same/renamed district (2011 name from source),1
+Jharkhand,Garhwa,346,same/renamed district (2011 name from source),1
+Jharkhand,Giridih,349,same/renamed district (2011 name from source),1
+Jharkhand,Godda,351,same/renamed district (2011 name from source),1
+Jharkhand,Gumla,366,same/renamed district (2011 name from source),1
+Jharkhand,Hazaribagh,360,same/renamed district (2011 name from source),1
+Jharkhand,Jamtara,363,same/renamed district (2011 name from source),1
+Jharkhand,Khunti,365,same/renamed district (2011 name from source),1
+Jharkhand,Kodarma,348,same/renamed district (2011 name from source),1
+Jharkhand,Latehar,359,same/renamed district (2011 name from source),1
+Jharkhand,Lohardaga,356,same/renamed district (2011 name from source),1
+Jharkhand,Pakur,353,same/renamed district (2011 name from source),1
+Jharkhand,Palamu,358,same/renamed district (2011 name from source),1
+Jharkhand,Pashchimi Singhbhum,368,same/renamed district (2011 name from source),1
+Jharkhand,Purbi Singhbhum,357,same/renamed district (2011 name from source),1
+Jharkhand,Ramgarh,361,same/renamed district (2011 name from source),1
+Jharkhand,Ranchi,364,same/renamed district (2011 name from source),1
+Jharkhand,Sahibganj,352,same/renamed district (2011 name from source),1
+Jharkhand,Saraikela-Kharsawan,369,same/renamed district (2011 name from source),1
+Jharkhand,Simdega,367,same/renamed district (2011 name from source),1
+Karnataka,Bagalkot,556,same/renamed district (2011 name from source),1
+Karnataka,Bangalore Rural,583,same/renamed district (2011 name from source),1
+Karnataka,Bangalore,572,same/renamed district (2011 name from source),1
+Karnataka,Belgaum,555,same/renamed district (2011 name from source),1
+Karnataka,Bellary,565,same/renamed district (2011 name from source),1
+Karnataka,Bidar,558,same/renamed district (2011 name from source),1
+Karnataka,Bijapur,557,same/renamed district (2011 name from source),1
+Karnataka,Chamarajanagar,578,same/renamed district (2011 name from source),1
+Karnataka,Chikkaballapura,582,same/renamed district (2011 name from source),1
+Karnataka,Chikmagalur,570,same/renamed district (2011 name from source),1
+Karnataka,Chitradurga,566,same/renamed district (2011 name from source),1
+Karnataka,Dakshina Kannada,575,same/renamed district (2011 name from source),1
+Karnataka,Davanagere,567,same/renamed district (2011 name from source),1
+Karnataka,Dharwad,562,same/renamed district (2011 name from source),1
+Karnataka,Gadag,561,same/renamed district (2011 name from source),1
+Karnataka,Gulbarga,579,same/renamed district (2011 name from source),1
+Karnataka,Hassan,574,same/renamed district (2011 name from source),1
+Karnataka,Haveri,564,same/renamed district (2011 name from source),1
+Karnataka,Kodagu,576,same/renamed district (2011 name from source),1
+Karnataka,Kolar,581,same/renamed district (2011 name from source),1
+Karnataka,Koppal,560,same/renamed district (2011 name from source),1
+Karnataka,Mandya,573,same/renamed district (2011 name from source),1
+Karnataka,Mysore,577,same/renamed district (2011 name from source),1
+Karnataka,Raichur,559,same/renamed district (2011 name from source),1
+Karnataka,Ramanagara,584,same/renamed district (2011 name from source),1
+Karnataka,Shimoga,568,same/renamed district (2011 name from source),1
+Karnataka,Tumkur,571,same/renamed district (2011 name from source),1
+Karnataka,Udupi,569,same/renamed district (2011 name from source),1
+Karnataka,Uttara Kannada,563,same/renamed district (2011 name from source),1
+Karnataka,Yadgir,580,same/renamed district (2011 name from source),1
+Kerala,Alappuzha,598,same/renamed district (2011 name from source),1
+Kerala,Ernakulam,595,same/renamed district (2011 name from source),1
+Kerala,Idukki,596,same/renamed district (2011 name from source),1
+Kerala,Kannur,589,same/renamed district (2011 name from source),1
+Kerala,Kasaragod,588,same/renamed district (2011 name from source),1
+Kerala,Kollam,600,same/renamed district (2011 name from source),1
+Kerala,Kottayam,597,same/renamed district (2011 name from source),1
+Kerala,Kozhikode,591,same/renamed district (2011 name from source),1
+Kerala,Malappuram,592,same/renamed district (2011 name from source),1
+Kerala,Palakkad,593,same/renamed district (2011 name from source),1
+Kerala,Pathanamthitta,599,same/renamed district (2011 name from source),1
+Kerala,Thiruvananthapuram,601,same/renamed district (2011 name from source),1
+Kerala,Thrissur,594,same/renamed district (2011 name from source),1
+Kerala,Wayanad,590,same/renamed district (2011 name from source),1
+Ladakh,Kargil,4,same/renamed district (2011 name from source),1
+Ladakh,Leh (Ladakh),3,same/renamed district (2011 name from source),1
+Lakshadweep,Lakshadweep,587,same/renamed district (2011 name from source),1
+Madhya Pradesh,Agar Malwa,436,post-2011 district -> principal 2011 parent,2
+Madhya Pradesh,Alirajpur,465,same/renamed district (2011 name from source),1
+Madhya Pradesh,Anuppur,461,same/renamed district (2011 name from source),1
+Madhya Pradesh,Ashoknagar,459,same/renamed district (2011 name from source),1
+Madhya Pradesh,Balaghat,457,same/renamed district (2011 name from source),1
+Madhya Pradesh,Barwani,441,same/renamed district (2011 name from source),1
+Madhya Pradesh,Betul,447,same/renamed district (2011 name from source),1
+Madhya Pradesh,Bhind,420,same/renamed district (2011 name from source),1
+Madhya Pradesh,Bhopal,444,same/renamed district (2011 name from source),1
+Madhya Pradesh,Burhanpur,467,same/renamed district (2011 name from source),1
+Madhya Pradesh,Chhatarpur,425,same/renamed district (2011 name from source),1
+Madhya Pradesh,Chhindwara,455,same/renamed district (2011 name from source),1
+Madhya Pradesh,Damoh,428,same/renamed district (2011 name from source),1
+Madhya Pradesh,Datia,422,same/renamed district (2011 name from source),1
+Madhya Pradesh,Dewas,437,same/renamed district (2011 name from source),1
+Madhya Pradesh,Dhar,438,same/renamed district (2011 name from source),1
+Madhya Pradesh,Dindori,453,same/renamed district (2011 name from source),1
+Madhya Pradesh,Guna,458,same/renamed district (2011 name from source),1
+Madhya Pradesh,Gwalior,421,same/renamed district (2011 name from source),1
+Madhya Pradesh,Harda,448,same/renamed district (2011 name from source),1
+Madhya Pradesh,Hoshangabad,449,same/renamed district (2011 name from source),1
+Madhya Pradesh,Indore,439,same/renamed district (2011 name from source),1
+Madhya Pradesh,Jabalpur,451,same/renamed district (2011 name from source),1
+Madhya Pradesh,Jhabua,464,same/renamed district (2011 name from source),1
+Madhya Pradesh,Katni,450,same/renamed district (2011 name from source),1
+Madhya Pradesh,Khandwa (East Nimar),466,same/renamed district (2011 name from source),1
+Madhya Pradesh,Khargone (West Nimar),440,same/renamed district (2011 name from source),1
+Madhya Pradesh,Mandla,454,same/renamed district (2011 name from source),1
+Madhya Pradesh,Mandsaur,433,same/renamed district (2011 name from source),1
+Madhya Pradesh,Morena,419,same/renamed district (2011 name from source),1
+Madhya Pradesh,Narsimhapur,452,same/renamed district (2011 name from source),1
+Madhya Pradesh,Neemuch,432,same/renamed district (2011 name from source),1
+Madhya Pradesh,Panna,426,same/renamed district (2011 name from source),1
+Madhya Pradesh,Raisen,446,same/renamed district (2011 name from source),1
+Madhya Pradesh,Rajgarh,442,same/renamed district (2011 name from source),1
+Madhya Pradesh,Ratlam,434,same/renamed district (2011 name from source),1
+Madhya Pradesh,Rewa,430,same/renamed district (2011 name from source),1
+Madhya Pradesh,Sagar,427,same/renamed district (2011 name from source),1
+Madhya Pradesh,Satna,429,same/renamed district (2011 name from source),1
+Madhya Pradesh,Sehore,445,same/renamed district (2011 name from source),1
+Madhya Pradesh,Seoni,456,same/renamed district (2011 name from source),1
+Madhya Pradesh,Shahdol,460,same/renamed district (2011 name from source),1
+Madhya Pradesh,Shajapur,436,same/renamed district (2011 name from source),2
+Madhya Pradesh,Sheopur,418,same/renamed district (2011 name from source),1
+Madhya Pradesh,Shivpuri,423,same/renamed district (2011 name from source),1
+Madhya Pradesh,Sidhi,462,same/renamed district (2011 name from source),1
+Madhya Pradesh,Singrauli,463,same/renamed district (2011 name from source),1
+Madhya Pradesh,Tikamgarh,424,same/renamed district (2011 name from source),1
+Madhya Pradesh,Ujjain,435,same/renamed district (2011 name from source),1
+Madhya Pradesh,Umaria,431,same/renamed district (2011 name from source),1
+Madhya Pradesh,Vidisha,443,same/renamed district (2011 name from source),1
+Maharashtra,Ahmednagar,522,same/renamed district (2011 name from source),1
+Maharashtra,Akola,501,same/renamed district (2011 name from source),1
+Maharashtra,Amravati,503,same/renamed district (2011 name from source),1
+Maharashtra,Aurangabad,515,same/renamed district (2011 name from source),1
+Maharashtra,Bhandara,506,same/renamed district (2011 name from source),1
+Maharashtra,Bid,523,same/renamed district (2011 name from source),1
+Maharashtra,Buldana,500,same/renamed district (2011 name from source),1
+Maharashtra,Chandrapur,509,same/renamed district (2011 name from source),1
+Maharashtra,Dhule,498,same/renamed district (2011 name from source),1
+Maharashtra,Gadchiroli,508,same/renamed district (2011 name from source),1
+Maharashtra,Gondiya,507,same/renamed district (2011 name from source),1
+Maharashtra,Hingoli,512,same/renamed district (2011 name from source),1
+Maharashtra,Jalgaon,499,same/renamed district (2011 name from source),1
+Maharashtra,Jalna,514,same/renamed district (2011 name from source),1
+Maharashtra,Kolhapur,530,same/renamed district (2011 name from source),1
+Maharashtra,Latur,524,same/renamed district (2011 name from source),1
+Maharashtra,Mumbai Suburban,518,same/renamed district (2011 name from source),1
+Maharashtra,Mumbai,519,same/renamed district (2011 name from source),1
+Maharashtra,Nagpur,505,same/renamed district (2011 name from source),1
+Maharashtra,Nanded,511,same/renamed district (2011 name from source),1
+Maharashtra,Nandurbar,497,same/renamed district (2011 name from source),1
+Maharashtra,Nashik,516,same/renamed district (2011 name from source),1
+Maharashtra,Osmanabad,525,same/renamed district (2011 name from source),1
+Maharashtra,Palghar,517,post-2011 district -> principal 2011 parent,2
+Maharashtra,Parbhani,513,same/renamed district (2011 name from source),1
+Maharashtra,Pune,521,same/renamed district (2011 name from source),1
+Maharashtra,Raigarh,520,same/renamed district (2011 name from source),1
+Maharashtra,Ratnagiri,528,same/renamed district (2011 name from source),1
+Maharashtra,Sangli,531,same/renamed district (2011 name from source),1
+Maharashtra,Satara,527,same/renamed district (2011 name from source),1
+Maharashtra,Sindhudurg,529,same/renamed district (2011 name from source),1
+Maharashtra,Solapur,526,same/renamed district (2011 name from source),1
+Maharashtra,Thane,517,same/renamed district (2011 name from source),2
+Maharashtra,Wardha,504,same/renamed district (2011 name from source),1
+Maharashtra,Washim,502,same/renamed district (2011 name from source),1
+Maharashtra,Yavatmal,510,same/renamed district (2011 name from source),1
+Manipur,Bishnupur,275,same/renamed district (2011 name from source),1
+Manipur,Chandel,280,same/renamed district (2011 name from source),1
+Manipur,Churachandpur,274,same/renamed district (2011 name from source),1
+Manipur,Imphal East,278,same/renamed district (2011 name from source),1
+Manipur,Imphal West,277,same/renamed district (2011 name from source),1
+Manipur,Senapati,272,same/renamed district (2011 name from source),1
+Manipur,Tamenglong,273,same/renamed district (2011 name from source),1
+Manipur,Thoubal,276,same/renamed district (2011 name from source),1
+Manipur,Ukhrul,279,same/renamed district (2011 name from source),1
+Meghalaya,East Garo Hills,294,same/renamed district (2011 name from source),2
+Meghalaya,East Jaintia Hills,299,post-2011 district -> principal 2011 parent,2
+Meghalaya,East Khasi Hills,298,same/renamed district (2011 name from source),1
+Meghalaya,North Garo Hills,294,post-2011 district -> principal 2011 parent,2
+Meghalaya,Ribhoi,297,same/renamed district (2011 name from source),1
+Meghalaya,South Garo Hills,295,same/renamed district (2011 name from source),1
+Meghalaya,South West Garo Hills,293,post-2011 district -> principal 2011 parent,2
+Meghalaya,South West Khasi Hills,296,post-2011 district -> principal 2011 parent,2
+Meghalaya,West Garo Hills,293,post-2011 district -> principal 2011 parent,2
+Meghalaya,West Jaintia Hills,299,post-2011 district -> principal 2011 parent,2
+Meghalaya,West Khasi Hills,296,same/renamed district (2011 name from source),2
+Mizoram,Aizawl,283,same/renamed district (2011 name from source),1
+Mizoram,Champhai,284,same/renamed district (2011 name from source),1
+Mizoram,Kolasib,282,same/renamed district (2011 name from source),1
+Mizoram,Lawngtlai,287,same/renamed district (2011 name from source),1
+Mizoram,Lunglei,286,same/renamed district (2011 name from source),1
+Mizoram,Mamit,281,same/renamed district (2011 name from source),1
+Mizoram,Saiha,288,same/renamed district (2011 name from source),1
+Mizoram,Serchhip,285,same/renamed district (2011 name from source),1
+Nagaland,Dimapur,265,same/renamed district (2011 name from source),1
+Nagaland,Kiphire,269,same/renamed district (2011 name from source),1
+Nagaland,Kohima,270,same/renamed district (2011 name from source),1
+Nagaland,Longleng,268,same/renamed district (2011 name from source),1
+Nagaland,Mokokchung,262,same/renamed district (2011 name from source),1
+Nagaland,Mon,261,same/renamed district (2011 name from source),1
+Nagaland,Peren,271,same/renamed district (2011 name from source),1
+Nagaland,Phek,266,same/renamed district (2011 name from source),1
+Nagaland,Tuensang,267,same/renamed district (2011 name from source),1
+Nagaland,Wokha,264,same/renamed district (2011 name from source),1
+Nagaland,Zunheboto,263,same/renamed district (2011 name from source),1
+NCT of Delhi,Central,95,same/renamed district (2011 name from source),1
+NCT of Delhi,East,93,same/renamed district (2011 name from source),2
+NCT of Delhi,New Delhi,94,same/renamed district (2011 name from source),1
+NCT of Delhi,North,91,same/renamed district (2011 name from source),1
+NCT of Delhi,North East,92,same/renamed district (2011 name from source),1
+NCT of Delhi,North West,90,same/renamed district (2011 name from source),1
+NCT of Delhi,Shahdara,93,post-2011 district -> principal 2011 parent,2
+NCT of Delhi,South,98,same/renamed district (2011 name from source),2
+NCT of Delhi,South East,98,post-2011 district -> principal 2011 parent,2
+NCT of Delhi,South West,97,same/renamed district (2011 name from source),1
+NCT of Delhi,West,96,same/renamed district (2011 name from source),1
+Odisha,Anugul,384,same/renamed district (2011 name from source),1
+Odisha,Balangir,393,same/renamed district (2011 name from source),1
+Odisha,Baleshwar,377,same/renamed district (2011 name from source),1
+Odisha,Bargarh,370,same/renamed district (2011 name from source),1
+Odisha,Baudh,391,same/renamed district (2011 name from source),1
+Odisha,Bhadrak,378,same/renamed district (2011 name from source),1
+Odisha,Cuttack,381,same/renamed district (2011 name from source),1
+Odisha,Debagarh,373,same/renamed district (2011 name from source),1
+Odisha,Dhenkanal,383,same/renamed district (2011 name from source),1
+Odisha,Gajapati,389,same/renamed district (2011 name from source),1
+Odisha,Ganjam,388,same/renamed district (2011 name from source),1
+Odisha,Jagatsinghapur,380,same/renamed district (2011 name from source),1
+Odisha,Jajapur,382,same/renamed district (2011 name from source),1
+Odisha,Jharsuguda,371,same/renamed district (2011 name from source),1
+Odisha,Kalahandi,395,same/renamed district (2011 name from source),1
+Odisha,Kandhamal,390,same/renamed district (2011 name from source),1
+Odisha,Kendrapara,379,same/renamed district (2011 name from source),1
+Odisha,Kendujhar,375,same/renamed district (2011 name from source),1
+Odisha,Khordha,386,same/renamed district (2011 name from source),1
+Odisha,Koraput,398,same/renamed district (2011 name from source),1
+Odisha,Malkangiri,399,same/renamed district (2011 name from source),1
+Odisha,Mayurbhanj,376,same/renamed district (2011 name from source),1
+Odisha,Nabarangapur,397,same/renamed district (2011 name from source),1
+Odisha,Nayagarh,385,same/renamed district (2011 name from source),1
+Odisha,Nuapada,394,same/renamed district (2011 name from source),1
+Odisha,Puri,387,same/renamed district (2011 name from source),1
+Odisha,Rayagada,396,same/renamed district (2011 name from source),1
+Odisha,Sambalpur,372,same/renamed district (2011 name from source),1
+Odisha,Subarnapur,392,same/renamed district (2011 name from source),1
+Odisha,Sundargarh,374,same/renamed district (2011 name from source),1
+Puducherry,Karaikal,637,same/renamed district (2011 name from source),1
+Puducherry,Mahe,636,same/renamed district (2011 name from source),1
+Puducherry,Puducherry,635,same/renamed district (2011 name from source),1
+Puducherry,Yanam,634,same/renamed district (2011 name from source),1
+Punjab,Amritsar,49,same/renamed district (2011 name from source),1
+Punjab,Barnala,54,same/renamed district (2011 name from source),1
+Punjab,Bathinda,46,same/renamed district (2011 name from source),1
+Punjab,Faridkot,45,same/renamed district (2011 name from source),1
+Punjab,Fatehgarh Sahib,40,same/renamed district (2011 name from source),1
+Punjab,Fazilka,43,post-2011 district -> principal 2011 parent,2
+Punjab,Firozpur,43,same/renamed district (2011 name from source),2
+Punjab,Gurudaspur,35,same/renamed district (2011 name from source),2
+Punjab,Hoshiarpur,38,same/renamed district (2011 name from source),1
+Punjab,Jalandhar,37,same/renamed district (2011 name from source),1
+Punjab,Kapurthala,36,same/renamed district (2011 name from source),1
+Punjab,Ludhiana,41,same/renamed district (2011 name from source),1
+Punjab,Mansa,47,same/renamed district (2011 name from source),1
+Punjab,Moga,42,same/renamed district (2011 name from source),1
+Punjab,Muktsar,44,same/renamed district (2011 name from source),1
+Punjab,Pathankot,35,post-2011 district -> principal 2011 parent,2
+Punjab,Patiala,48,same/renamed district (2011 name from source),1
+Punjab,Rupnagar,51,same/renamed district (2011 name from source),1
+Punjab,Sahibzada Ajit Singh Nagar,52,same/renamed district (2011 name from source),1
+Punjab,Sangrur,53,same/renamed district (2011 name from source),1
+Punjab,Shahid Bhagat Singh Nagar,39,same/renamed district (2011 name from source),1
+Punjab,Tarn Taran,50,same/renamed district (2011 name from source),1
+Rajasthan,Ajmer,119,same/renamed district (2011 name from source),1
+Rajasthan,Alwar,104,same/renamed district (2011 name from source),1
+Rajasthan,Banswara,125,same/renamed district (2011 name from source),1
+Rajasthan,Baran,128,same/renamed district (2011 name from source),1
+Rajasthan,Barmer,115,same/renamed district (2011 name from source),1
+Rajasthan,Bharatpur,105,same/renamed district (2011 name from source),1
+Rajasthan,Bhilwara,122,same/renamed district (2011 name from source),1
+Rajasthan,Bikaner,101,same/renamed district (2011 name from source),1
+Rajasthan,Bundi,121,same/renamed district (2011 name from source),1
+Rajasthan,Chittaurgarh,126,same/renamed district (2011 name from source),1
+Rajasthan,Churu,102,same/renamed district (2011 name from source),1
+Rajasthan,Dausa,109,same/renamed district (2011 name from source),1
+Rajasthan,Dhaulpur,106,same/renamed district (2011 name from source),1
+Rajasthan,Dungarpur,124,same/renamed district (2011 name from source),1
+Rajasthan,Ganganagar,99,same/renamed district (2011 name from source),1
+Rajasthan,Hanumangarh,100,same/renamed district (2011 name from source),1
+Rajasthan,Jaipur,110,same/renamed district (2011 name from source),1
+Rajasthan,Jaisalmer,114,same/renamed district (2011 name from source),1
+Rajasthan,Jalor,116,same/renamed district (2011 name from source),1
+Rajasthan,Jhalawar,129,same/renamed district (2011 name from source),1
+Rajasthan,Jhunjhunu,103,same/renamed district (2011 name from source),1
+Rajasthan,Jodhpur,113,same/renamed district (2011 name from source),1
+Rajasthan,Karauli,107,same/renamed district (2011 name from source),1
+Rajasthan,Kota,127,same/renamed district (2011 name from source),1
+Rajasthan,Nagaur,112,same/renamed district (2011 name from source),1
+Rajasthan,Pali,118,same/renamed district (2011 name from source),1
+Rajasthan,Pratapgarh,131,same/renamed district (2011 name from source),1
+Rajasthan,Rajsamand,123,same/renamed district (2011 name from source),1
+Rajasthan,Sawai Madhopur,108,same/renamed district (2011 name from source),1
+Rajasthan,Sikar,111,same/renamed district (2011 name from source),1
+Rajasthan,Sirohi,117,same/renamed district (2011 name from source),1
+Rajasthan,Tonk,120,same/renamed district (2011 name from source),1
+Rajasthan,Udaipur,130,same/renamed district (2011 name from source),1
+Sikkim,East District,244,same/renamed district (2011 name from source),1
+Sikkim,North District,241,same/renamed district (2011 name from source),1
+Sikkim,South District,243,same/renamed district (2011 name from source),1
+Sikkim,West District,242,same/renamed district (2011 name from source),1
+Tamil Nadu,Ariyalur,616,same/renamed district (2011 name from source),1
+Tamil Nadu,Chennai,603,same/renamed district (2011 name from source),1
+Tamil Nadu,Coimbatore,632,same/renamed district (2011 name from source),1
+Tamil Nadu,Cuddalore,617,same/renamed district (2011 name from source),1
+Tamil Nadu,Dharmapuri,630,same/renamed district (2011 name from source),1
+Tamil Nadu,Dindigul,612,same/renamed district (2011 name from source),1
+Tamil Nadu,Erode,610,same/renamed district (2011 name from source),1
+Tamil Nadu,Kancheepuram,604,same/renamed district (2011 name from source),1
+Tamil Nadu,Kanniyakumari,629,same/renamed district (2011 name from source),1
+Tamil Nadu,Karur,613,same/renamed district (2011 name from source),1
+Tamil Nadu,Krishnagiri,631,same/renamed district (2011 name from source),1
+Tamil Nadu,Madurai,623,same/renamed district (2011 name from source),1
+Tamil Nadu,Nagapattinam,618,same/renamed district (2011 name from source),1
+Tamil Nadu,Namakkal,609,same/renamed district (2011 name from source),1
+Tamil Nadu,Perambalur,615,same/renamed district (2011 name from source),1
+Tamil Nadu,Pudukkottai,621,same/renamed district (2011 name from source),1
+Tamil Nadu,Ramanathapuram,626,same/renamed district (2011 name from source),1
+Tamil Nadu,Salem,608,same/renamed district (2011 name from source),1
+Tamil Nadu,Sivaganga,622,same/renamed district (2011 name from source),1
+Tamil Nadu,Thanjavur,620,same/renamed district (2011 name from source),1
+Tamil Nadu,The Nilgiris,611,same/renamed district (2011 name from source),1
+Tamil Nadu,Theni,624,same/renamed district (2011 name from source),1
+Tamil Nadu,Thiruvallur,602,same/renamed district (2011 name from source),1
+Tamil Nadu,Thiruvarur,619,same/renamed district (2011 name from source),1
+Tamil Nadu,Thoothukkudi,627,same/renamed district (2011 name from source),1
+Tamil Nadu,Tiruchirappalli,614,same/renamed district (2011 name from source),1
+Tamil Nadu,Tirunelveli,628,same/renamed district (2011 name from source),1
+Tamil Nadu,Tiruppur,633,same/renamed district (2011 name from source),1
+Tamil Nadu,Tiruvannamalai,606,same/renamed district (2011 name from source),1
+Tamil Nadu,Vellore,605,same/renamed district (2011 name from source),1
+Tamil Nadu,Viluppuram,607,same/renamed district (2011 name from source),1
+Tamil Nadu,Virudhunagar,625,same/renamed district (2011 name from source),1
+Telangana,Adilabad,532,same/renamed district (2011 name from source),4
+Telangana,Bhadradri Kothagudem,541,post-2011 district -> principal 2011 parent,2
+Telangana,Hyderabad,536,same/renamed district (2011 name from source),1
+Telangana,Jagitial,534,post-2011 district -> principal 2011 parent,4
+Telangana,Jangoan,540,post-2011 district -> principal 2011 parent,5
+Telangana,Jayashankar Bhupalapally,540,post-2011 district -> principal 2011 parent,5
+Telangana,Jogulamba Gadwal,538,post-2011 district -> principal 2011 parent,4
+Telangana,Kamareddy,533,post-2011 district -> principal 2011 parent,2
+Telangana,Karimnagar,534,same/renamed district (2011 name from source),4
+Telangana,Khammam,541,same/renamed district (2011 name from source),2
+Telangana,Komaram Bheem Asifabad,532,post-2011 district -> principal 2011 parent,4
+Telangana,Mahabubabad,540,post-2011 district -> principal 2011 parent,5
+Telangana,Mahabubnagar,538,same/renamed district (2011 name from source),4
+Telangana,Mancherial,532,post-2011 district -> principal 2011 parent,4
+Telangana,Medak,535,same/renamed district (2011 name from source),3
+Telangana,MedchalMalkajgiri,537,post-2011 district -> principal 2011 parent,3
+Telangana,Nagarkurnool,538,post-2011 district -> principal 2011 parent,4
+Telangana,Nalgonda,539,same/renamed district (2011 name from source),3
+Telangana,Nirmal,532,post-2011 district -> principal 2011 parent,4
+Telangana,Nizamabad,533,same/renamed district (2011 name from source),2
+Telangana,Peddapalli,534,post-2011 district -> principal 2011 parent,4
+Telangana,Rajanna Sircilla,534,post-2011 district -> principal 2011 parent,4
+Telangana,Ranga Reddy,537,same/renamed district (2011 name from source),3
+Telangana,Sangareddy,535,post-2011 district -> principal 2011 parent,3
+Telangana,Siddipet,535,post-2011 district -> principal 2011 parent,3
+Telangana,Suryapet,539,post-2011 district -> principal 2011 parent,3
+Telangana,Vikarabad,537,post-2011 district -> principal 2011 parent,3
+Telangana,Wanaparthy,538,post-2011 district -> principal 2011 parent,4
+Telangana,Warangal Rural,540,same/renamed district (2011 name from source),5
+Telangana,Warangal Urban,540,same/renamed district (2011 name from source),5
+Telangana,Yadadri Bhuvanagiri,539,post-2011 district -> principal 2011 parent,3
+Tripura,Dhalai,291,same/renamed district (2011 name from source),1
+Tripura,Gomati,290,post-2011 district -> principal 2011 parent,2
+Tripura,Khowai,289,post-2011 district -> principal 2011 parent,3
+Tripura,North Tripura,292,same/renamed district (2011 name from source),2
+Tripura,Sepahijala,289,post-2011 district -> principal 2011 parent,3
+Tripura,South Tripura,290,same/renamed district (2011 name from source),2
+Tripura,Unakoti,292,post-2011 district -> principal 2011 parent,2
+Tripura,West Tripura,289,same/renamed district (2011 name from source),3
+Uttar Pradesh,Agra,146,same/renamed district (2011 name from source),1
+Uttar Pradesh,Aligarh,143,same/renamed district (2011 name from source),1
+Uttar Pradesh,Ambedkar Nagar,178,same/renamed district (2011 name from source),1
+Uttar Pradesh,Amethi,179,post-2011 district -> principal 2011 parent,2
+Uttar Pradesh,Auraiya,162,same/renamed district (2011 name from source),1
+Uttar Pradesh,Azamgarh,191,same/renamed district (2011 name from source),1
+Uttar Pradesh,Baghpat,139,same/renamed district (2011 name from source),1
+Uttar Pradesh,Bahraich,180,same/renamed district (2011 name from source),1
+Uttar Pradesh,Ballia,193,same/renamed district (2011 name from source),1
+Uttar Pradesh,Balrampur,182,same/renamed district (2011 name from source),1
+Uttar Pradesh,Banda,170,same/renamed district (2011 name from source),1
+Uttar Pradesh,Bara Banki,176,same/renamed district (2011 name from source),1
+Uttar Pradesh,Bareilly,150,same/renamed district (2011 name from source),1
+Uttar Pradesh,Basti,185,same/renamed district (2011 name from source),1
+Uttar Pradesh,Bijnor,134,same/renamed district (2011 name from source),1
+Uttar Pradesh,Budaun,149,same/renamed district (2011 name from source),1
+Uttar Pradesh,Bulandshahr,142,same/renamed district (2011 name from source),1
+Uttar Pradesh,Chandauli,196,same/renamed district (2011 name from source),1
+Uttar Pradesh,Chitrakoot,171,same/renamed district (2011 name from source),1
+Uttar Pradesh,Deoria,190,same/renamed district (2011 name from source),1
+Uttar Pradesh,Etah,201,same/renamed district (2011 name from source),1
+Uttar Pradesh,Etawah,161,same/renamed district (2011 name from source),1
+Uttar Pradesh,Faizabad,177,same/renamed district (2011 name from source),1
+Uttar Pradesh,Farrukhabad,159,same/renamed district (2011 name from source),1
+Uttar Pradesh,Fatehpur,172,same/renamed district (2011 name from source),1
+Uttar Pradesh,Firozabad,147,same/renamed district (2011 name from source),1
+Uttar Pradesh,Gautam Buddha Nagar,141,same/renamed district (2011 name from source),1
+Uttar Pradesh,Ghaziabad,140,same/renamed district (2011 name from source),2
+Uttar Pradesh,Ghazipur,195,same/renamed district (2011 name from source),1
+Uttar Pradesh,Gonda,183,same/renamed district (2011 name from source),1
+Uttar Pradesh,Gorakhpur,188,same/renamed district (2011 name from source),1
+Uttar Pradesh,Hamirpur,168,same/renamed district (2011 name from source),1
+Uttar Pradesh,Hapur,140,post-2011 district -> principal 2011 parent,2
+Uttar Pradesh,Hardoi,155,same/renamed district (2011 name from source),1
+Uttar Pradesh,Jalaun,165,same/renamed district (2011 name from source),1
+Uttar Pradesh,Jaunpur,194,same/renamed district (2011 name from source),1
+Uttar Pradesh,Jhansi,166,same/renamed district (2011 name from source),1
+Uttar Pradesh,Jyotiba Phule Nagar,137,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kannauj,160,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kanpur Dehat,163,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kanpur Nagar,164,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kanshiram Nagar,202,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kaushambi,174,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kheri,153,same/renamed district (2011 name from source),1
+Uttar Pradesh,Kushinagar,189,same/renamed district (2011 name from source),1
+Uttar Pradesh,Lalitpur,167,same/renamed district (2011 name from source),1
+Uttar Pradesh,Lucknow,157,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mahamaya Nagar,144,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mahoba,169,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mahrajganj,187,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mainpuri,148,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mathura,145,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mau,192,same/renamed district (2011 name from source),1
+Uttar Pradesh,Meerut,138,same/renamed district (2011 name from source),1
+Uttar Pradesh,Mirzapur,199,same/renamed district (2011 name from source),1
+Uttar Pradesh,Moradabad,135,same/renamed district (2011 name from source),2
+Uttar Pradesh,Muzaffarnagar,133,same/renamed district (2011 name from source),2
+Uttar Pradesh,Pilibhit,151,same/renamed district (2011 name from source),1
+Uttar Pradesh,Pratapgarh,173,same/renamed district (2011 name from source),1
+Uttar Pradesh,Prayagraj,175,same/renamed district (2011 name from source),1
+Uttar Pradesh,Rae Bareli,158,same/renamed district (2011 name from source),1
+Uttar Pradesh,Rampur,136,same/renamed district (2011 name from source),1
+Uttar Pradesh,Saharanpur,132,same/renamed district (2011 name from source),1
+Uttar Pradesh,Sambhal,135,post-2011 district -> principal 2011 parent,2
+Uttar Pradesh,Sant Kabir Nagar,186,same/renamed district (2011 name from source),1
+Uttar Pradesh,Sant Ravidas Nagar (Bhadohi),198,same/renamed district (2011 name from source),1
+Uttar Pradesh,Shahjahanpur,152,same/renamed district (2011 name from source),1
+Uttar Pradesh,Shamli,133,post-2011 district -> principal 2011 parent,2
+Uttar Pradesh,Shrawasti,181,same/renamed district (2011 name from source),1
+Uttar Pradesh,Siddharthnagar,184,same/renamed district (2011 name from source),1
+Uttar Pradesh,Sitapur,154,same/renamed district (2011 name from source),1
+Uttar Pradesh,Sonbhadra,200,same/renamed district (2011 name from source),1
+Uttar Pradesh,Sultanpur,179,same/renamed district (2011 name from source),2
+Uttar Pradesh,Unnao,156,same/renamed district (2011 name from source),1
+Uttar Pradesh,Varanasi,197,same/renamed district (2011 name from source),1
+Uttarakhand,Almora,64,same/renamed district (2011 name from source),1
+Uttarakhand,Bageshwar,63,same/renamed district (2011 name from source),1
+Uttarakhand,Chamoli,57,same/renamed district (2011 name from source),1
+Uttarakhand,Champawat,65,same/renamed district (2011 name from source),1
+Uttarakhand,Dehradun,60,same/renamed district (2011 name from source),1
+Uttarakhand,Haridwar,68,same/renamed district (2011 name from source),1
+Uttarakhand,Nainital,66,same/renamed district (2011 name from source),1
+Uttarakhand,Pauri Garhwal,61,same/renamed district (2011 name from source),1
+Uttarakhand,Pithoragarh,62,same/renamed district (2011 name from source),1
+Uttarakhand,Rudraprayag,58,same/renamed district (2011 name from source),1
+Uttarakhand,Tehri Garhwal,59,same/renamed district (2011 name from source),1
+Uttarakhand,Udham Singh Nagar,67,same/renamed district (2011 name from source),1
+Uttarakhand,Uttarkashi,56,same/renamed district (2011 name from source),1
+West Bengal,Bankura,339,same/renamed district (2011 name from source),1
+West Bengal,Birbhum,334,same/renamed district (2011 name from source),1
+West Bengal,Dakshin Dinajpur,331,same/renamed district (2011 name from source),1
+West Bengal,Darjeeling,327,same/renamed district (2011 name from source),1
+West Bengal,Haora,341,same/renamed district (2011 name from source),1
+West Bengal,Hugli,338,same/renamed district (2011 name from source),1
+West Bengal,Jalpaiguri,328,same/renamed district (2011 name from source),1
+West Bengal,Koch Bihar,329,same/renamed district (2011 name from source),1
+West Bengal,Kolkata,342,same/renamed district (2011 name from source),1
+West Bengal,Maldah,332,same/renamed district (2011 name from source),1
+West Bengal,Murshidabad,333,same/renamed district (2011 name from source),1
+West Bengal,Nadia,336,same/renamed district (2011 name from source),1
+West Bengal,North Twenty Four Parganas,337,same/renamed district (2011 name from source),1
+West Bengal,Paschim Barddhaman,335,same/renamed district (2011 name from source),2
+West Bengal,Paschim Medinipur,344,same/renamed district (2011 name from source),1
+West Bengal,Purba Barddhaman,335,post-2011 district -> principal 2011 parent,2
+West Bengal,Purba Medinipur,345,same/renamed district (2011 name from source),1
+West Bengal,Puruliya,340,same/renamed district (2011 name from source),1
+West Bengal,South Twenty Four Parganas,343,same/renamed district (2011 name from source),1
+West Bengal,Uttar Dinajpur,330,same/renamed district (2011 name from source),1

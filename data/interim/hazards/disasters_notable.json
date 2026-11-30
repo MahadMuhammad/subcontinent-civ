@@ -1,0 +1,695 @@
+[
+ {
+  "name": "1970 Bhola cyclone",
+  "type": "cyclone",
+  "year": 1970,
+  "date": "1970-11-03",
+  "lon": 90.2,
+  "lat": 22.2,
+  "deaths": 300000,
+  "description": "Tropical cyclone that struck Bangladesh, India; 300,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1970312N12086.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_wmo;tc_ref_deadliest",
+  "ibtracs_sid": "1970312N12086",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD",
+   "IND"
+  ],
+  "hex_id": "43_16"
+ },
+ {
+  "name": "1991 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1991,
+  "date": "1991-04-24",
+  "lon": 92.1,
+  "lat": 22.7,
+  "deaths": 138000,
+  "description": "Tropical cyclone that struck Bangladesh; 138,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1991113N10091.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19910424",
+  "ibtracs_sid": "1991113N10091",
+  "max_wind_kt": 140.0,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "51_20"
+ },
+ {
+  "name": "April 1911 Bengal cyclone",
+  "type": "cyclone",
+  "year": 1911,
+  "date": "1911-04",
+  "lon": 89.588,
+  "lat": 21.75,
+  "deaths": 120000,
+  "description": "Tropical cyclone that struck Bangladesh; 120,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1911105N14087; the track's closest point is 311 km from land, so the marker is on the nearest Bangladesh coast.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1911105N14087",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "42_13"
+ },
+ {
+  "name": "2005 Kashmir earthquake",
+  "type": "earthquake",
+  "year": 2005,
+  "date": "2005-10-08",
+  "lon": 73.649,
+  "lat": 34.451,
+  "deaths": 76213,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.6; 76,213 deaths (NOAA NCEI).",
+  "hex_id": "-76_94"
+ },
+ {
+  "name": "May 1919 Bengal cyclone",
+  "type": "cyclone",
+  "year": 1919,
+  "date": "1919-05",
+  "lon": 90.9,
+  "lat": 22.6,
+  "deaths": 70000,
+  "description": "Tropical cyclone that struck Bangladesh; 70,000 deaths (English Wikipedia, List of deadliest tropical cyclones). No matching IBTrACS track; marker placed at the Meghna estuary coast (Bhola/Noakhali) (approximate).",
+  "source": "wikipedia_deadliest_tc;tc_ref_haz",
+  "ibtracs_sid": null,
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "45_19"
+ },
+ {
+  "name": "1935 Quetta earthquake",
+  "type": "earthquake",
+  "year": 1935,
+  "date": "1935-05-30",
+  "lon": 66.8,
+  "lat": 29.5,
+  "deaths": 60000,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.5; 60,000 deaths (NOAA NCEI).",
+  "hex_id": "-96_65"
+ },
+ {
+  "name": "2004 Indian Ocean earthquake and tsunami",
+  "type": "tsunami",
+  "year": 2004,
+  "date": "2004-12-26",
+  "lon": 81.83,
+  "lat": 7.72,
+  "deaths": 51701,
+  "source": "wikipedia_2004_tsunami;ncei_hazards",
+  "description": "Tsunami from the M9.1 Sumatra–Andaman earthquake; Sri Lanka 35,322, India 16,269, Maldives 108, Bangladesh 2 deaths (estimated, incl. missing; 51,701 in the region). Source: English Wikipedia casualty table, citing national figures.",
+  "hex_id": "50_-80",
+  "deaths_by_country": {
+   "Sri Lanka": 35322,
+   "India": 16269,
+   "Maldives": 108,
+   "Bangladesh": 2
+  }
+ },
+ {
+  "name": "1962 Tropical Storm Harriet",
+  "type": "cyclone",
+  "year": 1962,
+  "date": "1962-10-19",
+  "lon": 92.5,
+  "lat": 22.5,
+  "deaths": 50935,
+  "description": "Tropical cyclone that struck Bangladesh, Thailand; 50,935 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1962299N10094.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_tmd;tc_ref_haz",
+  "ibtracs_sid": "1962299N10094",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "53_19"
+ },
+ {
+  "name": "September 1919 Bengal cyclone",
+  "type": "cyclone",
+  "year": 1919,
+  "date": "1919-09",
+  "lon": 89.3,
+  "lat": 22.0,
+  "deaths": 40000,
+  "description": "Tropical cyclone that struck Bangladesh; 40,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1919266N15089.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1919266N15089",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "40_14"
+ },
+ {
+  "name": "2001 Gujarat earthquake",
+  "type": "earthquake",
+  "year": 2001,
+  "date": "2001-01-26",
+  "lon": 70.326,
+  "lat": 23.388,
+  "deaths": 20005,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.6; 20,005 deaths (NOAA NCEI).",
+  "hex_id": "-60_24"
+ },
+ {
+  "name": "5 May 1965 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1965,
+  "date": "1965-05-05",
+  "lon": 89.8,
+  "lat": 22.2,
+  "deaths": 19270,
+  "description": "Tropical cyclone that struck Bangladesh; 19,270 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1965129N14085.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1965129N14085",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "41_16"
+ },
+ {
+  "name": "1905 Kangra earthquake",
+  "type": "earthquake",
+  "year": 1905,
+  "date": "1905-04-04",
+  "lon": 76.916,
+  "lat": 32.597,
+  "deaths": 19000,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.9; 19,000 deaths (NOAA NCEI).",
+  "hex_id": "-56_82"
+ },
+ {
+  "name": "October 1943 India cyclone",
+  "type": "cyclone",
+  "year": 1943,
+  "date": "1943-10-16",
+  "lon": 79.7,
+  "lat": 15.3,
+  "deaths": 15000,
+  "description": "Tropical cyclone that struck India; 15,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1943289N15081.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_project",
+  "ibtracs_sid": "1943289N15081",
+  "max_wind_kt": null,
+  "countries": [
+   "IND"
+  ],
+  "hex_id": "14_-31"
+ },
+ {
+  "name": "October 1958 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1958,
+  "date": "1958-10-21",
+  "lon": 92.0,
+  "lat": 23.7,
+  "deaths": 12000,
+  "description": "Tropical cyclone that struck Bangladesh; 12,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1958295N19090.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1958295N19090",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "47_26"
+ },
+ {
+  "name": "26 May 1965 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1965,
+  "date": "1965-05-26",
+  "lon": 90.3,
+  "lat": 22.2,
+  "deaths": 12000,
+  "description": "Tropical cyclone that struck Bangladesh; 12,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1965146N15089.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1965146N15089",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "44_16"
+ },
+ {
+  "name": "May 1963 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1963,
+  "date": "1963-05-25",
+  "lon": 91.6,
+  "lat": 22.7,
+  "deaths": 11520,
+  "description": "Tropical cyclone that struck Bangladesh; 11,520 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1963144N09090.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1963144N09090",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "48_20"
+ },
+ {
+  "name": "5 May 1961 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1961,
+  "date": "1961-05-05",
+  "lon": 89.7,
+  "lat": 22.0,
+  "deaths": 11468,
+  "description": "Tropical cyclone that struck Bangladesh; 11,468 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1961125N11096 (Winnie).",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1961125N11096",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "41_15"
+ },
+ {
+  "name": "1985 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1985,
+  "date": "1985-05-22",
+  "lon": 91.4,
+  "lat": 23.1,
+  "deaths": 11060,
+  "description": "Tropical cyclone that struck Bangladesh; 11,060 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1985142N16089.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1985142N16089",
+  "max_wind_kt": 65.0,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "46_22"
+ },
+ {
+  "name": "1993 Latur earthquake",
+  "type": "earthquake",
+  "year": 1993,
+  "date": "1993-09-29",
+  "lon": 76.451,
+  "lat": 18.066,
+  "deaths": 11000,
+  "source": "ncei_hazards",
+  "description": "Magnitude 6.2; 11,000 deaths (NOAA NCEI).",
+  "hex_id": "-12_-13"
+ },
+ {
+  "name": "1971 Odisha cyclone",
+  "type": "cyclone",
+  "year": 1971,
+  "date": "1971-10-27",
+  "lon": 86.6,
+  "lat": 20.7,
+  "deaths": 11000,
+  "description": "Tropical cyclone that struck Bangladesh, India; 11,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1971300N12091.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1971300N12091",
+  "max_wind_kt": null,
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "hex_id": "31_5"
+ },
+ {
+  "name": "1934 Nepal–Bihar earthquake",
+  "type": "earthquake",
+  "year": 1934,
+  "date": "1934-01-15",
+  "lon": 86.762,
+  "lat": 26.773,
+  "deaths": 10600,
+  "source": "ncei_hazards",
+  "description": "Magnitude 8.0; 10,600 deaths (NOAA NCEI).",
+  "hex_id": "11_45"
+ },
+ {
+  "name": "27 May 1961 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1961,
+  "date": "1961-05-27",
+  "lon": 91.9,
+  "lat": 22.7,
+  "deaths": 10466,
+  "description": "Tropical cyclone that struck Bangladesh; 10,466 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1961147N15095.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_imj",
+  "ibtracs_sid": "1961147N15095",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "50_20"
+ },
+ {
+  "name": "December 1965 Pakistan cyclone",
+  "type": "cyclone",
+  "year": 1965,
+  "date": "1965-12-15",
+  "lon": 67.01,
+  "lat": 24.86,
+  "deaths": 10000,
+  "description": "Tropical cyclone that struck Pakistan; 10,000 deaths (English Wikipedia, List of deadliest tropical cyclones). No matching IBTrACS track; marker placed at Karachi (approximate).",
+  "source": "wikipedia_deadliest_tc;tc_ref_19651215",
+  "ibtracs_sid": null,
+  "max_wind_kt": null,
+  "countries": [
+   "PAK"
+  ],
+  "hex_id": "-82_35"
+ },
+ {
+  "name": "1977 Andhra Pradesh cyclone",
+  "type": "cyclone",
+  "year": 1977,
+  "date": "1977-11-14",
+  "lon": 79.6,
+  "lat": 10.7,
+  "deaths": 10000,
+  "description": "Tropical cyclone that struck India (especially Andhra Pradesh); 10,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1977313N09092.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19771114",
+  "ibtracs_sid": "1977313N09092",
+  "max_wind_kt": 110.0,
+  "countries": [
+   "IND"
+  ],
+  "hex_id": "28_-60"
+ },
+ {
+  "name": "1999 Odisha cyclone",
+  "type": "cyclone",
+  "year": 1999,
+  "date": "1999-10-25",
+  "lon": 86.2,
+  "lat": 20.2,
+  "deaths": 9899,
+  "description": "Tropical cyclone that struck Bangladesh, India (especially Odisha), Myanmar; 9,899 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1999298N12099.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19991025;tc_ref_19991025;tc_ref_19991025",
+  "ibtracs_sid": "1999298N12099",
+  "max_wind_kt": 140.0,
+  "countries": [
+   "IND",
+   "BGD"
+  ],
+  "hex_id": "31_2"
+ },
+ {
+  "name": "April 2015 Nepal earthquake",
+  "type": "earthquake",
+  "year": 2015,
+  "date": "2015-04-25",
+  "lon": 84.731,
+  "lat": 28.231,
+  "deaths": 8957,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.8; 8,957 deaths (NOAA NCEI).",
+  "hex_id": "-4_54"
+ },
+ {
+  "name": "27 October 1960 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1960,
+  "date": "1960-10-27",
+  "lon": 89.588,
+  "lat": 21.75,
+  "deaths": 8149,
+  "description": "Tropical cyclone that struck Bangladesh; 8,149 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1960302N08090; the track's closest point is 266 km from land, so the marker is on the nearest Bangladesh coast.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1960302N08090",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "42_13"
+ },
+ {
+  "name": "May 1941 Bengal cyclone",
+  "type": "cyclone",
+  "year": 1941,
+  "date": "1941-05-21",
+  "lon": 90.7,
+  "lat": 22.6,
+  "deaths": 7500,
+  "description": "Tropical cyclone that struck Bangladesh; 7,500 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1941142N13095.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_project",
+  "ibtracs_sid": "1941142N13095",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "44_19"
+ },
+ {
+  "name": "1988 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1988,
+  "date": "1988-11-21",
+  "lon": 89.3,
+  "lat": 22.4,
+  "deaths": 6240,
+  "description": "Tropical cyclone that struck Bangladesh, India; 6,240 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1988327N06100.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_disastersbangladesh;tc_ref_thousandsbelieveddead",
+  "ibtracs_sid": "1988327N06100",
+  "max_wind_kt": 115.0,
+  "countries": [
+   "BGD",
+   "IND"
+  ],
+  "hex_id": "38_17"
+ },
+ {
+  "name": "1999 Pakistan cyclone",
+  "type": "cyclone",
+  "year": 1999,
+  "date": "1999-05-16",
+  "lon": 68.2,
+  "lat": 24.0,
+  "deaths": 6200,
+  "description": "Tropical cyclone that struck Pakistan; 6,200 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1999135N12073.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19990516",
+  "ibtracs_sid": "1999135N12073",
+  "max_wind_kt": 110.0,
+  "countries": [
+   "PAK"
+  ],
+  "hex_id": "-73_28"
+ },
+ {
+  "name": "5 October 1960 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1960,
+  "date": "1960-10-05",
+  "lon": 90.5,
+  "lat": 22.3,
+  "deaths": 6000,
+  "description": "Tropical cyclone that struck Bangladesh; 6,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1960273N13117.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_haz",
+  "ibtracs_sid": "1960273N13117",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "44_17"
+ },
+ {
+  "name": "1974 Hunza earthquake",
+  "type": "earthquake",
+  "year": 1974,
+  "date": "1974-12-28",
+  "lon": 72.9,
+  "lat": 35.1,
+  "deaths": 5300,
+  "source": "ncei_hazards",
+  "description": "Magnitude 6.2; 5,300 deaths (NOAA NCEI).",
+  "hex_id": "-82_98"
+ },
+ {
+  "name": "May 1926 India cyclone",
+  "type": "cyclone",
+  "year": 1926,
+  "date": "1926-05",
+  "lon": 92.99,
+  "lat": 22.163,
+  "deaths": 5000,
+  "description": "Tropical cyclone that struck India; 5,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1926139N09085; the track's closest point is 43 km from land, so the marker is on the nearest India coast.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_project",
+  "ibtracs_sid": "1926139N09085",
+  "max_wind_kt": null,
+  "countries": [
+   "IND"
+  ],
+  "hex_id": "57_17"
+ },
+ {
+  "name": "2007 Cyclone Sidr",
+  "type": "cyclone",
+  "year": 2007,
+  "date": "2007-11-11",
+  "lon": 90.4,
+  "lat": 22.5,
+  "deaths": 3447,
+  "description": "Tropical cyclone that struck Bangladesh; 3,447 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 2007314N10093 (Sidr).",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_20071111",
+  "ibtracs_sid": "2007314N10093",
+  "max_wind_kt": 140.0,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "43_18"
+ },
+ {
+  "name": "2008 India floods (dam releases and heavy rain, Odisha)",
+  "type": "flood",
+  "year": 2008,
+  "date": "2008-09-22",
+  "lon": 84.41,
+  "lat": 20.95,
+  "deaths": 2400,
+  "displaced": 0,
+  "source": "dfo",
+  "description": "2,400 dead, 0 displaced (Dartmouth Flood Observatory).",
+  "hex_id": "19_7"
+ },
+ {
+  "name": "1991 Uttarkashi earthquake",
+  "type": "earthquake",
+  "year": 1991,
+  "date": "1991-10-19",
+  "lon": 78.774,
+  "lat": 30.78,
+  "deaths": 2000,
+  "source": "ncei_hazards",
+  "description": "Magnitude 7.0; 2,000 deaths (NOAA NCEI).",
+  "hex_id": "-41_70"
+ },
+ {
+  "name": "1964 Rameswaram cyclone",
+  "type": "cyclone",
+  "year": 1964,
+  "date": "1964-12-18",
+  "lon": 78.7,
+  "lat": 9.9,
+  "deaths": 1800,
+  "description": "Tropical cyclone that struck Sri Lanka, India; 1,800 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1964352N05093.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19641218",
+  "ibtracs_sid": "1964352N05093",
+  "max_wind_kt": null,
+  "countries": [
+   "IND",
+   "LKA"
+  ],
+  "hex_id": "26_-66"
+ },
+ {
+  "name": "2010 Pakistan floods",
+  "type": "flood",
+  "year": 2010,
+  "date": "2010-07-27",
+  "lon": 73.26,
+  "lat": 33.36,
+  "deaths": 1600,
+  "displaced": 14000000,
+  "source": "dfo",
+  "description": "1,600 dead, 14,000,000 displaced (Dartmouth Flood Observatory).",
+  "hex_id": "-75_87"
+ },
+ {
+  "name": "1950 Assam–Tibet earthquake",
+  "type": "earthquake",
+  "year": 1950,
+  "date": "1950-08-15",
+  "lon": 96.5,
+  "lat": 28.5,
+  "deaths": 1530,
+  "source": "ncei_hazards",
+  "description": "Magnitude 8.6; 1,530 deaths (NOAA NCEI).",
+  "hex_id": "50_60"
+ },
+ {
+  "name": "May 1948 Bangladesh cyclone",
+  "type": "cyclone",
+  "year": 1948,
+  "date": "1948-05-17",
+  "lon": 92.016,
+  "lat": 21.152,
+  "deaths": 1200,
+  "description": "Tropical cyclone that struck Bangladesh; 1,200 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1948137N15093; the track's closest point is 51 km from land, so the marker is on the nearest Bangladesh coast.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_imj",
+  "ibtracs_sid": "1948137N15093",
+  "max_wind_kt": null,
+  "countries": [
+   "BGD"
+  ],
+  "hex_id": "56_10"
+ },
+ {
+  "name": "1998 Gujarat cyclone",
+  "type": "cyclone",
+  "year": 1998,
+  "date": "1998-06-04",
+  "lon": 69.5,
+  "lat": 22.1,
+  "deaths": 1173,
+  "description": "Tropical cyclone that struck India; 1,173 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1998152N11075.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19980604",
+  "ibtracs_sid": "1998152N11075",
+  "max_wind_kt": 105.0,
+  "countries": [
+   "IND"
+  ],
+  "hex_id": "-61_16"
+ },
+ {
+  "name": "1996 Andhra Pradesh cyclone",
+  "type": "cyclone",
+  "year": 1996,
+  "date": "1996-11-04",
+  "lon": 82.2,
+  "lat": 16.6,
+  "deaths": 1077,
+  "description": "Tropical cyclone that struck India; 1,077 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1996306N15097.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_fao",
+  "ibtracs_sid": "1996306N15097",
+  "max_wind_kt": 115.0,
+  "countries": [
+   "IND"
+  ],
+  "hex_id": "23_-22"
+ },
+ {
+  "name": "2007 South Asian floods (Bangladesh)",
+  "type": "flood",
+  "year": 2007,
+  "date": "2007-07-21",
+  "lon": 91.233643,
+  "lat": 23.916419,
+  "deaths": 1071,
+  "displaced": 5000000,
+  "source": "dfo",
+  "description": "1,071 dead, 5,000,000 displaced (Dartmouth Flood Observatory).",
+  "hex_id": "42_28"
+ },
+ {
+  "name": "1978 Sri Lanka cyclone",
+  "type": "cyclone",
+  "year": 1978,
+  "date": "1978-11-17",
+  "lon": 81.1,
+  "lat": 8.3,
+  "deaths": 1000,
+  "description": "Tropical cyclone that struck Sri Lanka, India; 1,000 deaths (English Wikipedia, List of deadliest tropical cyclones). Marker at the landfall of IBTrACS storm 1978323N08092.",
+  "source": "wikipedia_deadliest_tc;ibtracs;tc_ref_19781117",
+  "ibtracs_sid": "1978323N08092",
+  "max_wind_kt": 90.0,
+  "countries": [
+   "LKA",
+   "IND"
+  ],
+  "hex_id": "44_-76"
+ }
+]

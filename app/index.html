@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subcontinent Civ</title>
+  <meta name="description" content="A Civilization-style hex map of Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan and Sri Lanka built from real public data." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Subcontinent Civ" />
+  <meta property="og:description" content="Seven nations. Two billion people. One map. A Civilization-style hex map of the Indian subcontinent built from 80+ real public data sources." />
+  <meta property="og:image" content="og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,1 29,8.5 29,23.5 16,31 3,23.5 3,8.5' fill='%230f2a3a' stroke='%23c9a64a' stroke-width='2.5'/%3E%3Cpolygon points='16,8 22,11.5 22,20.5 16,24 10,20.5 10,11.5' fill='%23e3882f'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <div id="map"></div>
+
+    <header id="topbar" class="ui">
+      <div class="brand" title="Subcontinent Civ">
+        <span class="brand-hex"></span>
+        <span class="brand-text">Subcontinent <b>Civ</b></span>
+      </div>
+      <div class="realm">
+        <select id="country-select" aria-label="Country"></select>
+        <div id="totals" class="totals"></div>
+      </div>
+      <div class="spacer"></div>
+      <nav id="advisor-bar" class="advisor-bar" aria-label="Advisors and tools"></nav>
+    </header>
+
+    <div id="search" class="ui search">
+      <input id="search-input" type="search" placeholder="Search cities, districts, wonders…" autocomplete="off" spellcheck="false" />
+      <div id="search-results" class="search-results" hidden></div>
+    </div>
+
+    <aside id="panel" class="ui panel" hidden>
+      <button class="panel-close" id="panel-close" aria-label="Close">✕</button>
+      <div id="panel-body" class="panel-body"></div>
+    </aside>
+
+    <div id="bottom-left" class="ui bottom-left">
+      <div id="legend" class="legend card" hidden></div>
+      <div class="map-controls">
+        <div class="mini-wrap">
+          <canvas id="minimap"></canvas>
+          <div class="zoom-ctl">
+            <button id="zoom-in" title="Zoom in (+)">+</button>
+            <button id="zoom-out" title="Zoom out (−)">−</button>
+            <button id="zoom-home" title="Whole map (0)">⌂</button>
+          </div>
+        </div>
+        <div class="scalebar"><div id="scale-line"></div><span id="scale-label"></span><span id="worldview-badge" class="wv-badge"></span></div>
+      </div>
+    </div>
+
+    <div id="lens-area" class="ui lens-area">
+      <div id="menu" class="menu card" hidden></div>
+      <div id="lens-dock" class="lens-dock card" role="toolbar" aria-label="Map lenses">
+        <div id="lens-quick" class="lens-quick"></div>
+        <button id="btn-lens" class="ctl more" title="All lenses (L)"><span class="ic">◈</span><span class="lbl">Lenses</span><span class="car">▴</span></button>
+        <span class="dock-sep"></span>
+        <button id="btn-layers" class="ctl" title="Map layers, borders &amp; worldview"><span class="ic">🗺️</span><span class="lbl">Layers</span></button>
+        <button id="btn-yields" class="ctl toggle on" title="Yield icons on hexes (Y)"><span class="ic">🌾</span><span class="lbl">Yields</span></button>
+      </div>
+    </div>
+
+    <div id="tooltip" class="tooltip" hidden></div>
+    <div id="popup" class="popup card" hidden></div>
+    <div id="toast" class="toast" hidden></div>
+    <div id="share-pop" class="share-pop card ui" hidden></div>
+    <div id="fixture-ribbon" class="fixture-ribbon" hidden>DEV FIXTURES — synthetic data</div>
+
+    <div id="welcome" class="welcome card ui" hidden role="dialog" aria-label="Welcome">
+      <div class="wl-k">Seven nations · one Civ map</div>
+      <div class="wl-tips">Click any city · ⏳ History · 🌧️ Monsoon · 📜 Civilopedia</div>
+      <div class="wl-row"><button class="wl-go" id="welcome-go">▶ Take the tour</button><button class="wl-skip" id="welcome-skip">Explore on my own</button></div>
+    </div>
+
+    <div id="loading">
+      <div class="loading-bg"></div>
+      <div class="loading-inner">
+        <div class="loading-hex"></div>
+        <h1>Subcontinent <b>Civ</b></h1>
+        <p class="loading-sub">Seven nations · two billion citizens · one hex grid</p>
+        <div class="bar"><div id="load-bar"></div></div>
+        <p id="load-label" class="loading-label">Loading…</p>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

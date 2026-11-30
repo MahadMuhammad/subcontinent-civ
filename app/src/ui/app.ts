@@ -1,0 +1,1200 @@
+import type { Data } from '../data';
+import { esc, fmt, compact, hasValue } from '../format';
+import { makeLensScale, type LensScale } from '../lens';
+import { MapView, layerColor } from '../map/map';
+import { lineStyle, FOG_BG } from '../map/painter';
+import { bus, state } from '../state';
+import type { City, Lens, Ref, Wonder } from '../types';
+import { $, $$, tween } from './dom';
+import { Explorer } from './explorer';
+import {
+  advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView,
+} from './panels';
+import { clamp } from '../map/geom';
+import { rgb } from '../color';
+// v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
+import { Eras } from './eras';
+import { Civilopedia, goV2 } from './civilopedia';
+import { cityInfoFor, loadCityInfo, loadEras, loadPedia, slug } from './v2data';
+import { chronicleHTML } from './panels';
+import { mapKeyHTML } from '../map/legend';
+// wow features: monsoon lens, guided tour, "Did you know?", compare
+import { Monsoon, MONSOON_LENS_KEY } from './monsoon';
+import { Tour } from './tour';
+import { Facts } from './facts';
+import { Compare } from './compare';
+import './wow.css';
+
+type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'help' | 'explorer' | 'polity' | null;
+
+export class App {
+  map: MapView;
+  panel: PanelKind = null;
+  panelKey: string | number | null = null;
+  helpTab = 'about';
+  explorer: Explorer;
+  lensScale: LensScale | null = null;
+  private explorerLensScale: LensScale | null = null;
+  private miniBase: HTMLCanvasElement | null = null;
+  private menuKind: 'lens' | 'layers' | null = null;
+  private viewTimer: number | null = null;
+  /** v2: history mode (era slider) and Civilopedia */
+  eras!: Eras;
+  pedia!: Civilopedia;
+  eraLens: LensScale | null = null;
+  monsoon!: Monsoon;
+  tour!: Tour;
+  facts!: Facts;
+  compare!: Compare;
+
+  constructor(public d: Data) {
+    this.map = new MapView($('#map'), d);
+    this.eras = new Eras(this);
+    this.pedia = new Civilopedia(this);
+    this.monsoon = new Monsoon(this);
+    this.tour = new Tour(this);
+    this.facts = new Facts(this);
+    this.compare = new Compare(this);
+    this.explorer = new Explorer({
+      d,
+      goDistrict: (di) => this.flyToDistrict(di),
+      hoverDistrict: (di) => { state.highlightDistrict = di; this.map.invalidate(); },
+      setHighlightHexes: (h) => { state.highlightHexes = h; this.map.invalidate(); },
+      setExplorerLens: (col, log) => this.setExplorerLens(col, log),
+    });
+    // default layers: anything marked default:true
+    for (const [k, L] of Object.entries(d.features)) if (L.default) state.featureLayers.add(k);
+    for (const k of Object.keys(d.lines)) if (/(^|_)(loc|line_of_control)/i.test(k) || k === 'rail' || k === 'roads') state.lineLayers.add(k);
+    this.map.setStyle({ lineLayers: [...state.lineLayers] });
+    this.wire();
+    this.buildTopbar();
+    this.buildMinimap();
+    this.updateLegend();
+    this.renderDock();
+    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.setLens(b.dataset.lens || null); } };
+    if (d.fixtures) $('#fixture-ribbon').hidden = false;
+    $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(); };
+    $('#welcome-skip').onclick = () => { this.hideWelcome(); };
+    // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
+    this.map.idle().then(() => loadEras()).then((e) => { this.historyAvailable = e.years.length > 0 && e.polities.length > 0; this.renderDock(); }).catch(() => {});
+    // wow files are optional: their buttons appear once each file is known to exist
+    this.tour.ensure().then(() => this.renderWowButtons()).catch(() => {});
+    this.facts.ensure().then(() => this.renderWowButtons()).catch(() => {});
+    this.map.idle().then(() => this.monsoon.ensure()).then(() => { this.renderDock(); if (this.menuKind === 'lens') this.renderMenu(); }).catch(() => {});
+  }
+
+  /** top-bar Tour + 🎲 buttons (only when tour.json / facts.json exist) */
+  renderWowButtons() {
+    const t = document.querySelector('[data-adv="__tour"]') as HTMLElement | null;
+    if (t) t.hidden = !this.tour.available;
+    const f = document.querySelector('[data-adv="__fact"]') as HTMLElement | null;
+    if (f) f.hidden = !this.facts.available;
+  }
+
+  /** first-visit "Take the tour" call to action (main.ts shows it) */
+  showWelcome() {
+    const el = $('#welcome');
+    if (!el || !this.tour.available) return;
+    el.hidden = false;
+    el.style.opacity = '0';
+    tween(500, (t) => { el.style.opacity = String(t); el.style.transform = `translate(-50%, ${(1 - t) * 18}px)`; }).then(() => { el.style.transform = 'translate(-50%, 0)'; });
+    const off = (e: Event) => { if (!(e.target as HTMLElement).closest('#welcome')) { this.hideWelcome(); window.removeEventListener('pointerdown', off, true); } };
+    window.addEventListener('pointerdown', off, true);
+  }
+
+  hideWelcome() {
+    const el = document.getElementById('welcome');
+    if (!el || el.hidden) return;
+    tween(220, (t) => { el.style.opacity = String(1 - t); }).then(() => { el.hidden = true; });
+  }
+
+  closeCompare() { this.compare.close(); }
+
+  /** automation (window.civ) took over: no first-visit cards over captured frames */
+  automated = false;
+  markAutomated() {
+    if (this.automated) return;
+    this.automated = true;
+    const w = document.getElementById('welcome');
+    if (w) w.hidden = true;
+    this.facts.hide(false);
+  }
+
+  /** null until eras.json has been checked */
+  historyAvailable: boolean | null = null;
+
+  // ------------------------------------------------------------------ wiring
+  private wire() {
+    const m = this.map;
+    m.onHover = (i, ev) => this.tooltip(i, ev);
+    m.onHoverCity = (c, ev) => this.cityTooltip(c, ev);
+    m.onClickHex = (i) => { $('#popup').hidden = true; if (this.compare.onMapHex(i)) return; this.openHex(i); };
+    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; this.openCity(c.id); };
+    m.onClickWonder = (w) => this.showWonder(w);
+    m.onClickFeature = (k, idx) => { const it = this.d.features[k]?.items[idx]; if (it) this.popupAt(featurePopup(this.d, k, idx), it.x, it.y); };
+    m.onView = () => {
+      this.scheduleViewSync();
+      // the hover tooltip belongs to a point on the map: hide it when the camera moves under the cursor
+      // (it returns on the next pointer move)
+      if (!$('#tooltip').hidden && performance.now() - this.lastPointer > 120) { $('#tooltip').hidden = true; if (state.hover >= 0) { state.hover = -1; m.invalidate(); } }
+    };
+    window.addEventListener('pointermove', () => { this.lastPointer = performance.now(); }, { passive: true });
+    // menus and the share card close when the map (or anything outside them) is pressed
+    window.addEventListener('pointerdown', (e) => {
+      const t = e.target as HTMLElement;
+      if (!$('#share-pop').hidden && !t.closest('#share-pop, [data-adv="__share"]')) $('#share-pop').hidden = true;
+      if (this.menuKind && !t.closest('#menu, #btn-lens, #btn-layers, #worldview-badge')) this.closeMenu();
+    }, true);
+    bus.on('frame', () => { this.drawMinimapAndScale(); this.placePopup(); });
+    $('#panel-close').onclick = () => this.closePanels();
+    const body = $('#panel-body');
+    body.addEventListener('click', (e) => this.onRefClick(e));
+    body.addEventListener('mouseover', (e) => {
+      const el = (e.target as HTMLElement).closest('[data-hl-district],[data-go^="district:"]') as HTMLElement | null;
+      const v = el ? +(el.dataset.hlDistrict ?? el.dataset.go!.split(':')[1]) : this.pinnedDistrict;
+      if (this.panel !== 'explorer' && v !== state.highlightDistrict && (el || state.highlightDistrict >= 0) && this.panel !== 'district') { state.highlightDistrict = v; this.map.invalidate(); }
+    });
+    // leaving the panel straight onto the map must not leave a hover-highlighted district behind
+    body.addEventListener('mouseleave', () => {
+      if (this.panel !== 'explorer' && this.panel !== 'district' && state.highlightDistrict !== this.pinnedDistrict) { state.highlightDistrict = this.pinnedDistrict; this.map.invalidate(); }
+    });
+    $('#popup').addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-close]')) { $('#popup').hidden = true; return; }
+      this.onRefClick(e);
+    });
+    $('#btn-lens').onclick = () => this.toggleMenu('lens');
+    $('#btn-layers').onclick = () => this.toggleMenu('layers');
+    $('#btn-yields').onclick = () => this.setYields(!state.showYields);
+    $('#zoom-in').onclick = () => this.map.flyTo(this.map.cam.x, this.map.cam.y, this.map.cam.s * 1.8, 350);
+    $('#zoom-out').onclick = () => this.map.flyTo(this.map.cam.x, this.map.cam.y, this.map.cam.s / 1.8, 350);
+    $('#zoom-home').onclick = () => this.home();
+    $('#worldview-badge').onclick = () => this.toggleMenu('layers');
+    ($('#worldview-badge') as HTMLElement).style.cursor = 'pointer';
+    this.buildSearch();
+    window.addEventListener('keydown', (e) => this.key(e));
+  }
+
+  private onRefClick(e: Event) {
+    const t = e.target as HTMLElement;
+    const tab = t.closest('[data-tab]') as HTMLElement | null;
+    if (tab) { this.openHelp(tab.dataset.tab); return; }
+    const cmp = t.closest('[data-compare]') as HTMLElement | null;
+    if (cmp) { const s = this.compare.parse(cmp.dataset.compare!.replace(/^district:/, 'd:')); if (s) this.compare.startPick(s); return; }
+    const el = t.closest('[data-go]') as HTMLElement | null;
+    if (!el) return;
+    if (t.closest('a[href]') && !t.closest('a.cite')) return;
+    e.preventDefault();
+    const s = el.dataset.go!;
+    const k = s.indexOf(':');
+    this.go({ type: s.slice(0, k), id: s.slice(k + 1) });
+  }
+
+  /** Navigate to a reference (city/district/hex/wonder/source). */
+  go(ref: Ref | null | undefined) {
+    if (!ref) return;
+    const id = ref.id;
+    switch (ref.type) {
+      case 'city': { const c = this.findCity(id); if (c) { this.focusCity(c, undefined, undefined, true); if (this.panel !== 'advisor') this.openCity(c.id); } break; }
+      case 'district': this.flyToDistrict(+id); break;
+      case 'hex': { const i = typeof id === 'number' ? id : this.d.indexById(String(id)); if (i >= 0) { const s = Math.max(this.map.cam.s, 3); this.map.flyTo(this.d.x[i] + this.panelShift(s, true), this.d.y[i], s); state.selectedHex = i; this.map.invalidate(); if (this.panel !== 'advisor') this.openHex(i); } break; }
+      case 'wonder': { const w = this.d.wonders.find((x) => String(x.id) === String(id)); if (w) this.showWonder(w); break; }
+      case 'source': this.openHelp('sources', String(id)); break;
+      case 'advisor': this.openAdvisor(String(id)); break;
+      case 'council': this.openCouncil(); break;
+      default: goV2(this, ref);
+    }
+  }
+
+  findCity(q: string | number): City | undefined {
+    if (typeof q === 'number' || /^\d+$/.test(String(q))) { const c = this.d.cityById.get(+q); if (c) return c; }
+    const s = String(q).toLowerCase();
+    return this.d.cities.find((c) => c.name.toLowerCase() === s) || this.d.cities.find((c) => c.name.toLowerCase().startsWith(s));
+  }
+
+  /** world-x offset that centres a target in the part of the map the side panel leaves visible
+   *  (UI navigation only: the automation API keeps exact centring for the trailer) */
+  panelShift(s: number, willOpen = false): number {
+    if (this.map.W < 820 || (!willOpen && $('#panel').hidden)) return 0;
+    const w = $('#panel').hidden ? 430 : $('#panel').getBoundingClientRect().width + 10;
+    return (w / 2) / s;
+  }
+
+  focusCity(c: City, s?: number, ms?: number, besidePanel = false) {
+    const z = s ?? Math.max(this.map.cam.s, 2.6);
+    return this.map.flyTo(c.x + (besidePanel ? this.panelShift(z, true) : 0), c.y - 4, z, ms);
+  }
+
+  /** district highlighted because the user navigated to it (hover highlights fall back to it) */
+  private pinnedDistrict = -1;
+
+  flyToDistrict(di: number, ms?: number) {
+    const hs = this.d.districtHexes.get(di);
+    state.highlightDistrict = di;
+    this.pinnedDistrict = di;
+    this.map.invalidate();
+    if (this.panel !== 'explorer' && this.panel !== 'advisor') this.openDistrict(di);
+    if (!hs || !hs.length) return Promise.resolve();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const i of hs) { x0 = Math.min(x0, this.d.x[i]); x1 = Math.max(x1, this.d.x[i]); y0 = Math.min(y0, this.d.y[i]); y1 = Math.max(y1, this.d.y[i]); }
+    const s = clamp(Math.min(this.map.W * 0.45 / (x1 - x0 + 60), this.map.H * 0.6 / (y1 - y0 + 60)), 0.3, 5);
+    return this.map.flyTo((x0 + x1) / 2 + this.panelShift(s, true), (y0 + y1) / 2, s, ms);
+  }
+
+  /** fly to a state / province (admin1 name) or a disputed area (meta.disputes index) and outline it */
+  flyToArea(kind: string, id: string | number) {
+    const d = this.d;
+    const hs: number[] = [];
+    if (kind === 'dispute') { for (let i = 0; i < d.n; i++) if (d.dispute[i] === +id) hs.push(i); }
+    else {
+      const ds = new Set<number>();
+      for (let k = 0; k < d.districts.n; k++) if (String(d.districtValue('admin1', k)) === String(id)) ds.add(k);
+      for (let i = 0; i < d.n; i++) if (ds.has(d.district[i])) hs.push(i);
+    }
+    if (!hs.length) return Promise.resolve();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const i of hs) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
+    state.highlightHexes = hs;
+    this.map.invalidate();
+    const s = clamp(Math.min(this.map.W * 0.7 / (x1 - x0 + 60), this.map.H * 0.7 / (y1 - y0 + 60)), 0.25, 4);
+    return this.map.flyTo((x0 + x1) / 2, (y0 + y1) / 2, s);
+  }
+
+  /** bbox of in-scope land (x0,x1,y0,y1) */
+  scopeBox(excludeMDV = false): [number, number, number, number] {
+    const d = this.d;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < d.n; i++) if (d.scope[i] && !d.water[i] && !(excludeMDV && d.countryOf(i) === 'MDV')) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
+    return Number.isFinite(x0) ? [x0, x1, y0, y1] : [this.d.meta.bounds.minx, this.d.meta.bounds.maxx, this.d.meta.bounds.miny, this.d.meta.bounds.maxy];
+  }
+
+  home(ms?: number) {
+    // fit the mainland + Sri Lanka (Maldives stay reachable by panning)
+    const [x0, x1, yb, y1] = this.scopeBox(true);
+    const narrow = this.map.W < 820;
+    const topPad = narrow ? 112 : 70, botPad = narrow ? 70 : 64;
+    const sidePad = narrow ? 8 : 40;
+    const s = Math.min((this.map.W - 2 * sidePad) / (x1 - x0 + 20), (this.map.H - topPad - botPad) / (y1 - yb + 20));
+    const cy = (yb + y1) / 2 + ((topPad - botPad) / 2) / s;
+    return this.map.flyTo((x0 + x1) / 2, cy, s, ms ?? 700);
+  }
+
+  // ------------------------------------------------------------------ panels
+  async showPanel(kind: PanelKind, key: string | number | null, html: string, wide = false) {
+    const p = $('#panel');
+    const was = !p.hidden;
+    this.panel = kind; this.panelKey = key;
+    p.classList.toggle('wide', wide);
+    const body = $('#panel-body');
+    body.innerHTML = html;
+    body.scrollTop = 0;
+    for (const b of $$('.adv-btn')) b.classList.toggle('active', ((kind === 'advisor' || kind === 'council') && b.dataset.adv === '__council') || (kind === 'explorer' && b.dataset.adv === '__explorer') || (kind === 'wonders' && b.dataset.adv === '__wonders') || (kind === 'help' && b.dataset.adv === '__help'));
+    document.body.classList.add('panel-open');
+    document.body.classList.toggle('panel-wide', wide);
+    this.syncURL();
+    if (!was) {
+      p.hidden = false;
+      p.style.opacity = '0';
+      await tween(160, (t) => { p.style.opacity = String(t); p.style.transform = `translateX(${(1 - t) * 24}px)`; });
+      p.style.transform = '';
+    }
+  }
+
+  closePanels() {
+    const p = $('#panel');
+    if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
+    this.panel = null; this.panelKey = null;
+    p.hidden = true;
+    document.body.classList.remove('panel-open', 'panel-wide');
+    $('#share-pop').hidden = true;
+    this.syncURL();
+    $('#popup').hidden = true;
+    state.selectedCity = -1; state.selectedHex = -1; state.highlightDistrict = -1; state.highlightHexes = null;
+    this.pinnedDistrict = -1;
+    for (const b of $$('.adv-btn')) b.classList.remove('active');
+    this.closeMenu();
+    this.map.clearSprites();
+    return Promise.resolve();
+  }
+
+  /** close side panel and Civilopedia (automation) */
+  closeAll() {
+    this.pedia.close();
+    return this.closePanels();
+  }
+
+  private leaveExplorer() {
+    if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
+  }
+
+  openCity(id: number | string) {
+    const c = this.findCity(id);
+    if (!c) return Promise.resolve();
+    this.leaveExplorer();
+    state.selectedCity = c.id; state.selectedHex = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
+    this.map.clearSprites();
+    const info = cityInfoFor(c);
+    if (info === undefined) loadCityInfo().then(() => {
+      const el = document.getElementById('city-chronicle');
+      if (el && this.panel === 'city' && this.panelKey === c.id) el.outerHTML = chronicleHTML(this.d, c, cityInfoFor(c));
+    });
+    return this.showPanel('city', c.id, cityView(this.d, c, info));
+  }
+
+  openHex(i: number) {
+    this.leaveExplorer();
+    if (this.eras.openHex(i)) { state.selectedHex = i; state.selectedCity = -1; this.map.invalidate(); return Promise.resolve(); }
+    state.selectedHex = i; state.selectedCity = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
+    this.map.invalidate();
+    return this.showPanel('hex', i, hexInspector(this.d, i, state.worldview));
+  }
+
+  openDistrict(di: number) {
+    this.leaveExplorer();
+    state.highlightDistrict = di;
+    return this.showPanel('district', di, districtView(this.d, di));
+  }
+
+  openAdvisor(key: string) {
+    const a = this.d.advisors.find((x) => x.key === key) || this.d.advisors[+key];
+    if (!a) return Promise.resolve();
+    this.leaveExplorer();
+    return this.showPanel('advisor', a.key, advisorView(this.d, a));
+  }
+
+  openWonders() { this.leaveExplorer(); return this.showPanel('wonders', null, wondersView(this.d)); }
+
+  openCouncil() { this.leaveExplorer(); return this.showPanel('council', null, councilView(this.d)); }
+
+  private toggleShare(anchor: HTMLElement) {
+    const el = $('#share-pop');
+    if (!el.hidden) { el.hidden = true; return; }
+    this.closeMenu();
+    this.syncURL(true);
+    el.innerHTML = `<h4>Share this view</h4><div class="small muted">The link reopens this exact view: camera, lens, borders and open city.</div>
+      <input class="filter" readonly value="${esc(location.href)}" />
+      <div style="display:flex;gap:6px"><button class="ctl" data-act="copy">⧉ Copy link</button><button class="ctl" data-act="png">⬇ Download image</button></div>`;
+    const r = anchor.getBoundingClientRect();
+    el.style.top = r.bottom + 8 + 'px';
+    el.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+    el.hidden = false;
+    el.onclick = async (e) => {
+      const a = (e.target as HTMLElement).closest('[data-act]') as HTMLElement | null;
+      if (!a) return;
+      if (a.dataset.act === 'copy') {
+        try { await navigator.clipboard.writeText(location.href); this.toast('Link copied'); } catch { ($('input', el) as HTMLInputElement).select(); this.toast('Press Ctrl+C to copy'); }
+      } else {
+        const url = this.map.canvas.toDataURL('image/png');
+        const lnk = document.createElement('a');
+        lnk.href = url; lnk.download = 'subcontinent-civ.png';
+        document.body.appendChild(lnk); lnk.click(); lnk.parentNode?.removeChild(lnk);
+        this.toast('Image saved');
+      }
+    };
+  }
+
+  toast(msg: string) {
+    const t = $('#toast');
+    t.textContent = msg; t.hidden = false;
+    window.clearTimeout((t as unknown as { _t: number })._t);
+    (t as unknown as { _t: number })._t = window.setTimeout(() => { t.hidden = true; }, 1600);
+  }
+
+  /** keep the address bar in sync with camera + lens + worldview + open panel */
+  syncURL(now = false) {
+    if (!now) { this.scheduleViewSync(); return; }
+    const u = new URL(location.href);
+    const c = this.map.cam;
+    const set = (k: string, v: string | null) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
+    set('view', `${c.x.toFixed(0)},${c.y.toFixed(0)},${c.s.toFixed(3)}`);
+    set('lens', state.lens);
+    set('worldview', state.worldview !== 'defacto' ? state.worldview : null);
+    set('city', this.panel === 'city' && this.panelKey != null ? String(this.panelKey) : null);
+    set('advisor', this.panel === 'advisor' && this.panelKey != null ? String(this.panelKey) : null);
+    // panels opened from the URL must not stick in it after they are closed (a shared link would reopen them)
+    set('explorer', this.panel === 'explorer' ? `${this.explorer.x},${this.explorer.y}` : null);
+    set('panel', this.panel === 'wonders' ? 'wonders' : null);
+    set('ui', state.uiVisible ? null : '0');
+    set('month', state.lens === MONSOON_LENS_KEY ? String(this.monsoon.month) : null);
+    set('onset', state.lens === MONSOON_LENS_KEY && this.monsoon.mode === 'onset' ? '1' : null);
+    set('compare', this.compare.a && this.compare.b ? `${this.compare.key(this.compare.a)},${this.compare.key(this.compare.b)}` : null);
+    try { history.replaceState(null, '', u.toString()); } catch { /* sandboxed */ }
+  }
+
+  openHelp(tab = this.helpTab, flashSource?: string) {
+    // v2: help tabs live in the Civilopedia
+    if (tab === 'sources' && flashSource) { return this.pedia.open('sources').then(() => this.pedia.show('sources', null, flashSource)); }
+    return this.pedia.open(tab || 'about');
+  }
+
+  /** the old side-panel help (kept for reference / fallback) */
+  openHelpPanel(tab = this.helpTab, flashSource?: string) {
+    this.leaveExplorer();
+    this.helpTab = tab;
+    const r = this.showPanel('help', tab, helpView(this.d, tab));
+    if (tab === 'sources') {
+      const f = $('#src-filter') as HTMLInputElement;
+      const filt = () => { const q = f.value.toLowerCase(); for (const tr of $$('#src-table tbody tr')) tr.hidden = !!q && !tr.dataset.text!.includes(q); };
+      f.oninput = filt;
+      if (flashSource) {
+        const tr = document.querySelector(`#src-table tr[data-src="${CSS.escape(flashSource)}"]`) as HTMLElement | null;
+        if (tr) { tr.classList.add('flash'); tr.scrollIntoView({ block: 'center' }); }
+      }
+    }
+    return r;
+  }
+
+  openExplorer(x?: string | null, y?: string | null) {
+    if (x || y) this.explorer.setCols(x, y);
+    const p = this.showPanel('explorer', null, '', true);
+    this.explorer.mount($('#panel-body'));
+    return p;
+  }
+
+  showWonder(w: Wonder) {
+    const s = Math.max(this.map.cam.s, 2.2);
+    const p = this.map.flyTo(w.x + this.panelShift(s), w.y, s);
+    this.popupAt(wonderPopup(this.d, w), w.x, w.y, 30, -100);
+    return p;
+  }
+
+  private lastPointer = 0;
+  /** popup anchored to a map point: it follows the camera and closes once the point leaves the screen */
+  private popAnchor: { x: number; y: number; dx: number; dy: number } | null = null;
+
+  popupAt(html: string, wx: number, wy: number, dx = 0, dy = 0) {
+    this.popAnchor = { x: wx, y: wy, dx, dy };
+    const [sx, sy] = this.map.toScreen(wx, wy);
+    this.popup(html, sx + dx, sy + dy, true);
+  }
+
+  private placePopup() {
+    const a = this.popAnchor;
+    const el = $('#popup');
+    if (!a || el.hidden) return;
+    const [sx, sy] = this.map.toScreen(a.x, a.y);
+    if (!this.map.anim && (sx < -60 || sy < -60 || sx > this.map.W + 60 || sy > this.map.H + 60)) { el.hidden = true; this.popAnchor = null; return; }
+    this.setPopupPos(el, sx + a.dx, sy + a.dy);
+  }
+
+  private setPopupPos(el: HTMLElement, x: number, y: number) {
+    if (!el.style.left) { el.style.left = '0px'; el.style.top = '0px'; }
+    const w = el.offsetWidth || 270, h = el.offsetHeight || 150;
+    el.style.left = clamp(x + 14, 8, window.innerWidth - w - 8) + 'px';
+    el.style.top = clamp(y - 20, 60, window.innerHeight - h - 8) + 'px';
+  }
+
+  /** popup at a screen position (not anchored, unless called through popupAt) */
+  popup(html: string, x: number, y: number, anchored = false) {
+    if (!anchored) this.popAnchor = null;
+    const el = $('#popup');
+    el.innerHTML = html;
+    el.hidden = false;
+    this.setPopupPos(el, x, y);
+  }
+
+  // ------------------------------------------------------------------ lenses
+  setLens(key: string | null): Promise<void> | void {
+    if (key === 'history' || key === 'eras') { if (this.monsoon.active) this.monsoon.exit(); this.closeMenu(); const p = this.eras.enter(); this.renderDock(); this.syncURL(); return p; }
+    if (key === MONSOON_LENS_KEY) { if (this.eras.active) this.eras.exit(); this.closeMenu(); return this.monsoon.active ? Promise.resolve() : this.monsoon.enter(); }
+    if (this.eras.active) this.eras.exit();
+    if (this.monsoon.active) this.monsoon.exit();
+    const L = key ? this.d.lenses.find((l) => l.key === key) : null;
+    state.lens = L ? L.key : null;
+    this.lensScale = L ? makeLensScale(this.d, L) : null;
+    this.applyLens();
+    if (this.menuKind === 'lens') this.renderMenu();
+    this.updateLegend();
+    this.renderDock();
+    this.renderTotals();
+    this.syncURL();
+  }
+
+  /** a lens scale built outside lenses.json (monsoon months): same plumbing as setLens */
+  setLensScale(key: string, sc: LensScale) {
+    const changed = state.lens !== key;
+    state.lens = key;
+    this.lensScale = sc;
+    this.applyLens();
+    if (this.menuKind === 'lens' && changed) this.renderMenu();
+    this.updateLegend();
+    if (changed) { this.renderDock(); this.renderTotals(); }
+    this.syncURL();
+  }
+
+  private applyLens() {
+    this.map.setStyle({ lens: this.eraLens || this.explorerLensScale || this.lensScale });
+    if (this.miniBase) this.drawMiniBase();
+    document.body.classList.toggle('lens-on', !!(this.explorerLensScale || this.lensScale));
+  }
+
+  /** history mode colour scale (ui/eras.ts) */
+  setEraLens(sc: LensScale | null) {
+    this.eraLens = sc;
+    this.applyLens();
+    this.renderDock();
+  }
+
+  setExplorerLens(col: string | null, log: boolean) {
+    if (!col) { this.explorerLensScale = null; this.applyLens(); this.updateLegend(); return; }
+    const info = this.d.columns.district[col] || {};
+    const L: Lens = { key: '__explorer', name: info.label || col, icon: '📊', column: col, table: 'district', scale: log ? 'log' : 'seq', palette: 'Viridis', desc: `Explorer: X axis${info.desc ? ' — ' + info.desc : ''}`, sources: info.sources, unit: info.unit, format: info.format };
+    this.explorerLensScale = makeLensScale(this.d, L);
+    this.applyLens();
+    this.updateLegend();
+    this.syncURL();
+  }
+
+  setWorldview(key: string) {
+    if (!this.d.wvCountry[key]) return;
+    state.worldview = key;
+    this.map.setStyle({ worldview: key });
+    if (this.lensScale?.lens.column === 'admin') this.updateLegend();
+    this.drawMiniBase();
+    if (this.menuKind === 'layers') this.renderMenu();
+    const wv = this.d.meta.worldviews.find((w) => w.key === key);
+    $('#worldview-badge').textContent = `Borders: ${wv?.name || key}`;
+    this.syncURL();
+  }
+
+  setLayer(key: string, on: boolean) {
+    if (key in this.d.features) { if (on) state.featureLayers.add(key); else state.featureLayers.delete(key); this.map.invalidate(); }
+    else if (key in this.d.lines || key === 'rivers') { if (on) state.lineLayers.add(key); else state.lineLayers.delete(key); this.map.setStyle({ lineLayers: [...state.lineLayers] }); }
+    else if (key === 'yields') this.setYields(on);
+    else if (key === 'wonders') { state.showWonders = on; this.map.invalidate(); }
+    else if (key === 'grid') { state.showGrid = on; this.map.setStyle({ grid: on }); }
+    else if (key === 'improvements' || key === 'admin') this.map.setStyle({ [key]: on });
+    else if (key === 'labels') { this.map.showLabels = on; this.map.invalidate(); }
+    if (this.menuKind === 'layers') this.renderMenu();
+  }
+
+  setYields(on: boolean) {
+    state.showYields = on;
+    $('#btn-yields').classList.toggle('on', on);
+    this.map.invalidate();
+  }
+
+  private toggleMenu(kind: 'lens' | 'layers') {
+    if (this.menuKind === kind) { this.closeMenu(); return; }
+    this.menuKind = kind;
+    $('#share-pop').hidden = true;
+    this.renderMenu();
+  }
+
+  closeMenu() {
+    const am = document.querySelector('.adv-menu') as HTMLElement | null;
+    if (am) am.hidden = true;
+    this.menuKind = null;
+    $('#menu').hidden = true;
+    $('#menu').classList.remove('grid');
+    $('#btn-layers').classList.remove('active');
+    $('#btn-lens').classList.remove('open');
+  }
+
+  private swatchCache = new Map<string, string>();
+  /** CSS background showing a lens's colours (ramp or category stripes) */
+  private lensSwatch(l: Lens): string {
+    let s = this.swatchCache.get(l.key);
+    if (s) return s;
+    if (l.scale === 'cat' || l.scale === 'categorical') {
+      let cols = Object.values(l.categories || {}).map((c) => c.color).filter(Boolean);
+      if (l.column === 'admin') cols = this.d.meta.scope.map((c) => this.d.meta.countries[c]?.color || '#888');
+      if (l.column === 'terrain') cols = Object.values(this.d.meta.terrain).map((t) => t.color);
+      cols = cols.slice(0, 8);
+      s = cols.length ? `linear-gradient(90deg,${cols.map((c, k) => `${c} ${(k / cols.length * 100).toFixed(0)}% ${((k + 1) / cols.length * 100).toFixed(0)}%`).join(',')})` : '#666';
+    } else {
+      try {
+        const sc = makeLensScale(this.d, { ...l, domain: l.domain && l.domain.length >= 2 ? l.domain : [0, 1] });
+        s = `linear-gradient(90deg,${Array.from({ length: 7 }, (_, k) => sc.interp!(k / 6)).join(',')})`;
+      } catch { s = '#666'; }
+    }
+    this.swatchCache.set(l.key, s);
+    return s;
+  }
+
+  /** quick lens buttons in the bottom dock */
+  private renderDock() {
+    const d = this.d;
+    const want = ['political', 'density', 'religion', 'literacy', 'gdp_pc'];
+    const ls = want.map((k) => d.lenses.find((l) => l.key === k)).filter(Boolean) as Lens[];
+    const short: Record<string, string> = { political: 'Political', density: 'Population', religion: 'Religion', literacy: 'Literacy', gdp_pc: 'Wealth' };
+    $('#lens-quick').innerHTML = `<button class="ctl lq${!state.lens && !this.explorerLensScale ? ' on' : ''}" data-lens="" title="The Civ map: terrain, features, yields"><span class="ic">⛰️</span><span class="lbl">Map</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button>` +
+      (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" title="History: who ruled each hex, from 500 BCE to today — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
+      (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press ▶ to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Monsoon</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
+      ls.map((l) => `<button class="ctl lq${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.name)} — ${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="lbl">${esc(short[l.key] || l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`).join('');
+    const other = state.lens && state.lens !== 'history' && state.lens !== MONSOON_LENS_KEY && !want.includes(state.lens) ? d.lenses.find((l) => l.key === state.lens) : null;
+    const more = $('#btn-lens');
+    more.classList.toggle('on', !!other);
+    ($('.lbl', more) as HTMLElement).textContent = other ? other.name : 'All lenses';
+    ($('.ic', more) as HTMLElement).textContent = other ? (other.icon || '◈') : '◈';
+  }
+
+  private renderMenu() {
+    const el = $('#menu');
+    const d = this.d;
+    el.hidden = false;
+    if (this.menuKind === 'lens') {
+      el.classList.add('grid');
+      $('#btn-lens').classList.add('open');
+      const groups = new Map<string, Lens[]>();
+      for (const l of d.lenses) { const g = l.group || 'Lenses'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(l); }
+      const btn = (l: Lens) => `<button class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span>${l.table === 'district' ? '<span class="tag" title="Census district values">D</span>' : ''}<i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
+      el.innerHTML = `<div class="lp-head"><h3>Choose a lens</h3><span class="muted small">Each lens recolours every hex by one real measure. <b>D</b> = census-district value.</span><span class="x" data-close>✕</span></div>
+        <div class="lp-grid"><section><h4>Base map</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">Civ map (no lens)</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button></div></section>` +
+        [...groups.entries()].map(([g, ls]) => `<section><h4>${esc(g)}</h4><div class="lp-btns">${ls.map(btn).join('')}</div></section>`).join('') + '</div>';
+      el.onclick = (e) => {
+        if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
+        const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
+        if (it) { this.setLens(it.dataset.lens || null); this.closeMenu(); }
+      };
+    } else {
+      el.classList.remove('grid');
+      $('#btn-layers').classList.add('active');
+      const fg = new Map<string, string[]>();
+      for (const [k, L] of Object.entries(d.features)) { const g = L.group || 'Places'; if (!fg.has(g)) fg.set(g, []); fg.get(g)!.push(k); }
+      const lineKeys = Object.keys(d.lines);
+      if (!lineKeys.includes('rivers')) lineKeys.unshift('rivers');
+      el.innerHTML = `<h4>Borders / worldview</h4><select id="wv-select">${(d.meta.worldviews || []).map((w) => `<option value="${esc(w.key)}"${w.key === state.worldview ? ' selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
+        <div class="small muted" style="margin:4px 2px">Disputed areas are always hatched. Default is de facto control.</div>
+        <h4>Map</h4>
+        ${this.toggleItem('yields', '🌾', 'Yield icons', state.showYields)}
+        ${this.toggleItem('wonders', '🏛', `Wonders`, state.showWonders, d.wonders.length)}
+        ${this.toggleItem('grid', '⬡', 'Hex grid', state.showGrid)}
+        ${this.toggleItem('improvements', '🏘', 'Improvements & buildings', this.map.style.improvements !== false)}
+        ${this.toggleItem('admin', '┄', 'State & district borders', this.map.style.admin !== false)}
+        ${this.toggleItem('labels', 'Aa', 'Place names', this.map.showLabels)}
+        ${mapKeyHTML(esc)}
+        <h4>Lines</h4>
+        ${lineKeys.map((k) => this.toggleItem(k, '', titleCase(k), state.lineLayers.has(k), d.lines[k]?.length, lineStyle(k).color)).join('')}
+        ${[...fg.entries()].map(([g, ks]) => `<h4>${esc(g)}</h4>${ks.map((k) => this.toggleItem(k, d.features[k].icon || '•', d.features[k].name || k, state.featureLayers.has(k), d.features[k].items?.length)).join('')}`).join('')}`;
+      ($('#wv-select', el) as HTMLSelectElement).onchange = (e) => this.setWorldview((e.target as HTMLSelectElement).value);
+      el.onclick = (e) => {
+        const it = (e.target as HTMLElement).closest('[data-layer]') as HTMLElement | null;
+        if (!it || (e.target as HTMLElement).tagName === 'SELECT') return;
+        const k = it.dataset.layer!;
+        const on = k === 'yields' ? !state.showYields : k === 'wonders' ? !state.showWonders : k === 'grid' ? !state.showGrid
+          : k === 'improvements' ? this.map.style.improvements === false : k === 'admin' ? this.map.style.admin === false : k === 'labels' ? !this.map.showLabels : k in d.features ? !state.featureLayers.has(k) : !state.lineLayers.has(k);
+        this.setLayer(k, on);
+      };
+    }
+  }
+
+  private toggleItem(k: string, icon: string, name: string, on: boolean, cnt?: number, swatch?: string) {
+    return `<div class="mitem${on ? ' on' : ''}" data-layer="${esc(k)}"><span class="ic">${swatch ? `<i style="display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;background:${swatch}"></i>` : esc(icon)}</span>${esc(name)}${cnt != null ? `<span class="cnt">${compact(cnt)}</span>` : ''}</div>`;
+  }
+
+  updateLegend() {
+    const el = $('#legend');
+    const sc = this.explorerLensScale || this.lensScale;
+    const d = this.d;
+    if (!sc) {
+      el.hidden = false;
+      el.classList.add('compact');
+      el.innerHTML = `<span class="sw dispute"></span><span>Disputed</span><span class="muted">· hover for claims</span>`;
+      el.title = 'Hatched hexes are disputed. Hover one to see who administers and who claims it; Layers → worldview redraws borders as each government shows them.';
+      el.onclick = () => this.openHelp('borders');
+      return;
+    }
+    el.onclick = null;
+    el.title = '';
+    el.classList.remove('compact');
+    el.hidden = false;
+    const L = sc.lens;
+    const info = { ...(sc.table === 'district' ? d.columns.district[L.column] : d.columns.hex[L.column]) || {}, ...(L.unit ? { unit: L.unit } : {}), ...(L.format ? { format: L.format } : {}) };
+    let body = '';
+    let hatched = false;
+    if (sc.kind === 'cat') {
+      let cats = sc.categories || [];
+      if (L.column === 'admin') {
+        // the seven countries, plus any other country the selected worldview assigns hexes to (China's claims)
+        const C = d.wvCountry[state.worldview] || d.wvCountry.defacto;
+        const present = new Set<string>();
+        for (let i = 0; i < d.n; i++) if (!d.water[i] && C[i] !== 255) present.add(d.countryKeys[C[i]]);
+        cats = cats.filter((c) => d.meta.scope.includes(c.key) || (present.has(c.key) && c.key !== 'DSP'));
+      }
+      else {
+        cats = cats.filter((c) => c.count > 0);
+        if (L.key !== MONSOON_LENS_KEY) cats.sort((a, b) => b.count - a.count);
+        if (L.column !== 'terrain') for (let i = 0; i < d.n && !hatched; i++) if (!d.water[i] && d.scope[i] && !hasValue(sc.valueOf(i))) hatched = true;
+      }
+      const tot = cats.reduce((a, c) => a + c.count, 0) || 1;
+      body = `<div class="cats">${cats.slice(0, 14).map((c) => `<div title="${esc(c.label)}: ${c.count} hexes"><span class="sw" style="background:${c.color}"></span><span class="cl">${esc(c.label)}</span>${L.column !== 'admin' ? `<span class="cn">${c.count / tot < 0.005 ? '<1' : Math.round(c.count / tot * 100)}%</span>` : ''}</div>`).join('')}</div>${cats.length > 14 ? `<div class="small muted">+${cats.length - 14} more</div>` : ''}${L.column !== 'admin' ? '<div class="small muted" style="margin-top:3px">% = share of mapped land (hexes), not of people</div>' : ''}`;
+    } else {
+      // histogram of in-scope land hexes along the colour ramp
+      const NB = 36;
+      const bins = new Array(NB).fill(0);
+      let n = 0, nd = 0;
+      for (let i = 0; i < d.n; i++) {
+        if (d.water[i] || !d.scope[i]) continue;
+        const v = sc.valueOf(i);
+        if (typeof v !== 'number' || !Number.isFinite(v)) { nd++; continue; }
+        bins[Math.min(NB - 1, Math.floor(sc.tOf!(v) * NB))]++; n++;
+      }
+      const mx = Math.max(1, ...bins);
+      const bars = bins.map((b, k) => `<i style="height:${(4 + 96 * Math.sqrt(b / mx)).toFixed(0)}%;background:${sc.interp!((k + 0.5) / NB)}"></i>`).join('');
+      const dm = sc.domain;
+      const lo = dm[0], hi = dm[dm.length - 1];
+      const at = (t: number) => sc.log ? 10 ** (Math.log10(Math.max(lo, 1e-9)) + t * (Math.log10(hi) - Math.log10(Math.max(lo, 1e-9)))) : sc.sqrt ? (Math.sqrt(Math.max(lo, 0)) + t * (Math.sqrt(hi) - Math.sqrt(Math.max(lo, 0)))) ** 2 : dm.length === 3 ? (t < 0.5 ? lo + (dm[1] - lo) * t * 2 : dm[1] + (hi - dm[1]) * (t - 0.5) * 2) : lo + (hi - lo) * t;
+      // nice tick values: log ramps to 2 significant digits; linear ramps to a step that fits the
+      // range (so 850…1100 does not collapse to 1,000 / 1,100 / 1,100); integer-valued columns stay whole
+      let intCol = true;
+      for (let i = 0, seen = 0; i < d.n && seen < 400; i++) { const v = sc.valueOf(i); if (typeof v === 'number') { seen++; if (!Number.isInteger(v)) { intCol = false; break; } } }
+      const span = Math.max(1e-9, Math.abs(hi - lo) / 8), p10 = 10 ** Math.floor(Math.log10(span));
+      const step = [5, 2, 1].map((m) => m * p10).find((v) => v <= span) || p10;
+      const nice = (v: number, end = false) => {
+        // the ≤ / ≥ end ticks are the real domain limits; interior ticks are rounded to a nice step
+        let r = end ? Number(v.toPrecision(3)) : sc.log || sc.sqrt ? Number(v.toPrecision(2)) : Math.round(v / step) * step;
+        if (intCol && Math.abs(r) >= 1) r = Math.round(r);
+        return Number(r.toPrecision(12));
+      };
+      const f = (v: number, end = false) => {
+        const r = nice(v, end);
+        const fm = String(info.format || '');
+        // whole numbers need no decimals on the ramp (5.0 / 40.0 / 2,500.0 per km²)
+        const ii = /^float/.test(fm) && Number.isInteger(r) ? { ...info, format: 'int' } : info;
+        // compact (1.1k) only for big numbers: 1,050 vs 1,100 must stay distinguishable
+        return fmt(r, ii, { short: Math.abs(r) >= 1e4 || /usd/.test(fm), unit: false });
+      };
+      const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => `<span>${t === 0 ? '≤ ' : t === 1 ? '≥ ' : ''}${esc(f(at(t), t === 0 || t === 1))}</span>`).join('');
+      const stops = Array.from({ length: 11 }, (_, k) => sc.interp!(k / 10)).join(',');
+      hatched = nd > 0;
+      body = `<div class="hist">${bars}</div><div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ticks">${ticks}</div>
+        <div class="small muted" style="margin-top:3px">${info.unit && info.unit !== 'share' ? `Unit: ${esc(info.unit)} · ` : ''}${sc.log ? 'log scale · ' : sc.sqrt ? '√ scale · ' : ''}${fmt(n, 'int')} hexes</div>`;
+    }
+    const srcs = (L.sources?.length ? L.sources : info.sources || []).map((s: string) => d.sourceById.get(s)?.publisher ? `${d.sourceById.get(s)!.name}` : d.sourceById.get(s)?.name || s);
+    el.innerHTML = `<span class="x" title="Clear lens (back to the Civ map)">✕</span><h4><span class="ic">${esc(L.icon || '◆')}</span>${esc(L.name)}${sc.table === 'district' ? ' <span class="badge" title="Values are per census district, painted on every hex of the district">district</span>' : ''}</h4>
+      ${L.desc ? `<div class="desc">${esc(L.desc)}</div>` : ''}${L.rule ? `<div class="rule">${esc(L.rule)}</div>` : ''}
+      ${body}<div class="small keyrow">${hatched ? '<span title="Hexes without a value for this measure"><span class="sw hatch"></span>not measured</span>' : ''}<span><span class="sw dispute"></span>disputed</span></div>
+      ${srcs.length ? `<div class="srcs" title="${esc(srcs.join('\n'))}">Source: ${srcs.slice(0, 3).map(esc).join('; ')}${srcs.length > 3 ? ` <span class="muted">+${srcs.length - 3} more</span>` : ''}</div>` : ''}`;
+    ($('.x', el) as HTMLElement).onclick = () => { if (this.explorerLensScale) this.closePanels(); else this.setLens(null); };
+  }
+
+  // ------------------------------------------------------------------ top bar
+  private buildTopbar() {
+    const d = this.d;
+    const sel = $('#country-select') as HTMLSelectElement;
+    sel.innerHTML = `<option value="">${window.innerWidth <= 600 ? 'All 7' : window.innerWidth <= 1560 ? 'All 7 nations' : 'South Asia (all 7)'}</option>` + (d.meta.scope || []).map((c) => `<option value="${c}">${esc(d.countryName(c))}</option>`).join('');
+    sel.onchange = () => this.selectCountry(sel.value || null);
+    this.renderTotals();
+    const bar = $('#advisor-bar');
+    const lead = d.advisors.slice(0, 4).map((a) => `<i>${esc(a.icon || '')}</i>`).join('');
+    bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" hidden title="Take the guided tour (T)"><span>▶</span><b>Tour</b></button>` +
+      `<button class="adv-btn wide council-btn" data-adv="__council" title="Your council of advisors (1–9)"><span class="faces">${lead}</span><b>Advisors</b></button>` +
+      `<button class="adv-btn wide" data-adv="__explorer" title="Explorer: plot any district statistic against another (E)"><span>📊</span><b>Explorer</b></button>` +
+      `<button class="adv-btn wide" data-adv="__wonders" title="Wonders (W)"><span>🏛️</span><b>Wonders</b></button>` +
+      `<button class="adv-btn wide pedia-btn" data-adv="__pedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>📜</span><b>Civilopedia</b></button>` +
+      `<span class="adv-sep"></span>` +
+      `<button class="adv-btn dice" data-adv="__fact" hidden title="Did you know? — a random fact">🎲</button>` +
+      `<button class="adv-btn" data-adv="__share" title="Share: copy a link to this view or download a picture">⤴</button>` +
+      `<button class="adv-btn help" data-adv="__help" title="Civilopedia — what every number means and where it comes from (?)">?</button>` +
+      `<button class="adv-btn adv-more" data-adv="__more" title="More" aria-label="More">☰</button>`;
+    bar.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest('[data-adv]') as HTMLElement | null;
+      if (!b) return;
+      const k = b.dataset.adv!;
+      if (k === '__share') { this.toggleShare(b); return; }
+      if (k === '__tour') { if (this.tour.active) this.tour.stop(); else this.tour.start(); return; }
+      if (k === '__fact') { this.facts.show(); return; }
+      if (k === '__more') { this.toggleMoreMenu(b); return; }
+      if (k === '__pedia' || k === '__help') { if (this.pedia.isOpen) this.pedia.close(); else this.pedia.open(k === '__help' ? 'about' : null); return; }
+      if (b.classList.contains('active')) { this.closePanels(); return; }
+      if (k === '__explorer') this.openExplorer(); else if (k === '__wonders') this.openWonders(); else if (k === '__help') this.openHelp(); else if (k === '__council') this.openCouncil(); else this.openAdvisor(k);
+    };
+    $('#totals').onclick = (e) => {
+      const ch = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
+      if (!ch) return;
+      const k = ch.dataset.lens!;
+      this.setLens(state.lens === k ? null : k);
+    };
+    const wv = d.meta.worldviews.find((w) => w.key === state.worldview);
+    $('#worldview-badge').textContent = `Borders: ${wv?.name || 'de facto'}`;
+  }
+
+  /** phones: Explorer, Wonders, Did you know?, Share and About live under ☰ */
+  private toggleMoreMenu(anchor: HTMLElement) {
+    const old = document.getElementById('adv-menu');
+    if (old) { const wasOpen = !old.hidden; old.parentNode?.removeChild(old); if (wasOpen) return; }
+    const m = document.createElement('div');
+    m.id = 'adv-menu';
+    m.className = 'adv-menu card ui';
+    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="about"><span>❓</span>About & sources</button>`;
+    $('#app').appendChild(m);
+    const shut = () => { m.hidden = true; m.id = ''; m.parentNode?.removeChild(m); window.removeEventListener('pointerdown', outside, true); };
+    const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
+    window.addEventListener('pointerdown', outside, true);
+    m.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest('[data-m]') as HTMLElement | null;
+      if (!b) return;
+      shut();
+      const k = b.dataset.m;
+      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'fact') this.facts.show();
+      else if (k === 'share') this.toggleShare(anchor); else this.pedia.open('about');
+    };
+  }
+
+  private totalsFor(country: string | null) {
+    const d = this.d;
+    const t: Record<string, number> = {};
+    const mt = d.meta.totals as Record<string, Record<string, number>> | undefined;
+    const key = country || 'ALL';
+    if (mt && mt[key]) Object.assign(t, mt[key]);
+    const ys = d.meta.yields || [];
+    for (const y of ys) {
+      if (t[y.key] != null) continue;
+      const a = d.cols[y.key] as (number | null)[] | undefined;
+      let s = 0;
+      if (a) for (let i = 0; i < d.n; i++) { if (!d.scope[i]) continue; if (country && d.countryOf(i) !== country) continue; s += a[i] || 0; }
+      t[y.key] = s;
+    }
+    if (t.pop == null) {
+      const P = d.districts.cols.pop_total as (number | null)[] | undefined;
+      const C = d.districts.cols.country as string[] | undefined;
+      if (P && P.length) { let s = 0; for (let i = 0; i < P.length; i++) if (!country || C?.[i] === country) s += P[i] || 0; if (s) t.pop = s; }
+    }
+    if (t.pop == null) {
+      const pk = ['pop', 'pop_2020', 'population'].find((k) => d.cols[k]);
+      if (pk) { let s = 0; const a = d.cols[pk] as (number | null)[]; for (let i = 0; i < d.n; i++) if (d.scope[i] && (!country || d.countryOf(i) === country)) s += a[i] || 0; t.pop = s; }
+    }
+    let cities = 0;
+    for (const c of d.cities) if (!country || c.country === country) cities++;
+    t.cities = cities;
+    return t;
+  }
+
+  private renderTotals() {
+    const d = this.d;
+    const t = this.totalsFor(state.country);
+    const ys = d.meta.yields || [];
+    $('#totals').innerHTML = `${t.pop ? `<span class="chip" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
+      <span class="chip" title="${t.cities} cities on the map (GHSL urban centres)"><span class="ic">🏙️</span>${compact(t.cities)}</span>
+      ${t.gdp_usd != null ? `<span class="chip" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
+      <span class="ygrid" title="Civ yields summed over every hex — hover one for its name, click to map it">${ys.map((y) => {
+        const lk = d.lenses.find((l) => l.column === y.key)?.key;
+        const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key] || '';
+        return `<span class="chip y${lk && state.lens === lk ? ' on' : ''}"${lk ? ` data-lens="${esc(lk)}"` : ''} title="${esc(y.name)}: ${esc(compact(t[y.key] || 0))} in total over every hex.${rule ? '\n' + esc(rule) : ''}${lk ? '\nClick to map it.' : ''}"><span class="ic">${y.icon}</span><span style="color:${y.color}">${compact(t[y.key] || 0)}</span><small class="muted">${esc(y.name)}</small></span>`;
+      }).join('')}</span>`;
+  }
+
+  selectCountry(c: string | null) {
+    state.country = c;
+    ($('#country-select') as HTMLSelectElement).value = c || '';
+    this.renderTotals();
+    if (!c) return this.home();
+    const d = this.d;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let i = 0; i < d.n; i++) if (!d.water[i] && d.countryOf(i) === c && d.scope[i]) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
+    if (!Number.isFinite(x0)) return Promise.resolve();
+    const s = clamp(Math.min(this.map.W * 0.8 / (x1 - x0 + 80), this.map.H * 0.8 / (y1 - y0 + 80)), this.map.minS, 4);
+    return this.map.flyTo((x0 + x1) / 2, (y0 + y1) / 2, s);
+  }
+
+  // ------------------------------------------------------------------ search
+  private buildSearch() {
+    const inp = $('#search-input') as HTMLInputElement;
+    const res = $('#search-results');
+    const d = this.d;
+    type Item = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number };
+    const items: Item[] = [];
+    for (const c of d.cities) items.push({ kind: 'city', name: c.name, sub: `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+    for (let i = 0; i < d.districts.n; i++) {
+      const n = d.districtValue('name', i);
+      if (n != null) items.push({ kind: 'district', name: String(n), sub: `${d.districtValue('admin1', i) ?? ''}${d.districtValue('country', i) ? ', ' + d.countryName(String(d.districtValue('country', i))) : ''}`, icon: '🗺', ref: { type: 'district', id: i }, rank: 1 });
+    }
+    for (const w of d.wonders) items.push({ kind: 'wonder', name: w.name, sub: w.category || '', icon: w.icon || '★', ref: { type: 'wonder', id: w.id }, rank: 20 });
+    for (const a of d.advisors) items.push({ kind: 'advisor', name: a.name, sub: a.title || '', icon: a.icon || '👤', ref: { type: 'advisor', id: a.key }, rank: 0 });
+    // old / colonial / alternate names -> today's city names
+    for (const [alias, target] of Object.entries(CITY_ALIASES)) {
+      const c = d.cities.find((x) => x.name.toLowerCase() === target.toLowerCase()) || d.cities.find((x) => x.name.toLowerCase().startsWith(target.toLowerCase()));
+      if (c && c.name.toLowerCase() !== alias.toLowerCase()) items.push({ kind: 'city', name: alias, sub: `now ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+    }
+    // towns merged into a metro (Gurgaon -> Delhi) and their Wikidata alternate names
+    const cityNames = new Set(d.cities.map((c) => c.name.toLowerCase()));
+    for (const c of d.cities) {
+      const alts = [...(Array.isArray(c.includes) ? c.includes as string[] : []), ...(Array.isArray(c.alt_names) ? c.alt_names as string[] : [])];
+      for (const n of alts) if (n && !cityNames.has(String(n).toLowerCase())) items.push({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
+    }
+    // states / provinces and disputed areas (Kashmir)
+    const states = new Map<string, string>();
+    for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i); if (a != null && !states.has(String(a))) states.set(String(a), String(d.districtValue('country', i) ?? '')); }
+    for (const [a, cc] of states) items.push({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+    (d.meta.disputes || []).forEach((z, k) => items.push({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
+    // Civilopedia items (great people, dishes, festivals, empires…) join the index on first use
+    let pediaLoaded = false;
+    const loadPediaItems = () => {
+      if (pediaLoaded) return;
+      pediaLoaded = true;
+      loadPedia().then((topics) => {
+        for (const t of topics) {
+          if (t.key === 'wonders') continue;
+          for (const sec of t.sections) for (const it of sec.items || []) {
+            if (!it || !it.name) continue;
+            items.push({ kind: t.key === 'great_people' ? 'person' : 'pedia', name: it.name, sub: [it.sub, t.title].filter(Boolean).join(' · ').slice(0, 90), icon: t.icon || DEFAULT_PEDIA_ICON[t.key] || '📜', ref: { type: 'pedia', id: `${t.key}/${slug(it.name)}` }, rank: -1 });
+          }
+        }
+        if (inp.value.trim()) render();
+      }).catch(() => {});
+    };
+    let active = 0;
+    let shown: Item[] = [];
+    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const render = () => {
+      const q = norm(inp.value.trim());
+      if (!q) { res.hidden = true; return; }
+      shown = items.map((it) => { const n = norm(it.name); const p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0; return { it, p }; })
+        .filter((x) => x.p > 0).sort((a, b) => b.p - a.p || b.it.rank - a.it.rank).slice(0, 12).map((x) => x.it);
+      active = 0;
+      res.hidden = false;
+      res.innerHTML = shown.length ? shown.map((it, k) => `<div class="sr${k === 0 ? ' active' : ''}" data-k="${k}"><span class="ic">${esc(it.icon)}</span><div>${esc(it.name)}<br><small>${esc(it.sub)}</small></div><span class="k">${it.kind}</span></div>`).join('') : '<div class="sr muted">No matches</div>';
+    };
+    const pick = (k: number) => {
+      const it = shown[k];
+      if (!it) return;
+      res.hidden = true; inp.value = it.name; inp.blur();
+      if (it.ref.type === 'advisor') this.openAdvisor(String(it.ref.id));
+      else if (it.ref.type === 'admin1' || it.ref.type === 'dispute') this.flyToArea(it.ref.type, it.ref.id);
+      else this.go(it.ref);
+    };
+    inp.oninput = () => { loadPediaItems(); render(); };
+    inp.addEventListener('focus', loadPediaItems);
+    inp.onkeydown = (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        active = clamp(active + (e.key === 'ArrowDown' ? 1 : -1), 0, shown.length - 1);
+        $$('.sr', res).forEach((el, k) => el.classList.toggle('active', k === active));
+      } else if (e.key === 'Enter') pick(active);
+      else if (e.key === 'Escape') { res.hidden = true; inp.blur(); }
+      e.stopPropagation();
+    };
+    res.onmousedown = (e) => { const el = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (el) { e.preventDefault(); pick(+el.dataset.k!); } };
+    inp.onblur = () => setTimeout(() => (res.hidden = true), 150);
+  }
+
+  // ------------------------------------------------------------------ tooltip
+  private placeTip(el: HTMLElement, ev: PointerEvent) {
+    el.hidden = false;
+    // measure at the origin: an absolutely positioned box near the right edge shrinks to the space
+    // left of it, which made tooltips there measure too narrow and then overflow the screen
+    el.style.left = '0px'; el.style.top = '0px';
+    const w = el.offsetWidth, h = el.offsetHeight;
+    let x = ev.clientX + 16, yy = ev.clientY + 16;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 12;
+    if (yy + h > window.innerHeight - 8) yy = ev.clientY - h - 12;
+    el.style.left = Math.max(8, x) + 'px'; el.style.top = Math.max(8, yy) + 'px';
+  }
+
+  private cityTooltip(c: City, ev: PointerEvent) {
+    const d = this.d;
+    const el = $('#tooltip');
+    const ys = (d.meta.yields || []).filter((t) => { const v = (c.yields as Record<string, number> | undefined)?.[t.key]; return typeof v === 'number' && v !== 0; });
+    el.innerHTML = `<div class="t">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)} <span class="muted" style="font-family:var(--ui);font-size:11px">size ${esc(c.size)}</span></div>
+      <div class="muted">${esc(c.admin1 ? c.admin1 + ' · ' : '')}${esc(d.countryName(c.country))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
+      ${c.epithet ? `<div class="ep"><b>${esc(c.epithet)}</b>${c.epithet_why ? ` — ${esc(c.epithet_why)}` : ''}</div>` : ''}
+      ${ys.length ? `<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${(c.yields as Record<string, number>)[t.key]}</span>`).join('')}</div>` : ''}
+      <div class="muted small">Click to open the City View</div>`;
+    this.placeTip(el, ev);
+  }
+
+  private tooltip(i: number, ev: PointerEvent | null) {
+    const el = $('#tooltip');
+    if (i < 0 || !ev) { el.hidden = true; return; }
+    const d = this.d;
+    const parts: string[] = [];
+    parts.push(`<div class="t">${esc(hexTitle(d, i))}${d.river[i] ? ' <span class="muted">· river</span>' : ''}</div>`);
+    const cc = d.countryOf(i, state.worldview);
+    const sub: string[] = [];
+    const ci = d.cityRef(d.city[i]);
+    const own = d.cityRef(d.owner[i]);
+    if (ci) sub.push(`🏙 <b>${esc(ci.name)}</b>`); else if (own) sub.push(`Worked by ${esc(own.name)}`);
+    if (d.district[i] >= 0) sub.push(esc(d.districtName(d.district[i])));
+    if (cc) sub.push(esc(d.countryName(cc)));
+    if (sub.length) parts.push(`<div class="muted">${sub.join(' · ')}</div>`);
+    const art = this.map.describeHex(i);
+    if (art) parts.push(`<div class="small">${esc(art)}</div>`);
+    const y = hexYields(d, i);
+    const ys = (d.meta.yields || []).filter((t) => (y[t.key] || 0) > 0);
+    if (ys.length) parts.push(`<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${y[t.key]}</span>`).join('')}</div>`);
+    const dz = disputeText(d, i);
+    if (dz) parts.push(`<div class="dz">⚠ ${esc(dz)}</div>`);
+    const sc = this.explorerLensScale || this.lensScale;
+    if (sc && sc.lens.column !== 'admin' && sc.lens.column !== 'terrain') {
+      const info = (sc.table === 'district' ? d.columns.district[sc.lens.column] : d.columns.hex[sc.lens.column]) || {};
+      const v = sc.valueOf(i);
+      const catLabel = sc.kind === 'cat' && hasValue(v) ? sc.categories?.find((c) => c.key === String(v))?.label : undefined;
+      if (catLabel) parts.push(`<div class="lv">${esc(sc.lens.icon || '')} ${esc(sc.lens.name)}: <b>${esc(catLabel)}</b></div>`);
+      else if (hasValue(v)) parts.push(`<div class="lv">${esc(sc.lens.icon || '')} ${esc(sc.lens.name)}: <b>${esc(fmt(v, { ...info, ...(sc.lens.format ? { format: sc.lens.format } : {}), ...(sc.lens.unit ? { unit: sc.lens.unit } : {}) }))}</b></div>`);
+    } else {
+      const pk = ['pop_2020', 'pop', 'population'].find((k) => d.cols[k]);
+      const pv = pk && d.scope[i] && !d.water[i] ? d.hexValue(pk, i) : null;
+      if (typeof pv === 'number' && pv > 0) parts.push(`<div class="lv">👥 ${esc(fmt(pv, d.columns.hex[pk!] || 'int'))}</div>`);
+      const ek = d.elev && !d.water[i] ? d.elev[i] : NaN;
+      if (Number.isFinite(ek)) parts.push(`<div class="muted small">⛰ ${fmt(ek, 'int')} m</div>`);
+    }
+    if (this.eras.active) parts.push(this.eras.tooltipLine(i));
+    if (this.monsoon.active) parts.push(this.monsoon.tooltipLine(i));
+    el.innerHTML = parts.join('');
+    this.placeTip(el, ev);
+  }
+
+  // ------------------------------------------------------------------ minimap & scale
+  private buildMinimap() {
+    const c = $('#minimap') as HTMLCanvasElement;
+    const drag = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      const b = this.d.meta.bounds;
+      const { k, ox, oy } = this.miniXform(r.width, r.height);
+      const x = (e.clientX - r.left - ox) / k + b.minx;
+      const y = b.maxy - (e.clientY - r.top - oy) / k;
+      this.map.cancelAnim();
+      this.map.setView(x, y, this.map.cam.s);
+    };
+    c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); drag(e); c.onpointermove = drag; });
+    c.addEventListener('pointerup', () => { c.onpointermove = null; });
+    this.drawMiniBase();
+  }
+
+  private miniXform(w: number, h: number) {
+    const b = this.d.meta.bounds;
+    const k = Math.min(w / (b.maxx - b.minx), h / (b.maxy - b.miny));
+    return { k, ox: (w - (b.maxx - b.minx) * k) / 2, oy: (h - (b.maxy - b.miny) * k) / 2 };
+  }
+
+  private drawMiniBase() {
+    const c = $('#minimap') as HTMLCanvasElement;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = c.clientWidth || 220, h = c.clientHeight || 220;
+    const base = document.createElement('canvas');
+    base.width = w * dpr; base.height = h * dpr;
+    const g = base.getContext('2d')!;
+    g.scale(dpr, dpr);
+    g.fillStyle = rgb(FOG_BG); g.fillRect(0, 0, w, h);
+    const d = this.d;
+    const b = d.meta.bounds;
+    const { k, ox, oy } = this.miniXform(w, h);
+    const C = d.wvCountry[state.worldview] || d.wvCountry.defacto;
+    const sz = Math.max(1, 20 * k * 1.05);
+    const st = { lens: this.lensScale && this.lensScale.lens.column !== 'terrain' ? this.lensScale : null, worldview: state.worldview, lineLayers: [], grid: false };
+    for (let i = 0; i < d.n; i++) {
+      const x = (d.x[i] - b.minx) * k + ox, y = (b.maxy - d.y[i]) * k + oy;
+      const c = this.map.painter.baseColor(i, st, 3);
+      const al = this.map.painter.alphaOf(i);
+      g.fillStyle = c ? rgb(c, al) : '#5a5e64';
+      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    // country outlines
+    g.fillStyle = 'rgba(255,240,200,0.75)';
+    for (let i = 0; i < d.n; i++) {
+      if (d.water[i] || !d.scope[i]) continue;
+      for (const kk of [0, 4, 5]) {
+        const j = d.neighbors[i * 6 + kk];
+        if (j < 0 || d.water[j] || C[j] === C[i]) continue;
+        const x = ((d.x[i] + d.x[j]) / 2 - b.minx) * k + ox, y = (b.maxy - (d.y[i] + d.y[j]) / 2) * k + oy;
+        g.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+      }
+    }
+    this.miniBase = base;
+    this.map.invalidate();
+  }
+
+  private drawMinimapAndScale() {
+    const c = $('#minimap') as HTMLCanvasElement;
+    if (!this.miniBase) return;
+    const w = c.clientWidth, h = c.clientHeight;
+    if (!w) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); this.drawMiniBase(); }
+    const g = c.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(this.miniBase, 0, 0);
+    g.scale(dpr, dpr);
+    const b = this.d.meta.bounds;
+    const { k, ox, oy } = this.miniXform(w, h);
+    const [x0, y1] = this.map.toWorld(0, 0), [x1, y0] = this.map.toWorld(this.map.W, this.map.H);
+    const rx = (x0 - b.minx) * k + ox, ry = (b.maxy - y1) * k + oy, rw = (x1 - x0) * k, rh = (y1 - y0) * k;
+    g.fillStyle = 'rgba(255,240,200,0.12)';
+    g.fillRect(rx, ry, rw, rh);
+    g.strokeStyle = '#f0d68a'; g.lineWidth = 1.5;
+    g.strokeRect(Math.max(1, rx), Math.max(1, ry), Math.min(rw, w - 2), Math.min(rh, h - 2));
+    // scale bar
+    const target = 110 / this.map.cam.s;
+    const p = 10 ** Math.floor(Math.log10(target));
+    const nice = [1, 2, 5, 10].map((m) => m * p).filter((v) => v <= target).pop() || p;
+    $('#scale-line').style.width = (nice * this.map.cam.s).toFixed(0) + 'px';
+    $('#scale-label').textContent = `${nice >= 1 ? fmt(nice, 'int') : nice} km`;
+  }
+
+  // ------------------------------------------------------------------ URL / keys
+  private scheduleViewSync() {
+    if (this.viewTimer !== null) return;
+    this.viewTimer = window.setTimeout(() => {
+      this.viewTimer = null;
+      this.syncURL(true);
+    }, 500);
+  }
+
+  private key(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (this.tour.key(e)) return;
+    if (e.key === 'Escape' && (this.compare.isOpen || this.compare.picking)) { this.compare.close(); e.preventDefault(); return; }
+    if (this.pedia.isOpen) { if (e.key === 'Escape') { this.pedia.close(); e.preventDefault(); } return; }
+    if (this.eras.active && (e.key === '[' || e.key === ']' || e.key === ' ')) {
+      e.preventDefault();
+      if (e.key === ' ') { if (this.eras.playing) this.eras.stop(); else this.eras.play(); } else this.eras.step(e.key === ']' ? 1 : -1);
+      return;
+    }
+    if (this.monsoon.active && (e.key === '[' || e.key === ']' || e.key === ' ')) {
+      e.preventDefault();
+      if (e.key === ' ') { if (this.monsoon.playing) this.monsoon.stop(); else this.monsoon.play({ loops: Infinity }); } else { this.monsoon.stop(); this.monsoon.setMonth(this.monsoon.month + (e.key === ']' ? 1 : -1)); }
+      return;
+    }
+    const m = this.map;
+    const pan = 160 / m.cam.s;
+    switch (e.key) {
+      case 'Escape': if (!$('#share-pop').hidden) $('#share-pop').hidden = true; else if (this.menuKind) this.closeMenu(); else this.closePanels(); break;
+      case '+': case '=': m.flyTo(m.cam.x, m.cam.y, m.cam.s * 1.8, 300); break;
+      case '-': case '_': m.flyTo(m.cam.x, m.cam.y, m.cam.s / 1.8, 300); break;
+      case 'ArrowLeft': m.flyTo(m.cam.x - pan, m.cam.y, m.cam.s, 250); break;
+      case 'ArrowRight': m.flyTo(m.cam.x + pan, m.cam.y, m.cam.s, 250); break;
+      case 'ArrowUp': m.flyTo(m.cam.x, m.cam.y + pan, m.cam.s, 250); break;
+      case 'ArrowDown': m.flyTo(m.cam.x, m.cam.y - pan, m.cam.s, 250); break;
+      case '0': this.home(); break;
+      case 'l': case 'L': this.toggleMenu('lens'); break;
+      case 'y': case 'Y': this.setYields(!state.showYields); break;
+      case 'e': case 'E': this.openExplorer(); break;
+      case 'w': case 'W': this.openWonders(); break;
+      case '?': case 'h': case 'H': this.openHelp(); break;
+      case 'u': case 'U': this.setUI(!state.uiVisible); break;
+      case 't': case 'T': if (this.tour.available) this.tour.start(); else return; break;
+      case '/': e.preventDefault(); ($('#search-input') as HTMLInputElement).focus(); break;
+      default:
+        if (/^[1-9]$/.test(e.key)) { const a = this.d.advisors[+e.key - 1]; if (a) this.openAdvisor(a.key); else return; break; }
+        return;
+    }
+    e.preventDefault();
+  }
+
+  setUI(visible: boolean) {
+    state.uiVisible = visible;
+    document.body.classList.toggle('ui-hidden', !visible);
+    this.syncURL();
+    $('#tooltip').hidden = true;
+    this.map.invalidate();
+  }
+}
+
+/** colonial / old / alternate spellings -> the city name used on the map */
+const CITY_ALIASES: Record<string, string> = {
+  Bombay: 'Mumbai', Calcutta: 'Kolkata', Madras: 'Chennai', Bangalore: 'Bengaluru', Mysore: 'Mysuru', Mysuru: 'Mysore', Chittagong: 'Chattogram',
+  Dacca: 'Dhaka', Benares: 'Varanasi', Banaras: 'Varanasi', Kashi: 'Varanasi', Allahabad: 'Prayagraj', Gurgaon: 'Gurugram', Trivandrum: 'Thiruvananthapuram',
+  Cochin: 'Kochi', Poona: 'Pune', Baroda: 'Vadodara', Simla: 'Shimla', Calicut: 'Kozhikode', Pondicherry: 'Puducherry', Mangalore: 'Mangaluru',
+  Belgaum: 'Belagavi', Cawnpore: 'Kanpur', Lyallpur: 'Faisalabad', Jessore: 'Jashore', Comilla: 'Cumilla', Barisal: 'Barishal', Bogra: 'Bogura',
+  Tanjore: 'Thanjavur', Hubli: 'Hubballi', Gulbarga: 'Kalaburagi', Bijapur: 'Vijayapura', Vizag: 'Visakhapatnam', Waltair: 'Visakhapatnam',
+  Patliputra: 'Patna', Pataliputra: 'Patna', Indraprastha: 'Delhi', 'New Delhi': 'Delhi',
+  Kantipur: 'Kathmandu', Ceylon: 'Colombo',
+};
+const DEFAULT_PEDIA_ICON: Record<string, string> = { great_people: '⭐', cuisine: '🍛', arts: '🎭', crafts: '🧵', sports: '🏏', famous: '🏷️', architecture: '🕌', empires: '👑', history: '📜', mountains: '🏔️', wildlife: '🐅', languages: '🗣️', impact: '🌍', cities: '🏙️' };
+
+function titleCase(k: string) {
+  return k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+void layerColor;

@@ -1,0 +1,35 @@
+[
+ {
+  "file": "points_stadiums.parquet",
+  "match": {
+   "name": "Gaddafi Stadium"
+  },
+  "set": {
+   "capacity": 34000
+  },
+  "why": "Wikidata P1083 gives 60,000; Wikipedia (Gaddafi Stadium, after the 2024-25 reconstruction) gives ~34,000 seats.",
+  "source": "https://en.wikipedia.org/wiki/Gaddafi_Stadium"
+ },
+ {
+  "file": "points_natural.parquet",
+  "match": {
+   "name": "Mount Everest"
+  },
+  "set": {
+   "elevation_m": 8848.86
+  },
+  "why": "Wikidata P2044 still gives the 1999 figure 8,850 m; the official height since the 2020 joint China-Nepal survey is 8,848.86 m.",
+  "source": "https://en.wikipedia.org/wiki/Mount_Everest"
+ },
+ {
+  "file": "points_religious_sites.parquet",
+  "match": {
+   "name": "Babri Masjid"
+  },
+  "set": {
+   "name": "Babri Masjid (demolished 1992)"
+  },
+  "why": "The mosque was demolished on 6 December 1992; its Wikidata item is still classed as a mosque.",
+  "source": "https://en.wikipedia.org/wiki/Demolition_of_the_Babri_Masjid"
+ }
+]

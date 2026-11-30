@@ -1,0 +1,1108 @@
+{
+ "hex_eras.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "Grid hex id (q_r), all 31,443 grid hexes",
+   "sources": []
+  },
+  "y_-2200": {
+   "label": "Polity in 2200 BCE",
+   "unit": "polity_id",
+   "year": -2200,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 2200 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_-1000": {
+   "label": "Polity in 1000 BCE",
+   "unit": "polity_id",
+   "year": -1000,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1000 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_-500": {
+   "label": "Polity in 500 BCE",
+   "unit": "polity_id",
+   "year": -500,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 500 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_-320": {
+   "label": "Polity in 320 BCE",
+   "unit": "polity_id",
+   "year": -320,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 320 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_-250": {
+   "label": "Polity in 250 BCE",
+   "unit": "polity_id",
+   "year": -250,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 250 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_-100": {
+   "label": "Polity in 100 BCE",
+   "unit": "polity_id",
+   "year": -100,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 100 BCE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_150": {
+   "label": "Polity in 150 CE",
+   "unit": "polity_id",
+   "year": 150,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 150 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_400": {
+   "label": "Polity in 400 CE",
+   "unit": "polity_id",
+   "year": 400,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 400 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_500": {
+   "label": "Polity in 500 CE",
+   "unit": "polity_id",
+   "year": 500,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 500 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_640": {
+   "label": "Polity in 640 CE",
+   "unit": "polity_id",
+   "year": 640,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 640 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_800": {
+   "label": "Polity in 800 CE",
+   "unit": "polity_id",
+   "year": 800,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 800 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_900": {
+   "label": "Polity in 900 CE",
+   "unit": "polity_id",
+   "year": 900,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 900 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1000": {
+   "label": "Polity in 1000 CE",
+   "unit": "polity_id",
+   "year": 1000,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1000 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1100": {
+   "label": "Polity in 1100 CE",
+   "unit": "polity_id",
+   "year": 1100,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1100 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1200": {
+   "label": "Polity in 1200 CE",
+   "unit": "polity_id",
+   "year": 1200,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1200 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1300": {
+   "label": "Polity in 1300 CE",
+   "unit": "polity_id",
+   "year": 1300,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1300 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1400": {
+   "label": "Polity in 1400 CE",
+   "unit": "polity_id",
+   "year": 1400,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1400 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1500": {
+   "label": "Polity in 1500 CE",
+   "unit": "polity_id",
+   "year": 1500,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1500 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1550": {
+   "label": "Polity in 1550 CE",
+   "unit": "polity_id",
+   "year": 1550,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1550 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1600": {
+   "label": "Polity in 1600 CE",
+   "unit": "polity_id",
+   "year": 1600,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1600 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1650": {
+   "label": "Polity in 1650 CE",
+   "unit": "polity_id",
+   "year": 1650,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1650 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1700": {
+   "label": "Polity in 1700 CE",
+   "unit": "polity_id",
+   "year": 1700,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1700 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1760": {
+   "label": "Polity in 1760 CE",
+   "unit": "polity_id",
+   "year": 1760,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1760 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1800": {
+   "label": "Polity in 1800 CE",
+   "unit": "polity_id",
+   "year": 1800,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1800 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1830": {
+   "label": "Polity in 1830 CE",
+   "unit": "polity_id",
+   "year": 1830,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1830 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1850": {
+   "label": "Polity in 1850 CE",
+   "unit": "polity_id",
+   "year": 1850,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1850 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1900": {
+   "label": "Polity in 1900 CE",
+   "unit": "polity_id",
+   "year": 1900,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1900 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1946": {
+   "label": "Polity in 1946 CE",
+   "unit": "polity_id",
+   "year": 1946,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1946 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1950": {
+   "label": "Polity in 1950 CE",
+   "unit": "polity_id",
+   "year": 1950,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1950 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1965": {
+   "label": "Polity in 1965 CE",
+   "unit": "polity_id",
+   "year": 1965,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1965 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1972": {
+   "label": "Polity in 1972 CE",
+   "unit": "polity_id",
+   "year": 1972,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1972 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_1975": {
+   "label": "Polity in 1975 CE",
+   "unit": "polity_id",
+   "year": 1975,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 1975 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  },
+  "y_2024": {
+   "label": "Polity in 2024 CE",
+   "unit": "polity_id",
+   "year": 2024,
+   "desc": "polity_id (see polities.parquet) whose territory contains the hex centre in 2024 CE; null = no polity mapped (stateless/unknown area, sea, or a gap in the sources). Pre-modern borders are approximate.",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps",
+    "naturalearth_admin",
+    "districts_india"
+   ]
+  }
+ },
+ "hex_eras_source.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "Grid hex id (q_r), all 31,443 grid hexes",
+   "sources": []
+  },
+  "s_-2200": {
+   "label": "Provenance -2200",
+   "unit": "code",
+   "year": -2200,
+   "desc": "How y_-2200 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_-1000": {
+   "label": "Provenance -1000",
+   "unit": "code",
+   "year": -1000,
+   "desc": "How y_-1000 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_-500": {
+   "label": "Provenance -500",
+   "unit": "code",
+   "year": -500,
+   "desc": "How y_-500 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_-320": {
+   "label": "Provenance -320",
+   "unit": "code",
+   "year": -320,
+   "desc": "How y_-320 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_-250": {
+   "label": "Provenance -250",
+   "unit": "code",
+   "year": -250,
+   "desc": "How y_-250 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_-100": {
+   "label": "Provenance -100",
+   "unit": "code",
+   "year": -100,
+   "desc": "How y_-100 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_150": {
+   "label": "Provenance 150",
+   "unit": "code",
+   "year": 150,
+   "desc": "How y_150 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_400": {
+   "label": "Provenance 400",
+   "unit": "code",
+   "year": 400,
+   "desc": "How y_400 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_500": {
+   "label": "Provenance 500",
+   "unit": "code",
+   "year": 500,
+   "desc": "How y_500 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_640": {
+   "label": "Provenance 640",
+   "unit": "code",
+   "year": 640,
+   "desc": "How y_640 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_800": {
+   "label": "Provenance 800",
+   "unit": "code",
+   "year": 800,
+   "desc": "How y_800 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_900": {
+   "label": "Provenance 900",
+   "unit": "code",
+   "year": 900,
+   "desc": "How y_900 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1000": {
+   "label": "Provenance 1000",
+   "unit": "code",
+   "year": 1000,
+   "desc": "How y_1000 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1100": {
+   "label": "Provenance 1100",
+   "unit": "code",
+   "year": 1100,
+   "desc": "How y_1100 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1200": {
+   "label": "Provenance 1200",
+   "unit": "code",
+   "year": 1200,
+   "desc": "How y_1200 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1300": {
+   "label": "Provenance 1300",
+   "unit": "code",
+   "year": 1300,
+   "desc": "How y_1300 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1400": {
+   "label": "Provenance 1400",
+   "unit": "code",
+   "year": 1400,
+   "desc": "How y_1400 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1500": {
+   "label": "Provenance 1500",
+   "unit": "code",
+   "year": 1500,
+   "desc": "How y_1500 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1550": {
+   "label": "Provenance 1550",
+   "unit": "code",
+   "year": 1550,
+   "desc": "How y_1550 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1600": {
+   "label": "Provenance 1600",
+   "unit": "code",
+   "year": 1600,
+   "desc": "How y_1600 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1650": {
+   "label": "Provenance 1650",
+   "unit": "code",
+   "year": 1650,
+   "desc": "How y_1650 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1700": {
+   "label": "Provenance 1700",
+   "unit": "code",
+   "year": 1700,
+   "desc": "How y_1700 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1760": {
+   "label": "Provenance 1760",
+   "unit": "code",
+   "year": 1760,
+   "desc": "How y_1760 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1800": {
+   "label": "Provenance 1800",
+   "unit": "code",
+   "year": 1800,
+   "desc": "How y_1800 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1830": {
+   "label": "Provenance 1830",
+   "unit": "code",
+   "year": 1830,
+   "desc": "How y_1830 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1850": {
+   "label": "Provenance 1850",
+   "unit": "code",
+   "year": 1850,
+   "desc": "How y_1850 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1900": {
+   "label": "Provenance 1900",
+   "unit": "code",
+   "year": 1900,
+   "desc": "How y_1900 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1946": {
+   "label": "Provenance 1946",
+   "unit": "code",
+   "year": 1946,
+   "desc": "How y_1946 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1950": {
+   "label": "Provenance 1950",
+   "unit": "code",
+   "year": 1950,
+   "desc": "How y_1950 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1965": {
+   "label": "Provenance 1965",
+   "unit": "code",
+   "year": 1965,
+   "desc": "How y_1965 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1972": {
+   "label": "Provenance 1972",
+   "unit": "code",
+   "year": 1972,
+   "desc": "How y_1972 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_1975": {
+   "label": "Provenance 1975",
+   "unit": "code",
+   "year": 1975,
+   "desc": "How y_1975 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  },
+  "s_2024": {
+   "label": "Provenance 2024",
+   "unit": "code",
+   "year": 2024,
+   "desc": "How y_2024 was assigned: clio = Cliopatria polygon contains hex centre; clio_parent = Cliopatria aggregate (parent) polygon; clio_snap = nearest Cliopatria polygon within 12 km (coastal hex); rule = Cliopatria polygon re-labelled by modern-country rule; kandy = Kingdom of Kandy override (historical-basemaps polygon); bgd1972 = Bangladesh 1972 override (modern BGD hexes); ahom = Ahom kingdom manual extent (Assam districts); maldives = Maldives manual (all MDV hexes); hbm = historical-basemaps fill",
+   "sources": [
+    "cliopatria",
+    "historical_basemaps"
+   ]
+  }
+ },
+ "polities.parquet": {
+  "polity_id": {
+   "label": "Polity id",
+   "unit": "",
+   "desc": "Stable key used in hex_eras y_<year> columns",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English name",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "start_year": {
+   "label": "Start",
+   "unit": "year (negative = BCE)",
+   "desc": "Historical start (curated, often approximate) or Cliopatria's first year",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "end_year": {
+   "label": "End",
+   "unit": "year (negative = BCE)",
+   "desc": "Historical end; null = still existing",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "years_text": {
+   "label": "Years",
+   "unit": "",
+   "desc": "Display string; 'c.' for pre-1500 starts",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "type": {
+   "label": "Type",
+   "unit": "",
+   "desc": "empire / kingdom / sultanate / state / colony / company state / confederacy / culture (archaeological or cultural extent, not a state) / various (collective label)",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "capital": {
+   "label": "Capital",
+   "unit": "",
+   "desc": "Capital(s), in order of use",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "capital_lon": {
+   "label": "Capital longitude",
+   "unit": "deg",
+   "desc": "Main capital (WGS84)",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "capital_lat": {
+   "label": "Capital latitude",
+   "unit": "deg",
+   "desc": "Main capital (WGS84)",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata",
+   "unit": "QID",
+   "desc": "Cliopatria's Wikidata id, else the QID of the Wikipedia article",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "wiki_url": {
+   "label": "Wikipedia",
+   "unit": "url",
+   "desc": "English Wikipedia article",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "summary": {
+   "label": "Summary",
+   "unit": "",
+   "desc": "2–4 neutral sentences",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "summary_source": {
+   "label": "Summary source",
+   "unit": "",
+   "desc": "curated (written for this project from Wikipedia facts) / wikipedia_extract (lead sentences of the article, CC BY-SA) / none",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "rulers_json": {
+   "label": "Notable rulers",
+   "unit": "json",
+   "desc": "List of {name, reign, note, qid, wiki}",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "impact": {
+   "label": "World impact",
+   "unit": "",
+   "desc": "Lasting or world-historical impact (curated polities)",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "color": {
+   "label": "Map colour",
+   "unit": "hex",
+   "desc": "Curated or auto-assigned so that neighbours differ",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "sources": {
+   "label": "Sources",
+   "unit": "json",
+   "desc": "Source ids (pipeline/sources/history.json)",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "region": {
+   "label": "Region",
+   "unit": "",
+   "desc": "in_scope if the polity covers any in-scope hex in a snapshot, else neighbour",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "max_hexes": {
+   "label": "Max hexes",
+   "unit": "hexes",
+   "desc": "Largest number of grid hexes held in any snapshot",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "max_hexes_in_scope": {
+   "label": "Max in-scope hexes",
+   "unit": "hexes",
+   "desc": "Same, counting only in-scope hexes",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "snapshot_years": {
+   "label": "Snapshots",
+   "unit": "json",
+   "desc": "Snapshot years in which the polity appears",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "cliopatria_names": {
+   "label": "Cliopatria names",
+   "unit": "json",
+   "desc": "Cliopatria Name values mapped to this id",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "cliopatria_years": {
+   "label": "Cliopatria years",
+   "unit": "json",
+   "desc": "[first, last] year of those names in Cliopatria",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  },
+  "seshat_id": {
+   "label": "Seshat id",
+   "unit": "",
+   "desc": "Seshat polity id where Cliopatria gives one",
+   "sources": [
+    "cliopatria",
+    "wikipedia",
+    "wikidata"
+   ]
+  }
+ },
+ "timeline.json": {
+  "year": {
+   "label": "Year",
+   "unit": "year (negative = BCE)",
+   "desc": "Start year (approximate where text says c.)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "end_year": {
+   "label": "End year",
+   "unit": "year",
+   "desc": "Optional end",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "title": {
+   "label": "Title",
+   "unit": "",
+   "desc": "",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "text": {
+   "label": "Text",
+   "unit": "",
+   "desc": "1–2 sentences",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "empire | event | culture | science | war | independence",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "countries": {
+   "label": "Countries",
+   "unit": "ISO3 list",
+   "desc": "Present-day countries concerned",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "Site of the event (optional)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "Site of the event (optional)",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex of lon/lat",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "polity_id": {
+   "label": "Polity",
+   "unit": "",
+   "desc": "Polity ruling that hex at the latest snapshot <= year",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "polity_snapshot": {
+   "label": "Polity snapshot",
+   "unit": "year",
+   "desc": "Snapshot used for polity_id",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "wiki": {
+   "label": "Wikipedia",
+   "unit": "url",
+   "desc": "Article the event is based on",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "wiki_verified": {
+   "label": "Wikipedia verified",
+   "unit": "bool",
+   "desc": "True if the article title was resolved via the Wikipedia API or Wikidata sitelinks",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata",
+   "unit": "QID",
+   "desc": "QID of that article",
+   "sources": [
+    "wikipedia"
+   ]
+  },
+  "sources": {
+   "label": "Sources",
+   "unit": "",
+   "desc": "Source ids",
+   "sources": [
+    "wikipedia"
+   ]
+  }
+ }
+}

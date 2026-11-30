@@ -1,0 +1,7 @@
+SELECT ?i ?iLabel ?st ?stLabel ?c ?date ?sl WHERE {
+  VALUES ?c { wd:Q668 wd:Q843 wd:Q902 wd:Q837 wd:Q917 wd:Q854 wd:Q826 }
+  ?i p:P3259 ?s. ?s ps:P3259 ?st. OPTIONAL { ?s pq:P580 ?date }
+  { ?i wdt:P17 ?c } UNION { ?i wdt:P495 ?c } UNION { ?s pq:P17 ?c }
+  ?i wikibase:sitelinks ?sl.
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+}

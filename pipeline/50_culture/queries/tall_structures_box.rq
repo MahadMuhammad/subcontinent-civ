@@ -1,0 +1,11 @@
+SELECT ?item ?label ?coord ?height ?sl ?cls ?inception WHERE {
+  SERVICE wikibase:box { ?item wdt:P625 ?coord .
+    bd:serviceParam wikibase:cornerSouthWest "Point(60 -1)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+    bd:serviceParam wikibase:cornerNorthEast "Point(98 37.5)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> . }
+  ?item p:P2048 ?hs . ?hs psv:P2048 ?hv . ?hv wikibase:quantityAmount ?height ; wikibase:quantityUnit wd:Q11573 .
+  FILTER(?height >= 100 && ?height < 1000)
+  ?item wikibase:sitelinks ?sl .
+  OPTIONAL { ?item wdt:P31 ?cls }
+  OPTIONAL { ?item wdt:P571 ?inception }
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") }
+}

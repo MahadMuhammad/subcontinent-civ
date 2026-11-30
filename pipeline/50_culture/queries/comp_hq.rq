@@ -1,0 +1,14 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 400 QIDs
+SELECT ?item ?hq ?hqlabel ?hqcoord ?qcoord ?end
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?hqctry_), "entity/"); separator=" ") AS ?hqctry)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?hqcls_), "entity/"); separator=" ") AS ?hqcls)
+WHERE { {VALUES}
+  ?item p:P159 ?st . ?st ps:P159 ?hq .
+  FILTER NOT EXISTS { ?st wikibase:rank wikibase:DeprecatedRank }
+  OPTIONAL { ?st pq:P625 ?qcoord }
+  OPTIONAL { ?st pq:P582 ?end }
+  OPTIONAL { ?hq wdt:P625 ?hqcoord }
+  OPTIONAL { ?hq wdt:P17 ?hqctry_ }
+  OPTIONAL { ?hq wdt:P31 ?hqcls_ }
+  OPTIONAL { ?hq rdfs:label ?hqlabel FILTER(lang(?hqlabel)="en") }
+} GROUP BY ?item ?hq ?hqlabel ?hqcoord ?qcoord ?end

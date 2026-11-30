@@ -1,0 +1,597 @@
+{
+ "hex_terrain.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "Axial q_r grid id (see CONTRACT.md)",
+   "year": null,
+   "sources": []
+  },
+  "elev_mean_m": {
+   "label": "Mean elevation",
+   "unit": "m",
+   "desc": "Mean of ~360 m block means of Copernicus GLO-90 DSM inside the hex (0 over sea; DSM = top of canopy/buildings).",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "elev_min_m": {
+   "label": "Min elevation",
+   "unit": "m",
+   "desc": "Minimum 90 m DEM pixel in hex.",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "elev_max_m": {
+   "label": "Max elevation",
+   "unit": "m",
+   "desc": "Maximum 90 m DEM pixel in hex (90 m smoothing: Everest hex = 8726 m vs 8849 m true summit).",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "elev_std_m": {
+   "label": "Ruggedness (elevation std)",
+   "unit": "m",
+   "desc": "Standard deviation of ~360 m block-mean elevations inside the hex.",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "slope_mean_deg": {
+   "label": "Mean slope",
+   "unit": "deg",
+   "desc": "Mean slope computed at 90 m resolution.",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "dem_n_samples": {
+   "label": "DEM samples",
+   "unit": "count",
+   "desc": "Number of ~360 m DEM blocks aggregated (0 = no DEM tile, open sea).",
+   "year": 2021,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "lc_tree": {
+   "label": "Land cover: Tree cover",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Tree cover'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_shrub": {
+   "label": "Land cover: Shrubland",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Shrubland'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_grass": {
+   "label": "Land cover: Grassland",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Grassland'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_crop": {
+   "label": "Land cover: Cropland",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Cropland'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_built": {
+   "label": "Land cover: Built-up",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Built-up'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_bare": {
+   "label": "Land cover: Bare / sparse vegetation",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Bare / sparse vegetation'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_snow": {
+   "label": "Land cover: Snow and ice",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Snow and ice'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_water": {
+   "label": "Land cover: Permanent water bodies (incl. sea)",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Permanent water bodies (incl. sea)'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_wetland": {
+   "label": "Land cover: Herbaceous wetland",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Herbaceous wetland'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_mangrove": {
+   "label": "Land cover: Mangroves",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Mangroves'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_moss": {
+   "label": "Land cover: Moss and lichen",
+   "unit": "share 0-1",
+   "desc": "Share of WorldCover 2021 pixels (~320 m overview sample) in the hex classed 'Moss and lichen'. Shares are of all valid pixels, so coastal hexes include sea in lc_water.",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "lc_n_px": {
+   "label": "Land-cover samples",
+   "unit": "count",
+   "desc": "Number of ~320 m WorldCover overview pixels in hex (0 = outside WorldCover tiles).",
+   "year": 2021,
+   "sources": [
+    "esa_worldcover_2021"
+   ]
+  },
+  "temp_mean_c": {
+   "label": "Mean annual temperature",
+   "unit": "°C",
+   "desc": "WorldClim bio1, 1970-2000 normal, mean of 2.5' pixels.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "temp_max_warm_c": {
+   "label": "Max temp of warmest month",
+   "unit": "°C",
+   "desc": "WorldClim bio5 (mean daily max of the warmest month).",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "temp_min_cold_c": {
+   "label": "Min temp of coldest month",
+   "unit": "°C",
+   "desc": "WorldClim bio6 (mean daily min of the coldest month).",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_mm": {
+   "label": "Annual precipitation",
+   "unit": "mm",
+   "desc": "WorldClim bio12. Interpolated normals smooth extremes (Mawsynram hex ~6800 mm vs ~11,800 mm gauge).",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_seasonality": {
+   "label": "Precipitation seasonality",
+   "unit": "CV %",
+   "desc": "WorldClim bio15: coefficient of variation of monthly precipitation.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_01_mm": {
+   "label": "Precipitation Jan",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Jan.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_02_mm": {
+   "label": "Precipitation Feb",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Feb.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_03_mm": {
+   "label": "Precipitation Mar",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Mar.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_04_mm": {
+   "label": "Precipitation Apr",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Apr.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_05_mm": {
+   "label": "Precipitation May",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for May.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_06_mm": {
+   "label": "Precipitation Jun",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Jun.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_07_mm": {
+   "label": "Precipitation Jul",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Jul.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_08_mm": {
+   "label": "Precipitation Aug",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Aug.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_09_mm": {
+   "label": "Precipitation Sep",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Sep.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_10_mm": {
+   "label": "Precipitation Oct",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Oct.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_11_mm": {
+   "label": "Precipitation Nov",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Nov.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_12_mm": {
+   "label": "Precipitation Dec",
+   "unit": "mm",
+   "desc": "WorldClim 2.1 monthly precipitation normal for Dec.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "monsoon_share": {
+   "label": "Monsoon share of rain",
+   "unit": "0-1",
+   "desc": "Share of annual precipitation falling June-September (WorldClim monthly normals).",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_wettest_month_mm": {
+   "label": "Wettest month precip",
+   "unit": "mm",
+   "desc": "Max of 12 monthly normals.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "precip_driest_month_mm": {
+   "label": "Driest month precip",
+   "unit": "mm",
+   "desc": "Min of 12 monthly normals.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "climate_filled": {
+   "label": "Climate gap-filled",
+   "unit": "bool",
+   "desc": "True when the hex had no WorldClim pixel (open sea, tiny atolls) and climate values were copied from the nearest hex with data (<300 km).",
+   "year": null,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "dist_coast_km": {
+   "label": "Distance to coast",
+   "unit": "km",
+   "desc": "Distance from hex centre to nearest Natural Earth 10m coastline (land + minor islands).",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "has_reef": {
+   "label": "Reef",
+   "unit": "bool",
+   "desc": "Hex intersects a Natural Earth 10m reef line (only Maldives & Lakshadweep atoll rims are mapped by NE).",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "region_name": {
+   "label": "Natural region",
+   "unit": "",
+   "desc": "Most specific Natural Earth 10m geography-region polygon covering the hex centre or >=25% of the hex (e.g. Thar Desert, Western Ghats, Sundarbans).",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "region_type": {
+   "label": "Natural region type",
+   "unit": "",
+   "desc": "Natural Earth FEATURECLA of region_name (Range/mtn, Desert, Plateau, Plain, Delta, ...).",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "region_broad": {
+   "label": "Broad natural region",
+   "unit": "",
+   "desc": "Least specific such NE region (e.g. Himalayas, Ganges Plain, Deccan Plateau).",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "marine_name": {
+   "label": "Sea name",
+   "unit": "",
+   "desc": "Most specific Natural Earth marine polygon containing the hex centre (nearest for water hexes otherwise); set for any hex whose centre is at sea, null for lakes.",
+   "year": null,
+   "sources": [
+    "naturalearth_10m"
+   ]
+  },
+  "river_dis_max_cms": {
+   "label": "Max river discharge",
+   "unit": "m³/s",
+   "desc": "Max long-term average discharge (DIS_AV_CMS) of HydroRIVERS reaches (>=1 m³/s) crossing the hex.",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "river_ord_max": {
+   "label": "Max Strahler order",
+   "unit": "",
+   "desc": "Max Strahler stream order (ORD_STRA) of reaches in hex.",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "river_ord_clas_min": {
+   "label": "River class",
+   "unit": "",
+   "desc": "Min HydroRIVERS ORD_CLAS in hex (1 = main stem reaching the sea, 2 = its tributaries, ...).",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "river_name": {
+   "label": "River",
+   "unit": "",
+   "desc": "Name of the highest-discharge named reach in the hex (names attached to HydroRIVERS main stems by seed tracing; see NOTES.md).",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10",
+    "naturalearth_10m"
+   ]
+  },
+  "has_major_river": {
+   "label": "Major river",
+   "unit": "bool",
+   "desc": "river_dis_max_cms >= 150 m³/s (same threshold as lines_rivers.geojson unnamed reaches).",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "aridity_dm": {
+   "label": "De Martonne aridity index",
+   "unit": "",
+   "desc": "precip_mm / (temp_mean_c + 10). <10 arid, 10-20 semi-arid, 20-30 sub-humid, >30 humid.",
+   "year": 1985,
+   "sources": [
+    "worldclim_2_1"
+   ]
+  },
+  "civ_terrain": {
+   "label": "Civ terrain",
+   "unit": "",
+   "desc": "Proposed terrain: grassland / plains / desert / tundra / snow (land); coast / ocean / lake (water). Rules in NOTES.md.",
+   "year": null,
+   "sources": [
+    "copernicus_dem_glo90",
+    "esa_worldcover_2021",
+    "worldclim_2_1"
+   ]
+  },
+  "civ_relief": {
+   "label": "Civ relief",
+   "unit": "",
+   "desc": "flat / hills / mountains from elevation std & range. Rules in NOTES.md.",
+   "year": null,
+   "sources": [
+    "copernicus_dem_glo90"
+   ]
+  },
+  "civ_feature": {
+   "label": "Civ feature",
+   "unit": "",
+   "desc": "forest / jungle / marsh / mangrove / floodplains / oasis / glacier / reef / none. Rules in NOTES.md.",
+   "year": null,
+   "sources": [
+    "copernicus_dem_glo90",
+    "esa_worldcover_2021",
+    "worldclim_2_1",
+    "hydrorivers_v10",
+    "naturalearth_10m"
+   ]
+  },
+  "appeal_natural": {
+   "label": "Natural appeal",
+   "unit": "-2..+4",
+   "desc": "Civ-VI-style appeal inputs: +1 mountain in/adjacent, +1 coastal (or >15% water), +1 forest/jungle/mangrove/glacier, +1 adjacent lake/reef, -1 marsh/floodplains, -1 built-up >25%. Land only.",
+   "year": null,
+   "sources": [
+    "copernicus_dem_glo90",
+    "esa_worldcover_2021",
+    "naturalearth_10m"
+   ]
+  },
+  "is_coastal_land": {
+   "label": "Coastal land",
+   "unit": "bool",
+   "desc": "Land hex adjacent to a grid water hex.",
+   "year": null,
+   "sources": []
+  }
+ },
+ "lines_rivers.geojson": {
+  "name": {
+   "label": "River name",
+   "unit": "",
+   "desc": "Name attached by seed tracing (null for unnamed major reaches).",
+   "year": null,
+   "sources": [
+    "hydrorivers_v10",
+    "naturalearth_10m"
+   ]
+  },
+  "main_riv": {
+   "label": "HydroRIVERS main river id",
+   "unit": "",
+   "desc": "MAIN_RIV of the reaches (id of the most downstream reach of the basin).",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "dis_max_cms": {
+   "label": "Max discharge",
+   "unit": "m³/s",
+   "desc": "Max DIS_AV_CMS along the feature.",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "dis_mouth_cms": {
+   "label": "Discharge at downstream end",
+   "unit": "m³/s",
+   "desc": "DIS_AV_CMS of the most downstream reach of the feature.",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "ord_stra_max": {
+   "label": "Max Strahler order",
+   "unit": "",
+   "desc": "",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "length_km": {
+   "label": "Length",
+   "unit": "km",
+   "desc": "Sum of reach lengths.",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "n_reaches": {
+   "label": "Reaches",
+   "unit": "count",
+   "desc": "",
+   "year": 2019,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "",
+   "year": null,
+   "sources": [
+    "hydrorivers_v10"
+   ]
+  }
+ }
+}

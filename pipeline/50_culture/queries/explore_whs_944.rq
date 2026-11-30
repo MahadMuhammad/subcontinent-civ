@@ -1,0 +1,1 @@
+SELECT ?item ?l ?des ?whs ?c WHERE { ?item wdt:P757 ?whs . FILTER(STRSTARTS(?whs,"944") || ?whs="322") OPTIONAL{?item rdfs:label ?l FILTER(lang(?l) in ("en","mul"))} OPTIONAL{?item wdt:P1435 ?des} OPTIONAL{?item wdt:P625 ?c}}

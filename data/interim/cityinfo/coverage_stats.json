@@ -1,0 +1,38 @@
+{
+ "n": 620,
+ "counts": {
+  "summary": 619,
+  "founded_year": 544,
+  "history": 464,
+  "nicknames": 234,
+  "known_for": 482,
+  "landmarks": 403,
+  "languages": 544,
+  "famous_food": 127,
+  "institutions": 339,
+  "notable_people_extra": 426,
+  "sister_cities": 52,
+  "elevation_m": 546,
+  "area_km2": 500,
+  "demonym": 208,
+  "summary+founded": 543
+ },
+ "confidence": {
+  "documented founding": 243,
+  "first mention": 230,
+  "none": 76,
+  "municipal status": 41,
+  "archaeological": 22,
+  "modern planned city": 6,
+  "estimated": 2
+ },
+ "by_country_founded": {
+  "BGD": "43/44",
+  "BTN": "4/5",
+  "IND": "367/407",
+  "LKA": "10/10",
+  "MDV": "3/3",
+  "NPL": "20/28",
+  "PAK": "97/123"
+ }
+}

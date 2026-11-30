@@ -1,0 +1,19 @@
+{
+  "_doc": "City-level corrections applied at integration (encyclopedia.build_cityinfo / rules.finalize_cities). data/interim is not edited. Each entry cites its source.",
+  "founding": [
+    {"name": "Kashipur", "country": "IND", "confidence": "tradition (legendary)", "why": "The 3176 BCE date is a legend about the deity Kashi, not a documented founding.", "source": "https://en.wikipedia.org/wiki/Kashipur,_Uttarakhand"},
+    {"name": "Dera Ismail Khan", "country": "PAK", "founded_year": 1469, "founded_text": "1469, founded by Ismail Khan, son of the Baloch chief Malik Sohrab Khan; the Rehman Dheri archaeological site nearby goes back to c. 3300 BCE", "confidence": "documented founding", "why": "3300 BCE is the date of the nearby Rehman Dheri site, not of the town.", "source": "https://en.wikipedia.org/wiki/Dera_Ismail_Khan"},
+    {"name": "Chattogram", "country": "BGD", "confidence": "tradition (port of antiquity, undated)", "why": "Infobox 'Before 4th century BCE' refers to the ancient port in general; there is no documented founding date.", "source": "https://en.wikipedia.org/wiki/Chittagong"},
+    {"name": "Jaffna", "country": "LKA", "founded_year": 1215, "founded_text": "13th century (capital of the Jaffna Kingdom, 1215–1624); the Portuguese took the city in 1619–1621, and the peninsula was settled much earlier", "confidence": "first mention", "why": "1621 is the Portuguese conquest, not the founding.", "source": "https://en.wikipedia.org/wiki/Jaffna_Kingdom"},
+    {"name": "Thimphu", "country": "BTN", "founded_year": 1216, "founded_text": "1216 (the first dzong on the site, forerunner of Tashichho Dzong); seat of government from 1955 and capital from 1961", "confidence": "first mention", "why": "1955 is when Thimphu became the seat of government.", "source": "https://en.wikipedia.org/wiki/Tashichho_Dzong"},
+    {"name": "Dhaka", "country": "BGD", "founded_year": 1454, "founded_text": "1454 (Binat Bibi Mosque, the oldest dated brick building in the city); Mughal provincial capital as Jahangirnagar from 1610", "confidence": "first mention", "why": "1610 is the Mughal capital Jahangirnagar; the city is older.", "source": "https://en.wikipedia.org/wiki/Binat_Bibi_Mosque"},
+    {"name": "Vizianagaram", "country": "IND", "founded_year": 1712, "founded_text": "1712, founded by the Pusapati rulers (coins of c. 900 BCE were found in excavations nearby)", "confidence": "documented founding", "why": "900 BCE is the date of coins found in excavations, not of the city.", "source": "https://en.wikipedia.org/wiki/Vizianagaram"},
+    {"name": "Moga", "country": "IND", "confidence": "tradition (legendary)", "why": "The 1st-century CE founding by 'Raja Mog' is a local tradition.", "source": "https://en.wikipedia.org/wiki/Moga,_Punjab"}
+  ],
+  "nicknames": [
+    {"name": "Kolkata", "country": "IND", "nicknames": ["City of Joy", "City of Palaces", "Cultural Capital of India"], "why": "'City of Castles' is a mistranslation of the historic epithet 'City of Palaces'.", "source": "https://en.wikipedia.org/wiki/Kolkata"},
+    {"name": "Chennai", "country": "IND", "nicknames": ["Gateway to South India", "Detroit of India", "Health Capital of India"], "why": "Duplicate 'Gateway of/to South India'.", "source": "https://en.wikipedia.org/wiki/Chennai"},
+    {"name": "Delhi", "country": "IND", "nicknames": ["Dilli", "City of Djinns"], "why": "'National Capital' and 'Book Capital' are descriptions, not nicknames; 'City of Djinns' is William Dalrymple's widely used title for Delhi.", "source": "https://en.wikipedia.org/wiki/City_of_Djinns"}
+  ],
+  "known_for_strip_quotes": true
+}

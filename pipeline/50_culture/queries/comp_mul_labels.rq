@@ -1,0 +1,3 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 300 QIDs
+SELECT ?item (SAMPLE(?l_) AS ?l) WHERE { {VALUES}
+  ?item rdfs:label ?l_ FILTER(lang(?l_) IN ("mul", "en-gb", "en-in", "en-ca")) } GROUP BY ?item

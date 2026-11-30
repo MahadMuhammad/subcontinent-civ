@@ -1,0 +1,24 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 400 QIDs
+SELECT ?item (SAMPLE(?label_) AS ?label) (SAMPLE(?sl_) AS ?sl) (SAMPLE(?hq_) AS ?hq) (SAMPLE(?hqlabel_) AS ?hqlabel)
+       (SAMPLE(?hqcoord_) AS ?hqcoord) (SAMPLE(?qcoord_) AS ?qcoord) (SAMPLE(?itemcoord_) AS ?itemcoord)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?ind_), "entity/"); separator=" ") AS ?industries)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?ex_), "entity/"); separator=" ") AS ?exchanges)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?cls_), "entity/"); separator=" ") AS ?classes)
+       (MAX(?emp_) AS ?employees) (MIN(?inc_) AS ?inception) (SAMPLE(?desc_) AS ?desc)
+       (MAX(?dissolved_) AS ?dissolved)
+WHERE { {VALUES}
+  ?item wikibase:sitelinks ?sl_ .
+  OPTIONAL { ?item rdfs:label ?label_ FILTER(lang(?label_)="en") }
+  OPTIONAL { ?item schema:description ?desc_ FILTER(lang(?desc_)="en") }
+  OPTIONAL { ?item p:P159 ?hqs . ?hqs ps:P159 ?hq_ .
+             OPTIONAL { ?hqs pq:P625 ?qcoord_ }
+             OPTIONAL { ?hq_ wdt:P625 ?hqcoord_ }
+             OPTIONAL { ?hq_ rdfs:label ?hqlabel_ FILTER(lang(?hqlabel_)="en") } }
+  OPTIONAL { ?item wdt:P625 ?itemcoord_ }
+  OPTIONAL { ?item wdt:P452 ?ind_ }
+  OPTIONAL { ?item wdt:P414 ?ex_ }
+  OPTIONAL { ?item wdt:P31 ?cls_ }
+  OPTIONAL { ?item wdt:P1128 ?emp_ }
+  OPTIONAL { ?item wdt:P571 ?inc_ }
+  OPTIONAL { ?item wdt:P576 ?dissolved_ }
+} GROUP BY ?item

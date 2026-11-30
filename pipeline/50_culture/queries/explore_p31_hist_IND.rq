@@ -1,0 +1,1 @@
+SELECT ?cls (COUNT(?s) AS ?n) WHERE { ?s wdt:P17 wd:Q668 ; wdt:P625 ?c ; wdt:P31 ?cls ; wikibase:sitelinks ?sl . FILTER(?sl >= 3) } GROUP BY ?cls HAVING (COUNT(?s) >= 5) ORDER BY DESC(?n)

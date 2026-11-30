@@ -1,0 +1,179 @@
+# Subcontinent Civ — front end
+
+A Civilization VI–style hex map of Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan and
+Sri Lanka. Vite + TypeScript, rendered on Canvas2D, with no runtime CDN. Fonts (Cinzel, Cormorant
+Garamond, Inter) come from `@fontsource` packages and are bundled into the build.
+
+```bash
+cd app
+npm install
+npm run dev                 # http://127.0.0.1:5173/            (real data in public/data)
+                            # http://127.0.0.1:5173/?fixtures=1 (dev fixtures, see below)
+npm run build               # tsc --noEmit && vite build  ->  dist/  (base './')
+npx vite preview            # or serve dist/ from any static server / sub-path
+```
+
+`dist/` is a static multi-file site. All data is fetched with relative URLs (`data/*.json`), so the
+site works from any sub-path. `dist/data/` is a copy of `public/data/` taken at build time.
+
+## Structure
+
+```
+index.html            shell (top bar, search, side panel, bottom-left controls, loading screen)
+src/main.ts           boot: fonts, data load with progress, URL params, window.civ
+src/data.ts           loader + derived indexes (typed arrays, neighbours, water depth, hillshade,
+                      worldview country codes, district->hexes), fixture overlay merge
+src/lens.ts           lens -> colour scale (cat / seq / log / div, d3-scale-chromatic palettes)
+src/format.ts         value formatting driven by columns.json `format`/`unit`; null -> "—"
+src/map/geom.ts       pointy-top hex geometry (corner/edge order shared by painter + data)
+src/map/painter.ts    static layer painter: terrain/lens fill, texture, relief glyphs (hills,
+                      mountains), features (forest, jungle, marsh, mangrove, floodplains, oasis,
+                      reef, glacier), rivers & other lines, disputed hatch, city & country borders
+src/map/map.ts        MapView: camera, tile pyramid cache, fog background, per-frame overlays
+                      (city banners, district medallions, yield pips, wonders, feature icons,
+                      highlights), input (drag/inertia/wheel/pinch/dblclick), van Wijk flyTo
+src/ui/app.ts         App orchestration: panels, lens/layer menus, legend, top bar totals,
+                      search, tooltip, minimap, scale bar, keyboard, URL sync
+src/ui/panels.ts      HTML for City View, Hex inspector, District, Advisor, Wonders, Help
+src/ui/explorer.ts    Explorer (scatter + table, brushing, country filter, linked map lens)
+src/api.ts            window.civ automation API
+src/ui/tour.ts        guided tour (tour.json): flights, caption card, state save/restore
+src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.json)
+src/ui/facts.ts       "Did you know?" card (facts.json)
+src/ui/compare.ts     head-to-head comparison of two cities / districts
+src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
+dev-fixtures/         synthetic data in the real schema (only loaded with ?fixtures=1)
+```
+
+### Rendering
+
+Static content is painted into 512 px tiles at power-of-two zoom levels (`BASE = 1/16` device
+px per km × 2^L) and cached in an LRU of about 110 canvases. Tiles are drawn scaled between levels.
+Missing tiles fall back to the same tile from an older style, then to coarser ancestors, then to
+finer children, so the map never flashes. At most 6 tiles are rendered per frame, within a 14 ms
+budget. Small hexes (R < 12 device px) are filled per pixel through `ImageData`, with colours cached
+per style, so there are no seams. Larger hexes are vector paths. Detail turns on as you zoom in:
+glyphs from about 3 to 5 px, texture and bevels from 7 to 10 px, the hex grid from 9 px, city
+territory borders from 10 px, district medallions from 20 px (css), and yield pips from 44 px (css).
+City banners, wonder icons, feature icons, yields and highlights are drawn per frame in screen space,
+from cached sprites, with collision culling (big cities first).
+
+All animation is driven by `requestAnimationFrame` timestamps (flyTo, panel fade, loading fade).
+This means Playwright's `page.clock.install()` + `runFor(33.3)` drives it frame by frame. Under a
+fake clock, call `civ.setSyncTiles(true)` (or use `?sync=1`) so that every visible tile is rendered
+in the frame it is needed. That makes captured frames deterministic.
+
+### UI (v2, after studying karpathy.ai/usaciv — see ../docs/karpathy_reference.md)
+
+- City banners: country-coloured size badge + name plate; population appears from zoom ~0.6, a yields row
+  and the epithet ribbon from ~2.2. Labels are culled strictly by size (national capitals always win);
+  at national zoom only size ≥ 15.
+- Bottom dock: quick lenses (Map, Political, Population, Religion, Literacy, Wealth), "All lenses" grid
+  picker (grouped, ramp swatch per lens), Layers, Yields. Legend card shows a histogram of hex values on the
+  colour ramp, ≤/≥ end ticks, unit, hex counts and sources. Top-bar yield chips toggle their lens.
+- Advisors: "Advisors" opens the council overview; each advisor page has a strip to switch advisors.
+- City View: size hex, epithet pill + `epithet_why`, rank medallions (population, GDP, GDP/person, science),
+  "At a glance" facts table. Hovering a banner shows epithet + reason + yields.
+- Share button: copy link (URL keeps view, lens, worldview, open city/advisor) or download PNG.
+- Rail and highways are on by default (motorways from R≈7 px, all roads from R≈13), clipped to the hex grid;
+  farmland patchwork (MapSPAM crop value) and houses (built-up share) are drawn on hexes from R≈7 px.
+- Non-default worldviews tint every hex that government's map assigns differently from de facto control.
+- Build step escapes literal U+FFFD characters in bundled JS (vite.config.ts).
+
+### Map detail (v3, extended grid)
+
+- `src/map/derive.ts` computes, once, what each hex shows — every glyph is tied to data (see the rule table in
+  `src/map/legend.ts`, shown as "What the hex art shows" in the Layers menu, and the hex tooltip line):
+  fields (MapSPAM crop value + dominant crop), plantations (tea/coffee/rubber/spices/coconut/banana/dates/mango
+  resources), pastures (cattle/goat resources, GLW4 livestock), mines/quarries/salt pans/oil (features.mines +
+  resources), fishing boats (Fish), log piles (worked woods), factories (OSM industrial land, plants), power plants
+  by fuel / ports / airports / dams (features), houses and urban blocks (built-up share × density), city centres
+  (height by size) and district buildings (cities.json districts).
+- `src/map/art.ts` draws them (tile-cached). Flat art (fields) is painted under every upright glyph.
+- State/province borders (admin1 of each hex's census district) dashed from R≈2 px; district borders dotted from R≈13.
+- `src/map/labels.ts`: country, state, sea/gulf, range/desert/plateau (features.natural + built-in list,
+  replaceable by `meta.labels`) and river labels (lines.json names, set along the course), collision-culled
+  against banners. Hidden in History (Eras) mode.
+- Only the seven countries are mapped. Everything beyond the hex grid is dark Civ-style "unexplored" fog (a
+  world-anchored cloud texture, `map.ts drawFog`); the sea exists only where water hexes exist and its outer rings fade
+  out by alpha into the fog (`Painter.alphaOf`). Land borders where the grid ends are drawn as a frontier edge (country
+  band + dark rim with a soft shadow on the fog), so they never read as coastlines. Labels, wonders and river names are
+  only placed over mapped hexes.
+- Empty values are never shown: rows/sections without data are omitted (`hasValue` in `format.ts`).
+- Layer toggles: `civ.setLayer('improvements' | 'admin' | 'labels', on)`.
+
+## Data contract assumptions (app/public/data)
+
+Everything is optional-tolerant. Missing or invalid files fall back to empty defaults and log a
+`console.warn`. A missing file still produces a browser 404 log, so **ship every file, even empty**
+(including `about.md`).
+
+| file | what the app reads |
+|---|---|
+| `meta.json` | `bounds`, `countries{code:{name,color}}`, `scope[]`, `disputes[{dispute_id,name,administered_by,claimed_by[],note,area_km2,n_hexes}]`, `terrain{key:{name,color}}` (incl. coast/ocean/lake), `features{key:{name}}`, `yields[{key,name,color,icon}]`, `worldviews[{key,name,column}]`, optional `totals{ISO3|"ALL":{pop,gdp_usd,food,…}}` (top bar; otherwise summed from hexes/districts), optional `hex.area_km2` |
+| `hexes.json` | columnar. Required: `id q r x y water scope admin terrain feature relief`. Used: `river dispute district city owner food prod gold sci cul faith appeal pov_*` and every other numeric column (hex inspector + lenses). Elevation for hillshade and snow caps: first of `elev_mean_m`, `elev_m`, `elevation_m`, `elev`. Population in the tooltip: first of `pop_2020`, `pop`, `population`. Optional `lon`, `lat`. `city` = index of the city whose centre is in this hex; `owner` = city working this hex (city `id`s). |
+| `columns.json` | Either flat `{col:{label,unit,format,desc,year,sources,group,table}}` or nested `{hex:{…},district:{…},city:{…}}`. `format` ∈ `int float1 float2 pct (value already %) share (0–1 → %) usd usd_bn compact year text enum` (+`enum:[…]`). `group` drives grouping in the inspector and the Explorer dropdown. |
+| `lenses.json` | `[{key,name,group,icon,column,table:"hex"|"district",scale:"cat"|"seq"|"log"|"div",palette (d3 name e.g. "YlOrRd", "Viridis", "RdBu", or an array of colours),domain ([min,max] or [min,mid,max]; auto 2–98% quantile if missing),categories{value:{label,color}},desc,rule,sources[],unit?,format?}]`. A lens with `column:"admin"` follows the selected worldview. |
+| `districts.json` | columnar, the shared district schema (`district_id name admin1 country pop_total …`). Hex `district` indexes rows. Every numeric column appears in the Explorer. |
+| `cities.json` | contract fields plus optional `pop_source`, `pop_sources[]`, `gdp_usd_bn`, `hazards[{type,level,desc,value}]`. `districts[{type,name,reason}]`, `citizens[{label,share,nat_share,workers?}]` (shares 0–1), `wonders[{id,name,category}]`, `great_people` (list of `{name,category,born,died,desc}` or `{category:[…]}`), `companies[{name,sector,revenue_usd_bn|market_cap_usd_bn|employees}]`, `facts[]` (strings or objects). Other scalar fields appear under "Records" (labels from `columns.city`). |
+| `features.json` | `{layers:{key:{name,icon,group,color?,default?,sources?,items:[{name,x,y,hex,props}]}}}`. `default:true` turns a layer on at start. |
+| `lines.json` | `{key:[{name,props,coords:[[x,y],…]}]}`. Styles are picked by key: `rivers`/`canal` (width from `props.order`/`strahler`/`ORD_STRA`, 1–8), `rail`, `road`/`highway`, `cyclone`/`track`, `loc`/`border` (default on), `pipe`. `rivers` is on by default. Without it, hex `river` flags are joined. |
+| `wonders.json` | list (or `{wonders:[…]}`) of `{id,name,category,icon,x,y,hex,country,rule,metric,desc,city?,sources[]}` |
+| `advisors.json` | `{advisors:[{key,name,title,icon,intro,insights:[{text,ref:{type:'city'|'district'|'hex',id}}],rankings:[{title,table,column,format,unit?,rows:[{name,value,ref}]}]}]}`. City ref id = city `id`; district ref id = row index; hex ref id = `"q_r"`. |
+| `sources.json` | `[{id,name,publisher,url,license,year,used_for,notes,domain}]`. `[id]` citations anywhere link to the Sources tab. |
+| `about.md` | Markdown rendered in the "?" (Civilopedia) About tab |
+
+## Automation API (`window.civ`)
+
+All methods return promises that resolve when the triggered animation finishes. `zoom` is in CSS
+px per km: about 0.27 shows the whole subcontinent on a 1440×900 screen, 1 a region, 3 a city with
+its hexes, and 8 or more shows yield pips.
+
+```js
+await civ.ready;                               // data loaded, first frame drawn, loader faded out
+civ.flyTo(xKm, yKm, zoom, ms)                  // van Wijk zoom-pan; ms omitted = auto, 0 = jump
+civ.flyToCity('Kolkata' | id, zoom = 3, ms)
+civ.flyToDistrict('IND-2011-572' | rowIndex | name, ms)
+civ.home(ms)
+civ.setLens('pop' | null)                      // keys from lenses.json
+civ.setWorldview('defacto'|'ind'|'pak'|'chn'|'npl')
+civ.openCity(id | name)                        // panel only (pair with flyToCity)
+civ.openHex('q_r')
+civ.openAdvisor('economic')                    // keys from advisors.json
+civ.openExplorer('literacy_rate', 'x_gdp_pc_usd')
+civ.openWonders(); civ.openCouncil(); civ.openHelp('about'|'sources'|'rules'|'borders'|'keys'); civ.closePanels()
+civ.setUI(false)                               // hide all chrome (map only)
+civ.setLayer('airports', true)                 // features.json / lines.json keys, or 'yields' | 'wonders' | 'grid'
+civ.setYields(on); civ.selectCountry('NPL' | null)
+civ.highlightDistrict(id | index | null)
+civ.getView()  -> {x, y, zoom};  civ.idle()   // resolves when all visible tiles are rendered
+civ.setSyncTiles(true)                         // deterministic frame capture
+civ.info()  -> {lenses, advisors, layers, lines, worldviews, cities, districts}
+// wow features (tour.json, monsoon.json, facts.json — each optional)
+civ.startTour(from = 0)                        // resolves when that stop has landed
+civ.tourStep(i); civ.stopTour()                // stopTour restores the user's view
+civ.tourState() -> {active, index, n, paused}
+civ.setMonsoonMonth(1..12, 'rain' | 'onset')   // enters the monthly lens (key 'monsoon_months')
+civ.playMonsoon({msPerMonth: 800, loops: 1, from, mode})   // resolves at the end
+civ.showFact(i?); civ.hideFact()
+civ.compare('Kolkata', 'Mumbai' | 'd:IND-2011-572'); civ.closeCompare()
+```
+
+Any other `civ.*` call (the trailer) retires the first-visit welcome card and the "Did you know?" card,
+so captured frames stay clean.
+
+URL parameters: `?view=x,y,zoom` (kept in sync while panning), `lens=`, `worldview=`, `city=`,
+`advisor=`, `explorer=xCol,yCol`, `panel=wonders|help`, `ui=0`, `sync=1`, `fixtures=1`, `lens=monsoon_months&month=7[&onset=1]`,
+`compare=a,b`, `tour=N` (start the tour at stop N).
+
+Keyboard: drag / wheel / pinch, `+ −`, arrows, `0` home, `L` lenses, `Y` yields, `/` search,
+`E` Explorer, `W` Wonders, `1–9` advisors, `?` help, `U` hide UI, `T` tour (then ← → space Esc), `[ ]` / space
+in History and Monsoon, `Esc` close.
+
+## Dev fixtures
+
+`python3 dev-fixtures/make_fixtures.py` regenerates synthetic data from the real `public/data`
+grid. It produces terrain, relief and features over the real hexes, 970 Voronoi "districts", enriched
+cities, wonders, 8 feature layers, rivers, rail, cyclone tracks, 20 lenses, 9 advisors and sources.
+It loads only with `?fixtures=1`, shows a red **DEV FIXTURES** ribbon, and is never part of `dist/`.
+Every fixture name or value is marked `(fx)` / "fixture".

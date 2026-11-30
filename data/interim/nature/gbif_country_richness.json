@@ -1,0 +1,62 @@
+{
+ "query_date": "2026-11-26",
+ "query": "api.gbif.org/v1/occurrence/search?country=<ISO2>&taxonKey=<class>&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&year=1990,2026&limit=0&facet=speciesKey&facetLimit=20000",
+ "countries": {
+  "India": {
+   "birds_species": 1491,
+   "birds_occurrences": 52397176,
+   "mammals_species": 358,
+   "mammals_occurrences": 91254,
+   "amphibians_species": 347,
+   "amphibians_occurrences": 26491
+  },
+  "Pakistan": {
+   "birds_species": 662,
+   "birds_occurrences": 257622,
+   "mammals_species": 139,
+   "mammals_occurrences": 4155,
+   "amphibians_species": 18,
+   "amphibians_occurrences": 353
+  },
+  "Bangladesh": {
+   "birds_species": 651,
+   "birds_occurrences": 626069,
+   "mammals_species": 78,
+   "mammals_occurrences": 7099,
+   "amphibians_species": 46,
+   "amphibians_occurrences": 1014
+  },
+  "Nepal": {
+   "birds_species": 909,
+   "birds_occurrences": 1695540,
+   "mammals_species": 127,
+   "mammals_occurrences": 6846,
+   "amphibians_species": 30,
+   "amphibians_occurrences": 295
+  },
+  "Bhutan": {
+   "birds_species": 758,
+   "birds_occurrences": 537791,
+   "mammals_species": 74,
+   "mammals_occurrences": 1123,
+   "amphibians_species": 12,
+   "amphibians_occurrences": 64
+  },
+  "Sri Lanka": {
+   "birds_species": 511,
+   "birds_occurrences": 2521782,
+   "mammals_species": 107,
+   "mammals_occurrences": 19923,
+   "amphibians_species": 99,
+   "amphibians_occurrences": 6103
+  },
+  "Maldives": {
+   "birds_species": 175,
+   "birds_occurrences": 11387,
+   "mammals_species": 19,
+   "mammals_occurrences": 706,
+   "amphibians_species": 1,
+   "amphibians_occurrences": 31
+  }
+ }
+}

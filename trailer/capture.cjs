@@ -1,0 +1,208 @@
+#!/usr/bin/env node
+// Deterministic frame capture for the Subcontinent Civ trailer.
+//   node capture.cjs [--out frames] [--from SEC] [--to SEC] [--stride N] [--shots a,b] [--url URL]
+// Loads the built app (served on :5180) in headless Chromium with a fake clock, injects the
+// trailer overlay (overlay/overlay.js + css) and renders every frame of shots.cjs:
+// per frame -> civ.flyTo(x,y,z,0) + overlay.set(t) + clock.runFor(1000/30) + JPEG screenshot.
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+// TRAILER_CUT=suspense -> shots_suspense.cjs / build/timeline_suspense.json (default: shots.cjs)
+const CUT = process.env.TRAILER_CUT && process.env.TRAILER_CUT !== 'main' ? process.env.TRAILER_CUT : '';
+const S = require(CUT ? `./shots_${CUT}.cjs` : './shots.cjs');
+
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+const OUT = path.resolve(__dirname, opt('out', 'frames'));
+const FROM = +opt('from', 0), TO = +opt('to', 1e9), STRIDE = +opt('stride', 1);
+const ONLY = opt('shots', '') ? new Set(opt('shots').split(',')) : null;
+const URL = opt('url', 'http://127.0.0.1:5180/?sync=1');
+const FPS = S.FPS, DT = 1000 / FPS;
+const W = 1920, H = 1080;
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const EASE = {
+  linear: (u) => u,
+  inOut: (u) => { u = clamp(u); return u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; },
+  out: (u) => 1 - Math.pow(1 - clamp(u), 2.2),
+  sine: (u) => (1 - Math.cos(Math.PI * clamp(u))) / 2,
+};
+function camAt(shot, t) {
+  const c = shot.cam; const u0 = (t - shot.t0) / (shot.t1 - shot.t0);
+  const u = c.ease === 'linear' ? u0 : EASE[c.ease || 'inOut'](clamp(u0));
+  const [x0, y0, z0] = c.from, [x1, y1, z1] = c.to;
+  const z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * u);
+  let x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+  if (c.panelPx) x += c.panelPx / z; // keep the subject left of the side panel
+  return [x, y, z];
+}
+function keyed(arr, t, dflt = 0) { // piecewise-linear [[t,v],...]
+  if (!arr || !arr.length) return dflt;
+  if (t <= arr[0][0]) return arr[0][1];
+  for (let i = 1; i < arr.length; i++) if (t <= arr[i][0]) {
+    const [ta, va] = arr[i - 1], [tb, vb] = arr[i]; return va + (vb - va) * (t - ta) / (tb - ta);
+  }
+  return arr[arr.length - 1][1];
+}
+function stateAt(shot, t) { // desired app state (lens / worldview / yields / layers) at time t
+  const st = { lens: shot.setup.lens ?? null, era: shot.setup.era ?? null, monsoon: shot.setup.monsoon ?? null, worldview: shot.setup.worldview || 'defacto', yields: !!shot.setup.yields, layers: { ...(shot.setup.layers || {}) } };
+  for (const ch of shot.changes || []) if (t >= ch.at - 1e-6) {
+    if ('lens' in ch) st.lens = ch.lens;
+    if ('era' in ch) st.era = ch.era;
+    if ('monsoon' in ch) st.monsoon = ch.monsoon;
+    if ('worldview' in ch) st.worldview = ch.worldview;
+    if ('yields' in ch) st.yields = ch.yields;
+    if (ch.layers) Object.assign(st.layers, ch.layers);
+  }
+  return st;
+}
+const allItems = S.shots.flatMap((s) => s.items || []);
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb', '--hide-scrollbars'] });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+  page.on('console', (m) => { if (m.type() === 'error') console.log('[console.error]', m.text().slice(0, 200)); });
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.goto(URL);
+  await page.evaluate(() => { const w = () => (window.civ ? window.civ.ready.then(() => (window.__rdy = true)) : setTimeout(w, 30)); w(); });
+  for (let i = 0; i < 3000 && !(await page.evaluate(() => window.__rdy === true)); i++) await page.clock.runFor(100);
+  await page.addStyleTag({ url: 'trailer/overlay.css' });
+  await page.addScriptTag({ url: 'trailer/overlay.js' });
+  await page.evaluate(async () => {
+    const specs = ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
+    await Promise.all(specs.map((s) => document.fonts.load(s)));
+    civ.setSyncTiles(true);
+  });
+  // warm up lazily loaded features (eras.json, monsoon.json, compare) so their first use renders at once
+  await page.evaluate(() => { civ.setEra && civ.setEra(1700); });
+  for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
+  await page.evaluate(() => { civ.setEra && civ.setEra(null); civ.setMonsoonMonth && civ.setMonsoonMonth(7, 'onset'); });
+  for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
+  await page.evaluate(() => { civ.setLens(null); civ.compare && civ.compare('Dhaka', 'Mumbai'); civ.tourStep && civ.tourStep(1); });
+  for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
+  await page.evaluate(() => { civ.closeCompare && civ.closeCompare(); civ.stopTour && civ.stopTour(); civ.closePanels(); civ.home(0); });
+  await page.clock.runFor(500);
+  console.log('app ready', JSON.stringify(await page.evaluate(() => civ.info())).slice(0, 200));
+  console.log('facts', JSON.stringify(S.facts));
+
+  let applied = { lens: undefined, era: null, monsoon: null, worldview: undefined, yields: undefined, layers: {} };
+  async function applyState(st) {
+    const calls = [];
+    const mKey = (m) => (m ? `${m.m}:${m.mode || 'rain'}` : null);
+    if (st.era !== applied.era) calls.push(`civ.setEra && civ.setEra(${JSON.stringify(st.era)})`);
+    if (mKey(st.monsoon) !== mKey(applied.monsoon)) {
+      if (st.monsoon) calls.push(`civ.setMonsoonMonth(${st.monsoon.m}, ${JSON.stringify(st.monsoon.mode || 'rain')})`);
+      else applied.lens = undefined; // leaving the monthly lens: re-apply the shot's lens
+    }
+    if (st.lens !== applied.lens && st.era == null && !st.monsoon) calls.push(`civ.setLens(${JSON.stringify(st.lens)})`);
+    if (st.worldview !== applied.worldview) calls.push(`civ.setWorldview(${JSON.stringify(st.worldview)})`);
+    if (st.yields !== applied.yields) calls.push(`civ.setYields(${st.yields})`);
+    const keys = new Set([...Object.keys(applied.layers), ...Object.keys(st.layers)]);
+    for (const k of keys) { const on = !!st.layers[k]; if (on !== !!applied.layers[k]) calls.push(`civ.setLayer(${JSON.stringify(k)}, ${on})`); }
+    if (calls.length) await page.evaluate(calls.join(';'));
+    applied = { lens: st.era == null && !st.monsoon ? st.lens : applied.lens, era: st.era, monsoon: st.monsoon, worldview: st.worldview, yields: st.yields, layers: Object.fromEntries([...keys].map((k) => [k, !!st.layers[k]])) };
+  }
+  async function setupShot(shot) {
+    const s = shot.setup;
+    // panels / tour / compare can change the lens or worldview behind our back: re-apply everything
+    applied = { ...applied, lens: undefined, worldview: undefined, yields: undefined };
+    const p = s.panel;
+    let js = `civ.closeCompare && civ.closeCompare(); civ.hideFact && civ.hideFact(); if (civ.tourState && civ.tourState().active) civ.stopTour(); civ.closePanels(); civ.setUI(${!!s.ui});`;
+    if (p && p.type === 'compare') js += `civ.compare(${JSON.stringify(p.a)}, ${JSON.stringify(p.b)});`;
+    if (p && p.type === 'tour') js += `civ.tourStep(${p.i});`;
+    if (p && p.type === 'fact') js += `civ.showFact(${p.i});`;
+    if (p && p.type === 'city') js += `civ.openCity(${JSON.stringify(p.name)});`;
+    if (p && p.type === 'advisor') js += `civ.openAdvisor(${JSON.stringify(p.key)});`;
+    if (p && p.type === 'explorer') js += `civ.openExplorer(${JSON.stringify(p.x)}, ${JSON.stringify(p.y)});`;
+    if (p && p.type === 'help') js += `civ.openHelp(${JSON.stringify(p.tab)});`;
+    if (p && p.type === 'wonders') js += `civ.openWonders();`;
+    await page.evaluate(js);
+    await applyState(stateAt(shot, shot.t0));
+    const [x, y, z] = camAt(shot, shot.t0);
+    await page.evaluate(([x, y, z]) => civ.flyTo(x, y, z, 0), [x, y, z]);
+    await page.evaluate(() => window.__trl.set(0, { items: [] }));
+    await page.clock.runFor(p || s.era != null || s.monsoon ? 1200 : 200); // panels fade in, tiles settle (not captured)
+    // stopTour / closeCompare restore state asynchronously: apply the shot's state once more
+    applied = { ...applied, lens: undefined, worldview: undefined, yields: undefined };
+    await applyState(stateAt(shot, shot.t0));
+    await page.clock.runFor(150);
+    // resolve named scroll anchors (section headings in the side panel) to pixel offsets
+    shot._anchors = await page.evaluate(() => {
+      const body = document.querySelector('#panel-body') || document.querySelector('#panel');
+      const out = { top: 0 };
+      if (!body) return out;
+      const all = [...body.querySelectorAll('h1,h2,h3,h4,h5,.sec-title,.section-title,div,section')];
+      const find = (re) => { const el = all.find((e) => e.children.length < 4 && re.test((e.textContent || '').trim().slice(0, 40))); return el ? Math.max(0, el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 12) : null; };
+      out.chronicle = find(/^chronicle/i); out.great = find(/^great people/i); out.districts = find(/^districts/i);
+      out.body = body.id + ':' + body.scrollHeight + '/' + body.clientHeight;
+      return out;
+    });
+  }
+  function scrollAt(shot, t) {
+    if (shot.panelScroll && !shot._logged) { shot._logged = 1; console.log('anchors', shot.name, JSON.stringify(shot._anchors)); }
+    if (!shot.panelScroll) return null;
+    const pts = shot.panelScroll.map(([tt, v]) => [tt, typeof v === 'string' ? (shot._anchors && shot._anchors[v] != null ? shot._anchors[v] : 0) : v]);
+    return keyed(pts, t, 0);
+  }
+  async function renderFrame(shot, f, opts = {}) {
+    const t = f / FPS;
+    await applyState(stateAt(shot, t));
+    const cam = camAt(shot, t);
+    const items = opts.bare ? [] : allItems.filter((it) => t >= it.t0 - 0.05 && t <= it.t1 + 0.05);
+    const ov = {
+      items, fog: opts.bare ? 0 : keyed(shot.fog, t, 0), black: opts.bare ? 0 : keyed(shot.black, t, 0),
+      flash: opts.bare ? 0 : keyed(shot.flash, t, 0), dim: opts.bare ? 0 : keyed(shot.dim, t, 0), vig: shot.setup.ui ? 0.35 : 1, xf: opts.xf || null,
+    };
+    const sc = scrollAt(shot, t);
+    await page.evaluate(async ({ cam, t, ov, sc }) => {
+      civ.flyTo(cam[0], cam[1], cam[2], 0);
+      if (sc != null) { const b = document.querySelector('#panel-body') || document.querySelector('#panel'); if (b) b.scrollTop = sc; }
+      await window.__trl.set(t, ov);
+    }, { cam, t, ov, sc });
+    await page.clock.runFor(DT);
+    return page.screenshot({ type: 'jpeg', quality: 92 });
+  }
+
+  const nTotal = Math.round(S.T_END * FPS);
+  fs.writeFileSync(path.join(__dirname, 'build', CUT ? `timeline_${CUT}.json` : 'timeline.json'), JSON.stringify({
+    fps: FPS, frames: nTotal, duration: nTotal / FPS, T_CUT: S.T_CUT, T_HIT: S.T_HIT, T_END: S.T_END, vadStart: S.vadStart, DH0: S.DH0, audio: S.audio || null, poster: S.poster || null,
+    shots: S.shots.map((s) => ({ name: s.name, t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), f0: Math.round(s.t0 * FPS), f1: Math.round(s.t1 * FPS) })),
+  }, null, 1));
+
+  const t0 = Date.now(); let n = 0;
+  for (let i = 0; i < S.shots.length; i++) {
+    const shot = S.shots[i];
+    if (ONLY && !ONLY.has(shot.name)) continue;
+    const F0 = Math.round(shot.t0 * FPS), F1 = i === S.shots.length - 1 ? nTotal : Math.round(shot.t1 * FPS);
+    const frames = [];
+    for (let f = F0; f < F1; f++) if (f / FPS >= FROM && f / FPS < TO && f % STRIDE === 0) frames.push(f);
+    if (!frames.length) continue;
+    // cross-dissolve: render the previous shot past its end (map only) and fade it out over this one
+    const xf = new Map();
+    if (shot.xfade && i > 0) {
+      const prev = S.shots[i - 1];
+      const need = frames.filter((f) => f < F0 + Math.round(shot.xfade * FPS));
+      if (need.length) {
+        await setupShot(prev);
+        for (const f of need) xf.set(f, (await renderFrame(prev, f, { bare: true })).toString('base64'));
+      }
+    }
+    await setupShot(shot);
+    for (const f of frames) {
+      let x = null;
+      if (xf.has(f)) {
+        const u = (f - F0) / (shot.xfade * FPS);
+        x = { src: 'data:image/jpeg;base64,' + xf.get(f), opacity: 1 - (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) };
+      }
+      const buf = await renderFrame(shot, f, { xf: x });
+      fs.writeFileSync(path.join(OUT, `f${String(f).padStart(5, '0')}.jpg`), buf);
+      n++;
+      if (n % 60 === 0) console.log(`  ${shot.name} f${f} (${n} frames, ${(n / ((Date.now() - t0) / 1000)).toFixed(1)} fps)`);
+    }
+    console.log(`shot ${shot.name}: frames ${F0}-${F1 - 1} done`);
+  }
+  console.log(`captured ${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  await browser.close();
+})().catch((e) => { console.error(e); process.exit(1); });

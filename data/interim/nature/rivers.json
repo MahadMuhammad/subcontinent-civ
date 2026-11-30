@@ -1,0 +1,1514 @@
+[
+ {
+  "key": "indus",
+  "name": "Indus",
+  "other_names": [
+   "Sindhu",
+   "Sengge Tsangpo"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Indus_River",
+  "wikidata": "Q7348",
+  "sitelinks": 159,
+  "length_km": 3180.0,
+  "basin_area_km2": 1120000.0,
+  "discharge_m3s": 5533.0,
+  "discharge_text": "5,533 m 3 /s (195,400 cu ft/s)",
+  "source": "Upper Gê'gyai; Ngari Prefecture",
+  "mouth": "Arabian Sea; Indus River Delta",
+  "countries": "India, Pakistan, People's Republic of China",
+  "wikidata_length_km": [
+   3180.0
+  ],
+  "wikidata_basin_km2": [
+   1165000.0
+  ],
+  "wikidata_discharge_m3s": [
+   6600.0
+  ],
+  "wikidata_origin": [
+   "Sengge Zangbo",
+   "Tibetan Plateau"
+  ],
+  "wikidata_mouth": [
+   "Arabian Sea"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Pakistan",
+   "People's Republic of China"
+  ],
+  "note": "Cradle of the Indus Valley (Harappan) civilisation; gave its name to India and Hindustan; lifeline of Pakistan's irrigation via the 1960 Indus Waters Treaty system.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "ganges",
+  "name": "Ganges",
+  "other_names": [
+   "Ganga",
+   "Padma (in Bangladesh)"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Ganges",
+  "wikidata": "Q5089",
+  "sitelinks": 182,
+  "length_km": 2525.0,
+  "basin_area_km2": 1060000.0,
+  "discharge_m3s": 12000.0,
+  "discharge_text": "Total runoff into the Bay of Bengal (Period: 1921–1985)43,704 m 3 /s (1,543,400 cu ft/s) (Period: 1990–2020)1,350 km 3 /a (43,000 m 3 /s) (dry period 38,129 m³/s, wet period 53,170 m³/s; )",
+  "source": "Confluence at Devprayag, Uttarakhand of the Alaknanda River (the source stream in hydrology because of its greater length) and the Bhagirathi River (the source…",
+  "mouth": "Bay of Bengal; Ganges Delta",
+  "countries": "India (as Ganga), Bangladesh (as Padma)",
+  "wikidata_length_km": [
+   2525.0
+  ],
+  "wikidata_basin_km2": [
+   1060000.0
+  ],
+  "wikidata_discharge_m3s": [
+   12000.0
+  ],
+  "wikidata_origin": [
+   "Gangotri Glacier"
+  ],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Holiest river of Hinduism, worshipped as the goddess Ganga; Varanasi, Prayagraj and Haridwar stand on its banks; its basin is among the most densely populated on Earth.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": "wikidata"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": "Wikipedia infobox gives Ganges-Brahmaputra-Meghna system totals (basin 1,999,000 km2, runoff to the Bay of Bengal 43,704 m3/s); Wikidata values for the Ganges proper are used."
+ },
+ {
+  "key": "brahmaputra",
+  "name": "Brahmaputra",
+  "other_names": [
+   "Yarlung Tsangpo",
+   "Siang",
+   "Jamuna (in Bangladesh)"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Brahmaputra_River",
+  "wikidata": "Q45403",
+  "sitelinks": 113,
+  "length_km": 2880.0,
+  "basin_area_km2": 625726.9,
+  "discharge_m3s": 21319.2,
+  "discharge_text": "(Period: 1971–2000)21,319.2 m 3 /s (752,880 cu ft/s) Brahmaputra (Jamuna)– Old Brahmaputra – Upper Meghna → 26,941.1 m 3 /s (951,420 cu ft/s)",
+  "source": "Chemayungdung glacier, Manasarovar; Himalayas",
+  "mouth": "Ganges; Ganges Delta",
+  "countries": "China India Bangladesh",
+  "wikidata_length_km": [
+   2900.0
+  ],
+  "wikidata_basin_km2": [
+   651334.0
+  ],
+  "wikidata_discharge_m3s": [
+   19500.0
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "Bangladesh",
+   "India",
+   "Nepal",
+   "People's Republic of China"
+  ],
+  "note": "Rises near Mount Kailash as the Yarlung Tsangpo, cuts the world's deepest canyon around Namcha Barwa, braids across Assam (Majuli river island) and joins the Ganges in Bangladesh.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "yarlung_tsangpo",
+  "name": "Yarlung Tsangpo",
+  "other_names": [
+   "Brahmaputra (upper course)"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Yarlung_Tsangpo",
+  "wikidata": "Q3244259",
+  "sitelinks": 29,
+  "length_km": 1125.0,
+  "basin_area_km2": 241691.0,
+  "discharge_m3s": 2898.9,
+  "discharge_text": "2,898.9 m 3 /s (102,370 cu ft/s)",
+  "source": "Angsi Glacier in Shigatse, Tibet Autonomous Region, China",
+  "mouth": "Ganges",
+  "countries": "China (flows into India as the Brahmaputra and later into Bangladesh as the Jamuna )",
+  "wikidata_length_km": [
+   2840.0
+  ],
+  "wikidata_basin_km2": [],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Angsi Glacier",
+   "Matsang Tsangpo",
+   "Purang County"
+  ],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "People's Republic of China"
+  ],
+  "note": "The upper Brahmaputra across southern Tibet; its Great Bend gorge through the eastern Himalaya is one of the deepest canyons on Earth.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "jamuna",
+  "name": "Jamuna",
+  "other_names": [
+   "Brahmaputra (lower course)"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Jamuna_River_(Bangladesh)",
+  "wikidata": "Q150062",
+  "sitelinks": 41,
+  "length_km": 205.0,
+  "basin_area_km2": 552000.0,
+  "discharge_m3s": 20100.0,
+  "discharge_text": null,
+  "source": "Brahmaputra",
+  "mouth": "Padma",
+  "countries": "Bangladesh",
+  "wikidata_length_km": [
+   245.0
+  ],
+  "wikidata_basin_km2": [
+   552000.0
+  ],
+  "wikidata_discharge_m3s": [
+   20100.0
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Padma River"
+  ],
+  "wikidata_countries": [
+   "Bangladesh"
+  ],
+  "note": "The Brahmaputra's main channel in Bangladesh; one of the world's widest braided rivers, crossed by the Bangabandhu (Jamuna) Bridge.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": "wikidata"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "padma",
+  "name": "Padma",
+  "other_names": [
+   "Ganges (in Bangladesh)"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Padma_River",
+  "wikidata": "Q930773",
+  "sitelinks": 50,
+  "length_km": 356.0,
+  "basin_area_km2": 1487657.3,
+  "discharge_m3s": 34938.1,
+  "discharge_text": "(Period: 1971–2000)34,938.1 m 3 /s (1,233,830 cu ft/s)",
+  "source": "Bifurcation of the Ganges at Giria, India, and The Gangotri Glacier in the middle of Himalayans",
+  "mouth": "Lower Meghna",
+  "countries": "Bangladesh, India",
+  "wikidata_length_km": [
+   120.0
+  ],
+  "wikidata_basin_km2": [
+   1640000.0
+  ],
+  "wikidata_discharge_m3s": [
+   32000.0
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Meghna River"
+  ],
+  "wikidata_countries": [
+   "Bangladesh",
+   "India"
+  ],
+  "note": "The Ganges' main distributary in Bangladesh; the Padma Bridge (2022) is the country's largest infrastructure project.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "meghna",
+  "name": "Meghna",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Meghna_River",
+  "wikidata": "Q1125242",
+  "sitelinks": 55,
+  "length_km": 130.0,
+  "basin_area_km2": 1578050.1,
+  "discharge_m3s": 40974.1,
+  "discharge_text": "(Period: 1971–2000)40,974.1 m 3 /s (1,446,990 cu ft/s)",
+  "source": "Chandpur (Confluence of Padma and Upper Meghna)",
+  "mouth": "Bay of Bengal",
+  "countries": "Bangladesh",
+  "wikidata_length_km": [
+   240.0
+  ],
+  "wikidata_basin_km2": [
+   2055000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "Bangladesh"
+  ],
+  "note": "Collects the combined Ganges-Brahmaputra flow and the Surma-Barak rivers and empties into the Bay of Bengal through a vast estuary.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "hooghly",
+  "name": "Hooghly",
+  "other_names": [
+   "Bhagirathi-Hooghly"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Hooghly_River",
+  "wikidata": "Q739687",
+  "sitelinks": 49,
+  "length_km": 260.0,
+  "basin_area_km2": null,
+  "discharge_m3s": null,
+  "discharge_text": null,
+  "source": "Ganges",
+  "mouth": "Bay of Bengal",
+  "countries": "India",
+  "wikidata_length_km": [
+   260.0
+  ],
+  "wikidata_basin_km2": [],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Western distributary of the Ganges on which Kolkata and Haora stand; historic gateway of the East India Company.",
+  "value_source": {
+   "length_km": "wikidata",
+   "basin_area_km2": null,
+   "discharge_m3s": null
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "yamuna",
+  "name": "Yamuna",
+  "other_names": [
+   "Jamuna"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Yamuna",
+  "wikidata": "Q132726",
+  "sitelinks": 100,
+  "length_km": 1376.0,
+  "basin_area_km2": 366223.0,
+  "discharge_m3s": 2950.0,
+  "discharge_text": "2,950 m 3 /s (104,000 cu ft/s)",
+  "source": "Yamunotri; Banderpooch peaks, Uttarkashi district, Uttarakhand, India",
+  "mouth": "Ganges; Triveni Sangam, Prayagraj, India",
+  "countries": "India",
+  "wikidata_length_km": [
+   1376.0
+  ],
+  "wikidata_basin_km2": [
+   351000.0
+  ],
+  "wikidata_discharge_m3s": [
+   3480.0
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Longest tributary of the Ganges; flows past Delhi, Mathura and Agra (Taj Mahal) and meets the Ganges at the Triveni Sangam, Prayagraj.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "chambal",
+  "name": "Chambal",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Chambal_River",
+  "wikidata": "Q1060631",
+  "sitelinks": 47,
+  "length_km": 1024.0,
+  "basin_area_km2": 143219.0,
+  "discharge_m3s": 456.0,
+  "discharge_text": "456 m 3 /s (16,100 cu ft/s)",
+  "source": "Bhadakla Falls in rewa enterprise; Vindhyachal Ranges, Mhow, Madhya Pradesh, India",
+  "mouth": "Yamuna River; Near Bhareh, Etawah district, Uttar Pradesh India",
+  "countries": "India",
+  "wikidata_length_km": [
+   960.0
+  ],
+  "wikidata_basin_km2": [
+   135000.0
+  ],
+  "wikidata_discharge_m3s": [
+   600.0
+  ],
+  "wikidata_origin": [
+   "Vindhya Range"
+  ],
+  "wikidata_mouth": [
+   "Yamuna"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Ravine-cut tributary of the Yamuna; the National Chambal Sanctuary is a stronghold of the gharial and Ganges river dolphin.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "son",
+  "name": "Son",
+  "other_names": [
+   "Sone"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Son_River",
+  "wikidata": "Q1418174",
+  "sitelinks": 36,
+  "length_km": 784.0,
+  "basin_area_km2": 71900.0,
+  "discharge_m3s": null,
+  "discharge_text": null,
+  "source": "SONMUDA, MADHYA PRADESH Nearest Amarkantak",
+  "mouth": "Ganges River; Maner, Patna district, Bihar",
+  "countries": "India",
+  "wikidata_length_km": [
+   780.0
+  ],
+  "wikidata_basin_km2": [
+   71900.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Large southern tributary of the Ganges draining the Vindhya and Kaimur hills.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": null
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "ghaghara",
+  "name": "Ghaghara (Karnali)",
+  "other_names": [
+   "Karnali",
+   "Sarayu"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Ghaghara",
+  "wikidata": "Q390232",
+  "sitelinks": 53,
+  "length_km": 1080.0,
+  "basin_area_km2": 127950.0,
+  "discharge_m3s": 2990.0,
+  "discharge_text": "2,990 m 3 /s (106,000 cu ft/s)",
+  "source": "Mapchachungo Glacier; Tibet",
+  "mouth": "Ganges; Revelganj, Bihar, India",
+  "countries": "Tibet, Nepal, India",
+  "wikidata_length_km": [
+   1080.0
+  ],
+  "wikidata_basin_km2": [
+   127950.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Nepal",
+   "People's Republic of China"
+  ],
+  "note": "Rises near Lake Manasarovar as the Karnali, Nepal's longest river; joins the Ganges in Bihar. Ayodhya stands on its Sarayu reach.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "gandaki",
+  "name": "Gandaki (Narayani)",
+  "other_names": [
+   "Narayani",
+   "Kali Gandaki"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Gandaki_River",
+  "wikidata": "Q849494",
+  "sitelinks": 57,
+  "length_km": 814.0,
+  "basin_area_km2": 46300.0,
+  "discharge_m3s": 2025.0,
+  "discharge_text": "2,025 m 3 /s (71,500 cu ft/s)",
+  "source": "Nhubine Himal Glacier; Mustang District, Nepal",
+  "mouth": "Ganges; Sonpur, India",
+  "countries": "Nepal, India",
+  "wikidata_length_km": [
+   630.0
+  ],
+  "wikidata_basin_km2": [
+   46300.0
+  ],
+  "wikidata_discharge_m3s": [
+   1760.0
+  ],
+  "wikidata_origin": [
+   "Dhaulagiri"
+  ],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Nepal"
+  ],
+  "note": "The Kali Gandaki gorge between Dhaulagiri and Annapurna is among the deepest on Earth; shaligram fossils from its bed are sacred to Vaishnavas.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "kosi",
+  "name": "Kosi",
+  "other_names": [
+   "Koshi",
+   "Sapta Koshi"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Kosi_River",
+  "wikidata": "Q695610",
+  "sitelinks": 50,
+  "length_km": 729.0,
+  "basin_area_km2": 74500.0,
+  "discharge_m3s": 2500.0,
+  "discharge_text": "2,500 m 3 /s (88,000 cu ft/s)",
+  "source": "Sun Kosi, Arun and Tamur Rivers form Saptakoshi; Triveni, Nepal",
+  "mouth": "Ganges",
+  "countries": "China, Nepal, India",
+  "wikidata_length_km": [
+   729.0
+  ],
+  "wikidata_basin_km2": [
+   29400.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Arun River",
+   "Sun Kosi",
+   "Tamur River"
+  ],
+  "wikidata_mouth": [
+   "Ganges"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Nepal"
+  ],
+  "note": "Drains Everest and Kangchenjunga; called the 'Sorrow of Bihar' for its devastating floods and shifting course.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "teesta",
+  "name": "Teesta",
+  "other_names": [
+   "Tista"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Teesta_River",
+  "wikidata": "Q907883",
+  "sitelinks": 42,
+  "length_km": 414.0,
+  "basin_area_km2": 12540.0,
+  "discharge_m3s": 1294.0,
+  "discharge_text": null,
+  "source": "Pauhunri, Zemu Glacier, Gurudongmar Lake, Tso Lhamo Lake; Sikkim, India",
+  "mouth": "Jamuna River; Phulchhari Upazila, Gaibandha, Bangladesh",
+  "countries": "India Bangladesh",
+  "wikidata_length_km": [
+   470.0
+  ],
+  "wikidata_basin_km2": [
+   12000.0
+  ],
+  "wikidata_discharge_m3s": [
+   1294.0
+  ],
+  "wikidata_origin": [
+   "Lachen River",
+   "Lachung River"
+  ],
+  "wikidata_mouth": [
+   "Brahmaputra River"
+  ],
+  "wikidata_countries": [
+   "Bangladesh",
+   "India"
+  ],
+  "note": "Lifeline of Sikkim and north Bengal; water sharing of the Teesta is a long-running India-Bangladesh issue.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikidata"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "manas",
+  "name": "Manas",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Manas_River",
+  "wikidata": "Q2015702",
+  "sitelinks": 36,
+  "length_km": 400.0,
+  "basin_area_km2": 41350.0,
+  "discharge_m3s": 1667.0,
+  "discharge_text": "(Period: 1998–2007)1,667 m 3 /s (58,900 cu ft/s)",
+  "source": null,
+  "mouth": "Brahmaputra River",
+  "countries": "India, Bhutan, China",
+  "wikidata_length_km": [
+   400.0
+  ],
+  "wikidata_basin_km2": [
+   41350.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Brahmaputra River"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Major river of Bhutan; its lower course flows through Royal Manas National Park and India's Manas tiger reserve (a World Heritage Site).",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "narmada",
+  "name": "Narmada",
+  "other_names": [
+   "Rewa"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Narmada_River",
+  "wikidata": "Q234004",
+  "sitelinks": 66,
+  "length_km": 1312.0,
+  "basin_area_km2": 100000.0,
+  "discharge_m3s": 1447.0,
+  "discharge_text": "1,447 m 3 /s (51,100 cu ft/s)",
+  "source": "Narmada Kund; Amarkantak Plateau, Anuppur district, Central India, Madhya Pradesh",
+  "mouth": "Gulf of Khambhat ( Arabian Sea ); Bharuch District, Gujarat",
+  "countries": "India",
+  "wikidata_length_km": [
+   1315.0
+  ],
+  "wikidata_basin_km2": [
+   100000.0
+  ],
+  "wikidata_discharge_m3s": [
+   1218.0
+  ],
+  "wikidata_origin": [
+   "Amarkantak"
+  ],
+  "wikidata_mouth": [
+   "Arabian Sea",
+   "Gulf of Khambhat"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Sacred west-flowing river in a rift valley between the Vindhya and Satpura ranges; the Sardar Sarovar Dam is one of India's largest.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "tapti",
+  "name": "Tapti",
+  "other_names": [
+   "Tapi"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Tapti_River",
+  "wikidata": "Q707056",
+  "sitelinks": 50,
+  "length_km": 724.0,
+  "basin_area_km2": 62225.0,
+  "discharge_m3s": 489.0,
+  "discharge_text": "489 m 3 /s (17,300 cu ft/s)",
+  "source": "Multai, Madhya Pradesh",
+  "mouth": "Gulf of Khambhat ( Arabian Sea ); Dumas, Surat, Gujarat",
+  "countries": "India",
+  "wikidata_length_km": [
+   720.0
+  ],
+  "wikidata_basin_km2": [
+   77800.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Gulf of Khambhat"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "West-flowing river of the Deccan reaching the Arabian Sea at Surat.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "mahanadi",
+  "name": "Mahanadi",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Mahanadi",
+  "wikidata": "Q271044",
+  "sitelinks": 54,
+  "length_km": 900.0,
+  "basin_area_km2": 132100.0,
+  "discharge_m3s": 2100.0,
+  "discharge_text": null,
+  "source": "Nagri-Sihawa, Dhamtari, Chhattisgarh, India",
+  "mouth": "False Point, Jagatsinghpur, Delta, Odisha, India",
+  "countries": "India",
+  "wikidata_length_km": [
+   860.0
+  ],
+  "wikidata_basin_km2": [
+   142000.0
+  ],
+  "wikidata_discharge_m3s": [
+   2100.0
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Major river of Chhattisgarh and Odisha; the Hirakud Dam is one of the longest earthen dams in the world.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikidata"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "godavari",
+  "name": "Godavari",
+  "other_names": [
+   "Dakshina Ganga"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Godavari_River",
+  "wikidata": "Q191314",
+  "sitelinks": 87,
+  "length_km": 1465.0,
+  "basin_area_km2": 312812.0,
+  "discharge_m3s": 3505.0,
+  "discharge_text": "3,505 m 3 /s (123,800 cu ft/s)",
+  "source": "Brahmagiri Mountain, Trimbakeshwar, Nashik, Maharashtra, India",
+  "mouth": "Bay of Bengal; Antarvedi, Konaseema district Andhra Pradesh, India",
+  "countries": "India",
+  "wikidata_length_km": [
+   1465.0
+  ],
+  "wikidata_basin_km2": [
+   313000.0
+  ],
+  "wikidata_discharge_m3s": [
+   3061.2
+  ],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Longest river of peninsular India, called the 'Dakshina Ganga' (Ganges of the South); the Kumbh-style Pushkaram festival is held on its banks.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "krishna",
+  "name": "Krishna",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Krishna_River",
+  "wikidata": "Q193499",
+  "sitelinks": 82,
+  "length_km": 1400.0,
+  "basin_area_km2": 258948.0,
+  "discharge_m3s": 2213.0,
+  "discharge_text": "2,213 m 3 /s (78,200 cu ft/s)",
+  "source": "Near Mahabaleshwar, Jor village, Dist- Satara; Satara district, Maharashtra, India",
+  "mouth": "Bay Of Bengal; Hamsaladeevi, Krishna district, Andhra Pradesh, India",
+  "countries": "India",
+  "wikidata_length_km": [
+   1400.0
+  ],
+  "wikidata_basin_km2": [
+   258948.0
+  ],
+  "wikidata_discharge_m3s": [
+   1641.0
+  ],
+  "wikidata_origin": [
+   "Mahabaleshwar"
+  ],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Peninsular river whose delta is a rice bowl of Andhra Pradesh; Nagarjuna Sagar Dam and ancient Amaravati Buddhist sites lie on it.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "kaveri",
+  "name": "Kaveri",
+  "other_names": [
+   "Cauvery"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Kaveri",
+  "wikidata": "Q216239",
+  "sitelinks": 63,
+  "length_km": 800.0,
+  "basin_area_km2": 81155.0,
+  "discharge_m3s": 919.0,
+  "discharge_text": "919 m 3 /s (32,500 cu ft/s) (1998–2024)",
+  "source": "Western Ghats; Talakaveri, Kodagu district, (Coorg) Karnataka",
+  "mouth": "Bay of Bengal; Poompuhar, Mayiladuthurai district, Tamil Nadu",
+  "countries": "India",
+  "wikidata_length_km": [
+   765.0
+  ],
+  "wikidata_basin_km2": [
+   80000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Sacred river of the south, 'Dakshina Ganga' of Tamil culture; its delta fed the Chola kingdom and its water sharing is a Karnataka-Tamil Nadu dispute.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "jhelum",
+  "name": "Jhelum",
+  "other_names": [
+   "Vitasta"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Jhelum_River",
+  "wikidata": "Q214874",
+  "sitelinks": 67,
+  "length_km": 725.0,
+  "basin_area_km2": 55300.0,
+  "discharge_m3s": 1026.6,
+  "discharge_text": "1,026.6 m 3 /s (36,250 cu ft/s) (near Mangla Dam )",
+  "source": "Verinag Spring",
+  "mouth": "Chenab River at Trimmu, Jhang District",
+  "countries": "India, Pakistan",
+  "wikidata_length_km": [
+   774.0
+  ],
+  "wikidata_basin_km2": [
+   55300.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Chenab River"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Pakistan"
+  ],
+  "note": "Rises at Verinag in the Kashmir Valley and flows past Srinagar; the Battle of the Hydaspes (326 BCE, Alexander vs Porus) was fought on its banks.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "chenab",
+  "name": "Chenab",
+  "other_names": [
+   "Chandrabhaga",
+   "Asikni"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Chenab_River",
+  "wikidata": "Q216875",
+  "sitelinks": 76,
+  "length_km": 974.0,
+  "basin_area_km2": 138000.0,
+  "discharge_m3s": 977.3,
+  "discharge_text": "977.3 m 3 /s (34,510 cu ft/s)",
+  "source": "Baralacha La pass; Lahul and Spiti district, Himachal Pradesh, India",
+  "mouth": "Confluence with Sutlej to form the Panjnad River; Bahawalpur district, Punjab, Pakistan",
+  "countries": "India, Pakistan",
+  "wikidata_length_km": [
+   1974.0
+  ],
+  "wikidata_basin_km2": [
+   138000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Bhaga River",
+   "Chandra River"
+  ],
+  "wikidata_mouth": [
+   "Panjnad River"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Pakistan"
+  ],
+  "note": "One of the five rivers of the Punjab; setting of the Heer Ranjha and Sohni Mahiwal love legends. Crossed by the Chenab Rail Bridge, the world's highest railway arch bridge.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "ravi",
+  "name": "Ravi",
+  "other_names": [
+   "Iravati",
+   "Parushni"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Ravi_River",
+  "wikidata": "Q317899",
+  "sitelinks": 64,
+  "length_km": 720.0,
+  "basin_area_km2": null,
+  "discharge_m3s": 267.5,
+  "discharge_text": "267.5 m 3 /s (9,450 cu ft/s) (near Mukesar )",
+  "source": "Hanuman Tibba; From Bara Bhangal, Kangra, Himachal Pradesh, India",
+  "mouth": "Chenab River; Near Sarai Sidhu, Punjab, Pakistan",
+  "countries": "India, Pakistan",
+  "wikidata_length_km": [
+   720.0
+  ],
+  "wikidata_basin_km2": [],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Chenab River"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Pakistan"
+  ],
+  "note": "Punjab river on which Lahore stands; the 1929 Purna Swaraj declaration was made on its banks.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": null,
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "beas",
+  "name": "Beas",
+  "other_names": [
+   "Vipasha"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Beas_River",
+  "wikidata": "Q319590",
+  "sitelinks": 57,
+  "length_km": 470.0,
+  "basin_area_km2": 20303.0,
+  "discharge_m3s": 499.2,
+  "discharge_text": "499.2 m 3 /s (17,630 cu ft/s)",
+  "source": "Beas Kund; Himalayas, Himachal Pradesh",
+  "mouth": "Sutlej River; Harike, Harike Wetland, Tarn Taran district, Punjab",
+  "countries": "India",
+  "wikidata_length_km": [
+   470.0
+  ],
+  "wikidata_basin_km2": [
+   20303.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Sutlej"
+  ],
+  "wikidata_countries": [
+   "India"
+  ],
+  "note": "Punjab river marking the eastern limit of Alexander the Great's campaign (326 BCE).",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "sutlej",
+  "name": "Sutlej",
+  "other_names": [
+   "Satluj",
+   "Langqen Zangbo"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Sutlej",
+  "wikidata": "Q171675",
+  "sitelinks": 72,
+  "length_km": 1450.0,
+  "basin_area_km2": 395000.0,
+  "discharge_m3s": 500.0,
+  "discharge_text": "500 m 3 /s (18,000 cu ft/s)",
+  "source": "Manasarovar-Rakas Lakes; Tibet, China",
+  "mouth": "Confluence with Chenab to form the Panjnad River; Near Khairpur, Bahawalpur district, Punjab, Pakistan",
+  "countries": "China, India, Pakistan",
+  "wikidata_length_km": [
+   1500.0
+  ],
+  "wikidata_basin_km2": [
+   395000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Lake Rakshastal"
+  ],
+  "wikidata_mouth": [
+   "Panjnad River"
+  ],
+  "wikidata_countries": [
+   "India",
+   "Pakistan",
+   "People's Republic of China"
+  ],
+  "note": "Longest of the five Punjab rivers, rising near Lake Rakshastal in Tibet; the Bhakra Dam on it powered India's Green Revolution.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "kabul",
+  "name": "Kabul",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Kabul_River",
+  "wikidata": "Q8515",
+  "sitelinks": 63,
+  "length_km": 700.0,
+  "basin_area_km2": 70500.0,
+  "discharge_m3s": 800.0,
+  "discharge_text": "800 m 3 /s (28,000 cu ft/s)",
+  "source": "Hindu Kush Mountains; Near Maidan Shar, Maidan Wardak, Afghanistan",
+  "mouth": "Indus River; Near Kund Park, Attock, Punjab, Pakistan",
+  "countries": "Afghanistan and Pakistan",
+  "wikidata_length_km": [
+   460.0
+  ],
+  "wikidata_basin_km2": [
+   75000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Indus River"
+  ],
+  "wikidata_countries": [
+   "Afghanistan",
+   "Pakistan"
+  ],
+  "note": "Flows from Afghanistan through the Khyber Pakhtunkhwa plains to join the Indus at Attock.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "mahaweli",
+  "name": "Mahaweli",
+  "other_names": [
+   "Mahaweli Ganga"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Mahaweli_River",
+  "wikidata": "Q1518007",
+  "sitelinks": 31,
+  "length_km": 335.0,
+  "basin_area_km2": 10448.0,
+  "discharge_m3s": null,
+  "discharge_text": null,
+  "source": "Horton Plains National Park",
+  "mouth": "Bay of Bengal; Trincomalee Bay",
+  "countries": "Sri Lanka",
+  "wikidata_length_km": [
+   335.0
+  ],
+  "wikidata_basin_km2": [
+   10000.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Horton Plains National Park"
+  ],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "Sri Lanka"
+  ],
+  "note": "Longest river of Sri Lanka, rising near Adam's Peak and flowing past Kandy to Trincomalee; the Mahaweli scheme irrigates the dry zone.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": null
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "kelani",
+  "name": "Kelani",
+  "other_names": [
+   "Kelani Ganga"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Kelani_River",
+  "wikidata": "Q1738136",
+  "sitelinks": 16,
+  "length_km": 145.0,
+  "basin_area_km2": 2292.0,
+  "discharge_m3s": null,
+  "discharge_text": null,
+  "source": "Horton Plains National Park",
+  "mouth": "Indian Ocean; Colombo",
+  "countries": "Sri Lanka",
+  "wikidata_length_km": [
+   145.0
+  ],
+  "wikidata_basin_km2": [
+   2292.0
+  ],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [
+   "Horton Plains National Park"
+  ],
+  "wikidata_mouth": [
+   "Laccadive Sea"
+  ],
+  "wikidata_countries": [
+   "Sri Lanka"
+  ],
+  "note": "Sri Lankan river reaching the sea at Colombo; the Kelaniya temple is a major Buddhist pilgrimage site.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikidata",
+   "discharge_m3s": null
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "karnaphuli",
+  "name": "Karnaphuli",
+  "other_names": [],
+  "wikipedia": "https://en.wikipedia.org/wiki/Karnaphuli_River",
+  "wikidata": "Q766956",
+  "sitelinks": 24,
+  "length_km": 270.0,
+  "basin_area_km2": 13964.8,
+  "discharge_m3s": 1510.0,
+  "discharge_text": "1,510 m 3 /s (53,000 cu ft/s)",
+  "source": "Saithah, Mizoram, India",
+  "mouth": "Bay of Bengal",
+  "countries": "India and Bangladesh",
+  "wikidata_length_km": [],
+  "wikidata_basin_km2": [],
+  "wikidata_discharge_m3s": [],
+  "wikidata_origin": [],
+  "wikidata_mouth": [
+   "Bay of Bengal"
+  ],
+  "wikidata_countries": [
+   "Bangladesh",
+   "India"
+  ],
+  "note": "River of the Chittagong Hill Tracts; Bangladesh's main seaport, Chittagong, sits at its mouth.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "irrawaddy",
+  "name": "Irrawaddy",
+  "other_names": [
+   "Ayeyarwady"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Irrawaddy_River",
+  "wikidata": "Q26076",
+  "sitelinks": 86,
+  "length_km": 2288.0,
+  "basin_area_km2": 404200.0,
+  "discharge_m3s": 15112.0,
+  "discharge_text": "15,112 m 3 /s (533,700 cu ft/s)",
+  "source": "N'Mai River; Kachin State, Myanmar",
+  "mouth": "Andaman Sea; Ale-ywa, Ayeyarwady Region, Myanmar",
+  "countries": "Myanmar",
+  "wikidata_length_km": [
+   2170.0
+  ],
+  "wikidata_basin_km2": [
+   411000.0
+  ],
+  "wikidata_discharge_m3s": [
+   13000.0
+  ],
+  "wikidata_origin": [
+   "Gyita Qu"
+  ],
+  "wikidata_mouth": [
+   "Andaman Sea"
+  ],
+  "wikidata_countries": [
+   "Myanmar"
+  ],
+  "note": "Myanmar's great river (neighbour context), rising near the India-China-Myanmar tri-junction.",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "salween",
+  "name": "Salween",
+  "other_names": [
+   "Thanlwin",
+   "Nu River"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Salween_River",
+  "wikidata": "Q26422",
+  "sitelinks": 75,
+  "length_km": 3289.0,
+  "basin_area_km2": 283500.0,
+  "discharge_m3s": 6600.0,
+  "discharge_text": "6,600 m 3 /s (210 km 3 /a) 211 km 3 /a (6,700 m 3 /s)",
+  "source": "Tanggula Mountains; Nagqu, Tibet, China",
+  "mouth": "Andaman Sea; Mawlamyaing, Myanmar",
+  "countries": "China, Myanmar, Thailand",
+  "wikidata_length_km": [
+   2815.0
+  ],
+  "wikidata_basin_km2": [
+   325000.0
+  ],
+  "wikidata_discharge_m3s": [
+   4876.0
+  ],
+  "wikidata_origin": [
+   "Cona Lake",
+   "Nagqu"
+  ],
+  "wikidata_mouth": [
+   "Andaman Sea"
+  ],
+  "wikidata_countries": [
+   "Myanmar",
+   "People's Republic of China",
+   "Thailand"
+  ],
+  "note": "Long free-flowing river of the Hengduan Mountains and Myanmar (neighbour context).",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ },
+ {
+  "key": "amu_darya",
+  "name": "Amu Darya",
+  "other_names": [
+   "Oxus",
+   "Panj"
+  ],
+  "wikipedia": "https://en.wikipedia.org/wiki/Amu_Darya",
+  "wikidata": "Q8493",
+  "sitelinks": 104,
+  "length_km": 2400.0,
+  "basin_area_km2": 534739.0,
+  "discharge_m3s": 2525.0,
+  "discharge_text": "2,525 m 3 /s (89,200 cu ft/s)",
+  "source": "Pamir River / Panj River; Lake Zorkul, Pamir Mountains, Afghanistan / Tajikistan",
+  "mouth": "Aral Sea; Amudarya Delta, Uzbekistan",
+  "countries": "Afghanistan Tajikistan Turkmenistan Uzbekistan",
+  "wikidata_length_km": [
+   2620.0
+  ],
+  "wikidata_basin_km2": [
+   309000.0
+  ],
+  "wikidata_discharge_m3s": [
+   1400.0
+  ],
+  "wikidata_origin": [
+   "Pamir River"
+  ],
+  "wikidata_mouth": [
+   "South Aral Sea"
+  ],
+  "wikidata_countries": [
+   "Afghanistan",
+   "Tajikistan",
+   "Turkmenistan",
+   "Uzbekistan"
+  ],
+  "note": "The ancient Oxus; its Panj headwaters in the Pamir and Wakhan form the Afghanistan-Tajikistan border (neighbour context).",
+  "value_source": {
+   "length_km": "wikipedia_infobox",
+   "basin_area_km2": "wikipedia_infobox",
+   "discharge_m3s": "wikipedia_infobox"
+  },
+  "sources": [
+   "wikipedia_rivers",
+   "wikidata"
+  ],
+  "data_note": null
+ }
+]

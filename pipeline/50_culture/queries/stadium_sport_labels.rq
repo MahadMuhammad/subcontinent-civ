@@ -1,0 +1,2 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 300 QIDs
+SELECT ?item ?l WHERE { {VALUES} OPTIONAL { ?item rdfs:label ?l FILTER(lang(?l)="en") } }

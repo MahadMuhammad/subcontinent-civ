@@ -1,0 +1,814 @@
+{
+ "snapshots": [
+  -2200,
+  -1000,
+  -500,
+  -320,
+  -250,
+  -100,
+  150,
+  400,
+  500,
+  640,
+  800,
+  900,
+  1000,
+  1100,
+  1200,
+  1300,
+  1400,
+  1500,
+  1550,
+  1600,
+  1650,
+  1700,
+  1760,
+  1800,
+  1830,
+  1850,
+  1900,
+  1946,
+  1950,
+  1965,
+  1972,
+  1975,
+  2024
+ ],
+ "source_codes": {
+  "clio": "Cliopatria polygon contains hex centre",
+  "clio_parent": "Cliopatria aggregate (parent) polygon",
+  "clio_snap": "nearest Cliopatria polygon within 12 km (coastal hex)",
+  "rule": "Cliopatria polygon re-labelled by modern-country rule",
+  "kandy": "Kingdom of Kandy override (historical-basemaps polygon)",
+  "bgd1972": "Bangladesh 1972 override (modern BGD hexes)",
+  "ahom": "Ahom kingdom manual extent (Assam districts)",
+  "maldives": "Maldives manual (all MDV hexes)",
+  "hbm": "historical-basemaps fill"
+ },
+ "coverage": [
+  {
+   "year": -2200,
+   "in_scope_assigned": 2330,
+   "in_scope_total": 13142,
+   "all_land_assigned": 2362,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 1,
+   "top": {
+    "indus_valley": 2330
+   },
+   "by_source_in_scope": {
+    "clio": 2168,
+    "clio_snap": 162
+   }
+  },
+  {
+   "year": -1000,
+   "in_scope_assigned": 3183,
+   "in_scope_total": 13142,
+   "all_land_assigned": 3237,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 2,
+   "top": {
+    "vedic_culture": 2878,
+    "gandhara_grave": 305
+   },
+   "by_source_in_scope": {
+    "hbm": 3183
+   }
+  },
+  {
+   "year": -500,
+   "in_scope_assigned": 1990,
+   "in_scope_total": 13142,
+   "all_land_assigned": 5515,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 14,
+   "top": {
+    "achaemenid": 1557,
+    "magadha": 126,
+    "panchala": 29,
+    "avanti": 28,
+    "malla": 28,
+    "kashi": 27,
+    "matsya": 27,
+    "kuru": 27
+   },
+   "by_source_in_scope": {
+    "clio": 1769,
+    "clio_snap": 221
+   }
+  },
+  {
+   "year": -320,
+   "in_scope_assigned": 7718,
+   "in_scope_total": 13142,
+   "all_land_assigned": 13151,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 4,
+   "top": {
+    "nanda": 4225,
+    "macedonian": 2470,
+    "zhangzhung": 852,
+    "anuradhapura": 171
+   },
+   "by_source_in_scope": {
+    "clio": 6498,
+    "hbm": 1023,
+    "clio_snap": 197
+   }
+  },
+  {
+   "year": -250,
+   "in_scope_assigned": 12175,
+   "in_scope_total": 13142,
+   "all_land_assigned": 16861,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 7,
+   "top": {
+    "maurya": 11238,
+    "zhangzhung": 461,
+    "anuradhapura": 213,
+    "early_pandyas": 102,
+    "early_cholas": 83,
+    "early_cheras": 76,
+    "seleucid": 2
+   },
+   "by_source_in_scope": {
+    "clio": 11553,
+    "hbm": 461,
+    "clio_snap": 161
+   }
+  },
+  {
+   "year": -100,
+   "in_scope_assigned": 8293,
+   "in_scope_total": 13142,
+   "all_land_assigned": 13434,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 10,
+   "top": {
+    "shunga": 3236,
+    "satavahana": 1967,
+    "indo_greeks": 1787,
+    "zhangzhung": 523,
+    "indo_scythians": 263,
+    "anuradhapura": 213,
+    "early_pandyas": 102,
+    "early_cholas": 97
+   },
+   "by_source_in_scope": {
+    "clio": 7477,
+    "hbm": 523,
+    "clio_snap": 293
+   }
+  },
+  {
+   "year": 150,
+   "in_scope_assigned": 8685,
+   "in_scope_total": 13142,
+   "all_land_assigned": 14184,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 9,
+   "top": {
+    "kushan": 3914,
+    "satavahana": 1804,
+    "western_satraps": 1787,
+    "parthian": 677,
+    "anuradhapura": 213,
+    "early_pandyas": 102,
+    "early_cholas": 97,
+    "early_cheras": 81
+   },
+   "by_source_in_scope": {
+    "clio": 8474,
+    "clio_snap": 211
+   }
+  },
+  {
+   "year": 400,
+   "in_scope_assigned": 11210,
+   "in_scope_total": 13142,
+   "all_land_assigned": 16803,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 10,
+   "top": {
+    "gupta": 5864,
+    "western_satraps": 1469,
+    "vakataka": 1109,
+    "sasanian": 773,
+    "kadamba": 625,
+    "kalabhra": 437,
+    "kamarupa": 416,
+    "kidarites": 224
+   },
+   "by_source_in_scope": {
+    "clio": 10882,
+    "clio_snap": 328
+   }
+  },
+  {
+   "year": 500,
+   "in_scope_assigned": 10946,
+   "in_scope_total": 13142,
+   "all_land_assigned": 16655,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 10,
+   "top": {
+    "hephthalites": 3639,
+    "gupta": 2991,
+    "vakataka": 1980,
+    "kadamba": 619,
+    "maitraka": 443,
+    "kalabhra": 439,
+    "kamarupa": 421,
+    "anuradhapura": 213
+   },
+   "by_source_in_scope": {
+    "clio": 10606,
+    "clio_snap": 340
+   }
+  },
+  {
+   "year": 640,
+   "in_scope_assigned": 8943,
+   "in_scope_total": 13142,
+   "all_land_assigned": 18428,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 13,
+   "top": {
+    "harsha": 2922,
+    "chalukya_badami": 2713,
+    "sasanian": 645,
+    "maitraka": 474,
+    "kamarupa": 426,
+    "pallava": 314,
+    "tibetan_empire": 282,
+    "kashmir_kingdom": 263
+   },
+   "by_source_in_scope": {
+    "clio": 8506,
+    "clio_snap": 437
+   }
+  },
+  {
+   "year": 800,
+   "in_scope_assigned": 9467,
+   "in_scope_total": 13142,
+   "all_land_assigned": 20285,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 13,
+   "top": {
+    "rashtrakuta": 2676,
+    "gurjara_pratihara": 1872,
+    "pala": 1493,
+    "abbasid": 1072,
+    "tibetan_empire": 528,
+    "karkota": 367,
+    "pallava": 314,
+    "kamarupa": 286
+   },
+   "by_source_in_scope": {
+    "clio": 8907,
+    "clio_snap": 457,
+    "hbm": 103
+   }
+  },
+  {
+   "year": 900,
+   "in_scope_assigned": 10225,
+   "in_scope_total": 13142,
+   "all_land_assigned": 19918,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 17,
+   "top": {
+    "rashtrakuta": 2330,
+    "gurjara_pratihara": 1914,
+    "samanid": 1374,
+    "pala": 1021,
+    "habbari": 683,
+    "hindu_shahi": 644,
+    "kashmir_kingdom": 443,
+    "tibet_fragmented": 318
+   },
+   "by_source_in_scope": {
+    "clio": 8725,
+    "hbm": 1075,
+    "clio_snap": 425
+   }
+  },
+  {
+   "year": 1000,
+   "in_scope_assigned": 11861,
+   "in_scope_total": 13142,
+   "all_land_assigned": 21764,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 18,
+   "top": {
+    "chalukya_kalyani": 2224,
+    "rajput_states": 1739,
+    "ghaznavid": 1176,
+    "pala": 773,
+    "chahamana": 750,
+    "kamarupa": 697,
+    "habbari": 687,
+    "paramara": 629
+   },
+   "by_source_in_scope": {
+    "clio": 9349,
+    "hbm": 2093,
+    "clio_snap": 419
+   }
+  },
+  {
+   "year": 1100,
+   "in_scope_assigned": 11757,
+   "in_scope_total": 13142,
+   "all_land_assigned": 22572,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 20,
+   "top": {
+    "ghaznavid": 2076,
+    "chalukya_kalyani": 1775,
+    "chola": 1265,
+    "sena": 773,
+    "habbari": 686,
+    "gahadavala": 664,
+    "chaulukya": 625,
+    "paramara": 609
+   },
+   "by_source_in_scope": {
+    "clio": 11131,
+    "clio_snap": 419,
+    "hbm": 207
+   }
+  },
+  {
+   "year": 1200,
+   "in_scope_assigned": 11517,
+   "in_scope_total": 13142,
+   "all_land_assigned": 22352,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 21,
+   "top": {
+    "ghurid": 2101,
+    "seuna_yadava": 1325,
+    "sena": 785,
+    "rajput_states": 769,
+    "kakatiya": 738,
+    "gahadavala": 690,
+    "habbari": 670,
+    "chaulukya": 668
+   },
+   "by_source_in_scope": {
+    "clio": 10172,
+    "hbm": 769,
+    "clio_snap": 490,
+    "maldives": 86
+   }
+  },
+  {
+   "year": 1300,
+   "in_scope_assigned": 9399,
+   "in_scope_total": 13142,
+   "all_land_assigned": 20619,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 17,
+   "top": {
+    "delhi_sultanate": 2565,
+    "seuna_yadava": 1456,
+    "ilkhanate": 1258,
+    "kakatiya": 882,
+    "pandya": 653,
+    "eastern_ganga": 619,
+    "kashmir_kingdom": 579,
+    "chagatai": 405
+   },
+   "by_source_in_scope": {
+    "clio": 8859,
+    "clio_snap": 429,
+    "maldives": 86,
+    "ahom": 25
+   }
+  },
+  {
+   "year": 1400,
+   "in_scope_assigned": 8477,
+   "in_scope_total": 13142,
+   "all_land_assigned": 19651,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 17,
+   "top": {
+    "timurid": 1392,
+    "bahmani": 1340,
+    "delhi_sultanate": 1297,
+    "vijayanagara": 1158,
+    "bengal_sultanate": 846,
+    "eastern_ganga": 629,
+    "jaunpur": 505,
+    "kashmir_sultanate": 456
+   },
+   "by_source_in_scope": {
+    "clio": 7877,
+    "clio_snap": 489,
+    "maldives": 86,
+    "ahom": 25
+   }
+  },
+  {
+   "year": 1500,
+   "in_scope_assigned": 8802,
+   "in_scope_total": 13142,
+   "all_land_assigned": 19905,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 22,
+   "top": {
+    "vijayanagara": 1536,
+    "delhi_sultanate": 1381,
+    "rajput_states": 1184,
+    "timurid": 1051,
+    "bengal_sultanate": 1029,
+    "kashmir_sultanate": 471,
+    "samma": 388,
+    "bijapur": 348
+   },
+   "by_source_in_scope": {
+    "clio": 6798,
+    "hbm": 1394,
+    "clio_snap": 490,
+    "maldives": 86,
+    "ahom": 34
+   }
+  },
+  {
+   "year": 1550,
+   "in_scope_assigned": 8312,
+   "in_scope_total": 13142,
+   "all_land_assigned": 19496,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 23,
+   "top": {
+    "sur": 3833,
+    "vijayanagara": 976,
+    "rajput_states": 563,
+    "kashmir_sultanate": 458,
+    "bijapur": 442,
+    "golconda": 316,
+    "berar": 259,
+    "ahmadnagar": 231
+   },
+   "by_source_in_scope": {
+    "clio": 7020,
+    "hbm": 563,
+    "clio_snap": 510,
+    "ahom": 103,
+    "maldives": 86,
+    "rule": 30
+   }
+  },
+  {
+   "year": 1600,
+   "in_scope_assigned": 11204,
+   "in_scope_total": 13142,
+   "all_land_assigned": 22496,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 24,
+   "top": {
+    "mughal": 7439,
+    "bijapur": 752,
+    "safavid": 593,
+    "vijayanagara": 499,
+    "nepal_principalities": 414,
+    "golconda": 356,
+    "ahmadnagar": 162,
+    "madurai_nayaks": 159
+   },
+   "by_source_in_scope": {
+    "clio": 9653,
+    "hbm": 499,
+    "rule": 453,
+    "clio_snap": 343,
+    "ahom": 103,
+    "maldives": 86,
+    "kandy": 67
+   }
+  },
+  {
+   "year": 1650,
+   "in_scope_assigned": 11258,
+   "in_scope_total": 13142,
+   "all_land_assigned": 22699,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 24,
+   "top": {
+    "mughal": 7478,
+    "bijapur": 978,
+    "golconda": 595,
+    "safavid": 593,
+    "nepal_principalities": 414,
+    "ahmadnagar": 163,
+    "madurai_nayaks": 159,
+    "portuguese_ceylon": 146
+   },
+   "by_source_in_scope": {
+    "clio": 10134,
+    "rule": 512,
+    "clio_snap": 360,
+    "ahom": 99,
+    "maldives": 86,
+    "kandy": 67
+   }
+  },
+  {
+   "year": 1700,
+   "in_scope_assigned": 12463,
+   "in_scope_total": 13142,
+   "all_land_assigned": 23943,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 21,
+   "top": {
+    "mughal": 10160,
+    "safavid": 593,
+    "nepal_principalities": 414,
+    "mysore": 281,
+    "madurai_nayaks": 154,
+    "tibet": 149,
+    "dutch_ceylon": 146,
+    "bhutan": 130
+   },
+   "by_source_in_scope": {
+    "clio": 11454,
+    "rule": 497,
+    "clio_snap": 240,
+    "ahom": 119,
+    "maldives": 86,
+    "kandy": 67
+   }
+  },
+  {
+   "year": 1760,
+   "in_scope_assigned": 11029,
+   "in_scope_total": 13142,
+   "all_land_assigned": 22508,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 30,
+   "top": {
+    "maratha": 3044,
+    "durrani": 1667,
+    "mughal": 1638,
+    "bengal_nawabs": 1146,
+    "hyderabad": 792,
+    "nepal_principalities": 427,
+    "carnatic": 387,
+    "kalhora": 319
+   },
+   "by_source_in_scope": {
+    "clio": 9241,
+    "clio_snap": 607,
+    "rule": 510,
+    "hbm": 399,
+    "ahom": 119,
+    "maldives": 86,
+    "kandy": 67
+   }
+  },
+  {
+   "year": 1800,
+   "in_scope_assigned": 12415,
+   "in_scope_total": 13142,
+   "all_land_assigned": 23905,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 20,
+   "top": {
+    "maratha": 3408,
+    "east_india_company": 2823,
+    "durrani": 2759,
+    "mughal": 1045,
+    "nepal_kingdom": 515,
+    "carnatic": 414,
+    "awadh": 346,
+    "rajput_states": 253
+   },
+   "by_source_in_scope": {
+    "clio": 11542,
+    "clio_snap": 351,
+    "hbm": 253,
+    "ahom": 116,
+    "maldives": 86,
+    "kandy": 67
+   }
+  },
+  {
+   "year": 1830,
+   "in_scope_assigned": 12814,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24311,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 16,
+   "top": {
+    "east_india_company": 8766,
+    "talpur": 1549,
+    "sikh_empire": 727,
+    "emirate_afghanistan": 710,
+    "nepal_kingdom": 425,
+    "british_ceylon": 213,
+    "qing": 165,
+    "bhutan": 120
+   },
+   "by_source_in_scope": {
+    "clio": 12279,
+    "clio_snap": 221,
+    "rule": 213,
+    "maldives": 86,
+    "hbm": 15
+   }
+  },
+  {
+   "year": 1850,
+   "in_scope_assigned": 12971,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24475,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 14,
+   "top": {
+    "east_india_company": 11205,
+    "jammu_kashmir": 511,
+    "nepal_kingdom": 423,
+    "british_ceylon": 213,
+    "qing": 165,
+    "talpur": 145,
+    "bhutan": 116,
+    "maldives_sultanate": 86
+   },
+   "by_source_in_scope": {
+    "clio": 12514,
+    "rule": 213,
+    "clio_snap": 158,
+    "maldives": 86
+   }
+  },
+  {
+   "year": 1900,
+   "in_scope_assigned": 13005,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24525,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 10,
+   "top": {
+    "british_raj": 11967,
+    "nepal_kingdom": 419,
+    "british_ceylon": 213,
+    "qing": 163,
+    "bhutan": 116,
+    "maldives_sultanate": 86,
+    "portuguese_india": 15,
+    "emirate_afghanistan": 13
+   },
+   "by_source_in_scope": {
+    "clio": 12547,
+    "rule": 213,
+    "clio_snap": 159,
+    "maldives": 86
+   }
+  },
+  {
+   "year": 1946,
+   "in_scope_assigned": 13050,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24570,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 11,
+   "top": {
+    "british_raj": 12034,
+    "nepal_kingdom": 419,
+    "british_ceylon": 213,
+    "bhutan": 197,
+    "maldives_sultanate": 86,
+    "tibet": 39,
+    "roc": 21,
+    "portuguese_india": 15
+   },
+   "by_source_in_scope": {
+    "clio": 12630,
+    "rule": 213,
+    "clio_snap": 121,
+    "maldives": 86
+   }
+  },
+  {
+   "year": 1950,
+   "in_scope_assigned": 13051,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24571,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 13,
+   "top": {
+    "india": 9065,
+    "pakistan": 2965,
+    "nepal_kingdom": 419,
+    "sri_lanka": 213,
+    "bhutan": 197,
+    "maldives_sultanate": 86,
+    "tibet": 40,
+    "prc": 21
+   },
+   "by_source_in_scope": {
+    "clio": 12834,
+    "clio_snap": 131,
+    "maldives": 86
+   }
+  },
+  {
+   "year": 1965,
+   "in_scope_assigned": 13119,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24639,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 10,
+   "top": {
+    "india": 9184,
+    "pakistan": 2956,
+    "nepal_kingdom": 419,
+    "sri_lanka": 213,
+    "prc": 120,
+    "bhutan": 114,
+    "maldives_sultanate": 86,
+    "kingdom_afghanistan": 13
+   },
+   "by_source_in_scope": {
+    "clio": 12953,
+    "maldives": 86,
+    "clio_snap": 80
+   }
+  },
+  {
+   "year": 1972,
+   "in_scope_assigned": 13119,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24639,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 11,
+   "top": {
+    "india": 9184,
+    "pakistan": 2551,
+    "nepal_kingdom": 419,
+    "bangladesh": 405,
+    "sri_lanka": 213,
+    "prc": 120,
+    "bhutan": 114,
+    "maldives": 86
+   },
+   "by_source_in_scope": {
+    "clio": 12561,
+    "bgd1972": 405,
+    "maldives": 86,
+    "clio_snap": 67
+   }
+  },
+  {
+   "year": 1975,
+   "in_scope_assigned": 13119,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24639,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 11,
+   "top": {
+    "india": 9184,
+    "pakistan": 2537,
+    "bangladesh": 419,
+    "nepal_kingdom": 419,
+    "sri_lanka": 213,
+    "prc": 120,
+    "bhutan": 114,
+    "maldives": 86
+   },
+   "by_source_in_scope": {
+    "clio": 12952,
+    "maldives": 86,
+    "clio_snap": 81
+   }
+  },
+  {
+   "year": 2024,
+   "in_scope_assigned": 13119,
+   "in_scope_total": 13142,
+   "all_land_assigned": 24639,
+   "all_land_total": 24715,
+   "n_polities_in_scope": 11,
+   "top": {
+    "india": 9190,
+    "pakistan": 2535,
+    "bangladesh": 419,
+    "nepal": 419,
+    "sri_lanka": 213,
+    "prc": 116,
+    "bhutan": 114,
+    "maldives": 86
+   },
+   "by_source_in_scope": {
+    "clio": 12957,
+    "maldives": 86,
+    "clio_snap": 76
+   }
+  }
+ ]
+}

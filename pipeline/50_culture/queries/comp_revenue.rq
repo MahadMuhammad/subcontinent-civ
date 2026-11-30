@@ -1,0 +1,5 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 500 QIDs
+SELECT ?item ?rev ?unit ?date WHERE { {VALUES}
+  ?item p:P2139 ?st . ?st psv:P2139 ?v . ?v wikibase:quantityAmount ?rev ; wikibase:quantityUnit ?unit .
+  OPTIONAL { ?st pq:P585 ?date }
+}

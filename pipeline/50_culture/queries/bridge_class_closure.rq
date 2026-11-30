@@ -1,0 +1,1 @@
+SELECT ?cls ?base WHERE { VALUES ?base { wd:Q12280 } ?cls wdt:P279* ?base . }

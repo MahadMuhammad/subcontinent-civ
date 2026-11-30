@@ -1,0 +1,168 @@
+[
+ {
+  "dispute_id": "B05",
+  "name": "Jammu and Kashmir",
+  "administered_by": "India",
+  "claimed_by": [
+   "Pakistan"
+  ],
+  "note": "Admin. by India; Claimed by Pakistan",
+  "area_km2": 104541.0,
+  "n_hexes": 306
+ },
+ {
+  "dispute_id": "B07",
+  "name": "Aksai Chin",
+  "administered_by": "China",
+  "claimed_by": [
+   "India"
+  ],
+  "note": "Admin. by China; Claimed by India",
+  "area_km2": 31003.0,
+  "n_hexes": 94
+ },
+ {
+  "dispute_id": "B00",
+  "name": "Arunachal Pradesh",
+  "administered_by": "India",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by India; Claimed by China",
+  "area_km2": 67967.0,
+  "n_hexes": 208
+ },
+ {
+  "dispute_id": "B06",
+  "name": "Shaksgam Valley",
+  "administered_by": "China",
+  "claimed_by": [
+   "India"
+  ],
+  "note": "Admin. by China; Ceded to China by Pakistan; Claimed by India",
+  "area_km2": 5316.0,
+  "n_hexes": 15
+ },
+ {
+  "dispute_id": "B08",
+  "name": "Gilgit-Baltistan",
+  "administered_by": "Pakistan",
+  "claimed_by": [
+   "India"
+  ],
+  "note": "Admin. by Pakistan; Claimed by India",
+  "area_km2": 65244.0,
+  "n_hexes": 190
+ },
+ {
+  "dispute_id": "B88",
+  "name": "Kalapani\u2013Lipulekh (near Om Parvat)",
+  "administered_by": "India",
+  "claimed_by": [
+   "Nepal"
+  ],
+  "note": "Admin. by India; Claimed by Nepal",
+  "area_km2": 60.0,
+  "n_hexes": 1
+ },
+ {
+  "dispute_id": "B03",
+  "name": "Demchok",
+  "administered_by": "India",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by India; Claimed by China",
+  "area_km2": 2268.0,
+  "n_hexes": 7
+ },
+ {
+  "dispute_id": "B04",
+  "name": "Samdu Valleys",
+  "administered_by": "India",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by India; Claimed by China",
+  "area_km2": 304.0,
+  "n_hexes": 1
+ },
+ {
+  "dispute_id": "B01",
+  "name": "Tirpani Valleys",
+  "administered_by": "India",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by India; Claimed by China",
+  "area_km2": 1143.0,
+  "n_hexes": 4
+ },
+ {
+  "dispute_id": "B02",
+  "name": "Bara Hotii Valleys",
+  "administered_by": "India",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by India; Claimed by China",
+  "area_km2": 340.0,
+  "n_hexes": 1
+ },
+ {
+  "dispute_id": "B45",
+  "name": "Siachen Glacier",
+  "administered_by": null,
+  "claimed_by": [
+   "Pakistan",
+   "India"
+  ],
+  "note": "Claimed by Pakistan and India",
+  "area_km2": 2087.0,
+  "n_hexes": 6
+ },
+ {
+  "dispute_id": "B75",
+  "name": "Bhutan (northwest valleys)",
+  "administered_by": "Bhutan",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by Bhutan; Claimed by China",
+  "area_km2": 1237.0,
+  "n_hexes": 4
+ },
+ {
+  "dispute_id": "B76",
+  "name": "Bhutan (Chumbi salient)",
+  "administered_by": "Bhutan",
+  "claimed_by": [
+   "China"
+  ],
+  "note": "Admin. by Bhutan; Claimed by China",
+  "area_km2": 146.0,
+  "n_hexes": 1
+ },
+ {
+  "dispute_id": "B09",
+  "name": "Azad Kashmir",
+  "administered_by": "Pakistan",
+  "claimed_by": [
+   "India"
+  ],
+  "note": "Admin. by Pakistan; Claimed by India",
+  "area_km2": 11963.0,
+  "n_hexes": 37
+ },
+ {
+  "dispute_id": "C01",
+  "name": "Junagadh and Manavadar",
+  "administered_by": "India",
+  "claimed_by": [
+   "Pakistan"
+  ],
+  "note": "Admin. by India; Claimed by Pakistan",
+  "area_km2": 8651.0,
+  "n_hexes": 33
+ }
+]

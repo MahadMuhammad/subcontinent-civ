@@ -1,0 +1,1 @@
+SELECT ?item ?l WHERE { ?x wdt:P1435 wd:Q9259 ; wdt:P2614 ?item . ?item rdfs:label ?l FILTER(lang(?l)="en") }

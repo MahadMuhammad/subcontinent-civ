@@ -1,0 +1,16 @@
+data/raw/
+data/interim/**/raw/
+node_modules/
+app/dist/
+trailer/frames/
+trailer/build/
+*.part
+__pycache__/
+.DS_Store
+deploy/
+data/interim/districts/*/raw/
+data/interim/**/parts/
+data/interim/**/cache/
+data/interim/**/_work/
+trailer/out/*.mp4
+out/

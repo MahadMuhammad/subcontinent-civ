@@ -1,0 +1,1990 @@
+{
+ "hex_infra.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "",
+   "desc": "Axial q_r id of the 20 km grid",
+   "year": null,
+   "sources": []
+  },
+  "admin": {
+   "label": "Administering country",
+   "unit": "ISO3",
+   "desc": "From grid.parquet",
+   "year": null,
+   "sources": []
+  },
+  "n_airports": {
+   "label": "Airports",
+   "unit": "count",
+   "desc": "OurAirports large+medium+small airports (excl. heliports, closed)",
+   "year": 2026,
+   "sources": [
+    "ourairports"
+   ]
+  },
+  "n_airports_large": {
+   "label": "Large airports",
+   "unit": "count",
+   "desc": "OurAirports type large_airport",
+   "year": 2026,
+   "sources": [
+    "ourairports"
+   ]
+  },
+  "n_airports_medium": {
+   "label": "Medium airports",
+   "unit": "count",
+   "desc": "OurAirports type medium_airport",
+   "year": 2026,
+   "sources": [
+    "ourairports"
+   ]
+  },
+  "n_airports_scheduled": {
+   "label": "Airports with scheduled service",
+   "unit": "count",
+   "desc": "OurAirports scheduled_service=yes",
+   "year": 2026,
+   "sources": [
+    "ourairports"
+   ]
+  },
+  "n_airbases_military": {
+   "label": "Military airfields",
+   "unit": "count",
+   "desc": "Airports flagged military (name pattern e.g. 'Air Force Station', 'PAF Base', or within 3 km of an OSM military aerodrome)",
+   "year": 2026,
+   "sources": [
+    "ourairports",
+    "osm"
+   ]
+  },
+  "airport_pax_annual": {
+   "label": "Airport passengers",
+   "unit": "passengers/yr",
+   "desc": "Sum of latest annual passengers of airports in hex (India FY2025-26, Pakistan FY2024/25, others Wikidata latest year)",
+   "year": 2025,
+   "sources": [
+    "wikipedia_airports",
+    "wikidata"
+   ]
+  },
+  "n_seaports": {
+   "label": "Seaports",
+   "unit": "count",
+   "desc": "World Port Index ports + named OSM port areas missing from WPI (snapped to nearest land hex <=25 km)",
+   "year": 2017,
+   "sources": [
+    "nga_wpi",
+    "hotosm_exports"
+   ]
+  },
+  "port_cargo_mt": {
+   "label": "Port cargo traffic",
+   "unit": "million tonnes/yr",
+   "desc": "Annual cargo traffic actually handled (not capacity) of the ports in hex, latest year in each port's Wikipedia article (port-authority / Ministry of Ports reports); fiscal year varies by port, FY2019-20 to FY2025-26 - see points_ports.cargo_period",
+   "year": 2024,
+   "sources": [
+    "wikipedia_ports"
+   ]
+  },
+  "port_harbor_size_max": {
+   "label": "Largest harbour size",
+   "unit": "1=very small..4=large",
+   "desc": "WPI harbour size code of the largest port in hex",
+   "year": 2017,
+   "sources": [
+    "nga_wpi"
+   ]
+  },
+  "n_power_plants": {
+   "label": "Power plants",
+   "unit": "count",
+   "desc": "WRI GPPD plants + OSM plants (>=5 MW tagged capacity) not in GPPD",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_capacity_mw": {
+   "label": "Power capacity",
+   "unit": "MW",
+   "desc": "Installed capacity of all plants in hex",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_generation_gwh": {
+   "label": "Power generation",
+   "unit": "GWh/yr",
+   "desc": "Latest reported annual generation (GPPD, mostly 2017-2019, Indian plants only); 0 where not reported",
+   "year": 2019,
+   "sources": [
+    "wri_gppd"
+   ]
+  },
+  "power_mw_coal": {
+   "label": "Coal power capacity",
+   "unit": "MW",
+   "desc": "Capacity of coal plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_gas": {
+   "label": "Gas power capacity",
+   "unit": "MW",
+   "desc": "Capacity of gas plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_oil": {
+   "label": "Oil power capacity",
+   "unit": "MW",
+   "desc": "Capacity of oil plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_hydro": {
+   "label": "Hydro power capacity",
+   "unit": "MW",
+   "desc": "Capacity of hydro plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_nuclear": {
+   "label": "Nuclear power capacity",
+   "unit": "MW",
+   "desc": "Capacity of nuclear plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_solar": {
+   "label": "Solar power capacity",
+   "unit": "MW",
+   "desc": "Capacity of solar plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_wind": {
+   "label": "Wind power capacity",
+   "unit": "MW",
+   "desc": "Capacity of wind plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_biomass": {
+   "label": "Biomass power capacity",
+   "unit": "MW",
+   "desc": "Capacity of biomass plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "power_mw_other": {
+   "label": "Other power capacity",
+   "unit": "MW",
+   "desc": "Capacity of other plants (primary fuel)",
+   "year": 2021,
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "n_mines_usgs": {
+   "label": "Mines (USGS)",
+   "unit": "count",
+   "desc": "USGS minfac mines/oil-gas facilities + MRDS producers/past producers",
+   "year": 2010,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds"
+   ]
+  },
+  "n_mineral_plants_usgs": {
+   "label": "Mineral plants (USGS)",
+   "unit": "count",
+   "desc": "USGS processing plants (cement, steel, alumina, refineries...)",
+   "year": 2010,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds"
+   ]
+  },
+  "n_quarries_osm": {
+   "label": "Quarries/mines (OSM)",
+   "unit": "count",
+   "desc": "OSM landuse=quarry polygons (named, >=0.25 km2 or with a resource tag)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "mine_commodity_main": {
+   "label": "Main mined commodity",
+   "unit": "category",
+   "desc": "Dominant commodity group in hex (USGS facilities weighted x10, OSM quarries by area)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_mines_coal": {
+   "label": "Coal sites",
+   "unit": "count",
+   "desc": "Mines/plants/quarries with commodity group coal (USGS + OSM)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_mines_iron": {
+   "label": "Iron sites",
+   "unit": "count",
+   "desc": "Mines/plants/quarries with commodity group iron (USGS + OSM)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_mines_bauxite_aluminium": {
+   "label": "Bauxite Aluminium sites",
+   "unit": "count",
+   "desc": "Mines/plants/quarries with commodity group bauxite_aluminium (USGS + OSM)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_mines_limestone_cement": {
+   "label": "Limestone Cement sites",
+   "unit": "count",
+   "desc": "Mines/plants/quarries with commodity group limestone_cement (USGS + OSM)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_mines_oil_gas": {
+   "label": "Oil Gas sites",
+   "unit": "count",
+   "desc": "Mines/plants/quarries with commodity group oil_gas (USGS + OSM)",
+   "year": 2026,
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "n_military_sites": {
+   "label": "Military sites",
+   "unit": "count",
+   "desc": "OSM military land-use polygons (named or >=0.1 km2), OSM military aerodromes, Overture places military_site",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_protected_areas": {
+   "label": "Protected areas",
+   "unit": "count",
+   "desc": "Protected-area points (representative point) in hex",
+   "year": 2026,
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "n_pts_universities": {
+   "label": "University points",
+   "unit": "count",
+   "desc": "Rows of points_universities in hex",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_pts_stadiums": {
+   "label": "Stadium points",
+   "unit": "count",
+   "desc": "Rows of points_stadiums in hex",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_pts_museums": {
+   "label": "Museum points",
+   "unit": "count",
+   "desc": "Rows of points_museums in hex",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_pts_worship": {
+   "label": "Notable places of worship",
+   "unit": "count",
+   "desc": "Wikidata places of worship (points_worship) in hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_pts_dams": {
+   "label": "Dam points",
+   "unit": "count",
+   "desc": "Rows of points_dams in hex",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "worship_notable_sitelinks": {
+   "label": "Worship fame",
+   "unit": "Wikipedia sitelinks",
+   "desc": "Sum of Wikidata sitelink counts of notable places of worship in hex (fame proxy)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "metro_km": {
+   "label": "Metro/tram length",
+   "unit": "km",
+   "desc": "OSM subway/light_rail/monorail/tram/funicular",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "rail_km": {
+   "label": "Railway length",
+   "unit": "km",
+   "desc": "OSM railway=rail/narrow_gauge (active, excl. metro/tram) length; track-km: parallel tracks mapped separately are each counted",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "rail_km_construction": {
+   "label": "Railway under construction",
+   "unit": "km",
+   "desc": "OSM rail segments flagged under construction",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "road_km_motorway": {
+   "label": "Motorways/expressways",
+   "unit": "km",
+   "desc": "OSM highway=motorway (excl. links)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "road_km_primary": {
+   "label": "Primary roads",
+   "unit": "km",
+   "desc": "OSM highway=primary (state highways), excl. links",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "road_km_trunk": {
+   "label": "Trunk roads",
+   "unit": "km",
+   "desc": "OSM highway=trunk (national highways), excl. links",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "powerline_km_220kv": {
+   "label": "HV power lines (>=220 kV)",
+   "unit": "km",
+   "desc": "OSM power lines with voltage >= 220 kV",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "powerline_km_other": {
+   "label": "Other power lines",
+   "unit": "km",
+   "desc": "OSM power lines < 220 kV or voltage unknown",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "road_km_all": {
+   "label": "All roads/paths",
+   "unit": "km",
+   "desc": "All OSM highway segments incl. residential, tracks, paths (assigned by segment midpoint)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "road_km_major": {
+   "label": "Major roads",
+   "unit": "km",
+   "desc": "motorway+trunk+primary",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "powerline_km": {
+   "label": "Power lines",
+   "unit": "km",
+   "desc": "OSM power=line/cable length",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_hospital": {
+   "label": "Hospitals",
+   "unit": "count",
+   "desc": "Overture places hospital categories (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_stadium": {
+   "label": "Stadiums",
+   "unit": "count",
+   "desc": "Overture places stadium/arena/cricket ground (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_bank": {
+   "label": "Banks",
+   "unit": "count",
+   "desc": "Overture places bank / credit union (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_atm": {
+   "label": "ATMs",
+   "unit": "count",
+   "desc": "Overture places atm (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_cinema": {
+   "label": "Cinemas",
+   "unit": "count",
+   "desc": "Overture places movie_theater (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_hotel": {
+   "label": "Hotels",
+   "unit": "count",
+   "desc": "Overture places hotel/resort/motel/hostel/guest house (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_school": {
+   "label": "Schools",
+   "unit": "count",
+   "desc": "Overture places school categories (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_it_company": {
+   "label": "IT / software companies",
+   "unit": "count",
+   "desc": "Overture places software_development / information_technology_company / it_consultant",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_police": {
+   "label": "Police stations",
+   "unit": "count",
+   "desc": "Overture places police_station",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_fuel_station": {
+   "label": "Fuel stations",
+   "unit": "count",
+   "desc": "Overture places gas_station/fueling_station",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_bus_station": {
+   "label": "Bus stations",
+   "unit": "count",
+   "desc": "Overture places bus_station",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_museum": {
+   "label": "Museums",
+   "unit": "count",
+   "desc": "Overture places *museum categories (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_univ": {
+   "label": "Universities",
+   "unit": "count",
+   "desc": "Overture places college_university etc. whose name matches university/IIT/IIM/NIT/AIIMS...; conf>=0.5, de-duplicated",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_college": {
+   "label": "Colleges",
+   "unit": "count",
+   "desc": "Other Overture college_university places (conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_hindu": {
+   "label": "Hindu places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified hindu (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_muslim": {
+   "label": "Muslim places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified muslim (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_christian": {
+   "label": "Christian places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified christian (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_sikh": {
+   "label": "Sikh places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified sikh (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_buddhist": {
+   "label": "Buddhist places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified buddhist (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_jain": {
+   "label": "Jain places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified jain (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_jewish": {
+   "label": "Jewish places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified jewish (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_zoroastrian": {
+   "label": "Zoroastrian places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified zoroastrian (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_bahai": {
+   "label": "Bahai places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified bahai (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_unknown": {
+   "label": "Unknown places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship classified unknown (Overture category, else name keywords e.g. mandir/masjid/church/gurudwara/vihara/jain/derasar)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_worship": {
+   "label": "Places of worship",
+   "unit": "count",
+   "desc": "Overture places of worship (all religions, conf>=0.5)",
+   "year": 2026,
+   "sources": [
+    "overture_2026_11"
+   ]
+  },
+  "n_rail_stations": {
+   "label": "Railway stations",
+   "unit": "count",
+   "desc": "OSM railway=station",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_rail_halts": {
+   "label": "Railway halts",
+   "unit": "count",
+   "desc": "OSM railway=halt",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_worship_osm": {
+   "label": "Places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship (second source)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_hindu": {
+   "label": "Hindu places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified hindu by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_muslim": {
+   "label": "Muslim places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified muslim by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_christian": {
+   "label": "Christian places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified christian by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_sikh": {
+   "label": "Sikh places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified sikh by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_buddhist": {
+   "label": "Buddhist places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified buddhist by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_jain": {
+   "label": "Jain places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified jain by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_worship_osm_unknown": {
+   "label": "Unknown places of worship (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=place_of_worship classified unknown by name keywords (HOT exports carry no religion tag; unnamed -> unknown)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_univ_osm": {
+   "label": "Universities (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=university (second source)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "n_college_osm": {
+   "label": "Colleges (OSM)",
+   "unit": "count",
+   "desc": "OSM amenity=college (second source)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "hotosm_exports"
+   ]
+  },
+  "military_area_km2": {
+   "label": "Military land",
+   "unit": "km2",
+   "desc": "Area of OSM landuse=military / military=* polygons (union)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "industrial_area_km2": {
+   "label": "Industrial land",
+   "unit": "km2",
+   "desc": "OSM landuse=industrial + man_made=works polygons (union)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "commercial_area_km2": {
+   "label": "Commercial land",
+   "unit": "km2",
+   "desc": "OSM landuse=commercial/retail polygons (union)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "mine_area_km2": {
+   "label": "Quarry/mine land",
+   "unit": "km2",
+   "desc": "OSM landuse=quarry polygons (union)",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "saltpan_area_km2": {
+   "label": "Salt pans",
+   "unit": "km2",
+   "desc": "OSM landuse=salt_pond",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "aquaculture_area_km2": {
+   "label": "Aquaculture ponds",
+   "unit": "km2",
+   "desc": "OSM landuse=aquaculture",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "mine_area_coal_km2": {
+   "label": "Coal mine land",
+   "unit": "km2",
+   "desc": "OSM quarries tagged resource=coal/lignite or named colliery/OCP",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_dams": {
+   "label": "Dams",
+   "unit": "count",
+   "desc": "OSM waterway=dam features",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_weirs": {
+   "label": "Weirs/barrages",
+   "unit": "count",
+   "desc": "OSM waterway=weir",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_piers": {
+   "label": "Piers & quays",
+   "unit": "count",
+   "desc": "OSM man_made=pier/quay",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_ferry_terminals": {
+   "label": "Ferry terminals",
+   "unit": "count",
+   "desc": "OSM amenity=ferry_terminal",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_substations": {
+   "label": "Substations",
+   "unit": "count",
+   "desc": "OSM power=substation",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "n_border_posts": {
+   "label": "Border posts",
+   "unit": "count",
+   "desc": "OSM barrier=border_control",
+   "year": 2026,
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "protected_km2": {
+   "label": "Protected area",
+   "unit": "km2",
+   "desc": "Union of WDPA PAs (non-forest designations; India: Ramsar/WHS only) and OSM protected areas (excl. eco-sensitive zones, corridors, proposed), rasterised at 500 m",
+   "year": 2026,
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "reserve_forest_km2": {
+   "label": "Reserve/protected forest",
+   "unit": "km2",
+   "desc": "WDPA Reserve/Protected Forest designations (mainly India, Sri Lanka), rasterised at 500 m",
+   "year": 2026,
+   "sources": [
+    "wdpa_2026_11"
+   ]
+  },
+  "protected_frac": {
+   "label": "Protected share",
+   "unit": "0-1",
+   "desc": "protected_km2 / hex area",
+   "year": 2026,
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "reserve_forest_frac": {
+   "label": "Reserve forest share",
+   "unit": "0-1",
+   "desc": "reserve_forest_km2 / hex area",
+   "year": 2026,
+   "sources": [
+    "wdpa_2026_11"
+   ]
+  }
+ },
+ "points_airports.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "kind": {
+   "desc": "large_airport/medium_airport/small_airport/seaplane_base",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "iata": {
+   "desc": "IATA code",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "icao": {
+   "desc": "ICAO code",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "scheduled_service": {
+   "desc": "bool",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "military": {
+   "desc": "bool, military airfield flag",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "military_evidence": {
+   "desc": "why flagged",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "pax_annual": {
+   "desc": "annual passengers",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "pax_period": {
+   "desc": "fiscal year / year of pax_annual",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  },
+  "pax_source": {
+   "desc": "source id of pax",
+   "sources": [
+    "ourairports",
+    "wikipedia_airports",
+    "wikidata",
+    "osm"
+   ]
+  }
+ },
+ "points_ports.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "harbor_size": {
+   "desc": "WPI harbour size",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "harbor_type": {
+   "desc": "WPI harbour type",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "cargo_mt": {
+   "desc": "annual cargo traffic handled (not capacity), million tonnes/yr",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "cargo_period": {
+   "desc": "fiscal year / year of cargo_mt (always set when cargo_mt is set; 'year not stated' for Karachi)",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "cargo_note": {
+   "desc": "raw infobox text and any correction applied",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "teu_period": {
+   "desc": "year of teu_m",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "cargo_source": {
+   "desc": "wikipedia:<article>",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "teu_m": {
+   "desc": "containers, million TEU/yr",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  },
+  "source": {
+   "desc": "nga_wpi or osm_hot_export",
+   "sources": [
+    "nga_wpi",
+    "wikipedia_ports",
+    "hotosm_exports"
+   ]
+  }
+ },
+ "points_power.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "fuel": {
+   "desc": "primary fuel",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "capacity_mw": {
+   "desc": "MW",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "commissioning_year": {
+   "desc": "year",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "generation_gwh": {
+   "desc": "latest reported generation GWh",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "generation_year": {
+   "desc": "year of generation_gwh",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "est_generation_gwh_2017": {
+   "desc": "WRI estimated generation 2017",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  },
+  "source": {
+   "desc": "wri_gppd or osm_overture",
+   "sources": [
+    "wri_gppd",
+    "osm"
+   ]
+  }
+ },
+ "points_mines.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "kind": {
+   "desc": "mine/plant/oil_gas/quarry_or_mine/salt_pan",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "commodity": {
+   "desc": "raw commodity text",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "commodity_group": {
+   "desc": "normalised group",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "status": {
+   "desc": "status / development stage",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "capacity": {
+   "desc": "capacity text (USGS)",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  },
+  "area_km2": {
+   "desc": "OSM polygon area",
+   "sources": [
+    "usgs_minfac",
+    "usgs_mrds",
+    "osm"
+   ]
+  }
+ },
+ "points_military.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "kind": {
+   "desc": "military_<osm class>/military_airfield/military_site",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "area_km2": {
+   "desc": "polygon area",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  }
+ },
+ "points_protected_areas.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "designation": {
+   "desc": "e.g. National Park, Wildlife Sanctuary, Tiger Reserve, Ramsar Site",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "iucn_cat": {
+   "desc": "IUCN category",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "area_km2": {
+   "desc": "km2",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "year": {
+   "desc": "status year",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  },
+  "source": {
+   "desc": "wdpa/wdpa_point/osm_overture_landuse",
+   "sources": [
+    "wdpa_2026_11",
+    "osm"
+   ]
+  }
+ },
+ "points_universities.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "source": {
+   "desc": "osm_overture_landuse/osm_hot_export/overture_places",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "area_km2": {
+   "desc": "campus polygon area",
+   "sources": [
+    "osm",
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  }
+ },
+ "points_stadiums.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  },
+  "source": {
+   "desc": "osm_overture_landuse/overture_places",
+   "sources": [
+    "osm",
+    "overture_2026_11"
+   ]
+  }
+ },
+ "points_museums.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  },
+  "source": {
+   "desc": "osm_hot_export/overture_places",
+   "sources": [
+    "hotosm_exports",
+    "overture_2026_11"
+   ]
+  }
+ },
+ "points_worship.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "religion": {
+   "desc": "hindu/muslim/christian/sikh/buddhist/jain/jewish/zoroastrian/bahai/unknown",
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "desc": "number of Wikipedia language editions (fame proxy)",
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_rail_stations.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "kind": {
+   "desc": "railway_station/railway_halt",
+   "sources": [
+    "osm"
+   ]
+  }
+ },
+ "points_dams.parquet": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "name": {
+   "label": "name",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "height_m": {
+   "desc": "OSM height tag",
+   "sources": [
+    "osm"
+   ]
+  },
+  "length_km": {
+   "desc": "dam line length",
+   "sources": [
+    "osm"
+   ]
+  }
+ },
+ "lines_rail.geojson": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "name": {
+   "desc": "line name",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "gauge_class": {
+   "desc": "Overture rail class (standard_gauge = OSM railway=rail incl. broad gauge)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "status": {
+   "desc": "active/construction",
+   "sources": [
+    "osm"
+   ]
+  },
+  "length_km": {
+   "desc": "km",
+   "sources": [
+    "osm"
+   ]
+  }
+ },
+ "lines_roads.geojson": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "name": {
+   "desc": "= ref",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "road_class": {
+   "desc": "motorway/trunk/primary",
+   "sources": [
+    "osm"
+   ]
+  },
+  "ref": {
+   "desc": "route ref e.g. NH44",
+   "sources": [
+    "osm"
+   ]
+  },
+  "length_km": {
+   "desc": "km",
+   "sources": [
+    "osm"
+   ]
+  }
+ },
+ "lines_powerlines.geojson": {
+  "id": {
+   "label": "id",
+   "desc": "stable id (source prefix + source id)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "name": {
+   "desc": "e.g. '400 kV'",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lon": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "lat": {
+   "unit": "deg",
+   "sources": [
+    "osm"
+   ]
+  },
+  "hex_id": {
+   "desc": "containing hex (coastal/offshore points snapped to nearest in-scope hex)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "voltage_kv": {
+   "desc": "kV (>=220 only)",
+   "sources": [
+    "osm"
+   ]
+  },
+  "length_km": {
+   "desc": "km",
+   "sources": [
+    "osm"
+   ]
+  }
+ }
+}

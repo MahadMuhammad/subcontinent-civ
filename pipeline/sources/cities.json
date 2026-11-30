@@ -1,0 +1,122 @@
+[
+ {
+  "id": "ghsl_ucdb_r2024a",
+  "name": "GHS Urban Centre Database R2024A (GHS-UCDB 2025), V1.2 — Central & Southern Asia regional file",
+  "publisher": "European Commission, Joint Research Centre (JRC)",
+  "url": "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_REGION_R2024A/GHS_UCDB_REGION_CENTRAL_AND_SOUTHERN_ASIA_R2024A/V1-2/",
+  "license": "CC BY 4.0 (EC reuse notice)",
+  "year": 2025,
+  "used_for": "urban-centre polygons (metro footprints), harmonised 2025 urban-centre population, metro dedup",
+  "notes": "doi:10.2905/1a338be6-7eaf-480c-9664-3a8ade88cbcd. Mari Rivero et al. (2024)."
+ },
+ {
+  "id": "census_india_2011",
+  "name": "Census of India 2011 — cities and urban agglomerations (Class I, million-plus UAs)",
+  "publisher": "Office of the Registrar General & Census Commissioner, India",
+  "url": "https://censusindia.gov.in",
+  "license": "Government of India open data",
+  "year": 2011,
+  "used_for": "India city / UA populations",
+  "notes": "censusindia.gov.in unreachable from the pipeline (connection reset); figures taken from English Wikipedia tables citing the census: 'List of cities in India by population' and 'List of million-plus urban agglomerations in India'."
+ },
+ {
+  "id": "pbs_census_2023",
+  "name": "7th Population and Housing Census 2023 — city populations",
+  "publisher": "Pakistan Bureau of Statistics",
+  "url": "https://www.pbs.gov.pk",
+  "license": "Government of Pakistan",
+  "year": 2023,
+  "used_for": "Pakistan city populations",
+  "notes": "via English Wikipedia 'List of cities in Pakistan by population' (cites PBS 2023 tables)."
+ },
+ {
+  "id": "bbs_census_2022",
+  "name": "Population and Housing Census 2022",
+  "publisher": "Bangladesh Bureau of Statistics",
+  "url": "https://bbs.gov.bd",
+  "license": "Government of Bangladesh",
+  "year": 2022,
+  "used_for": "Bangladesh city-corporation populations",
+  "notes": "via English Wikipedia 'List of cities and towns in Bangladesh' (city corporations table). Other paurashavas from Wikidata (mixed years 2011–2022)."
+ },
+ {
+  "id": "cbs_nepal_2021",
+  "name": "National Population and Housing Census 2021",
+  "publisher": "National Statistics Office (CBS), Nepal",
+  "url": "https://censusnepal.cbs.gov.np",
+  "license": "Government of Nepal",
+  "year": 2021,
+  "used_for": "Nepal municipality populations",
+  "notes": "via English Wikipedia 'List of cities in Nepal' (metropolitan, sub-metropolitan, municipalities >=100k)."
+ },
+ {
+  "id": "dcs_srilanka_2012",
+  "name": "Census of Population and Housing 2012",
+  "publisher": "Department of Census and Statistics, Sri Lanka",
+  "url": "https://www.statistics.gov.lk",
+  "license": "Government of Sri Lanka",
+  "year": 2012,
+  "used_for": "Sri Lanka municipal populations",
+  "notes": "via English Wikipedia 'List of cities in Sri Lanka' (municipality 2012 census column)."
+ },
+ {
+  "id": "nsb_bhutan_2017",
+  "name": "Population and Housing Census of Bhutan 2017",
+  "publisher": "National Statistics Bureau of Bhutan",
+  "url": "https://www.nsb.gov.bt",
+  "license": "Government of Bhutan",
+  "year": 2017,
+  "used_for": "Bhutan town populations",
+  "notes": "via English Wikipedia infoboxes (population_total) of Thimphu, Phuntsholing, Paro, Gelephu, Samdrup Jongkhar."
+ },
+ {
+  "id": "mbs_maldives_2022",
+  "name": "Census 2022",
+  "publisher": "Maldives Bureau of Statistics",
+  "url": "https://statisticsmaldives.gov.mv",
+  "license": "Government of Maldives",
+  "year": 2022,
+  "used_for": "Malé / Addu City / Fuvahmulah populations",
+  "notes": "via English Wikipedia 'List of cities in the Maldives' (island/district rows summed per city)."
+ },
+ {
+  "id": "wikipedia_lists",
+  "name": "English Wikipedia list pages and article coordinates",
+  "publisher": "Wikimedia Foundation / Wikipedia contributors",
+  "url": "https://en.wikipedia.org/w/api.php",
+  "license": "CC BY-SA 4.0",
+  "year": 2026,
+  "used_for": "census tables (mirror of the official figures above), article primary coordinates, Wikidata QIDs",
+  "notes": "Fetched with the MediaWiki parse/query API; cached in data/raw/wikipedia_cities/."
+ },
+ {
+  "id": "wikidata_settlements",
+  "name": "Wikidata — settlements with population, towns, capitals (SPARQL)",
+  "publisher": "Wikimedia Foundation / Wikidata contributors",
+  "url": "https://query.wikidata.org/",
+  "license": "CC0",
+  "year": 2026,
+  "used_for": "QIDs, coordinates, extra India (2011 census pop >=100k) and Bangladesh (paurashava) cities, names of GHSL-only centres",
+  "notes": "queries in data/raw/wikidata/*.rq"
+ },
+ {
+  "id": "wb_urban_growth",
+  "name": "World Development Indicators: Urban population growth (annual %), SP.URB.GROW",
+  "publisher": "World Bank (from UN World Urbanization Prospects)",
+  "url": "https://api.worldbank.org/v2/country/IND;PAK;BGD;NPL;BTN;LKA;MDV/indicator/SP.URB.GROW",
+  "license": "CC BY 4.0",
+  "year": 2025,
+  "used_for": "pop_official_2025_est (projection of census city populations to 2025)",
+  "notes": "Cached as data/raw/worldbank/SP.URB.GROW_1995_2025_scope7.json (values 1995-2025)."
+ },
+ {
+  "id": "naturalearth_admin1",
+  "name": "Natural Earth 10m admin-1 states/provinces",
+  "publisher": "Natural Earth",
+  "url": "https://www.naturalearthdata.com",
+  "license": "Public domain",
+  "year": 2023,
+  "used_for": "admin1 fill where the list gives none",
+  "notes": ""
+ }
+]

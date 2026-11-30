@@ -1,0 +1,12 @@
+SELECT ?item ?label ?coord ?elev ?sl ?country ?prom ?pcls WHERE {
+  SERVICE wikibase:box { ?item wdt:P625 ?coord .
+    bd:serviceParam wikibase:cornerSouthWest "Point(66 26)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> .
+    bd:serviceParam wikibase:cornerNorthEast "Point(98 38)"^^<http://www.opengis.net/ont/geosparql#wktLiteral> . }
+  ?item p:P2044 ?es . ?es psv:P2044 ?ev . ?ev wikibase:quantityAmount ?elev ; wikibase:quantityUnit wd:Q11573 .
+  FILTER(?elev >= 7000 && ?elev < 9000)
+  ?item wikibase:sitelinks ?sl .
+  OPTIONAL { ?item wdt:P17 ?country }
+  OPTIONAL { ?item wdt:P2660 ?prom }
+  OPTIONAL { ?item wdt:P31 ?pcls }
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") }
+}

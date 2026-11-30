@@ -1,0 +1,377 @@
+{
+ "city_info.parquet": {
+  "key": {
+   "label": "City key",
+   "unit": "",
+   "desc": "= points_cities.id",
+   "year": 2026,
+   "sources": []
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "City name (from points_cities)",
+   "year": 2026,
+   "sources": []
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "",
+   "year": 2026,
+   "sources": []
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wiki_title": {
+   "label": "Wikipedia article",
+   "unit": "",
+   "desc": "English Wikipedia article used (after redirects); search-resolved for cities without a sitelink",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "wiki_url": {
+   "label": "Wikipedia URL",
+   "unit": "",
+   "desc": "Link for attribution",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "wiki_revid": {
+   "label": "Wikipedia revision id",
+   "unit": "",
+   "desc": "Revision the text was taken from",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "text_license": {
+   "label": "Text licence",
+   "unit": "",
+   "desc": "CC BY-SA 4.0 for every text field derived from Wikipedia — show attribution + wiki_url",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "summary_source": {
+   "label": "Summary source",
+   "unit": "",
+   "desc": "'wikipedia_lead' or 'wikidata_description'",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "summary": {
+   "label": "Summary",
+   "unit": "",
+   "desc": "First 2–4 sentences of the Wikipedia lead (plain-text extract, pronunciation/native-script parentheticals removed)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "founded_year": {
+   "label": "Founded (year)",
+   "unit": "year",
+   "desc": "Best founding / first-attestation year; negative = BCE; centuries map to their first year (e.g. 6th century BCE = -600, 11th century = 1001)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "founded_text": {
+   "label": "Founded (text)",
+   "unit": "",
+   "desc": "Human-readable, hedged statement of the date and its basis",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "founded_source": {
+   "label": "Founded source",
+   "unit": "",
+   "desc": "wikidata:P571 / wikidata:P1249 / wikipedia_infobox:<field> / wikipedia_text:<article section> / wikipedia_en:<article>#<section> (curated)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "founded_evidence": {
+   "label": "Founding evidence",
+   "unit": "",
+   "desc": "The sentence or infobox field the date was taken from",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "confidence": {
+   "label": "Date confidence",
+   "unit": "",
+   "desc": "'archaeological' (excavated settlement), 'documented founding' (dated founding act or infobox Founded/Settled), 'first mention' (earliest dated reference, city existed by then), 'modern planned city', 'municipal status' (only an administrative/municipal date was available), 'estimated' (scholarly range, e.g. Lahore 1st–7th c. CE)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "age_years": {
+   "label": "Age",
+   "unit": "years",
+   "desc": "2026 − founded_year (no year 0: BCE years count one less)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "first_mention_year": {
+   "label": "First mention (year)",
+   "unit": "year",
+   "desc": "Earliest dated reference to the city (Wikidata P1249 or the article's history section), ≤ 1950",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "first_mention_text": {
+   "label": "First mention (text)",
+   "unit": "",
+   "desc": "",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "founding_candidates": {
+   "label": "Founding candidates",
+   "unit": "json",
+   "desc": "All candidate dates considered [{year,text,source,kind}] (audit trail)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "nicknames": {
+   "label": "Nicknames",
+   "unit": "json list",
+   "desc": "Wikidata P1449 (en) + infobox nickname(s) + 'known as the …' phrases in the article + curated",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "known_for": {
+   "label": "Known for",
+   "unit": "json list",
+   "desc": "3–8 short facts: sentences of the article containing known/famous for, home to, UNESCO, hub/centre etc. (curated for Lahore)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "history": {
+   "label": "History",
+   "unit": "",
+   "desc": "3–6 sentence paragraph from the article's History section(s): first sentence + one dated sentence per sub-section",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "history_long": {
+   "label": "History (long)",
+   "unit": "json list",
+   "desc": "Era-by-era history [{era,text}] — Lahore only",
+   "year": 2026,
+   "sources": [
+    "curated_cityinfo"
+   ]
+  },
+  "culture_text": {
+   "label": "Culture",
+   "unit": "",
+   "desc": "Culture paragraph — Lahore only",
+   "year": 2026,
+   "sources": [
+    "curated_cityinfo"
+   ]
+  },
+  "fun_facts": {
+   "label": "Fun facts",
+   "unit": "json list",
+   "desc": "Lahore only",
+   "year": 2026,
+   "sources": [
+    "curated_cityinfo"
+   ]
+  },
+  "languages": {
+   "label": "Languages",
+   "unit": "json list",
+   "desc": "Languages spoken, ordered by census share where a Wikipedia language pie chart exists, else infobox official languages / Languages section",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "languages_detail": {
+   "label": "Languages (detail)",
+   "unit": "json",
+   "desc": "[{name, share_pct, year, src}] — share_pct from the article's census pie chart (mostly Census of India 2011 / Pakistan 2017–2023)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en"
+   ]
+  },
+  "famous_food": {
+   "label": "Famous food",
+   "unit": "json list",
+   "desc": "Dishes associated with the city: curated for ~60 major cities, else dish lexicon matched in Cuisine/Culture/Economy sections of the article",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "curated_cityinfo"
+   ]
+  },
+  "landmarks": {
+   "label": "Landmarks",
+   "unit": "json list",
+   "desc": "Up to 8 [{name,qid,sitelinks,type,dist_km}]: Wikidata items within a population-scaled radius (4–15 km) of the city, classified as monument/religious/museum/park/fort etc., ranked by sitelinks; fallback = links from the article's tourism/landmark sections",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia_en"
+   ]
+  },
+  "institutions": {
+   "label": "Institutions",
+   "unit": "json list",
+   "desc": "Up to 10 universities/colleges/schools/hospitals/libraries near the city (Wikidata), ranked by sitelinks; curated list for Lahore",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "notable_people_extra": {
+   "label": "Notable people",
+   "unit": "json list",
+   "desc": "People born in the city (Wikidata P19), ranked by sitelinks (≥ 8), [{name,qid,desc,born,sitelinks}]; Lahore: curated people born in or closely associated with the city",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  },
+  "sister_cities": {
+   "label": "Sister cities",
+   "unit": "json list",
+   "desc": "Wikidata P190 twinned administrative bodies (English labels)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "elevation_m": {
+   "label": "Elevation",
+   "unit": "m",
+   "desc": "Wikipedia infobox elevation_m, else Wikidata P2044",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "elevation_source": {
+   "label": "Elevation source",
+   "unit": "",
+   "desc": "",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km²",
+   "desc": "Official city area: Wikipedia infobox area_total_km2, else Wikidata P2046 (units converted)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "area_source": {
+   "label": "Area source",
+   "unit": "",
+   "desc": "",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "demonym": {
+   "label": "Demonym",
+   "unit": "",
+   "desc": "Infobox population_demonym, else Wikidata P1549 (en)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata"
+   ]
+  },
+  "curated_fields": {
+   "label": "Curated fields",
+   "unit": "json list",
+   "desc": "Which fields were overridden by curated.json (hand-checked against the article)",
+   "year": 2026,
+   "sources": [
+    "curated_cityinfo"
+   ]
+  },
+  "sources": {
+   "label": "Sources",
+   "unit": "json list",
+   "desc": "Source ids used for this row",
+   "year": 2026,
+   "sources": [
+    "wikipedia_en",
+    "wikidata",
+    "curated_cityinfo"
+   ]
+  }
+ }
+}

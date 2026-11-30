@@ -1,0 +1,6 @@
+SELECT ?item ?sl WHERE {
+  ?item wdt:P31 wd:Q4830453 ; wdt:P17 wd:Q668 ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 5)
+  FILTER NOT EXISTS { ?item wdt:P159 [] }
+  FILTER NOT EXISTS { ?item wdt:P576 [] }
+}

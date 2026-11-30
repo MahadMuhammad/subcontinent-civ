@@ -1,0 +1,1 @@
+SELECT ?p ?pLabel WHERE { ?p wikibase:propertyType ?t; rdfs:label ?pLabel. FILTER(LANG(?pLabel)="en" && CONTAINS(LCASE(?pLabel),"intangible")) }

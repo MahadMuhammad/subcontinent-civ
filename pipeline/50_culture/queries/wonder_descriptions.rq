@@ -1,0 +1,3 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 300 QIDs
+SELECT ?item ?d WHERE { {VALUES}
+  ?item schema:description ?d FILTER(lang(?d)="en") }

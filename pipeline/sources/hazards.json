@@ -1,0 +1,238 @@
+[
+ {
+  "id": "usgs_comcat",
+  "name": "USGS ANSS Comprehensive Earthquake Catalog (ComCat), M≥5.0 1900–2026",
+  "publisher": "U.S. Geological Survey",
+  "url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+  "license": "Public domain",
+  "year": 2026,
+  "used_for": "Earthquake points, quake counts per hex"
+ },
+ {
+  "id": "ncei_hazards",
+  "name": "NCEI/WDS Global Significant Earthquake Database & Tsunami Runup Database",
+  "publisher": "NOAA National Centers for Environmental Information",
+  "url": "https://www.ngdc.noaa.gov/hazel/",
+  "license": "Public domain",
+  "year": 2026,
+  "used_for": "Earthquake deaths, tsunami run-ups (2004 Indian Ocean tsunami)"
+ },
+ {
+  "id": "ibtracs",
+  "name": "International Best Track Archive for Climate Stewardship (IBTrACS) v04r01, North Indian basin",
+  "publisher": "NOAA NCEI",
+  "url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
+  "license": "Public domain",
+  "year": 2026,
+  "used_for": "Cyclone tracks since 1970, cyclone exposure per hex"
+ },
+ {
+  "id": "dfo",
+  "name": "Global Active Archive of Large Flood Events 1985–2019 (via HDX)",
+  "publisher": "Dartmouth Flood Observatory, University of Colorado",
+  "url": "https://data.humdata.org/dataset/global-active-archive-of-large-flood-events-dfo",
+  "license": "Free for non-commercial use with attribution",
+  "year": 2019,
+  "used_for": "Flood events, deaths and displacement"
+ },
+ {
+  "id": "wikipedia_2004_tsunami",
+  "name": "2004 Indian Ocean earthquake and tsunami — casualties table (English Wikipedia)",
+  "publisher": "Wikipedia contributors (citing national governments, e.g. India NDM, Sri Lanka)",
+  "url": "https://en.wikipedia.org/wiki/2004_Indian_Ocean_earthquake_and_tsunami",
+  "license": "CC BY-SA 4.0",
+  "year": 2026,
+  "used_for": "Per-country death tolls of the 2004 tsunami (Sri Lanka, India incl. Andaman & Nicobar, Maldives)",
+  "notes": "Estimated deaths column (includes missing) used; wikitext via index.php?action=raw."
+ },
+ {
+  "id": "wikipedia_deadliest_tc",
+  "name": "List of deadliest tropical cyclones (English Wikipedia)",
+  "publisher": "Wikipedia contributors",
+  "url": "https://en.wikipedia.org/wiki/List_of_deadliest_tropical_cyclones",
+  "license": "CC BY-SA 4.0",
+  "year": 2026,
+  "used_for": "Names, dates and death tolls of North Indian Ocean cyclones since 1900 (notable disasters list)",
+  "notes": "Wikitext fetched via index.php?action=raw; each row's original reference is registered as tc_ref_*."
+ },
+ {
+  "id": "tc_ref_haz",
+  "name": "Cyclone Hazard in Bangladesh",
+  "publisher": "cited by Wikipedia",
+  "url": "https://www.academia.edu/14280191",
+  "license": "Cited fact (death toll); see original",
+  "year": "",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_project",
+  "name": "Project proposal on storm surges for the northern part of the Indian Ocean",
+  "publisher": "Intergovernmental Oceanographic Commission",
+  "url": "https://unesdoc.unesco.org/ark:/48223/pf0000113310",
+  "license": "Cited fact (death toll); see original",
+  "year": "August 13, 1998",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_imj",
+  "name": "Cyclone and Bangladesh: A Historical and Environmental Overview from 1582 to 2020",
+  "publisher": "International Medical Journal",
+  "url": "https://www.researchgate.net/publication/344321172",
+  "license": "Cited fact (death toll); see original",
+  "year": "September 2020",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: Irin Hossain. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_tmd",
+  "name": "Tropical cyclones in Thailand: Historical data 1951–2010",
+  "publisher": "Thai Meteorological Department",
+  "url": "http://www.ptc-wmoescap.org/AdhocGroupAttachments/26_TROPICAL%20CYCLONES%20IN%20THAILAND.pdf",
+  "license": "Cited fact (death toll); see original",
+  "year": "2011",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: Climatological Center, Meteorological Development Bureau, Thai Meteorological Department, Thai Meteorological Department. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19641218",
+  "name": "Ceylon-India death toll now 1,800",
+  "publisher": "The Milwaukee Sentinel",
+  "url": "https://news.google.com/newspapers?id=4HFQAAAAIBAJ&sjid=yhAEAAAAIBAJ&pg=5641,4366552",
+  "license": "Cited fact (death toll); see original",
+  "year": "December 28, 1964",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19651215",
+  "name": "A temporal assessment of flooding fatalities in Pakistan (1950–2012)",
+  "publisher": "Journal of Flood Risk Management",
+  "url": "",
+  "license": "Cited fact (death toll); see original",
+  "year": "March 2015",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: M.J. Paulikas. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_wmo",
+  "name": "World: Highest Mortality, Tropical Cyclone",
+  "publisher": "Arizona State University",
+  "url": "https://wmo.asu.edu/content/world-highest-mortality-tropical-cyclone",
+  "license": "Cited fact (death toll); see original",
+  "year": "November 12, 2020",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_deadliest",
+  "name": "The deadliest tropical cyclone in history?",
+  "publisher": "American Meteorological Society",
+  "url": "",
+  "license": "Cited fact (death toll); see original",
+  "year": "June 1971",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: Frank, Neil. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19771114",
+  "name": "India Begins Major Relief Effort As Cyclone Deaths Reach 10,000",
+  "publisher": "New York Times",
+  "url": "https://www.nytimes.com/1977/11/23/archives/india-begins-major-relief-effort-as-cyclone-deaths-reach-10000.html",
+  "license": "Cited fact (death toll); see original",
+  "year": "November 23, 1977",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19781117",
+  "name": "Thousands homeless in cyclone-battered Sri Lanka - Sri Lanka | ReliefWeb",
+  "publisher": "ReliefWeb",
+  "url": "https://reliefweb.int/report/sri-lanka/thousands-homeless-cyclone-battered-sri-lanka",
+  "license": "Cited fact (death toll); see original",
+  "year": "28 December 2000",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_disastersbangladesh",
+  "name": "Disasters In Bangladesh",
+  "publisher": "Universidad Nacional Autónoma de Honduras Biblioteca Médica Nacional",
+  "url": "http://cidbimena.desastres.hn/docum/crid/Diciembre2005/pdf/eng/doc6975/doc6975-1a.pdf",
+  "license": "Cited fact (death toll); see original",
+  "year": "February 1995",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: International Center for Disaster-Mitigation Engineering. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_thousandsbelieveddead",
+  "name": "Thousands believed dead in wake of Bangladesh cyclone",
+  "publisher": "The Daily Tar Heel",
+  "url": "https://www.newspapers.com/clip/2582464/1988_bangladesh_cyclone/",
+  "license": "Cited fact (death toll); see original",
+  "year": "December 5, 1988",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19910424",
+  "name": "Annual Tropical Cyclone Report",
+  "publisher": "United States Navy, United States Airforce",
+  "url": "http://www.usno.navy.mil/NOOC/nmfc-ph/RSS/jtwc/atcr/1991atcr.pdf",
+  "license": "Cited fact (death toll); see original",
+  "year": "1992",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_fao",
+  "name": "Report of the Government of India/Government of Andhra Pradesh/FAO Workshop on Measure to Reduce the Loss of Life During Cyclones",
+  "publisher": "Food and Agriculture Organization of the United Nations",
+  "url": "",
+  "license": "Cited fact (death toll); see original",
+  "year": "2000",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: C.M. Muralidharan. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19980604",
+  "name": "Cyclone Vayu spares Gujarat: 21 yrs ago, a cyclone rained death, killed thousands in state",
+  "publisher": "India Today",
+  "url": "https://www.indiatoday.in/india/story/cyclone-vayu-gujarat-landfall-1998-kandla-destruction-1548051-2019-06-13",
+  "license": "Cited fact (death toll); see original",
+  "year": "2019-06-13",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Author: Mukesh Rawat. Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19990516",
+  "name": "15th Anniversary of Pakistani Cyclone",
+  "publisher": "Hurricane Research Division",
+  "url": "https://noaahrd.wordpress.com/2014/05/20/15th-anniversary-of-pakistani-cyclone/",
+  "license": "Cited fact (death toll); see original",
+  "year": "May 20, 2014",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_19991025",
+  "name": "Report on Cyclonic Disturbances Over North Indian Ocean During 1999",
+  "publisher": "RSMC-Tropical Cyclones New Delhi",
+  "url": "http://www.rsmcnewdelhi.imd.gov.in/images/pdf/archive/rsmc/1999.pdf",
+  "license": "Cited fact (death toll); see original",
+  "year": "February 2000",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ },
+ {
+  "id": "tc_ref_20071111",
+  "name": "Bangladesh: Cyclone Sidr OCHA Situation Report No. 5 - Bangladesh | ReliefWeb",
+  "publisher": "ReliefWeb",
+  "url": "https://reliefweb.int/report/bangladesh/bangladesh-cyclone-sidr-ocha-situation-report-no-5",
+  "license": "Cited fact (death toll); see original",
+  "year": "20 November 2007",
+  "used_for": "Cyclone death toll as cited by Wikipedia's list of deadliest tropical cyclones",
+  "notes": "Original source as cited by English Wikipedia; not downloaded."
+ }
+]

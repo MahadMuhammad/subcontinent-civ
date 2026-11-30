@@ -1,0 +1,6 @@
+# template: {VALUES} is replaced by 'VALUES ?item { wd:Q.. }' chunks of 300 QIDs
+SELECT ?item ?label ?coord ?sl ?country ?elev ?area ?height WHERE { {VALUES}
+  ?item wikibase:sitelinks ?sl .
+  OPTIONAL { ?item wdt:P625 ?coord } OPTIONAL { ?item wdt:P17 ?country }
+  OPTIONAL { ?item wdt:P2044 ?elev } OPTIONAL { ?item wdt:P2046 ?area } OPTIONAL { ?item wdt:P2048 ?height }
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") } }

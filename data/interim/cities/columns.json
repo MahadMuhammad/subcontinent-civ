@@ -1,0 +1,215 @@
+{
+ "points_cities.parquet": {
+  "id": {
+   "label": "City id",
+   "desc": "<ISO3>-<national rank, 3 digits>"
+  },
+  "name": {
+   "label": "Name",
+   "desc": "Civ city name (metro primary; official current English spelling where the list uses it)"
+  },
+  "alt_names": {
+   "label": "Other names",
+   "desc": "Wikipedia article title when it differs from name (often the older spelling)"
+  },
+  "kind": {
+   "label": "Kind",
+   "desc": "always 'city'"
+  },
+  "country": {
+   "label": "Country",
+   "desc": "ISO3"
+  },
+  "admin1": {
+   "label": "State / province / division",
+   "desc": "from the source list; else Natural Earth admin-1 (nearest polygon)",
+   "sources": [
+    "naturalearth_admin1"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "see coord_src"
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "see coord_src"
+  },
+  "hex_id": {
+   "label": "Hex",
+   "desc": "grid hex containing the city point (hexgrid.lonlat_to_hex)"
+  },
+  "pop_official": {
+   "label": "Population (official)",
+   "unit": "persons",
+   "desc": "Official census figure. India: 2011 Urban Agglomeration where the UA is in the million-plus table, else 2011 city (statutory town) population; metros that absorb other million-plus UAs (Delhi + Ghaziabad + Faridabad; Mumbai + Vasai-Virar) sum the UA figures. Pakistan 2023 city; Bangladesh 2022 city corporation (or paurashava from Wikidata, mixed years); Nepal 2021 municipality; Sri Lanka 2012 municipal council; Bhutan 2017 PHCB thromde/town; Maldives 2022 census (sum of islands/districts of the city). For metros outside India pop_official = sum of member municipalities. Missing figures (GHSL-only centres, small capitals) are filled from census figures on Wikidata (P1082 with census method / census-year date) or the English Wikipedia infobox (population_total with a census-year population_as_of) - see pop_official_src. Still NaN for 31 cities (incl. capitals Gilgit, Kurunegala, Badulla, Deukhuri) with no census-dated figure.",
+   "sources": [
+    "census_india_2011",
+    "pbs_census_2023",
+    "bbs_census_2022",
+    "cbs_nepal_2021",
+    "dcs_srilanka_2012",
+    "nsb_bhutan_2017",
+    "mbs_maldives_2022",
+    "wikipedia_lists",
+    "wikidata_settlements"
+   ]
+  },
+  "pop_official_year": {
+   "label": "Census year",
+   "desc": "year of pop_official"
+  },
+  "pop_official_src": {
+   "label": "Official population source",
+   "desc": "list source id (wp_india_cities, wp_pakistan_cities, ...) or, for filled figures, wikidata:<QID> / wikipedia:<article>",
+   "sources": [
+    "wikipedia_lists",
+    "wikidata_settlements"
+   ]
+  },
+  "pop_official_2025_est": {
+   "label": "Official population projected to 2025",
+   "unit": "persons",
+   "year": 2025,
+   "desc": "pop_official x pop_official_growth_factor: the census figure grown to 2025 with the country's World Bank urban population growth rate (SP.URB.GROW, annual %) compounded year by year from the census year (2025 = WB 2025 value). Same city definition as pop_official (city / UA / metro sum), so it is a 'city' size, not GHSL's 'urban region'. Caveat: national urban growth includes rural-to-urban reclassification and new towns, so it can over- or under-state an individual city (Sri Lanka and Nepal urban growth is ~0-1 %/yr because of narrow official urban definitions).",
+   "sources": [
+    "wb_urban_growth"
+   ]
+  },
+  "pop_official_growth_factor": {
+   "label": "Growth factor census year -> 2025",
+   "unit": "ratio",
+   "desc": "prod over years y = census_year+1..2025 of (1 + SP.URB.GROW_y/100), city's country",
+   "sources": [
+    "wb_urban_growth"
+   ]
+  },
+  "pop_official_type": {
+   "label": "Population type",
+   "desc": "city / UA / metro (sum of member cities) / metro (sum of UAs) / municipality / city corporation / paurashava/city / metropolitan city / sub-metropolitan city / town (thromde) / city (sum of island/district pops)"
+  },
+  "pop_city_proper": {
+   "label": "City-proper population",
+   "unit": "persons",
+   "desc": "census figure for the primary municipality itself (before UA / metro aggregation)"
+  },
+  "pop_ua_2011": {
+   "label": "UA population 2011 (India)",
+   "unit": "persons",
+   "year": 2011,
+   "desc": "Census of India 2011 urban agglomeration, million-plus UAs only",
+   "sources": [
+    "census_india_2011"
+   ]
+  },
+  "pop_ghsl_2025": {
+   "label": "Urban-centre population 2025 (GHSL)",
+   "unit": "persons",
+   "year": 2025,
+   "desc": "GHS-UCDB R2024A urban-centre population (2025 epoch) — harmonised 'metro' pop (degree-of-urbanisation definition: contiguous 1 km cells >=1500 people/km2, centre >=50,000). Given only to the largest Civ city inside a centre (ghsl_role='primary'); NaN for cities sharing a centre or not inside one. Caution: in dense rural plains (Kerala, Bihar, Bangladesh) centres can be much larger than the city (e.g. Kozhikode 7.6M).",
+   "sources": [
+    "ghsl_ucdb_r2024a"
+   ]
+  },
+  "ghsl_id": {
+   "label": "GHSL urban centre id",
+   "desc": "ID_UC_G0 of the urban centre the city point falls in (or name-matched / nearest within 5 km, see ghsl_match)",
+   "sources": [
+    "ghsl_ucdb_r2024a"
+   ]
+  },
+  "ghsl_name": {
+   "label": "GHSL centre name",
+   "desc": "GC_UCN_MAI_2025"
+  },
+  "ghsl_role": {
+   "label": "GHSL role",
+   "desc": "primary = largest Civ city in that centre (gets pop_ghsl_2025); shares_centre = another Civ city inside the same centre"
+  },
+  "ghsl_foreign_dropped": {
+   "label": "Foreign GHSL centre dropped",
+   "desc": "GHSL urban centre the city point fell in but which GHSL assigns to another country; the match was dropped (pop_ghsl_2025 NaN). Only Phuntsholing (Jaigaon, IND)."
+  },
+  "ghsl_ids_all": {
+   "label": "All GHSL centres",
+   "desc": "';'-separated ids of all urban centres of the metro incl. absorbed satellites (footprints in urban_centres.geojson)"
+  },
+  "capital": {
+   "label": "Capital",
+   "desc": "'national' / 'admin1' (state, UT, province, division capital) / None. Colombo carries 'national' (executive capital) alongside Sri Jayawardenepura Kotte which is folded into it."
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "sources": [
+    "wikidata_settlements"
+   ]
+  },
+  "rank_national": {
+   "label": "National rank",
+   "desc": "rank by pop_official within the country; cities without an official figure follow, ordered by pop_ghsl_2025"
+  },
+  "includes": {
+   "label": "Includes",
+   "desc": "satellite cities/towns folded into this metro ('; '-separated)"
+  },
+  "includes_json": {
+   "label": "Includes (JSON)",
+   "desc": "list of {name, pop_official, wikidata} for the folded satellites"
+  },
+  "source": {
+   "label": "Record source",
+   "desc": "which input produced the primary record"
+  },
+  "article": {
+   "label": "Wikipedia article",
+   "desc": "English Wikipedia title (used for coordinates/QID)"
+  },
+  "coord_src": {
+   "label": "Coordinate source",
+   "desc": "wikipedia_article (primary coordinates) / wikidata (P625) / ghsl_centroid / wikipedia_list"
+  },
+  "ghsl_match": {
+   "label": "GHSL match method",
+   "desc": "point_in_polygon / name_within_60km / nearest_within_5km / name_within_15km (GHSL-only additions)"
+  }
+ },
+ "urban_centres.geojson": {
+  "ghsl_id": {
+   "label": "GHSL urban centre id",
+   "sources": [
+    "ghsl_ucdb_r2024a"
+   ]
+  },
+  "ghsl_name": {
+   "label": "Centre name (GHSL)"
+  },
+  "ghsl_names": {
+   "label": "All names listed by GHSL"
+  },
+  "ghsl_country": {
+   "label": "Country (GHSL)"
+  },
+  "pop_ghsl_2025": {
+   "label": "Population 2025",
+   "unit": "persons",
+   "year": 2025,
+   "sources": [
+    "ghsl_ucdb_r2024a"
+   ]
+  },
+  "ghsl_area_km2": {
+   "label": "Area",
+   "unit": "km2",
+   "year": 2025
+  },
+  "city_id": {
+   "label": "Civ city",
+   "desc": "points_cities.id owning this footprint (primary city or the metro that absorbed it)"
+  },
+  "cities_in_centre": {
+   "label": "Civ cities touching this centre"
+  }
+ }
+}

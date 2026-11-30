@@ -1,0 +1,76 @@
+{
+ "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md).",
+ "drop": [
+  {
+   "wikidata": "Q222815",
+   "name": "Daniel Jarque",
+   "why": "Spanish footballer born in Barcelona (1983); Wikidata/SPARQL join gave birth year 2001 and birthplace 'Sri Lanka' (wrong person/place).",
+   "source": "https://en.wikipedia.org/wiki/Daniel_Jarque"
+  }
+ ],
+ "description": [
+  {
+   "wikidata": "Q44482",
+   "name": "The Great Khali",
+   "description": "Indian professional wrestler and actor",
+   "why": "Vandalised Wikidata description (insult).",
+   "source": "https://en.wikipedia.org/wiki/The_Great_Khali"
+  },
+  {
+   "wikidata": "Q381477",
+   "name": "Kamal Haasan",
+   "description": "Indian actor, filmmaker and politician",
+   "why": "Vandalised Wikidata description ('joker').",
+   "source": "https://en.wikipedia.org/wiki/Kamal_Haasan"
+  },
+  {
+   "wikidata": "Q200499",
+   "name": "Muhammad Zia-ul-Haq",
+   "description": "President of Pakistan from 1978 to 1988",
+   "why": "Vandalised suffix 'of Saudi origin'; born in Jalandhar, Punjab.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Zia-ul-Haq"
+  },
+  {
+   "wikidata": "Q19901232",
+   "name": "Droupadi Murmu",
+   "description": "15th President of India (since 2022)",
+   "why": "Wikidata description said 'since 2026'; she took office on 25 July 2022.",
+   "source": "https://en.wikipedia.org/wiki/Droupadi_Murmu"
+  },
+  {
+   "wikidata": "Q925115",
+   "name": "Shelley Malil",
+   "description": "Indian-born American actor",
+   "why": "Listed as a Great Person for acting; the criminal label is not what he is notable for in this list.",
+   "source": "https://en.wikipedia.org/wiki/Shelley_Malil"
+  },
+  {
+   "wikidata": "Q6967141",
+   "name": "Nasir Javed",
+   "description": "Pakistani cricketer",
+   "why": "Vandalised Wikidata description ('a fool').",
+   "source": "https://en.wikipedia.org/wiki/Nasir_Javed"
+  },
+  {
+   "wikidata": "Q8597",
+   "name": "Akbar",
+   "description": "Third Mughal emperor, reigned 1556–1605",
+   "why": "Subjective 'greatest' in the Wikidata description.",
+   "source": "https://en.wikipedia.org/wiki/Akbar"
+  },
+  {
+   "wikidata": "Q311235",
+   "name": "Dipendra of Nepal",
+   "description": "Crown Prince of Nepal; declared king in June 2001 after the Nepalese royal massacre",
+   "why": "Loaded wording ('Mass Murderer and Assassin') in the Wikidata description.",
+   "source": "https://en.wikipedia.org/wiki/Dipendra_of_Nepal"
+  },
+  {
+   "wikidata": "Q7445882",
+   "name": "Seeman",
+   "description": "Indian film director, actor and politician",
+   "why": "Vandalised Wikidata description ('World Best liar').",
+   "source": "https://en.wikipedia.org/wiki/Seeman_(politician)"
+  }
+ ]
+}

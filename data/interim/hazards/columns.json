@@ -1,0 +1,57 @@
+{
+ "hex_hazards.parquet": {
+  "eq_n_m5": {
+   "label": "M5+ earthquakes within 50 km (1900\u20132026)",
+   "unit": "count",
+   "sources": [
+    "usgs_comcat"
+   ]
+  },
+  "eq_max_mag_100km": {
+   "label": "Largest earthquake within 100 km",
+   "unit": "magnitude",
+   "sources": [
+    "usgs_comcat"
+   ]
+  },
+  "cyclone_n_tracks_100km": {
+   "label": "Cyclone tracks (\u226534 kt) within 100 km since 1970",
+   "unit": "count",
+   "sources": [
+    "ibtracs"
+   ]
+  },
+  "cyclone_max_wind_kt": {
+   "label": "Strongest cyclone wind within 100 km",
+   "unit": "kt",
+   "sources": [
+    "ibtracs"
+   ]
+  },
+  "flood_n_events": {
+   "label": "Large flood events covering the hex (1985\u20132019)",
+   "unit": "count",
+   "sources": [
+    "dfo"
+   ]
+  },
+  "tsunami_max_runup_m": {
+   "label": "Highest tsunami run-up within 40 km",
+   "unit": "m",
+   "sources": [
+    "ncei_hazards"
+   ]
+  },
+  "hazard_score": {
+   "label": "Disaster risk score",
+   "unit": "0\u2013100",
+   "sources": [
+    "usgs_comcat",
+    "ibtracs",
+    "dfo",
+    "ncei_hazards"
+   ],
+   "desc": "100\u00d7(1\u2212\u03a0(1\u2212c\u1d62)) of four components in 0\u20131: earthquakes \u00bd\u00b7min(1,n/20)+\u00bd\u00b7clip((Mmax\u22125)/3); cyclones min(1,tracks/30)\u00d7wind factor; floods min(1,events/15); tsunami min(1,run-up/10 m)."
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "_doc": "Hex-mask overrides applied to history/hex_eras.parquet in encyclopedia.build_eras (data/interim is not edited). Each op relabels the in-scope hexes of the given snapshot years that currently show polity `from` (null = any) and match `where` (admin = de facto country of the hex, admin1 = state/province of its district; `not: true` inverts) to polity `to` (null = no polity drawn).",
+  "ops": [
+    {"years": [1950, 1965, 1972], "from": null, "where": {"admin1": ["Sikkim"]}, "to": "sikkim",
+     "why": "Sikkim was an Indian protectorate, not part of India, until it became a state in May 1975; Cliopatria merges it into India.", "source": "https://en.wikipedia.org/wiki/Kingdom_of_Sikkim"},
+    {"years": [1800], "from": "mughal", "where": {"admin1": ["Delhi"], "not": true}, "to": null,
+     "why": "By 1800 Shah Alam II held little beyond Delhi, under Maratha protection; the snapshot polygon (1,045 hexes) reflects an earlier extent.", "source": "https://en.wikipedia.org/wiki/Shah_Alam_II"},
+    {"years": [1300], "from": "ilkhanate", "where": {"admin": ["PAK"]}, "to": null,
+     "why": "The Ilkhanate did not rule Sindh or most of Balochistan c. 1300 (Sindh: Soomra dynasty / Delhi Sultanate frontier).", "source": "https://en.wikipedia.org/wiki/Ilkhanate"},
+    {"years": [1600, 1700], "from": "safavid", "where": {"admin": ["PAK"]}, "to": null,
+     "why": "Most of present-day Pakistani Balochistan was held by Baloch khanates and the Mughal Kandahar/Multan subahs, not Safavid Iran.", "source": "https://en.wikipedia.org/wiki/Khanate_of_Kalat"},
+    {"years": [1850], "from": "talpur", "where": {"district": ["Khairpur"], "not": true}, "to": "east_india_company",
+     "why": "Sindh was annexed by the East India Company in 1843; only the Talpur Mirs' Khairpur State remained.", "source": "https://en.wikipedia.org/wiki/Khairpur_(princely_state)"},
+    {"years": [1946], "from": "bhutan", "where": {"admin": ["IND"]}, "to": "british_raj",
+     "why": "Overlap artefact: the Bhutan polygon spills over Indian hexes in 1946/1950 (197 vs 114 hexes from 1965).", "source": "https://en.wikipedia.org/wiki/Bhutan"},
+    {"years": [1950], "from": "bhutan", "where": {"admin": ["IND"]}, "to": "india",
+     "why": "Same overlap artefact as 1946.", "source": "https://en.wikipedia.org/wiki/Bhutan"},
+    {"years": [1972, 1975, 2024], "from": null, "where": {"admin": ["BGD"]}, "to": "bangladesh",
+     "why": "Border hexes administered by Bangladesh were drawn as India/Pakistan after 1971 (polygon edge artefact).", "source": "https://en.wikipedia.org/wiki/Bangladesh"}
+  ]
+}

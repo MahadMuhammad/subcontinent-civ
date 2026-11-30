@@ -1,0 +1,12 @@
+SELECT ?item ?itemLabel ?mulLabel ?country ?whs ?coord ?sl ?start ?crit ?desc WHERE {
+  ?item p:P1435 ?st . ?st ps:P1435 wd:Q9259 .
+  OPTIONAL { ?st pq:P580 ?start }
+  OPTIONAL { ?item wdt:P17 ?country }
+  OPTIONAL { ?item wdt:P625 ?coord }
+  OPTIONAL { ?item wdt:P757 ?whs }
+  OPTIONAL { ?item wdt:P2614 ?crit }
+  ?item wikibase:sitelinks ?sl .
+  OPTIONAL { ?item schema:description ?desc FILTER(lang(?desc)="en") }
+  OPTIONAL { ?item rdfs:label ?itemLabel FILTER(lang(?itemLabel)="en") }
+  OPTIONAL { ?item rdfs:label ?mulLabel FILTER(lang(?mulLabel)="mul") }
+}

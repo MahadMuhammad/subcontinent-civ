@@ -1,0 +1,10 @@
+SELECT ?item ?label ?mul ?cls ?coord ?sl ?cap ?inception ?sport WHERE {
+  VALUES ?cls { wd:Q105755471 wd:Q1076486 wd:Q114646415 wd:Q1154710 wd:Q11573504 wd:Q11598565 wd:Q1193438 wd:Q121071315 wd:Q121071320 wd:Q124007813 wd:Q124302244 wd:Q124317935 wd:Q12983197 wd:Q130240046 wd:Q130313562 wd:Q130314369 wd:Q130314383 wd:Q130314575 wd:Q134469466 wd:Q1349487 wd:Q137884963 wd:Q13823810 wd:Q138841901 wd:Q15303456 wd:Q17209357 wd:Q17240246 wd:Q24698650 wd:Q28174251 wd:Q31157863 wd:Q37025296 wd:Q37985280 wd:Q45290083 wd:Q4728370 wd:Q483110 wd:Q595452 wd:Q625797 wd:Q626687 wd:Q64722124 wd:Q682943 wd:Q6889733 wd:Q81670826 wd:Q830528 wd:Q840546 wd:Q94387222 wd:Q99001293 }
+  ?item wdt:P31 ?cls ; wdt:P17 wd:Q843 ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  
+  OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label)="en") }
+  OPTIONAL { ?item rdfs:label ?mul FILTER(lang(?mul)="mul") }
+  OPTIONAL { ?item wdt:P1083 ?cap }
+  OPTIONAL { ?item wdt:P571 ?inception }
+  OPTIONAL { ?item wdt:P641 ?sport }
+}

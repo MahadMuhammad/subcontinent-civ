@@ -1,0 +1,1518 @@
+{
+ "hex_people.parquet": {
+  "hex_id": {
+   "label": "Hex id",
+   "unit": "q_r",
+   "desc": "Axial hex id (grid contract)."
+  },
+  "pop_2025": {
+   "label": "Population 2025",
+   "unit": "people",
+   "year": 2025,
+   "desc": "All people living in the hex, whatever their country (any country raster; overlapping disputed pixels de-duplicated by de-facto admin). WorldPop Global2 R2025A 1 km constrained UN-adjusted counts; for India the pixel values are GHSL GHS-POP E2025 rescaled to WorldPop's India total (WorldPop's within-India allocation contradicts Census 2011 district shares, e.g. Mumbai 0.25x).",
+   "sources": [
+    "worldpop_r2025a",
+    "ghsl_pop_2025"
+   ]
+  },
+  "pop_admin_2025": {
+   "label": "Population 2025 (own country)",
+   "unit": "people",
+   "year": 2025,
+   "desc": "People of the hex's own admin country only (excludes neighbours' border towns, e.g. Indian Duars pixels in Bhutanese hexes); own-country pixels that fall in a foreign-administered or water hex are added to the nearest hex of their own country. Sums by admin = national totals. Use this for per-country figures and Civ yields.",
+   "sources": [
+    "worldpop_r2025a",
+    "ghsl_pop_2025"
+   ]
+  },
+  "pop_worldpop_raw_2025": {
+   "label": "Population 2025 (WorldPop raw)",
+   "unit": "people",
+   "year": 2025,
+   "desc": "Unmodified WorldPop R2025A sum (all country rasters), before the India GHS-POP re-allocation; for comparison only.",
+   "sources": [
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_density_km2": {
+   "label": "Population density",
+   "unit": "people/km²",
+   "year": 2025,
+   "desc": "pop_2025 / hex area (346.4 km²).",
+   "sources": [
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_density_land_km2": {
+   "label": "Population density (land)",
+   "unit": "people/km²",
+   "year": 2025,
+   "desc": "pop_2025 / land area of hex (land_frac × 346.4 km²); NaN for hexes with <1 km² land.",
+   "sources": [
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_other_country_share": {
+   "label": "Share of pop from a different country",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Fraction of hex population taken from a WorldPop raster of a country other than the hex's admin (border hexes).",
+   "sources": [
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_share_urban_centre": {
+   "label": "Pop share in urban centres",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Share of hex population living in GHSL SMOD class 30 (urban centre: ≥50k people, ≥1500/km²).",
+   "sources": [
+    "ghsl_smod_2025",
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_share_urban_cluster": {
+   "label": "Pop share in towns / urban clusters",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Share of hex population in SMOD classes 21–23 (suburban, semi-dense and dense urban clusters).",
+   "sources": [
+    "ghsl_smod_2025",
+    "worldpop_r2025a"
+   ]
+  },
+  "pop_share_rural": {
+   "label": "Pop share rural",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Share of hex population in SMOD classes 10–13 (rural cluster, low / very low density rural).",
+   "sources": [
+    "ghsl_smod_2025",
+    "worldpop_r2025a"
+   ]
+  },
+  "urban_class": {
+   "label": "Degree of urbanisation",
+   "unit": "category",
+   "year": 2025,
+   "desc": "Class holding the largest population share: urban_centre / urban_cluster / rural (None if pop<1).",
+   "sources": [
+    "ghsl_smod_2025"
+   ]
+  },
+  "urban_pop_2025": {
+   "label": "Urban population",
+   "unit": "people",
+   "year": 2025,
+   "desc": "pop_2025 × (urban centre + urban cluster shares).",
+   "sources": [
+    "ghsl_smod_2025",
+    "worldpop_r2025a"
+   ]
+  },
+  "area_share_urban_centre": {
+   "label": "Area share urban centre",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Share of 1 km SMOD cells in the hex classed urban centre.",
+   "sources": [
+    "ghsl_smod_2025"
+   ]
+  },
+  "area_share_urban": {
+   "label": "Area share urban",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "Share of 1 km SMOD cells classed 21–30 (any urban).",
+   "sources": [
+    "ghsl_smod_2025"
+   ]
+  },
+  "built_km2": {
+   "label": "Built-up surface",
+   "unit": "km²",
+   "year": 2025,
+   "desc": "GHSL GHS-BUILT-S E2025 built-up surface summed per hex.",
+   "sources": [
+    "ghsl_built_2025"
+   ]
+  },
+  "built_share": {
+   "label": "Built-up share",
+   "unit": "0-1",
+   "year": 2025,
+   "desc": "built_km2 / hex area.",
+   "sources": [
+    "ghsl_built_2025"
+   ]
+  },
+  "gdp_ppp_2025": {
+   "label": "GDP (PPP) 2025",
+   "unit": "current international $",
+   "year": 2025,
+   "desc": "Kummu et al. admin-2 GDP per capita (PPP, 2024) × WorldPop 2025 pixels, summed per hex, then rescaled so each country's total equals World Bank GDP PPP 2025 (NY.GDP.MKTP.PP.CD). Neighbour-context countries only price/growth adjusted.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "wb_wdi"
+   ]
+  },
+  "gdp_usd_2025": {
+   "label": "GDP (nominal) 2025",
+   "unit": "current US$",
+   "year": 2025,
+   "desc": "Same spatial pattern as gdp_ppp_2025, national totals = World Bank GDP current US$ 2025 (NY.GDP.MKTP.CD).",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "wb_wdi"
+   ]
+  },
+  "gdp_ppp_admin_2025": {
+   "label": "GDP (PPP) 2025, own country",
+   "unit": "current international $",
+   "year": 2025,
+   "desc": "As gdp_ppp_2025 but only for the people counted in pop_admin_2025 (hex's own admin country; own-country pixels in foreign/water hexes moved to the nearest own hex). Sums by admin = World Bank national GDP PPP 2025.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "ghsl_pop_2025",
+    "wb_wdi"
+   ]
+  },
+  "gdp_usd_admin_2025": {
+   "label": "GDP (nominal) 2025, own country",
+   "unit": "current US$",
+   "year": 2025,
+   "desc": "As gdp_usd_2025 but own-country people only (see gdp_ppp_admin_2025). Sums by admin = World Bank GDP current US$ 2025.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "ghsl_pop_2025",
+    "wb_wdi"
+   ]
+  },
+  "gdp_pc_ppp_admin_2025": {
+   "label": "GDP per capita (PPP), own country",
+   "unit": "current international $ / person",
+   "year": 2025,
+   "desc": "gdp_ppp_admin_2025 / pop_admin_2025.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "wb_wdi"
+   ]
+  },
+  "gdp_pc_ppp_2025": {
+   "label": "GDP per capita (PPP)",
+   "unit": "current international $ / person",
+   "year": 2025,
+   "desc": "gdp_ppp_2025 / WorldPop population of the hex.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "wb_wdi"
+   ]
+  },
+  "gdp_pc_usd_2025": {
+   "label": "GDP per capita (nominal)",
+   "unit": "current US$ / person",
+   "year": 2025,
+   "desc": "gdp_usd_2025 / WorldPop population of the hex.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a",
+    "wb_wdi"
+   ]
+  },
+  "gdppc_kummu_2024": {
+   "label": "GDP per capita (Kummu raw)",
+   "unit": "2021 international $ / person",
+   "year": 2024,
+   "desc": "Population-weighted mean of the un-rescaled Kummu et al. admin-2 GDP per capita PPP 2024 in the hex.",
+   "sources": [
+    "kummu_gdppc_v4",
+    "worldpop_r2025a"
+   ]
+  },
+  "ntl_sum": {
+   "label": "Night lights (sum)",
+   "unit": "nW/cm²/sr × pixels",
+   "year": 2024,
+   "desc": "Sum of NPP-VIIRS-like annual radiance over ~500 m pixels in the hex (Chen et al. V2).",
+   "sources": [
+    "ntl_viirslike_v2"
+   ]
+  },
+  "ntl_mean": {
+   "label": "Night lights (mean radiance)",
+   "unit": "nW/cm²/sr",
+   "year": 2024,
+   "desc": "Mean annual NPP-VIIRS-like radiance of pixels in the hex.",
+   "sources": [
+    "ntl_viirslike_v2"
+   ]
+  },
+  "rwi_mean": {
+   "label": "Relative Wealth Index (pop-weighted)",
+   "unit": "index (≈ -2..+3, 0 = country mean)",
+   "year": 2021,
+   "desc": "Meta Data for Good RWI (zoom-14 tiles) averaged over WorldPop 2025 pixels in the hex, weighted by population. Relative within each country; not comparable across countries.",
+   "sources": [
+    "meta_rwi",
+    "worldpop_r2025a"
+   ]
+  },
+  "rwi_tile_mean": {
+   "label": "Relative Wealth Index (tile mean)",
+   "unit": "index",
+   "year": 2021,
+   "desc": "Unweighted mean of RWI tiles whose centre lies in the hex.",
+   "sources": [
+    "meta_rwi"
+   ]
+  },
+  "rwi_n_tiles": {
+   "label": "RWI tiles",
+   "unit": "count",
+   "year": 2021,
+   "desc": "Number of RWI tiles centred in the hex.",
+   "sources": [
+    "meta_rwi"
+   ]
+  },
+  "rwi_pop_coverage": {
+   "label": "RWI population coverage",
+   "unit": "0-1",
+   "year": 2021,
+   "desc": "Share of hex population lying in a tile with an RWI estimate.",
+   "sources": [
+    "meta_rwi",
+    "worldpop_r2025a"
+   ]
+  },
+  "prod_t_wheat": {
+   "label": "Wheat production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'whea' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_rice": {
+   "label": "Rice production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'rice' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_maize": {
+   "label": "Maize production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'maiz' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_barley": {
+   "label": "Barley production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'barl' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_pearl_millet": {
+   "label": "Pearl millet production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'pmil' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_small_millet": {
+   "label": "Small millet production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'smil' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sorghum": {
+   "label": "Sorghum production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'sorg' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_other_cereals": {
+   "label": "Other cereals production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'ocer' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_potato": {
+   "label": "Potato production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'pota' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sweet_potato": {
+   "label": "Sweet potato production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'swpo' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_yams": {
+   "label": "Yams production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'yams' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_cassava": {
+   "label": "Cassava production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'cass' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_other_roots": {
+   "label": "Other roots production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'orts' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_beans": {
+   "label": "Beans production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'bean' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_chickpea": {
+   "label": "Chickpea production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'chic' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_cowpea": {
+   "label": "Cowpea production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'cowp' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_pigeonpea": {
+   "label": "Pigeonpea production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'pige' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_lentil": {
+   "label": "Lentil production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'lent' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_other_pulses": {
+   "label": "Other pulses production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'opul' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_soybean": {
+   "label": "Soybean production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'soyb' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_groundnut": {
+   "label": "Groundnut production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'grou' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_coconut": {
+   "label": "Coconut production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'cnut' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_oil_palm": {
+   "label": "Oil palm production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'oilp' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sunflower": {
+   "label": "Sunflower production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'sunf' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_rapeseed_mustard": {
+   "label": "Rapeseed mustard production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'rape' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sesame": {
+   "label": "Sesame production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'sesa' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_other_oilcrops": {
+   "label": "Other oilcrops production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'ooil' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sugarcane": {
+   "label": "Sugarcane production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'sugc' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_sugarbeet": {
+   "label": "Sugarbeet production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'sugb' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_cotton": {
+   "label": "Cotton production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'cott' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_other_fibres_jute": {
+   "label": "Other fibres jute production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'ofib' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_arabica_coffee": {
+   "label": "Arabica coffee production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'acof' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_robusta_coffee": {
+   "label": "Robusta coffee production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'rcof' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_cocoa": {
+   "label": "Cocoa production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'coco' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_tea": {
+   "label": "Tea production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'teas' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_tobacco": {
+   "label": "Tobacco production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'toba' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_banana": {
+   "label": "Banana production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'bana' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_plantain": {
+   "label": "Plantain production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'plnt' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_tropical_fruit": {
+   "label": "Tropical fruit production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'trof' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_temperate_fruit": {
+   "label": "Temperate fruit production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'temf' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_vegetables": {
+   "label": "Vegetables production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'vege' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_rest_of_crops": {
+   "label": "Rest of crops production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "MapSPAM 2010 v2r0 production of SPAM crop 'rest' (all technologies), area-weighted to hexes.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_millet": {
+   "label": "Millet production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "Sum of SPAM crops pmil, smil.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_coffee": {
+   "label": "Coffee production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "Sum of SPAM crops acof, rcof.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_pulses": {
+   "label": "Pulses production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "Sum of SPAM crops bean, chic, cowp, pige, lent, opul.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "prod_t_cereals": {
+   "label": "Cereals production",
+   "unit": "t",
+   "year": 2010,
+   "desc": "Sum of SPAM crops whea, rice, maiz, barl, pmil, smil, sorg, ocer.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_area_ha": {
+   "label": "Harvested area, all crops",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area summed over 42 crops (multiple cropping counts twice).",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_ha_rice": {
+   "label": "Rice harvested area",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_ha_wheat": {
+   "label": "Wheat harvested area",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_ha_cotton": {
+   "label": "Cotton harvested area",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_ha_sugarcane": {
+   "label": "Sugarcane harvested area",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "harv_ha_tea": {
+   "label": "Tea harvested area",
+   "unit": "ha",
+   "year": 2010,
+   "desc": "MapSPAM 2010 harvested area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "crop_value_usd": {
+   "label": "Value of crop production",
+   "unit": "international $ (2004-06 avg prices)",
+   "year": 2010,
+   "desc": "MapSPAM 2010 VP_CROP (value of production of all 42 crops at constant 2004-06 international prices).",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "crop_value_per_km2": {
+   "label": "Crop value density",
+   "unit": "international $ / km²",
+   "year": 2010,
+   "desc": "crop_value_usd / hex area.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "dominant_crop": {
+   "label": "Dominant crop",
+   "unit": "category",
+   "year": 2010,
+   "desc": "Crop with the largest value of production in the hex (SPAM production × recovered international price; coffee, millets and banana/plantain grouped; 'rest of crops' excluded).",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "dominant_crop_share": {
+   "label": "Dominant crop value share",
+   "unit": "0-1",
+   "year": 2010,
+   "desc": "Share of hex crop value from dominant_crop.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "second_crop": {
+   "label": "Second crop",
+   "unit": "category",
+   "year": 2010,
+   "desc": "Crop with the second-largest value of production.",
+   "sources": [
+    "mapspam2010"
+   ]
+  },
+  "cg_harv_ha_tea": {
+   "label": "Tea harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'tea' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_coffee": {
+   "label": "Coffee harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'coffee' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_jute": {
+   "label": "Jute harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'jute' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_jute_like_fibre": {
+   "label": "Jute like fibre harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'jutelikefiber' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_black_pepper": {
+   "label": "Black pepper harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'pepper' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_cardamom_nutmeg": {
+   "label": "Cardamom nutmeg harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'nutmeg' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_chillies": {
+   "label": "Chillies harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'chilleetc' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_ginger": {
+   "label": "Ginger harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'ginger' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_spices_other_turmeric": {
+   "label": "Spices other turmeric harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'spicenes' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_cumin_coriander_anise": {
+   "label": "Cumin coriander anise harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'aniseetc' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_cinnamon": {
+   "label": "Cinnamon harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'cinnamon' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_clove": {
+   "label": "Clove harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'clove' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_areca": {
+   "label": "Areca harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'areca' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_cashew": {
+   "label": "Cashew harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'cashew' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_rubber": {
+   "label": "Rubber harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'rubber' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_mango": {
+   "label": "Mango harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'mango' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_coconut": {
+   "label": "Coconut harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'coconut' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_banana": {
+   "label": "Banana harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'banana' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_date_palm": {
+   "label": "Date palm harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'date' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_apple": {
+   "label": "Apple harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'apple' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_citrus_other": {
+   "label": "Citrus other harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'citrusnes' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_orange": {
+   "label": "Orange harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'orange' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_tobacco": {
+   "label": "Tobacco harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'tobacco' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_sugarcane": {
+   "label": "Sugarcane harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'sugarcane' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_cotton": {
+   "label": "Cotton harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'cotton' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_rice": {
+   "label": "Rice harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'rice' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_wheat": {
+   "label": "Wheat harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'wheat' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_mustard": {
+   "label": "Mustard harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'mustard' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_rapeseed": {
+   "label": "Rapeseed harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'rapeseed' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_millet": {
+   "label": "Millet harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'millet' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_sorghum": {
+   "label": "Sorghum harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'sorghum' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_maize": {
+   "label": "Maize harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'maize' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_chickpea": {
+   "label": "Chickpea harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'chickpea' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_lentil": {
+   "label": "Lentil harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'lentil' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_pigeonpea": {
+   "label": "Pigeonpea harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'pigeonpea' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_potato": {
+   "label": "Potato harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'potato' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_onion": {
+   "label": "Onion harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'onion' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_groundnut": {
+   "label": "Groundnut harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'groundnut' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_soybean": {
+   "label": "Soybean harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'soybean' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_sesame": {
+   "label": "Sesame harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'sesame' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "cg_harv_ha_vanilla": {
+   "label": "Vanilla harvested area (CROPGRIDS)",
+   "unit": "ha",
+   "year": 2020,
+   "desc": "CROPGRIDS v1.07 harvested area of 'vanilla' (FAO crop class), ~2020, 0.05° grid summed per hex.",
+   "sources": [
+    "cropgrids"
+   ]
+  },
+  "lv_cattle": {
+   "label": "Cattle (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric cattle distribution 2015 (doi:10.7910/DVN/LHBICE), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_buffaloes": {
+   "label": "Buffaloes (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric buffaloes distribution 2015 (doi:10.7910/DVN/I1WCAB), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_goats": {
+   "label": "Goats (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric goats distribution 2015 (doi:10.7910/DVN/YYG6ET), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_sheep": {
+   "label": "Sheep (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric sheep distribution 2015 (doi:10.7910/DVN/VZOYHM), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_chickens": {
+   "label": "Chickens (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric chickens distribution 2015 (doi:10.7910/DVN/SXHLF3), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_ducks": {
+   "label": "Ducks (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric ducks distribution 2015 (doi:10.7910/DVN/S9ONXV), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_horses": {
+   "label": "Horses (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric horses distribution 2015 (doi:10.7910/DVN/JJGCTX), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_pigs": {
+   "label": "Pigs (heads)",
+   "unit": "head",
+   "year": 2015,
+   "desc": "GLW4 dasymetric pigs distribution 2015 (doi:10.7910/DVN/CIVCPB), summed per hex.",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "lv_tlu": {
+   "label": "Livestock units (TLU)",
+   "unit": "TLU",
+   "year": 2015,
+   "desc": "Tropical Livestock Units: 0.5 cattle/buffalo, 0.1 sheep/goat, 0.2 pig, 0.01 poultry, 0.65 horse (FAO South-Asia factors).",
+   "sources": [
+    "glw4"
+   ]
+  },
+  "gdl_code": {
+   "label": "GDL region code",
+   "unit": "code",
+   "desc": "Global Data Lab region (state/province/division) with the largest overlap with the hex (restricted to the hex's de-facto admin country; Nepal = 7 provinces via geoBoundaries; Maldives by latitude bands).",
+   "sources": [
+    "gdl_shdi",
+    "gdl_shapes",
+    "geoboundaries_npl"
+   ]
+  },
+  "gdl_overlap": {
+   "label": "GDL overlap",
+   "unit": "0-1",
+   "desc": "Fraction of hex area inside the assigned GDL region polygon (0 = filled from nearest hex).",
+   "sources": [
+    "gdl_shapes"
+   ]
+  },
+  "gdl_region": {
+   "label": "GDL region",
+   "unit": "name",
+   "desc": "Name of the GDL region.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gdl_iso3": {
+   "label": "GDL country",
+   "unit": "ISO3",
+   "desc": "Country of the GDL region.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gdl_year": {
+   "label": "GDL data year",
+   "unit": "year",
+   "desc": "Latest year with SHDI for the region (values below refer to it).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "shdi": {
+   "label": "Subnational HDI",
+   "unit": "index 0-1",
+   "desc": "GDL Subnational Human Development Index of the region.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "health_index": {
+   "label": "Health index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI health dimension index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "edu_index": {
+   "label": "Education index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI education dimension index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "income_index": {
+   "label": "Income index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI standard-of-living index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "life_exp": {
+   "label": "Life expectancy",
+   "unit": "years",
+   "desc": "Life expectancy at birth (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "mean_school_years": {
+   "label": "Mean years of schooling",
+   "unit": "years",
+   "desc": "Mean years of schooling of adults 25+ (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "expected_school_years": {
+   "label": "Expected years of schooling",
+   "unit": "years",
+   "desc": "Expected years of schooling for children (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gnic_pc": {
+   "label": "GNI per capita (GDL)",
+   "unit": "2017 PPP $",
+   "desc": "exp(lgnic): subnational GNI per capita in 2017 PPP US$ (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "shdi_rel_national": {
+   "label": "SHDI vs national",
+   "unit": "index points",
+   "desc": "Region SHDI minus national HDI (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  }
+ },
+ "gdl_regions.parquet": {
+  "gdlcode": {
+   "label": "GDL region code",
+   "unit": "code",
+   "desc": "Global Data Lab code (ISO3 + r### / t = national total)",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gdl_region": {
+   "label": "Region name",
+   "unit": "",
+   "desc": "GDL region name",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "iso3": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "level": {
+   "label": "Level",
+   "unit": "",
+   "desc": "national / subnational",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "year": {
+   "label": "Data year",
+   "unit": "year",
+   "desc": "Latest year with SHDI (2022 for all regions here)",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "shdi": {
+   "label": "Subnational HDI",
+   "unit": "index 0-1",
+   "desc": "GDL Subnational Human Development Index of the region.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "health_index": {
+   "label": "Health index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI health dimension index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "edu_index": {
+   "label": "Education index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI education dimension index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "income_index": {
+   "label": "Income index",
+   "unit": "index 0-1",
+   "desc": "GDL SHDI standard-of-living index.",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "life_exp": {
+   "label": "Life expectancy",
+   "unit": "years",
+   "desc": "Life expectancy at birth (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "mean_school_years": {
+   "label": "Mean years of schooling",
+   "unit": "years",
+   "desc": "Mean years of schooling of adults 25+ (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "expected_school_years": {
+   "label": "Expected years of schooling",
+   "unit": "years",
+   "desc": "Expected years of schooling for children (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gnic_pc": {
+   "label": "GNI per capita (GDL)",
+   "unit": "2017 PPP $",
+   "desc": "exp(lgnic): subnational GNI per capita in 2017 PPP US$ (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "shdi_rel_national": {
+   "label": "SHDI vs national",
+   "unit": "index points",
+   "desc": "Region SHDI minus national HDI (GDL).",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "lgnic": {
+   "label": "log GNI per capita",
+   "unit": "ln(2017 PPP $)",
+   "desc": "GDL lgnic",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "shdi_2010": {
+   "label": "SHDI 2010",
+   "unit": "index 0-1",
+   "desc": "SHDI in 2010 (for trends)",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "gdl_pop": {
+   "label": "Population (GDL)",
+   "unit": "people",
+   "desc": "GDL region population (thousands × 1000) in the data year",
+   "sources": [
+    "gdl_shdi"
+   ]
+  },
+  "has_polygon": {
+   "label": "Has polygon",
+   "unit": "bool",
+   "desc": "Region has a polygon in GDL Shapefiles V6.7 small",
+   "sources": [
+    "gdl_shapes"
+   ]
+  }
+ }
+}

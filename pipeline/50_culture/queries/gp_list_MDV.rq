@@ -1,0 +1,5 @@
+SELECT ?item ?sl WHERE {
+  ?b wdt:P17 wd:Q826 .
+  ?item wdt:P19 ?b ; wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 5)
+}

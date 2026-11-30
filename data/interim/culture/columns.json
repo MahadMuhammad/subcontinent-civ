@@ -1,0 +1,3117 @@
+{
+ "hex_culture.parquet": {
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_whs": {
+   "label": "World Heritage Sites (main coordinate)",
+   "unit": "count",
+   "desc": "World Heritage Sites (main coordinate)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_monuments": {
+   "label": "Designated / protected heritage items (Wikidata)",
+   "unit": "count",
+   "desc": "Designated / protected heritage items (Wikidata)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_mni": {
+   "label": "ASI Monuments of National Importance",
+   "unit": "count",
+   "desc": "ASI Monuments of National Importance",
+   "year": 2026,
+   "sources": [
+    "asi_mni",
+    "wikidata"
+   ]
+  },
+  "n_state_protected": {
+   "label": "State Protected Monuments (India)",
+   "unit": "count",
+   "desc": "State Protected Monuments (India)",
+   "year": 2026,
+   "sources": [
+    "asi_mni",
+    "wikidata"
+   ]
+  },
+  "n_museums": {
+   "label": "Museums",
+   "unit": "count",
+   "desc": "Museums",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "heritage_fame_sitelinks": {
+   "label": "Sum of sitelinks of WHS + monuments + museums (each item once)",
+   "unit": "count",
+   "desc": "Sum of sitelinks of WHS + monuments + museums (each item once)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_religious_sites": {
+   "label": "Religious sites (all traditions)",
+   "unit": "count",
+   "desc": "Religious sites (all traditions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_hindu": {
+   "label": "Hindu sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition hindu",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_islamic": {
+   "label": "Islamic sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition islamic",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_sikh": {
+   "label": "Sikh sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition sikh",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_buddhist": {
+   "label": "Buddhist sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition buddhist",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_jain": {
+   "label": "Jain sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition jain",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_christian": {
+   "label": "Christian sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition christian",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_relig_other": {
+   "label": "Other sites",
+   "unit": "count",
+   "desc": "Religious sites of tradition other",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "faith_fame_sitelinks": {
+   "label": "Sum of sitelinks of religious sites",
+   "unit": "count",
+   "desc": "Sum of sitelinks of religious sites",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "top_religious_site": {
+   "label": "Top religious site",
+   "unit": "",
+   "desc": "top religious site",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "top_religious_tradition": {
+   "label": "Top religious tradition",
+   "unit": "",
+   "desc": "top religious tradition",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_natural_features": {
+   "label": "Named natural features",
+   "unit": "count",
+   "desc": "Named natural features",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_peaks_7000m": {
+   "label": "Summits >= 7000 m",
+   "unit": "count",
+   "desc": "Summits >= 7000 m",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "max_peak_elev_m": {
+   "label": "Highest 7000 m+ summit (m)",
+   "unit": "count",
+   "desc": "Highest 7000 m+ summit (m)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_glaciers_named": {
+   "label": "N glaciers named",
+   "unit": "",
+   "desc": "n glaciers named",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_waterfalls": {
+   "label": "N waterfalls",
+   "unit": "",
+   "desc": "n waterfalls",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "natural_fame_sitelinks": {
+   "label": "Sum of sitelinks of natural features",
+   "unit": "count",
+   "desc": "Sum of sitelinks of natural features",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_parks": {
+   "label": "Parks/sanctuaries/reserves",
+   "unit": "count",
+   "desc": "Parks/sanctuaries/reserves",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_national_parks": {
+   "label": "N national parks",
+   "unit": "",
+   "desc": "n national parks",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_tiger_reserves": {
+   "label": "Tiger reserves",
+   "unit": "count",
+   "desc": "Tiger reserves",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "parks_fame_sitelinks": {
+   "label": "Parks fame sitelinks",
+   "unit": "",
+   "desc": "parks fame sitelinks",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sci_works": {
+   "label": "OpenAlex works of top-level institutions located in the hex",
+   "unit": "count",
+   "desc": "OpenAlex works of top-level institutions located in the hex",
+   "year": 2026,
+   "sources": [
+    "openalex"
+   ]
+  },
+  "sci_citations": {
+   "label": "OpenAlex citations of top-level institutions",
+   "unit": "count",
+   "desc": "OpenAlex citations of top-level institutions",
+   "year": 2026,
+   "sources": [
+    "openalex"
+   ]
+  },
+  "n_universities": {
+   "label": "Universities",
+   "unit": "count",
+   "desc": "Universities",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_colleges": {
+   "label": "Colleges",
+   "unit": "count",
+   "desc": "Colleges",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_research_inst": {
+   "label": "Universities / research institutes with >= 100 OpenAlex works",
+   "unit": "count",
+   "desc": "Universities / research institutes with >= 100 OpenAlex works",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "top_institution": {
+   "label": "Top institution",
+   "unit": "",
+   "desc": "top institution",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_great_people": {
+   "label": "Notable people (>= 5 sitelinks) born in the hex",
+   "unit": "count",
+   "desc": "Notable people (>= 5 sitelinks) born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_fame_sitelinks": {
+   "label": "Sum of sitelinks of people born in the hex",
+   "unit": "count",
+   "desc": "Sum of sitelinks of people born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_admiral": {
+   "label": "Great People: Admiral",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Admiral born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_artist": {
+   "label": "Great People: Artist",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Artist born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_athlete": {
+   "label": "Great People: Athlete",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Athlete born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_engineer": {
+   "label": "Great People: Engineer",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Engineer born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_film": {
+   "label": "Great People: Film",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Film born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_general": {
+   "label": "Great People: General",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class General born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_merchant": {
+   "label": "Great People: Merchant",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Merchant born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_musician": {
+   "label": "Great People: Musician",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Musician born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_other": {
+   "label": "Great People: Other",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Other born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_prophet": {
+   "label": "Great People: Prophet",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Prophet born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_scientist": {
+   "label": "Great People: Scientist",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Scientist born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_statesman": {
+   "label": "Great People: Statesman",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Statesman born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_writer": {
+   "label": "Great People: Writer",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Writer born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "top_great_person": {
+   "label": "Top great person",
+   "unit": "",
+   "desc": "top great person",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_companies": {
+   "label": "Companies headquartered in the hex",
+   "unit": "count",
+   "desc": "Companies headquartered in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_listed_companies": {
+   "label": "Stock-exchange listed companies",
+   "unit": "count",
+   "desc": "Stock-exchange listed companies",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "company_employees": {
+   "label": "Sum of reported employees",
+   "unit": "count",
+   "desc": "Sum of reported employees",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_aerodrome": {
+   "label": "Companies -> Aerodrome",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_campus": {
+   "label": "Companies -> Campus",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_commercial_hub": {
+   "label": "Companies -> Commercial Hub",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_dam": {
+   "label": "Companies -> Dam",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_encampment": {
+   "label": "Companies -> Encampment",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_entertainment_complex": {
+   "label": "Companies -> Entertainment Complex",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_harbor": {
+   "label": "Companies -> Harbor",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_industrial_zone": {
+   "label": "Companies -> Industrial Zone",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "co_theater_square": {
+   "label": "Companies -> Theater Square",
+   "unit": "count",
+   "desc": "Companies whose industry maps to this Civ district",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_stadiums": {
+   "label": "Stadiums",
+   "unit": "count",
+   "desc": "Stadiums",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "max_stadium_capacity": {
+   "label": "Largest stadium capacity",
+   "unit": "count",
+   "desc": "Largest stadium capacity",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_film_industries": {
+   "label": "Film industry centres",
+   "unit": "count",
+   "desc": "Film industry centres",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_launch_sites": {
+   "label": "Rocket launch sites",
+   "unit": "count",
+   "desc": "Rocket launch sites",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_space_centres": {
+   "label": "Space-agency centres (ISRO, SUPARCO)",
+   "unit": "count",
+   "desc": "Space-agency centres (ISRO, SUPARCO)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_science_sites": {
+   "label": "Observatories, nuclear and national research laboratories",
+   "unit": "count",
+   "desc": "Observatories, nuclear and national research laboratories",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_dams": {
+   "label": "Dams (Wikidata)",
+   "unit": "count",
+   "desc": "Dams (Wikidata)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_bridges": {
+   "label": "Bridges (Wikidata)",
+   "unit": "count",
+   "desc": "Bridges (Wikidata)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_tall_structures": {
+   "label": "Structures >= 100 m tall",
+   "unit": "count",
+   "desc": "Structures >= 100 m tall",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_companies.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "industry": {
+   "label": "Industry",
+   "unit": "",
+   "desc": "Wikidata P452 labels",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "industry_label": {
+   "label": "Industry",
+   "unit": "",
+   "desc": "Wikidata P452 industry labels",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "civ_district": {
+   "label": "Civ district",
+   "unit": "",
+   "desc": "District type from industry keywords (see 07_companies.DISTRICT_RULES)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "district_rule": {
+   "label": "District rule",
+   "unit": "",
+   "desc": "district rule",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "employees": {
+   "label": "Employees",
+   "unit": "persons",
+   "desc": "Wikidata P1128 (max value)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "stock_exchange": {
+   "label": "Stock exchange",
+   "unit": "",
+   "desc": "Wikidata P414 labels",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "is_listed": {
+   "label": "Is listed",
+   "unit": "",
+   "desc": "is listed",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "revenue": {
+   "label": "Revenue",
+   "unit": "currency units",
+   "desc": "Wikidata P2139 latest value; see revenue_unit",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "revenue_unit": {
+   "label": "Revenue unit",
+   "unit": "",
+   "desc": "revenue unit",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "revenue_year": {
+   "label": "Revenue year",
+   "unit": "",
+   "desc": "revenue year",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "founded": {
+   "label": "Founded",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hq": {
+   "label": "Hq",
+   "unit": "",
+   "desc": "hq",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "hq_wikidata": {
+   "label": "Hq wikidata",
+   "unit": "",
+   "desc": "hq wikidata",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "hq_source": {
+   "label": "HQ source",
+   "unit": "",
+   "desc": "wikidata_P159, or enwiki_infobox (headquarters field of the English Wikipedia infobox) when Wikidata has no P159",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "coord_source": {
+   "label": "Coordinate source",
+   "unit": "",
+   "desc": "hq_statement (P159/P625 qualifier) | hq_place (HQ city coordinates) | item (company P625) | hq_admin1 (state/province centroid - coarse)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "classes": {
+   "label": "Classes",
+   "unit": "",
+   "desc": "classes",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_engineering.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "height_m": {
+   "label": "Height",
+   "unit": "m",
+   "desc": "Wikidata P2048",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "length_m": {
+   "label": "Length",
+   "unit": "m",
+   "desc": "Wikidata P2043",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "volume_m3": {
+   "label": "Volume m3",
+   "unit": "",
+   "desc": "volume m3",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "capacity_mw": {
+   "label": "Installed capacity",
+   "unit": "MW",
+   "desc": "Wikidata P2109",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "completed": {
+   "label": "Completed",
+   "unit": "",
+   "desc": "completed",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "structure_type": {
+   "label": "Structure type",
+   "unit": "",
+   "desc": "structure type",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "state_of_use": {
+   "label": "State of use",
+   "unit": "",
+   "desc": "state of use",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_film_industries.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "nickname": {
+   "label": "Nickname",
+   "unit": "",
+   "desc": "Popular name of the film industry",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "centre": {
+   "label": "Production centre",
+   "unit": "",
+   "desc": "City where the industry is based (marker location)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "centre_wikidata": {
+   "label": "Centre wikidata",
+   "unit": "",
+   "desc": "centre wikidata",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata",
+    "wikipedia"
+   ]
+  }
+ },
+ "points_great_people.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_class": {
+   "label": "Great Person class",
+   "unit": "",
+   "desc": "Scientist, Engineer, Writer, Artist, Musician, Merchant, General, Admiral, Prophet, Athlete, Film, Statesman, Other - first class keyword in the English description, else weighted vote over occupations (P106)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gp_classes": {
+   "label": "Great People: Classes",
+   "unit": "count",
+   "desc": "People (>= 5 sitelinks) of class Classes born in the hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "class_rule": {
+   "label": "Class rule",
+   "unit": "",
+   "desc": "class rule",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "birth_year": {
+   "label": "Birth year",
+   "unit": "year",
+   "desc": "Wikidata P569",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "death_year": {
+   "label": "Death year",
+   "unit": "",
+   "desc": "death year",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "birthplace": {
+   "label": "Birthplace",
+   "unit": "",
+   "desc": "Wikidata P19 (coordinates of the birthplace give lon/lat)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "birthplace_qid": {
+   "label": "Birthplace qid",
+   "unit": "",
+   "desc": "birthplace qid",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country_birthplace": {
+   "label": "Country birthplace",
+   "unit": "",
+   "desc": "country birthplace",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "admin_hex": {
+   "label": "Admin hex",
+   "unit": "",
+   "desc": "admin hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "gender": {
+   "label": "Gender",
+   "unit": "",
+   "desc": "gender",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "occupations": {
+   "label": "Occupations",
+   "unit": "",
+   "desc": "occupations",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "n_positions_held": {
+   "label": "N positions held",
+   "unit": "",
+   "desc": "n positions held",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "birthplace_vague": {
+   "label": "Birthplace vague",
+   "unit": "",
+   "desc": "birthplace vague",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "rank_in_class": {
+   "label": "Rank in class",
+   "unit": "",
+   "desc": "rank in class",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_monuments.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "designations": {
+   "label": "Designations",
+   "unit": "",
+   "desc": "designations",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "is_mni": {
+   "label": "Is mni",
+   "unit": "",
+   "desc": "is mni",
+   "year": 2026,
+   "sources": [
+    "asi_mni",
+    "wikidata"
+   ]
+  },
+  "is_state_protected": {
+   "label": "Is state protected",
+   "unit": "",
+   "desc": "is state protected",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "heritage_type": {
+   "label": "Heritage type",
+   "unit": "",
+   "desc": "heritage type",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "source",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_museums.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "museum_type": {
+   "label": "Museum type",
+   "unit": "",
+   "desc": "museum type",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "visitors_per_year": {
+   "label": "Visitors per year",
+   "unit": "persons",
+   "desc": "Wikidata P1174 where present",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "founded": {
+   "label": "Founded",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_natural.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "elevation_m": {
+   "label": "Elevation",
+   "unit": "m",
+   "desc": "Wikidata P2044",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "prominence_m": {
+   "label": "Prominence",
+   "unit": "m",
+   "desc": "Wikidata P2660",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km2",
+   "desc": "Wikidata P2046",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "height_m": {
+   "label": "Height",
+   "unit": "m",
+   "desc": "Wikidata P2048",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "admin_hex": {
+   "label": "Admin hex",
+   "unit": "",
+   "desc": "admin hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "curated": {
+   "label": "Curated",
+   "unit": "",
+   "desc": "curated",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "source",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "is_main_peak": {
+   "label": "Main peak",
+   "unit": "bool",
+   "desc": "prominence >= 500 m, or unknown prominence and >= 20 sitelinks",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "is_8000er": {
+   "label": "8000 m peak",
+   "unit": "bool",
+   "desc": "Main summit >= 8000 m",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "border_or_in_scope": {
+   "label": "In or on border",
+   "unit": "bool",
+   "desc": "Hex in scope or adjacent to an in-scope hex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_parks.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "area_km2": {
+   "label": "Area",
+   "unit": "km2",
+   "desc": "Wikidata P2046",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "established": {
+   "label": "Established",
+   "unit": "year",
+   "desc": "Wikidata P571",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "visitors_per_year": {
+   "label": "Visitors per year",
+   "unit": "persons",
+   "desc": "Wikidata P1174 where present",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "is_tiger_reserve": {
+   "label": "Tiger reserve",
+   "unit": "bool",
+   "desc": "Class 'Tiger reserve of India' or name",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wdpa_id": {
+   "label": "Wdpa id",
+   "unit": "",
+   "desc": "wdpa id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "iucn_category": {
+   "label": "Iucn category",
+   "unit": "",
+   "desc": "iucn category",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_religious_sites.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "tradition": {
+   "label": "Tradition",
+   "unit": "",
+   "desc": "Religious tradition: from class (mosque, gurdwara...), P140 religion, curated list, or inferred from generic 'temple' class + country (tradition_source)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "tradition_source": {
+   "label": "Tradition source",
+   "unit": "",
+   "desc": "class | P140 | curated | inferred",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "set": {
+   "label": "Sacred set",
+   "unit": "",
+   "desc": "Curated membership tags: jyotirlinga, char_dham, chota_char_dham, shakti_peetha, four_holy_sites (Buddhist), takht (Sikh), sufi, major",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "classes": {
+   "label": "Classes",
+   "unit": "",
+   "desc": "classes",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "curated": {
+   "label": "Curated",
+   "unit": "",
+   "desc": "curated",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "rank_in_tradition": {
+   "label": "Rank in tradition",
+   "unit": "",
+   "desc": "rank in tradition",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_space.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "founded": {
+   "label": "Founded",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "source",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_space_science.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "founded": {
+   "label": "Founded",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "source",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_stadiums.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "capacity": {
+   "label": "Capacity",
+   "unit": "seats",
+   "desc": "Wikidata P1083",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sport": {
+   "label": "Sport",
+   "unit": "",
+   "desc": "Wikidata P641 labels",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "opened": {
+   "label": "Opened",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_tallest_dams.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "height_m": {
+   "label": "Height",
+   "unit": "m",
+   "desc": "Wikidata P2048",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "dam_type": {
+   "label": "Dam type",
+   "unit": "",
+   "desc": "dam type",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "completed": {
+   "label": "Completed",
+   "unit": "",
+   "desc": "completed",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "status": {
+   "label": "Status",
+   "unit": "",
+   "desc": "existing / under_construction (section of the Wikipedia list)",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikipedia_tallest_dams",
+    "wikidata"
+   ]
+  }
+ },
+ "points_universities.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "openalex": {
+   "label": "Openalex",
+   "unit": "",
+   "desc": "openalex",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "ror": {
+   "label": "Ror",
+   "unit": "",
+   "desc": "ror",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "oa_type": {
+   "label": "Oa type",
+   "unit": "",
+   "desc": "oa type",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "works_count": {
+   "label": "Scholarly works",
+   "unit": "count",
+   "desc": "OpenAlex works_count (all years)",
+   "year": 2026,
+   "sources": [
+    "openalex"
+   ]
+  },
+  "cited_by_count": {
+   "label": "Citations",
+   "unit": "count",
+   "desc": "OpenAlex cited_by_count",
+   "year": 2026,
+   "sources": [
+    "openalex"
+   ]
+  },
+  "h_index": {
+   "label": "h-index",
+   "unit": "",
+   "desc": "OpenAlex summary_stats.h_index",
+   "year": 2026,
+   "sources": [
+    "openalex"
+   ]
+  },
+  "has_parent": {
+   "label": "Has parent institution",
+   "unit": "bool",
+   "desc": "OpenAlex lineage contains another institution in the set; excluded from per-hex sums to avoid double counting",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "founded": {
+   "label": "Founded",
+   "unit": "year",
+   "desc": "Wikidata P571 inception",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "students": {
+   "label": "Students",
+   "unit": "count",
+   "desc": "Wikidata P2196",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "acronym": {
+   "label": "Acronym",
+   "unit": "",
+   "desc": "acronym",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "city": {
+   "label": "City",
+   "unit": "",
+   "desc": "city",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "country": {
+   "label": "Country",
+   "unit": "ISO3",
+   "desc": "Country of the item (Wikidata P17, else hex admin)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "source": {
+   "label": "Source",
+   "unit": "",
+   "desc": "source",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "coord_source": {
+   "label": "Coordinate source",
+   "unit": "",
+   "desc": "hq_statement (P159/P625 qualifier) | hq_place (HQ city coordinates) | item (company P625) | hq_admin1 (state/province centroid - coarse)",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  },
+  "rank_works": {
+   "label": "Rank works",
+   "unit": "",
+   "desc": "rank works",
+   "year": 2026,
+   "sources": [
+    "wikidata"
+   ]
+  }
+ },
+ "points_whs.parquet": {
+  "id": {
+   "label": "ID",
+   "unit": "",
+   "desc": "Stable row id (<prefix>_<QID or OpenAlex id>)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "kind": {
+   "label": "Kind",
+   "unit": "",
+   "desc": "Feature subtype",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "sitelinks": {
+   "label": "Fame (sitelinks)",
+   "unit": "count",
+   "desc": "Number of Wikimedia sites (mostly Wikipedia language editions) with an article on the item - the fame metric",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "whs_id": {
+   "label": "WHS id",
+   "unit": "",
+   "desc": "UNESCO World Heritage id (Wikidata P757)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "category": {
+   "label": "WHS category",
+   "unit": "",
+   "desc": "cultural / natural / mixed from selection criteria (P2614): (i)-(vi) cultural, (vii)-(x) natural",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "criteria": {
+   "label": "Criteria",
+   "unit": "",
+   "desc": "UNESCO selection criteria",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "year_inscribed": {
+   "label": "Year inscribed",
+   "unit": "year",
+   "desc": "P580 qualifier on the WHS designation",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "countries": {
+   "label": "Countries",
+   "unit": "",
+   "desc": "countries",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  },
+  "in_scope": {
+   "label": "In scope",
+   "unit": "bool",
+   "desc": "Hex is an in-scope land hex of the 7 countries",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata"
+   ]
+  }
+ },
+ "wonder_candidates.parquet": {
+  "category": {
+   "label": "WHS category",
+   "unit": "",
+   "desc": "cultural / natural / mixed from selection criteria (P2614): (i)-(vi) cultural, (vii)-(x) natural",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "name": {
+   "label": "Name",
+   "unit": "",
+   "desc": "English label (Wikidata en, else 'mul' label; OpenAlex display name for institutions)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "hex_id": {
+   "label": "Hex",
+   "unit": "",
+   "desc": "Grid hex containing the point (lib/hexgrid.lonlat_to_hex)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "lon": {
+   "label": "Longitude",
+   "unit": "deg",
+   "desc": "WGS84 longitude",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "lat": {
+   "label": "Latitude",
+   "unit": "deg",
+   "desc": "WGS84 latitude",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "wikidata": {
+   "label": "Wikidata QID",
+   "unit": "",
+   "desc": "Wikidata item id",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "metric_name": {
+   "label": "Metric",
+   "unit": "",
+   "desc": "Name of the ranking metric",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "metric_value": {
+   "label": "Metric value",
+   "unit": "",
+   "desc": "Value of metric_name used for ranking",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "rank_in_category": {
+   "label": "Rank",
+   "unit": "",
+   "desc": "Rank within the category by the metric",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "rule_text": {
+   "label": "Rule",
+   "unit": "",
+   "desc": "Published list or metric that selects the wonder",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "description": {
+   "label": "Description",
+   "unit": "",
+   "desc": "One-sentence description (Wikidata English description, or UNESCO/derived text)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  },
+  "sources": {
+   "label": "Sources",
+   "unit": "",
+   "desc": "Source ids (';'-separated) in pipeline/sources/culture.json (wri_gppd/osm_overture also in infra.json)",
+   "year": 2026,
+   "sources": [
+    "unesco_whc",
+    "wikidata",
+    "openalex",
+    "wikipedia",
+    "wikipedia_tallest_dams",
+    "wri_gppd"
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+SELECT DISTINCT ?item ?sl WHERE {
+  VALUES ?c { wd:Q4830453 wd:Q783794 wd:Q891723 wd:Q6881511 wd:Q270791 wd:Q22687 wd:Q46970 wd:Q2401749 wd:Q167037 wd:Q1058914 wd:Q219577 wd:Q18388277 wd:Q1589009 }
+  ?item wdt:P17 wd:Q668 ; wdt:P31 ?c ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 5)
+  FILTER NOT EXISTS { ?item wdt:P159 [] }
+  FILTER NOT EXISTS { ?item wdt:P576 [] }
+}
