@@ -368,7 +368,8 @@ shots.push({
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you find.'], tw: [T_HIT + 0.5, T_HIT + 0.9],
     cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
-    credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0'],
+    credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
+      '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory'],
   }],
 });
 

@@ -36,8 +36,8 @@ All cuts end on the Discovery Hit end card with the call to action and the music
 | On screen | App data (`app/public/data`) |
 |---|---|
 | Biggest city: **Dhaka**, 37.3 M people, bigger than Delhi (31.4 M) and Mumbai (25.9 M) | `cities.json` `pop` (urban area, 2025); `facts.json` "The largest urban area is Dhaka …" |
-| Oldest city: **Multan**, settled c. 3000 BCE, 5,000 years old, older than Varanasi (800 BCE) | `cities.json` `founded_year`; `cityinfo.json` `founded_text`; `facts.json` "Multan reaches back furthest …" |
-| Most rain: **Meghalaya**, 7,283 mm a year, near Cherrapunji and Mawsynram | `facts.json` "The wettest hex on the map averages 7,283 mm …"; the monsoon onset months from `monsoon.json` |
+| *Challenge cut only:* oldest city: **Multan**, settled c. 3000 BCE, 5,000 years old, older than Varanasi (800 BCE) | `cities.json` `founded_year`; `cityinfo.json` `founded_text`; `facts.json` "Multan reaches back furthest …" |
+| *Challenge cut only:* most rain: **Meghalaya**, 7,283 mm a year, near Cherrapunji and Mawsynram | `facts.json` "The wettest hex on the map averages 7,283 mm …"; the monsoon onset months from `monsoon.json` |
 | Biggest empire before the British: **the Mauryas**, 86 % of the land in 250 BCE; the Mughals peaked at 77 % | `facts.json` (history extents); the rewind's years and rulers from `eras.json` |
 | 1.94 billion people, nearly 1 in 4 people on Earth | `meta.json` `totals.ALL.pop` against a world population of about 8.2 billion |
 | Zero as a number began here · Damascus blades were forged from steel made here · bosons are named after a scientist in Dhaka, 1924 | `facts.json` (inventions and discoveries) |
