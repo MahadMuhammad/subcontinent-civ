@@ -70,6 +70,7 @@ def mix_clips(clips):
             g = c['lufs'] - lufs(fn, ref[0], ref[1] - ref[0]) if 'lufs' in c else c.get('gainDb', 0)
             inputs += ['-i', fn]
             f = f"[{len(inputs) // 2 - 1}:a]atrim={c['trackStart']:.4f}:{c['trackEnd']:.4f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={g:.2f}dB"
+            if c.get('af'): f += ',' + c['af']   # optional extra filter on a music clip (hook cut: a low-passed, thinned bed)
         else:
             dur = c['dur']
             expr = SYNTH[c['synth']].replace('D', f'{dur:.4f}')

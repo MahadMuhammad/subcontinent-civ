@@ -633,7 +633,7 @@ def main():
     # world hillshade from the topology grey level (scaled to metres-ish)
     w_idx = {c: k for k, c in enumerate(w_cells)}
     w_nb = [[w_idx.get((c[0] + DQ[k], c[1] + DR[k]), -1) for k in range(6)] for c in w_cells]
-    w_z = [a[3] * 30.0 for a in w_attr]
+    w_z = [a[3] * 14.0 for a in w_attr]
     w_shade = shade_of(w_z, w_nb)
 
     # ---- moving blocks hexed in their own equal-area planes
@@ -734,47 +734,91 @@ def main():
     th, cs, cd = procrustes2(ant_src, np.array(tgt), WEIGHTS['ant'])
     ANT_PIV = local_of(ant_fwd, -80.0, 30.0)
     ant_fit = pose_at_pivot(th, cs, cd, ANT_PIV)
-    a_smp = np.array([centre(c[0], c[1], DC) for c in ant_c])[rng.choice(len(ant_c), min(300, len(ant_c)), replace=False)]
-    a_lon, a_lat = ant_inv.transform(a_smp[:, 0] * 1000.0, a_smp[:, 1] * 1000.0)
-    a_vec = np.stack([np.cos(np.radians(a_lat)) * np.cos(np.radians(a_lon)),
-                      np.cos(np.radians(a_lat)) * np.sin(np.radians(a_lon)), np.sin(np.radians(a_lat))], 1)
-    ant = [[ma] + fit_sphere(q4, a_vec, a_smp, ANT_PIV) for ma, q4 in keys[2]]
-    corr = np.array(ant_fit) - np.array(ant[0][1:])
-    for k in ant:
-        w = 1.0 if k[0] >= 140 else max(0.0, (k[0] - 50) / (140 - 50))
-        for j in range(3):
-            k[1 + j] += corr[j] * w
-    # Australia rides on Antarctica until ~45 Ma: its 2D pose = Antarctica's pose composed with the
-    # Australia-on-Antarctica fit (local LAEA planes); afterwards fitted from the sphere
-    u_smp = np.array([centre(c[0], c[1], DC) for c in aus_c])[rng.choice(len(aus_c), min(300, len(aus_c)), replace=False)]
+    # resolve overlaps at the fit in the hex plane: India slides off Madagascar, Antarctica off India, until
+    # they touch without covering each other (the 2D fit of a curved margin is only approximate)
+    world_land = set(w_cells)
+    # the western islands (Lakshadweep, Maldives) are young volcanic piles on the Reunion hotspot track: the
+    # film shows them only after the Deccan eruption, and they do not count for the fit
+    comp_of = {}
+    for c0 in s_cells:
+        if c0 in comp_of:
+            continue
+        comp_of[c0] = c0
+        st = [c0]
+        while st:
+            c = st.pop()
+            for k in range(6):
+                nbc = (c[0] + DQ[k], c[1] + DR[k])
+                if nbc in s_idx and nbc not in comp_of:
+                    comp_of[nbc] = c0
+                    st.append(nbc)
+    sizes = {}
+    for c, root in comp_of.items():
+        sizes[root] = sizes.get(root, 0) + 1
+    main_root = max(sizes, key=sizes.get)
+    young = {c for c in s_cells if comp_of[c] != main_root and centre(c[0], c[1], DC)[0] < -150
+             and centre(c[0], c[1], DC)[1] < -700}
+    # the Andaman and Nicobar Islands sit on the Burma plate: they join the map only after the collision
+    late = {c for c in s_cells if comp_of[c] != main_root and centre(c[0], c[1], DC)[0] > 1000}
+    s_xy = np.array([centre(c[0], c[1], DC) for c in s_cells if c not in young and c not in late])
+    a_xy = np.array([centre(c[0], c[1], DC) for c in ant_c])
+
+    def cover(pose, piv, xy, target):
+        tq, tr = qr_of(*apply_pose(pose, piv, xy).T, DC)
+        return sum(1 for c in zip(tq.tolist(), tr.tolist()) if c in target)
+
+    def slide(pose, piv, xy, target, away, tol=1):
+        """approach along -away from 1,200 km out; stop one step before the blocks would overlap"""
+        away = np.asarray(away, float) / np.linalg.norm(away)
+        p = [pose[0] + away[0] * 1200.0, pose[1] + away[1] * 1200.0, pose[2]]
+        for _ in range(300):
+            nx = [p[0] - away[0] * 10.0, p[1] - away[1] * 10.0, p[2]]
+            if cover(nx, piv, xy, target) > tol:
+                break
+            p = nx
+        return p
+    mad = np.array(alb(-19.0, 46.7))
+    fit_ctr = apply_pose(india_fit, PIV, s_xy).mean(0)
+    india_fit = slide(india_fit, PIV, s_xy, world_land, fit_ctr - mad, tol=5)
+    for k in india:
+        if k[0] >= 120:
+            k[1:] = list(india_fit)
+    i_cells = set(zip(*[v.tolist() for v in qr_of(*apply_pose(india_fit, PIV, s_xy).T, DC)]))
+    young_idx = [k for k, c in enumerate(runs_order(s_cells)) if c in young]
+    late_idx = [k for k, c in enumerate(runs_order(s_cells)) if c in late]
+    ant_fit = slide(ant_fit, ANT_PIV, a_xy, i_cells, apply_pose(ant_fit, ANT_PIV, a_xy).mean(0) - fit_ctr)
+    # Antarctica then drifts away (south, out of the picture); the sphere poses are not used for it: in the
+    # Albers plane the polar region is too distorted for a rigid fit to mean anything
+    away = apply_pose(ant_fit, ANT_PIV, a_xy).mean(0) - fit_ctr
+    away = (away / np.linalg.norm(away) + np.array([0.0, -1.0])) / 2
+    AWAY = {140: 0, 120: 260, 88: 1500, 66: 2900, 50: 3800, 0: 5200}
+    ant = [[ma, ant_fit[0] + away[0] * dd, ant_fit[1] + away[1] * dd, ant_fit[2] + math.radians(4) * dd / 5200]
+           for ma, dd in AWAY.items()]
+    # Australia rides on Antarctica (it left only ~45 Ma, long after it is out of the picture): its 2D pose is
+    # Antarctica's composed with the Australia-on-Antarctica fit (local equal-area planes)
+    u_smp = np.array([centre(c[0], c[1], DC) for c in aus_c])
     u_lon, u_lat = aus_inv.transform(u_smp[:, 0] * 1000.0, u_smp[:, 1] * 1000.0)
     u_vec = np.stack([np.cos(np.radians(u_lat)) * np.cos(np.radians(u_lon)),
                       np.cos(np.radians(u_lat)) * np.sin(np.radians(u_lon)), np.sin(np.radians(u_lat))], 1)
     AUS_PIV = local_of(aus_fwd, -25.0, 134.0)
-    # Australia in Antarctica's plane at the fit: rotate its points onto Antarctica (present) and project
     R_aa = kabsch([vec(*s) for s, _ in FIT_AUS_ANT], [vec(*d) for _, d in FIT_AUS_ANT], [1] * len(FIT_AUS_ANT))
-    on_ant = (R_aa @ u_vec.T).T
-    la, lo = unvec(on_ant)
+    la, lo = unvec((R_aa @ u_vec.T).T)
     th, cs, cd = procrustes2(u_smp, local_of(ant_fwd, la, lo))
     aus_in_ant = pose_at_pivot(th, cs, cd, AUS_PIV)  # Australia local -> Antarctica local
 
-    def compose(pa, pb):  # world = pa(ANT_PIV frame) o pb
+    def compose(pa, pb):
         c, s = math.cos(pa[2]), math.sin(pa[2])
         d = np.array(pb[:2]) - ANT_PIV
         return [pa[0] + c * d[0] - s * d[1], pa[1] + s * d[0] + c * d[1], pa[2] + pb[2]]
-
-    def ant_pose(ma):
-        for k0, k1 in zip(ant, ant[1:]):
-            if k1[0] <= ma <= k0[0]:
-                u = (k0[0] - ma) / (k0[0] - k1[0])
-                return [k0[j] + (k1[j] - k0[j]) * u for j in (1, 2, 3)]
-        return ant[-1][1:]
-    aus = []
-    for ma, q4 in keys[3]:
-        if ma >= 45:
-            aus.append([ma] + compose(ant_pose(ma), aus_in_ant))
-        else:
-            aus.append([ma] + fit_sphere(q4, u_vec, u_smp, AUS_PIV))
+    aus = [[k[0]] + compose(k[1:], aus_in_ant) for k in ant]
+    aus_fit = aus[0][1:]
+    aus_fit2 = slide(aus_fit, AUS_PIV, u_smp, i_cells | world_land,
+                     apply_pose(aus_fit, AUS_PIV, u_smp).mean(0) - fit_ctr)
+    for k in aus:
+        k[1] += aus_fit2[0] - aus_fit[0]
+        k[2] += aus_fit2[1] - aus_fit[1]
+    print('young islands', len(young), 'slide', india_fit[:2])
+    print('fit cover: india/world', cover(india_fit, PIV, s_xy, world_land), 'ant', cover(ant_fit, ANT_PIV, a_xy, i_cells))
 
     # ---- encode the coarse sets
     def enc_set(cells_, attrs, shade, jitkey, extra=None):
@@ -832,6 +876,7 @@ def main():
             'reunion': (-21.1, 55.5), 'deccan': (18.5, 75.0), 'madagascar': (-19.0, 46.7), 'africa': (2.0, 24.0),
             'arabia': (23.5, 45.0), 'asia': (44.0, 88.0), 'india': (21.5, 78.5), 'tethys': (8.0, 66.0),
             'indianOcean': (-12.0, 72.0), 'impact': (34.5, 74.5)}.items()},
+        'young': young_idx, 'late': late_idx,
         'sets': {'india': india_set, 'world': world_set, 'ant': ant_set, 'aus': aus_set},
         'fine': fine,
     }
