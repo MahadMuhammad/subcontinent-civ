@@ -29,7 +29,6 @@ export const VARIANTS_A: IntroVariant[] = [
     id: 'seven-nations',
     name: 'Seven nations, seven surprises',
     music: 'intro-jalandhar',
-    opener: true,
     scenes: [
       { kind: 'title', text: 'Seven nations. Seven surprises.', hit: 'tick', ms: 2400 },
       // https://en.wikipedia.org/wiki/Pakicetus — "meaning 'whale from Pakistan'… about 48.5 million years ago…

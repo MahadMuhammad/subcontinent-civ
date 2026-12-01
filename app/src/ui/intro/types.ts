@@ -56,7 +56,5 @@ export interface IntroVariant {
   /** short internal name */
   name: string;
   music: IntroMusic;
-  /** play the shared 3D opener (tiles flip away, title, rolling counters) before the scenes */
-  opener?: boolean;
   scenes: Scene[];
 }

@@ -85,7 +85,6 @@ export const VARIANTS_B: IntroVariant[] = [
     id: 'faiths-and-festivals',
     name: 'Faiths and festivals: where great traditions began',
     music: 'intro-vadodara',
-    opener: true,
     scenes: [
       { kind: 'title', text: 'Where faiths are born.', hit: 'braam', ms: 2400 },
       // encyclopedia.json history 563 BCE "Siddhartha Gautama is born at Lumbini (now in Nepal)"; wonders.json Lumbini (NPL);
