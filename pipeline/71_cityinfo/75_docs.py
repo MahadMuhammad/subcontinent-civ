@@ -1,6 +1,6 @@
 """Step 5: columns.json, pipeline/sources/cityinfo.json and the coverage part of NOTES.md.
 
-Run: cd /home/user/subcontinent-civ && python3 pipeline/71_cityinfo/75_docs.py
+Run from the repository root: python3 pipeline/71_cityinfo/75_docs.py
 """
 import json
 import sys

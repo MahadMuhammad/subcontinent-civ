@@ -1,6 +1,6 @@
 """Step 2b: notable people born in each city (Wikidata P19 place of birth = city item), ranked by sitelinks.
 
-Run: cd /home/user/subcontinent-civ && python3 pipeline/71_cityinfo/72b_people.py
+Run from the repository root: python3 pipeline/71_cityinfo/72b_people.py
 """
 from __future__ import annotations
 

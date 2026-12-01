@@ -1,5 +1,7 @@
-// Lead's verification screenshots: node scripts/shot_lead.cjs <baseUrl> '<json shots>'
+// Verification screenshots: node scripts/shot_lead.cjs <baseUrl> '<json shots>'  (output dir: $SHOT_DIR or ./out/shots)
 const { chromium } = require('playwright');
+const OUT_DIR = process.env.SHOT_DIR || require('path').join(process.cwd(), 'out', 'shots');
+require('fs').mkdirSync(OUT_DIR, { recursive: true });
 (async () => {
   const [url, shotsJson] = [process.argv[2], process.argv[3]];
   const shots = JSON.parse(shotsJson);
@@ -15,7 +17,7 @@ const { chromium } = require('playwright');
     await page.evaluate(s.js);
     await page.evaluate(() => window.civ.idle && window.civ.idle());
     await page.waitForTimeout(s.wait || 1500);
-    await page.screenshot({ path: `/tmp/claude-0/-home-user/7a8f52cb-6f7a-5657-b09c-137e0e990773/scratchpad/${s.name}.png` });
+    await page.screenshot({ path: require('path').join(OUT_DIR, `${s.name}.png`) });
   }
   console.log('errors:', errs.slice(0, 10).join(' | '));
   await browser.close();

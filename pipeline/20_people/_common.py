@@ -6,6 +6,9 @@ rasters pixel by pixel).  All hex assignment goes through lib.hexgrid.
 """
 from __future__ import annotations
 
+import os
+import tempfile
+
 import json
 import sys
 from pathlib import Path
@@ -21,7 +24,9 @@ OUT = H.INTERIM / "people"
 PARTS = OUT / "parts"
 OUT.mkdir(parents=True, exist_ok=True)
 PARTS.mkdir(parents=True, exist_ok=True)
-SCRATCH = Path("/tmp/claude-0/-home-user/7a8f52cb-6f7a-5657-b09c-137e0e990773/scratchpad")
+# diagnostic plots go here (override with SCC_SCRATCH); never inside the repo
+SCRATCH = Path(os.environ.get("SCC_SCRATCH", Path(tempfile.gettempdir()) / "subcontinent-civ"))
+SCRATCH.mkdir(parents=True, exist_ok=True)
 
 # countries whose WorldPop rasters we read (scope + neighbour context)
 WP_COUNTRIES = ["IND", "PAK", "BGD", "NPL", "BTN", "LKA", "MDV", "CHN", "AFG", "MMR", "IRN", "TJK"]

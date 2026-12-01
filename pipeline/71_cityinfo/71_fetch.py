@@ -1,6 +1,6 @@
 """Step 1: download (and cache) Wikidata entities + Wikipedia summary/extract/wikitext for every city.
 
-Run: cd /home/user/subcontinent-civ && python3 pipeline/71_cityinfo/71_fetch.py
+Run from the repository root: python3 pipeline/71_cityinfo/71_fetch.py
 """
 from __future__ import annotations
 

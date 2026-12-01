@@ -4,7 +4,7 @@ Inputs (all cached by 71/72/72b): Wikidata entities (wbgetentities), Wikipedia w
 extracts (batched action=query), WDQS 'around' items (landmark/institution candidates), WDQS
 people born in the city (P19); hand-checked overrides in curated.json.
 
-Run: cd /home/user/subcontinent-civ && python3 pipeline/71_cityinfo/74_build.py
+Run from the repository root: python3 pipeline/71_cityinfo/74_build.py
 """
 from __future__ import annotations
 

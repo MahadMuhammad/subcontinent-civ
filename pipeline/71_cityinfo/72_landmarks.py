@@ -5,7 +5,7 @@ city's Wikidata coordinate, excluding items that carry a population (settlements
 with their English label, sitelink count and instance-of labels.  Classification into
 landmark / institution / excluded happens in 74_build.py.
 
-Run: cd /home/user/subcontinent-civ && python3 pipeline/71_cityinfo/72_landmarks.py
+Run from the repository root: python3 pipeline/71_cityinfo/72_landmarks.py
 """
 from __future__ import annotations
 
