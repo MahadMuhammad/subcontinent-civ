@@ -12,7 +12,7 @@ import { musicCreditsHTML } from './sound';
 import { greatPersonIcon } from './icons';
 import { cites, featurePopup, helpBody } from './panels';
 import {
-  loadPedia, loadEras, loadCityInfo, loadFacts, cityInfoFor, fmtRange, fmtYear, ageText, lonLatToXY, slug, normName,
+  loadPedia, loadEras, loadCityInfo, loadFacts, cityInfoFor, v2Failed, fmtRange, fmtYear, ageText, lonLatToXY, slug, normName,
   type PediaTopic, type PediaItem, type PediaSection, type ErasData,
 } from './v2data';
 import './pedia.css';
@@ -44,6 +44,10 @@ export class Civilopedia {
   private cur = '';
   private index: Hit[] | null = null;
   private eras: ErasData | null = null;
+  /** sources that failed to load (offline…) when the topics were assembled: a notice offers a retry */
+  private missing: string[] = [];
+  /** the chapter asked for when it was missing because a source failed (shown again after a retry) */
+  private want: string | null = null;
 
   private release: (() => void) | null = null;
 
@@ -52,6 +56,8 @@ export class Civilopedia {
   // ------------------------------------------------------------------ open / close
   async open(topic?: string | null, item?: string | null): Promise<void> {
     this.build();
+    // reopening after a failed load tries the missing sources again
+    if (!this.isOpen) this.resetIfIncomplete();
     const el = this.el!;
     const was = this.isOpen;
     this.isOpen = true;
@@ -76,6 +82,7 @@ export class Civilopedia {
     let anchor = item || null;
     if (key.includes('/') && !item) [key, anchor] = key.split('/', 2);
     const f = this.find(key);
+    this.want = !(f && f.sections.length) && this.missing.length ? (anchor ? `${key}/${anchor}` : key) : null;
     const t = (f && f.sections.length ? f : null) || topics.find((x) => x.key === 'history' && x.sections.length) || topics.find((x) => x.sections.length) || topics[0];
     if (t) this.show(t.key, anchor);
     await fade;
@@ -115,6 +122,7 @@ export class Civilopedia {
     $('#app').appendChild(el);
     this.el = el;
     el.addEventListener('click', (e) => this.onClick(e));
+    window.addEventListener('online', () => { if (this.isOpen && this.topics && this.missing.length) this.retry(); });
     el.addEventListener('mousedown', (e) => { if (e.target === el) this.close(); });
     const inp = $('.pedia-search input', el) as HTMLInputElement;
     let timer = 0;
@@ -138,6 +146,7 @@ export class Civilopedia {
   private onClick(e: MouseEvent) {
     const t = e.target as HTMLElement;
     if (t.closest('.pedia-close')) { this.close(); return; }
+    if (t.closest('[data-pedia-retry]')) { this.retry(); return; }
     if (t.closest('[data-intro]')) { this.close(); this.app.closePanels(); this.app.onboarding.start(); return; }
     const nav = t.closest('[data-topic]') as HTMLElement | null;
     if (nav) { e.preventDefault(); ($('.pedia-search input', this.el!) as HTMLInputElement).value = ''; this.show(nav.dataset.topic!, nav.dataset.anchor || null); return; }
@@ -145,7 +154,14 @@ export class Civilopedia {
     if (a) {
       const h = a.getAttribute('href') || '';
       const m = /[?&#]pedia=([^&]+)/.exec(h);
-      if (m) { e.preventDefault(); const [k, an] = decodeURIComponent(m[1]).split('/'); this.show(k, an || null); return; }
+      if (m) {
+        e.preventDefault();
+        let v = m[1];
+        try { v = decodeURIComponent(v); } catch { /* malformed %-escape: use it as written */ }
+        const [k, an] = v.split('/');
+        this.show(k, an || null);
+        return;
+      }
       if (!a.classList.contains('cite')) return; // external link
     }
     const hit = t.closest('[data-hit]') as HTMLElement | null;
@@ -172,6 +188,18 @@ export class Civilopedia {
     return this.topics?.find((t) => t.key.toLowerCase() === k) || this.topics?.find((t) => slug(t.title) === slug(k));
   }
 
+  /** forget topics assembled while a source was failing, so the next open rebuilds them */
+  private resetIfIncomplete(): boolean {
+    if (!this.topics || !this.missing.length) return false; // complete, or a build is still running
+    this.topics = null; this.building = null; this.index = null; this.missing = [];
+    return true;
+  }
+
+  private retry() {
+    const want = this.want || this.cur || null;
+    if (this.resetIfIncomplete()) void this.open(want);
+  }
+
   private allTopics(): Promise<PediaTopic[]> {
     if (this.topics) return Promise.resolve(this.topics);
     if (!this.building) this.building = this.assemble().then((t) => (this.topics = t));
@@ -179,7 +207,8 @@ export class Civilopedia {
   }
 
   private async assemble(): Promise<PediaTopic[]> {
-    const [file, eras, , facts] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts(), loadMarkdown().catch(() => null)]);
+    const [file, eras, , facts, marked] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts(), loadMarkdown().catch(() => null)]);
+    this.missing = [...v2Failed('encyclopedia.json', 'eras.json', 'cityinfo.json', 'facts.json'), ...(marked ? [] : ['markdown'])];
     this.eras = eras;
     const d = this.app.d;
     const topics: PediaTopic[] = file.map((t) => ({ ...t, sections: [...t.sections] }));
@@ -339,7 +368,8 @@ export class Civilopedia {
     const main = $('.pedia-main', this.el);
     const story = ['history', 'empires', 'impact'].includes(t.key) && (this.eras?.years.length || 0) > 0;
     const tocs = t.sections.filter((s) => s.title).length > 3;
-    main.innerHTML = `<div class="pt-head"><div class="pt-icon"><span>${esc(t.icon || '📖')}</span></div><div><div class="kicker">${esc(t.group || '')}</div><h2>${esc(t.title)}</h2>
+    const warn = this.missing.length ? `<p class="pt-src pedia-warn" role="status">⚠ Some chapters could not be loaded — <button type="button" class="pi-btn" data-pedia-retry>Retry</button></p>` : '';
+    main.innerHTML = `${warn}<div class="pt-head"><div class="pt-icon"><span>${esc(t.icon || '📖')}</span></div><div><div class="kicker">${esc(t.group || '')}</div><h2>${esc(t.title)}</h2>
         ${t.intro ? `<p class="pt-intro">${esc(t.intro)}</p>` : ''}
         ${story ? `<button class="pi-btn era-cta" data-go="era:${this.app.eras.year ?? 1600}">⏳ Open the history map</button>` : ''}</div></div>
       ${tocs ? (() => {
@@ -417,10 +447,12 @@ export class Civilopedia {
       if (s) res.push({ h, k, s: s + (h.score || 0) });
     });
     res.sort((a, b) => b.s - a.s);
+    const hl = new RegExp(`(${q0.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
     const snip = (t: string) => {
       const n = t.toLowerCase(), i = n.indexOf(q0.trim().toLowerCase());
       const a = clamp(i - 60, 0, t.length), part = (a > 0 ? '…' : '') + t.slice(a, a + 180) + (t.length > a + 180 ? '…' : '');
-      return esc(part).replace(new RegExp(esc(q0.trim()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), (m) => `<mark>${m}</mark>`);
+      // split the raw text and escape each piece, so a query like "amp" never cuts into an &amp; entity
+      return part.split(hl).map((x, k) => (k % 2 ? `<mark>${esc(x)}</mark>` : esc(x))).join('');
     };
     main.innerHTML = `<div class="pt-head"><div class="pt-icon"><span>🔎</span></div><div><div class="kicker">Search</div><h2>“${esc(q0.trim())}”</h2><p class="pt-intro">${res.length ? `${res.length} result${res.length > 1 ? 's' : ''}` : 'Nothing found — try another spelling.'}</p></div></div>
       <div class="hits">${res.slice(0, 80).map(({ h, k }) => `<div class="hit" data-hit="${k}"><span class="ic">${esc(h.icon)}</span><div><b>${esc(h.name)}</b><div class="pi-sub">${esc(h.sub)}</div>${h.text ? `<div class="hit-snip">${snip(h.text)}</div>` : ''}</div></div>`).join('')}</div>`;

@@ -34,21 +34,48 @@ export interface CityInfo {
 
 const url = (name: string) => (V2_FIXTURES ? `dev-fixtures/${name}` : `data/${name}`);
 
-async function getJSON<T>(name: string, fallback: T): Promise<T> {
+/** optional files whose last load failed for a transient reason (offline, network error, 5xx, timeout): their
+ * loaders are not memoized, so the next use fetches again (a 404 or unparseable file is a permanent miss and is cached) */
+const failedAt = new Map<string, number>();
+const transient = (status: number) => status >= 500 || status === 408 || status === 429;
+
+/** which of these optional files failed transiently on their last load */
+export function v2Failed(...names: string[]): string[] {
+  return names.filter((n) => failedAt.has(n));
+}
+
+async function fetchOptional<T>(name: string, quiet: boolean): Promise<T | null> {
+  failedAt.delete(name);
   try {
     const r = await fetch(url(name));
-    if (!r.ok) { console.warn(`[v2] ${name} missing (${r.status})`); return fallback; }
+    if (!r.ok) {
+      if (transient(r.status)) failedAt.set(name, Date.now());
+      if (!quiet || transient(r.status)) console.warn(`[v2] ${name} missing (${r.status})`);
+      return null;
+    }
     return (await r.json()) as T;
   } catch (e) {
+    if (!(e instanceof SyntaxError)) failedAt.set(name, Date.now());
     console.warn(`[v2] ${name} failed`, e);
-    return fallback;
+    return null;
   }
 }
 
+async function getJSON<T>(name: string, fallback: T): Promise<T> {
+  return (await fetchOptional<T>(name, false)) ?? fallback;
+}
+
+/** memoize a loader by file name; a transient failure is dropped from the memo so the next call retries */
 const memo = new Map<string, Promise<unknown>>();
-function once<T>(k: string, f: () => Promise<T>): Promise<T> {
-  if (!memo.has(k)) memo.set(k, f());
-  return memo.get(k) as Promise<T>;
+function once<T>(name: string, f: () => Promise<T>): Promise<T> {
+  let p = memo.get(name) as Promise<T> | undefined;
+  if (!p) {
+    const q = (p = f());
+    memo.set(name, q);
+    const drop = () => { if (memo.get(name) === q) memo.delete(name); };
+    q.then(() => { if (failedAt.has(name)) drop(); }, drop);
+  }
+  return p;
 }
 
 export let erasCache: ErasData | null = null;
@@ -56,7 +83,7 @@ export let pediaCache: PediaTopic[] | null = null;
 export let cityInfoCache: Record<string, CityInfo> | null = null;
 
 export function loadEras(): Promise<ErasData> {
-  return once('eras', async () => {
+  return once('eras.json', async () => {
     const e = await getJSON<Partial<ErasData>>('eras.json', {});
     const out: ErasData = {
       years: Array.isArray(e.years) ? e.years.filter((y) => typeof y === 'number').sort((a, b) => a - b) : [],
@@ -75,7 +102,7 @@ export function loadEras(): Promise<ErasData> {
 }
 
 export function loadPedia(): Promise<PediaTopic[]> {
-  return once('pedia', async () => {
+  return once('encyclopedia.json', async () => {
     const e = await getJSON<{ topics?: PediaTopic[] } | PediaTopic[]>('encyclopedia.json', { topics: [] });
     const t = (Array.isArray(e) ? e : e.topics || []).filter((x) => x && x.key);
     for (const x of t) { x.title = x.title || x.key; x.sections = Array.isArray(x.sections) ? x.sections : []; }
@@ -85,17 +112,24 @@ export function loadPedia(): Promise<PediaTopic[]> {
 }
 
 export function loadCityInfo(): Promise<Record<string, CityInfo>> {
-  return once('cityinfo', async () => {
+  return once('cityinfo.json', async () => {
     const e = await getJSON<Record<string, CityInfo>>('cityinfo.json', {});
-    cityInfoCache = e && typeof e === 'object' && !Array.isArray(e) ? e : {};
-    return cityInfoCache;
+    const out = e && typeof e === 'object' && !Array.isArray(e) ? e : {};
+    // after a transient failure leave the cache empty, so cityInfoFor() reports "not loaded" and the next City View retries
+    if (!failedAt.has('cityinfo.json')) { cityInfoCache = out; byName = null; }
+    return out;
   });
 }
 
 /** cityinfo entry for a city: undefined = not loaded yet, null = none */
 let byName: Map<string, CityInfo> | null = null;
 export function cityInfoFor(c: City): CityInfo | null | undefined {
-  if (!cityInfoCache) return undefined;
+  if (!cityInfoCache) {
+    // just failed (offline): "none" for now, so a waiting City View shows no chronicle instead of a shimmer forever;
+    // after a few seconds "not loaded" again, so the next City View retries
+    const t = failedAt.get('cityinfo.json');
+    return t != null && Date.now() - t < 3000 ? null : undefined;
+  }
   const ci = cityInfoCache[String(c.id)] || (c.key != null ? cityInfoCache[String(c.key)] : undefined);
   if (ci && (!ci.name || ci.name === c.name)) return ci;
   if (!V2_FIXTURES) return null;
@@ -130,13 +164,18 @@ export function ageText(info: CityInfo): string {
   return `${age < 200 ? '' : '≈ '}${r.toLocaleString('en-US')} years old`;
 }
 
-/** first year mentioned in a string ("c. 322 BCE", "1526", "5th c.") */
+/** first year mentioned in a string ("c. 322 BCE", "1526", "7000–2500 BCE", "5th c.", "3rd century BCE") */
+const ERA = String.raw`(BCE|BC|B\.C\.|CE|AD|A\.D\.)(?![a-z])`;
+const NUM = String.raw`(\d{1,5})(?!\d|st|nd|rd|th)`;
+const YEAR_RE = new RegExp(String.raw`(?:^|\D)${NUM}\s*(?:${ERA})?(?:\s*(?:–|—|-|\bto\b)\s*${NUM}\s*(?:${ERA})?)?`, 'i');
+const CENT_RE = new RegExp(String.raw`(\d{1,2})(?:st|nd|rd|th)(?:\s*(?:–|—|-)\s*\d{1,2}(?:st|nd|rd|th))?\s*(?:centur(?:y|ies)|c\.|c\b)\s*(?:${ERA})?`, 'i');
 export function parseYear(s: string | null | undefined): number | null {
   if (!s) return null;
-  const m = /(\d{1,4})\s*(BCE|BC|B\.C\.|CE|AD)?/i.exec(s);
-  if (m) { const v = +m[1]; return m[2] && /^B/i.test(m[2]) ? -v : v; }
-  const c = /(\d{1,2})(st|nd|rd|th)\s*c(entury|\.)?\s*(BCE|BC)?/i.exec(s);
-  if (c) { const v = (+c[1] - 1) * 100 + 50; return c[4] ? -v : v; }
+  const bce = (e: string | undefined) => !!e && /^B/i.test(e);
+  const y = YEAR_RE.exec(s), c = CENT_RE.exec(s);
+  // a range takes its era from either end: "7000–2500 BCE" is 7000 BCE
+  if (y && (!c || y.index < c.index)) { const v = +y[1]; return bce(y[2] || y[4]) ? -v : v; }
+  if (c) { const v = (+c[1] - 1) * 100 + 50; return bce(c[2]) ? -v : v; }
   return null;
 }
 
@@ -182,19 +221,12 @@ export interface TourStop {
 export interface TourData { title?: string; stops: TourStop[] }
 
 /** the file exists and parses (quiet: no warning for a missing optional file) */
-async function getOptional<T>(name: string): Promise<T | null> {
-  try {
-    const r = await fetch(url(name));
-    if (!r.ok) return null;
-    return (await r.json()) as T;
-  } catch (e) {
-    console.warn(`[wow] ${name} unreadable`, e);
-    return null;
-  }
+function getOptional<T>(name: string): Promise<T | null> {
+  return fetchOptional<T>(name, true);
 }
 
 export function loadMonsoon(): Promise<MonsoonData | null> {
-  return once('monsoon', async () => {
+  return once('monsoon.json', async () => {
     const m = await getOptional<MonsoonData>('monsoon.json');
     if (!m || !m.data || typeof m.data !== 'object' || !Object.keys(m.data).length) return null;
     m.months = Array.isArray(m.months) && m.months.length === 12 ? m.months : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -204,7 +236,7 @@ export function loadMonsoon(): Promise<MonsoonData | null> {
 }
 
 export function loadFacts(): Promise<Fact[]> {
-  return once('facts', async () => {
+  return once('facts.json', async () => {
     const f = await getOptional<Fact[] | { facts: Fact[] }>('facts.json');
     const a = Array.isArray(f) ? f : f && Array.isArray(f.facts) ? f.facts : [];
     return a.filter((x) => x && typeof x.text === 'string' && x.text.trim());
@@ -212,7 +244,7 @@ export function loadFacts(): Promise<Fact[]> {
 }
 
 export function loadTour(): Promise<TourData | null> {
-  return once('tour', async () => {
+  return once('tour.json', async () => {
     const t = await getOptional<TourData | TourStop[]>('tour.json');
     const stops = (Array.isArray(t) ? t : t?.stops || []).filter((s) => s && s.title);
     if (!stops.length) return null;

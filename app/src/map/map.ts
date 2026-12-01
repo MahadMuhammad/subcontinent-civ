@@ -84,6 +84,7 @@ export class MapView {
     this.cam.y = (b.miny + b.maxy) / 2;
     this.resize();
     new ResizeObserver(() => this.resize()).observe(host);
+    this.watchDpr();
     this.bindInput();
     const loop = (ts: number) => { this.frame(ts); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
@@ -93,7 +94,10 @@ export class MapView {
   resize() {
     const r = this.host.getBoundingClientRect();
     this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // sprites are rasterised at the device pixel ratio: redraw them after a DPR change (zoom, another monitor)
+    if (dpr !== this.dpr) this.spriteCache.clear();
+    this.dpr = dpr;
     this.canvas.width = Math.round(this.W * this.dpr);
     this.canvas.height = Math.round(this.H * this.dpr);
     this.canvas.style.width = this.W + 'px';
@@ -102,6 +106,19 @@ export class MapView {
     this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
     if (this.cam.s < this.minS) this.cam.s = this.minS;
     this.dirty = true;
+  }
+
+  /** the ResizeObserver misses a devicePixelRatio change at the same CSS size (window dragged to another
+   * monitor), so watch the current resolution and re-arm for the new one each time it changes */
+  private watchDpr() {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+    const on = () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', on); else mq.removeListener?.(on);
+      this.resize();
+      this.watchDpr();
+    };
+    if (mq.addEventListener) mq.addEventListener('change', on); else mq.addListener?.(on);
   }
 
   fitScale(pad = 0.92) {

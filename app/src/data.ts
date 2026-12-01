@@ -18,7 +18,10 @@ export class DataLoadError extends Error {
   constructor(public files: string[], detail: string) { super(detail); this.name = 'DataLoadError'; }
 }
 
-/** fetch with one retry for network errors and 5xx (not for 404) */
+/** a file that sends nothing for this long is given up on (a required one then shows main.ts's retry screen) */
+const STALL_MS = 45000;
+
+/** fetch with one retry for network errors and 5xx (not for 404, and not after a stall) */
 async function fetchText(url: string, onBytes: (n: number) => void): Promise<string | null> {
   for (let attempt = 0; ; attempt++) {
     const r = await fetchOnce(url, onBytes);
@@ -28,13 +31,20 @@ async function fetchText(url: string, onBytes: (n: number) => void): Promise<str
 }
 
 async function fetchOnce(url: string, onBytes: (n: number) => void): Promise<{ ok: boolean; text: string | null; retry: boolean }> {
+  // abort when no response / no bytes arrive for STALL_MS (a slow but moving download is left alone)
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  let stalled = false, timer = 0;
+  const arm = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { stalled = true; ac?.abort(); }, STALL_MS); };
+  arm();
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, ac ? { signal: ac.signal } : undefined);
     if (!res.ok) return { ok: false, text: null, retry: res.status >= 500 };
-    return { ok: true, text: await readBody(res, onBytes), retry: false };
+    return { ok: true, text: await readBody(res, (n) => { arm(); onBytes(n); }), retry: false };
   } catch (e) {
-    console.warn('fetch failed', url, e);
-    return { ok: false, text: null, retry: true };
+    console.warn(stalled ? `fetch stalled for ${STALL_MS / 1000} s` : 'fetch failed', url, e);
+    return { ok: false, text: null, retry: !stalled };
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
