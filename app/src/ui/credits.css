@@ -1,0 +1,11 @@
+/* Licence credits that must be visible where the content is used: the OpenStreetMap map credit and the
+   "now playing" music credit (CC BY 4.0). */
+.osm-credit { display: inline-block; margin-top: 4px; font-size: 10.5px; text-shadow: 0 1px 2px #000; color: var(--parch); opacity: 0.75; text-decoration: none; white-space: nowrap; }
+.osm-credit:hover, .osm-credit:focus-visible { opacity: 1; text-decoration: underline; }
+.now-playing { position: fixed; left: 50%; bottom: 84px; z-index: 45; transform: translate(-50%, 8px); max-width: calc(100vw - 32px);
+  padding: 5px 12px; border-radius: 14px; background: rgba(9, 24, 35, 0.92); border: 1px solid rgba(201, 162, 39, 0.6);
+  color: var(--parch); font-size: 12px; line-height: 1.35; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease; }
+.now-playing.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.now-playing a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .now-playing { transition: none; } }

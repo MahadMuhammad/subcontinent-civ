@@ -9,6 +9,7 @@
 import { esc } from '../format';
 import { $ } from './dom';
 import { automatedBrowser, storeJSON, storeSet } from './prefs';
+import './credits.css';
 
 export type SoundMode = 'explore' | 'history' | 'tour';
 export type Effect = 'click' | 'chime' | 'whoosh' | 'bell';
@@ -62,6 +63,10 @@ export class Sound {
   private utt: SpeechSynthesisUtterance | null = null;
   private voice: SpeechSynthesisVoice | null = null;
   private speakTimer = 0;
+  private gestureArmed = false;
+  private announced = '';
+  private npEl: HTMLElement | null = null;
+  private npTimer = 0;
   /** UI listeners (tour card narration button) */
   onChange: (() => void)[] = [];
 
@@ -70,13 +75,7 @@ export class Sound {
     this.prefs.volume = Math.min(1, Math.max(0, +this.prefs.volume || DEFAULTS.volume));
     this.order = shuffle(MUSIC.explore.map((t) => t.file));
     this.speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
-    const gesture = (e: Event) => {
-      for (const t of ['pointerdown', 'keydown', 'touchend']) window.removeEventListener(t, gesture, true);
-      // a click on the sound button itself decides (it may be a "mute" click)
-      const own = (e.target as HTMLElement | null)?.closest?.('[data-adv="__sound"], .snd-pop');
-      this.unlock(!own);
-    };
-    for (const t of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(t, gesture, { capture: true, passive: true });
+    this.armGesture();
     document.addEventListener('visibilitychange', () => this.onVisibility());
     if (this.speechSupported) {
       try { speechSynthesis.addEventListener?.('voiceschanged', () => { this.voice = null; }); } catch { /* old API */ }
@@ -133,6 +132,23 @@ export class Sound {
   private save() { storeSet(KEY, JSON.stringify(this.prefs)); }
 
   // ------------------------------------------------------------------ engine
+  /** Wait for a user activation. Only pointerup / touchend / click / keydown count as activation on touch
+   *  devices (a touch pointerdown does not), so playback started from them is allowed. Re-armed whenever the
+   *  browser still refuses play(). */
+  private armGesture() {
+    if (this.gestureArmed) return;
+    this.gestureArmed = true;
+    const events = ['pointerup', 'touchend', 'click', 'keydown'];
+    const gesture = (e: Event) => {
+      for (const t of events) window.removeEventListener(t, gesture, true);
+      this.gestureArmed = false;
+      // a click on the sound button itself decides (it may be a "mute" click)
+      const own = (e.target as HTMLElement | null)?.closest?.('[data-adv="__sound"], .snd-pop');
+      this.unlock(!own);
+    };
+    for (const t of events) window.addEventListener(t, gesture, { capture: true, passive: true });
+  }
+
   private unlock(start: boolean) {
     if (this.unlocked) return;
     this.unlocked = true;
@@ -287,8 +303,32 @@ export class Sound {
 
   private fadeIn(t: Track, sec: number) {
     const p = t.el.play();
-    if (p && typeof p.catch === 'function') p.catch(() => { /* autoplay refused or file missing: stay silent */ });
+    if (p && typeof p.then === 'function') {
+      p.then(() => this.nowPlaying(t.file), (e: unknown) => {
+        // autoplay refused (no activation yet): wait for the next real gesture and try again; a missing file stays silent
+        if ((e as { name?: string } | null)?.name === 'NotAllowedError') { this.unlocked = false; this.armGesture(); }
+      });
+    } else this.nowPlaying(t.file);
     this.ramp(t, 1, sec);
+  }
+
+  /** brief CC BY credit when a new track starts (attribution next to the music, as the licence asks) */
+  private nowPlaying(file: string) {
+    if (file === this.announced || this.cur?.file !== file) return;
+    this.announced = file;
+    const tr = ALL_TRACKS.find((x) => x.file === file);
+    if (!tr) return;
+    if (!this.npEl) {
+      this.npEl = document.createElement('div');
+      this.npEl.className = 'now-playing';
+      this.npEl.setAttribute('role', 'status');
+      document.body.appendChild(this.npEl);
+    }
+    const el = this.npEl;
+    el.innerHTML = `♪ “${esc(tr.title)}” — Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>) · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>`;
+    el.classList.add('on');
+    window.clearTimeout(this.npTimer);
+    this.npTimer = window.setTimeout(() => el.classList.remove('on'), 6000);
   }
 
   private fadeOut(t: Track, sec: number) {

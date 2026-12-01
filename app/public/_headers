@@ -17,9 +17,10 @@
 /audio/*
   Cache-Control: public, max-age=2592000
 
-# Data files keep their names between releases: cache briefly, then revalidate
+# Data files keep their names between releases: always revalidate (cheap 304s via ETag) so a returning
+# visitor never runs a new bundle against last release's JSON
 /data/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: public, no-cache
 
 # The HTML shell must always revalidate so new deploys show up immediately
 /
