@@ -1,31 +1,26 @@
-import '@fontsource/cinzel/latin-600.css';
-import '@fontsource/cinzel/latin-ext-600.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/cinzel/latin-ext-700.css';
-import '@fontsource/cormorant-garamond/latin-500.css';
-import '@fontsource/cormorant-garamond/latin-ext-500.css';
-import '@fontsource/cormorant-garamond/latin-600.css';
-import '@fontsource/cormorant-garamond/latin-ext-600.css';
-import '@fontsource/cormorant-garamond/latin-500-italic.css';
-import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
-import '@fontsource/cormorant-garamond/latin-600-italic.css';
-import '@fontsource/cormorant-garamond/latin-ext-600-italic.css';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-ext-400.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-ext-600.css';
-import '@fontsource/inter/latin-700.css';
-import '@fontsource/inter/latin-ext-700.css';
-import '@fontsource/inter/latin-800.css';
-import '@fontsource/inter/latin-ext-800.css';
+// Fonts: the per-weight files declare each subset with its unicode-range, so a browser fetches only the
+// subsets the text on screen uses (Latin; Latin Extended only for names with diacritics). The
+// latin-*/latin-ext-* files used before had no unicode-range, so every weight downloaded both (~440 kB).
+import '@fontsource/cinzel/600.css';
+import '@fontsource/cinzel/700.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/cormorant-garamond/600.css';
+import '@fontsource/cormorant-garamond/500-italic.css';
+import '@fontsource/cormorant-garamond/600-italic.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/inter/800.css';
 import './style.css';
 
-import { Data, DataLoadError, params } from './data';
+import { Data, DataLoadError, params, type LatePart } from './data';
 import { installAPI } from './api';
 import { initAnalytics } from './analytics';
 import { App } from './ui/app';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
+import { state } from './state';
+import { makeLensScale } from './lens';
 import { reducedMotion } from './ui/prefs';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
@@ -92,22 +87,42 @@ async function boot() {
     rejectReady(new Error('unsupported browser: ' + why));
     return;
   }
-  // a very slow connection: say so instead of leaving a silent progress bar
-  const slow = window.setTimeout(() => { if (document.getElementById('loading') && !document.querySelector('.load-error')) label.insertAdjacentHTML('afterend', '<p class="loading-label loading-slow">This is taking longer than usual (the map data is about 4 MB).</p>'); }, 25000);
+  // the loading screen: a progress bar that follows the bytes received (also for assistive tech), plain words
+  const barBox = bar.parentElement;
+  barBox?.setAttribute('role', 'progressbar');
+  barBox?.setAttribute('aria-label', 'Loading the map');
+  barBox?.setAttribute('aria-valuemin', '0');
+  barBox?.setAttribute('aria-valuemax', '100');
+  const setProgress = (f: number, l?: string) => {
+    bar.style.width = (f * 100).toFixed(1) + '%';
+    barBox?.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+    if (l && label.textContent !== l) label.textContent = l;
+  };
+  // a slow connection: say so early instead of leaving a silent progress bar
+  const slow = window.setTimeout(() => {
+    if (document.getElementById('loading') && !document.querySelector('.load-error') && !document.querySelector('.loading-slow')) {
+      label.insertAdjacentHTML('afterend', '<p class="loading-label loading-slow">Slow connection — the map is still on its way. It opens much faster next time.</p>');
+    }
+  }, 8000);
   const fontSet = (document as Document & { fonts?: FontFaceSet }).fonts;
   const fonts = Promise.all([
     '700 12px Cinzel', '600 12px Cinzel', '500 12px "Cormorant Garamond"', 'italic 600 12px "Cormorant Garamond"',
     '400 12px Inter', '600 12px Inter', '700 12px Inter', '800 12px Inter',
   ].map((f) => (fontSet && typeof fontSet.load === 'function' ? fontSet.load(f) : Promise.resolve(null)).catch(() => null)));
   const d = new Data();
-  await d.load((f, l) => { bar.style.width = (f * 100).toFixed(1) + '%'; label.textContent = l; });
+  await d.load(setProgress);
   initAnalytics([...d.lenses.map((lens) => lens.key), 'history', MONSOON_LENS_KEY]);
   mark('civ:data');
+  // a shared link to a district lens, the Explorer, a comparison or the tour needs data that otherwise
+  // arrives just after the first map frame: fetch it first
+  const needs = deepLinkNeeds(d);
+  if (needs.length) { setProgress(0.97, 'Opening the shared view…'); await d.ensure(...needs); }
   // fonts never block the map for long (a blocked font request must not freeze the loader)
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
   window.clearTimeout(slow);
-  label.textContent = 'Drawing the map…';
+  setProgress(0.98, 'Drawing the map…');
   app = new App(d);
+  watchLateData(app);
   (window as unknown as { __civApp: App }).__civApp = app;
   if (params.get('sync') === '1') app.map.syncTiles = true;
   // initial view: ?view=x,y,zoom (zoom = CSS px per km) else whole subcontinent
@@ -152,6 +167,8 @@ async function boot() {
   ld.remove();
   mark('civ:ready');
   resolveReady();
+  // the rest of the data (districts, rivers / roads / rail, feature layers) is applied as it arrives
+  d.allowLate();
   if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;

@@ -1,16 +1,28 @@
-// Plays one IntroVariant (ui/intro/types.ts) on the real map: a Nolan-style "Tap to enter" gate (browsers
-// only allow sound after a gesture), the intro music and its hits, the optional 3D opener, then the scenes
-// with one caption each. The visitor's first click, drag, scroll, touch or key hands the map over right
-// where it is; Skip / Esc end the intro and return to a clean map. Every async step re-checks a token, so a
-// stopped intro never touches the map again.
+// Plays one IntroVariant (ui/intro/types.ts) on the real map: a "Enter · best with sound" gate (browsers only
+// allow sound after a gesture), the continental-drift prologue (ui/intro/drift.ts), the intro music and its hits,
+// then the scenes with one caption each, and a hand-over that ends on one obvious next action (the search box:
+// "Find your city"). The visitor's first click, drag, scroll, touch or key hands the map over right where it is;
+// Skip / Esc end the intro and return to a clean map. Every async step re-checks a token, so a stopped intro
+// never touches the map again.
+//
+// Timeline: prelude() puts the gate up straight from the loading screen and starts loading + preparing the
+// drift film behind it. The tap (go3) unlocks audio and starts the music; the gate stays up (pulsing) until the
+// film's first frame is drawn underneath, then crossfades into it — the live app never shows through. The film
+// is given FILM_WAIT_MS to arrive; after that (or if it fails) the prologue is skipped. The film clock advances
+// by capped steps, so a slow device or a background tab plays slower instead of skipping story, and captions
+// are queued so each stays up long enough to read. While the prologue and the film play, the app's controls are
+// hidden (body.ix-film) except Skip and the sound button; they fade back in at the hand-over.
 //
 // Selection: localStorage 'scc.intro.seen.v1' = ids already shown (oldest first). First visit: a random
 // intro; later visits: a random one not seen yet; once all have been seen the list starts over (never with
-// the one just shown). `?intro=<id>` (main.ts) or civ.startOnboarding(id) force one.
+// the one just shown). An intro counts as seen when its film starts (skipping at the gate burns nothing).
+// Intros whose data failed to load (History: eras.json, Monsoon: monsoon.json) are not picked.
+// `?intro=<id>` (main.ts) or civ.startOnboarding(id) force one.
 //
 // No gate (no sound is possible anyway) in automated browsers unless window.__sccCine is set. Under
-// prefers-reduced-motion a calm version runs instead: no gate, no 3D, no camera moves, a few captions.
+// prefers-reduced-motion a calm version runs instead: no gate, no prologue, no camera moves, a few captions.
 import type { App } from '../app';
+import type { Drift } from './drift';
 import type { Hit, IntroVariant, Scene, Target } from './types';
 import { allIntros } from './registry';
 import { analyticsControl } from '../../analytics';
@@ -48,43 +60,92 @@ export function forgetIntros() {
   try { window.sessionStorage.removeItem(SEEN_KEY); } catch { /* ignore */ }
 }
 
-/** choose the intro for this visit and remember it as shown */
-export function pickIntro(force?: string | null): IntroVariant {
-  const all = allIntros();
-  const seen = seenIntros();
-  const forced = force ? all.find((v) => v.id === force) : undefined;
-  let v = forced;
-  let keep = seen;
-  if (!v) {
-    const known = seen.filter((id) => all.some((x) => x.id === id));
-    let pool = all.filter((x) => !known.includes(x.id));
-    if (!pool.length) {
-      // all seen: start over, but never with the one just shown
-      keep = [];
-      const last = seen[seen.length - 1];
-      pool = all.filter((x) => x.id !== last);
-      if (!pool.length) pool = all;
-    }
-    v = pool[Math.floor(Math.random() * pool.length)];
+/** the optional data an intro cannot do without */
+function needs(v: IntroVariant): { history: boolean; monsoon: boolean } {
+  let history = false, monsoon = false;
+  for (const s of v.scenes) {
+    if (s.kind === 'history' || (s.kind === 'lens' && s.lens === 'history')) history = true;
+    if (s.kind === 'monsoon' || (s.kind === 'lens' && s.lens === MONSOON_LENS_KEY)) monsoon = true;
   }
-  saveSeen([...keep.filter((id) => id !== v!.id), v.id]);
-  return v;
+  return { history, monsoon };
+}
+
+/** false when a file the intro needs is known to have failed (eras.json / monsoon.json); unknown counts as fine */
+export function introPlayable(app: App, v: IntroVariant): boolean {
+  const n = needs(v);
+  return !(n.history && app.historyAvailable === false) && !(n.monsoon && app.monsoon.available === false);
+}
+
+/** choose the intro for this visit (`ok` filters out ones that cannot play). Nothing is remembered here:
+ *  markIntroSeen() does that once the film really starts. */
+export function pickIntro(force?: string | null, ok: (v: IntroVariant) => boolean = () => true): IntroVariant {
+  const all = allIntros();
+  const forced = force ? all.find((v) => v.id === force) : undefined;
+  if (forced) return forced;
+  const playable = all.filter(ok);
+  const cands = playable.length ? playable : all;
+  const seen = seenIntros();
+  let pool = cands.filter((x) => !seen.includes(x.id));
+  if (!pool.length) {
+    // all seen: start over, but never with the one just shown
+    const last = seen[seen.length - 1];
+    pool = cands.filter((x) => x.id !== last);
+    if (!pool.length) pool = cands;
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/** remember an intro as shown (moves it to the end). Showing one again after every intro has been seen
+ *  starts a new round. */
+export function markIntroSeen(id: string) {
+  const all = allIntros();
+  const seen = seenIntros().filter((x) => all.some((v) => v.id === x));
+  const fullRound = all.every((v) => seen.includes(v.id));
+  saveSeen(fullRound && seen.includes(id) ? [id] : [...seen.filter((x) => x !== id), id]);
 }
 
 export interface DirectorHooks {
-  /** the shared 3D opener (tiles flip away, title, rolling counters); resolves when it is over */
-  opener(): Promise<void>;
-  /** end the opener at once (no-op when it is not running) */
-  endOpener(): void;
   /** gold-hex finale at a screen point */
   burst(x: number, y: number): void;
   /** the visitor has seen (finished, skipped or taken over) an intro */
   markSeen(): void;
 }
 
-type Phase = 'idle' | 'gate' | 'opener' | 'film';
+type Phase = 'idle' | 'gate' | 'prologue' | 'film';
 const INPUTS = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
+/** keys that never count as "the visitor took over": modifiers, Tab (to reach Skip), M (mute), function and media keys */
+const PASSIVE_KEY = /^(Tab|Shift|Control|Alt|AltGraph|Meta|OS|Super|Hyper|Fn|FnLock|CapsLock|NumLock|ScrollLock|ContextMenu|Dead|Unidentified|Process|m|M|F\d{1,2}|Audio\w*|Media\w*|Volume\w*)$/;
+/** the intro's own controls (and the sound controls): pressing them never hands the map over */
+const OWN_UI = '.ix-ctl, .ob-cap-skip, .ix-gate-quiet, .analytics-settings, [data-adv="__sound"], [data-adv="__soundmenu"], .snd-pop';
+/** after entering (the tap, or skipping the prologue) input is ignored this long: a held key or a double tap
+ *  must not skip everything */
+const GRACE_MS = 600;
+/** how long the drift film may take to arrive, counted from its first request (at least PROLOGUE_MIN_WAIT_MS
+ *  after the tap); later, the prologue is skipped */
+const FILM_WAIT_MS = 8000;
+const PROLOGUE_MIN_WAIT_MS = 1500;
 const sleepMs = { title: 2200, fact: 2600, beat: 900, city: 4200, lens: 3200, monsoon: 4400, dwell: 420, fly: 1600, cta: 2600 };
+
+const words = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : 0);
+/** time to read a caption: max(1100, 500 + 320 ms per word) (≈ 3 words/s, the subtitle norm) */
+export const readMs = (...parts: (string | undefined)[]) => Math.max(1100, 500 + 320 * parts.reduce((n, p) => n + words(p), 0));
+/** a burst keeps its tempo but each headline stays readable (≈ 4 words/s; the place under it is a glance) */
+const burstMs = (beat: number, text: string, sub?: string) => Math.max(beat, Math.min(2600, 300 + 260 * words(text) + 100 * words(sub)));
+
+const finePointer = () => { try { return window.matchMedia('(pointer: fine)').matches; } catch { return true; } };
+/** canvas resolution for the drift film (phones: 1.5x is sharp enough and halves its memory) */
+const filmDpr = () => {
+  let coarse = false;
+  try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch { /* old browser */ }
+  return Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1);
+};
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+const whenIdle = (f: () => void) => {
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (ric) ric(f, { timeout: 1200 }); else window.setTimeout(f, 250);
+};
+
+interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean }
 
 export class IntroDirector {
   active = false;
@@ -98,29 +159,41 @@ export class IntroDirector {
   private gateRelease: (() => void) | null = null;
   private entered: Promise<void> | null = null;
   private enter: (() => void) | null = null;
-  private openerP: Promise<void> | null = null;
+  private prologueP: Promise<void> | null = null;
   /** ends the continental-drift prologue at once (skip / hand-over); null when it is not playing */
   private driftEnd: (() => void) | null = null;
+  /** the drift film: loading (resolves null when it failed), the loaded film, when it was first asked for */
+  private filmP: Promise<Drift | null> | null = null;
+  private film: Drift | null = null;
+  private filmT0 = 0;
+  /** bumped by every use of the film's caches; a pending dispose only runs if nothing used them since */
+  private filmGen = 0;
   private filmStarted = false;
   private cap: HTMLElement | null = null;
+  private ctl: HTMLElement | null = null;
   private card: HTMLElement | null = null;
   private yearEl: HTMLElement | null = null;
   private done: (() => void) | null = null;
   private doneP: Promise<void> | null = null;
   private listening = false;
+  /** input before this time (performance.now) is ignored */
+  private graceUntil = 0;
   /** the intro music is playing (stopIntro still due) */
   private music = false;
+  private doorEnd: (() => void) | null = null;
+  private backTimer = 0;
+  private urlHeld = false;
   private onInput = (e: Event) => this.input(e);
 
   constructor(private app: App, private hooks: DirectorHooks) {}
 
-  /** gate + 3D opener allowed (not under reduced motion; automated browsers only with window.__sccCine) */
+  /** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
   cinematic(): boolean {
     return !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
   }
 
-  /** put up the "Tap to enter" gate straight from the loading screen. false when there is no gate
-   *  (reduced motion, automation): start() then plays without one. */
+  /** put up the gate straight from the loading screen (and load the drift film behind it). false when there
+   *  is no gate (reduced motion, automation): start() then plays without one. */
   prelude(force?: string | null): boolean {
     if (this.active || !this.cinematic()) return false;
     this.begin(force);
@@ -137,6 +210,8 @@ export class IntroDirector {
     if (a.tour.active) { this.finish(false); return Promise.resolve(); }
     if (!this.active) this.begin(force);
     else if (force && this.variant?.id !== force) this.variant = pickIntro(force);
+    // the data an intro needs is known by now (main.ts waits for the dock); never play one whose file failed
+    else if (!force && this.variant && !introPlayable(a, this.variant)) this.variant = pickIntro(null, (v) => introPlayable(a, v));
     this.filmStarted = true;
     const tok = this.token;
     this.buildCaption();
@@ -145,12 +220,15 @@ export class IntroDirector {
   }
 
   private begin(force?: string | null) {
-    this.variant = pickIntro(force);
+    this.closeDoor();
+    this.variant = pickIntro(force, (v) => introPlayable(this.app, v));
     this.active = true;
     this.filmStarted = false;
+    this.graceUntil = 0;
     this.token++;
     this.doneP = new Promise<void>((r) => { this.done = r; });
     document.body.classList.add('ob-on');
+    this.holdURL(true);
     this.listen();
   }
 
@@ -166,11 +244,13 @@ export class IntroDirector {
     }
     if (this.entered) await this.entered;
     if (!this.alive(tok)) return;
-    if (this.openerP) { this.phase = 'opener'; await this.openerP; }
+    if (this.prologueP) await this.prologueP;
     if (!this.alive(tok)) return;
     this.phase = 'film';
     document.body.classList.add('ix-film');
-    if (this.cap) this.cap.hidden = false; // Skip (and the analytics opt-in) stay on screen for the whole film
+    this.dropGate(true); // only still up when the prologue was skipped or failed
+    this.showCtl();
+    markIntroSeen(v.id);
     await this.plain(tok); // a replay starts from the plain map, whatever the visitor had open
     for (let k = 0; k < v.scenes.length; k++) {
       if (!this.alive(tok)) return;
@@ -178,50 +258,84 @@ export class IntroDirector {
     }
     if (!this.alive(tok)) return;
     // every film ends with the hand-over, even if its author forgot the CTA
-    if (v.scenes[v.scenes.length - 1]?.kind !== 'cta') await this.scene({ kind: 'cta', kicker: 'Your turn', text: 'Click anything. Explore.' }, tok);
+    if (v.scenes[v.scenes.length - 1]?.kind !== 'cta') await this.scene({ kind: 'cta', kicker: 'Your turn', text: 'Click anything. Explore.' }, tok, undefined, v.scenes[v.scenes.length - 1]);
   }
 
   // ------------------------------------------------------------------ gate
-  private showGate() {
+  /** the gate. `wait`: a cover only (a replay that is loading the prologue): no buttons but Skip */
+  private showGate(wait = false) {
     if (this.gate) return;
-    this.phase = 'gate';
-    this.entered = new Promise<void>((r) => { this.enter = r; });
+    if (!wait) {
+      this.phase = 'gate';
+      this.entered = new Promise<void>((r) => { this.enter = r; });
+    }
     const g = document.createElement('div');
-    g.className = 'ix-gate';
+    g.className = `ix-gate${wait ? ' ix-wait' : ''}`;
     g.setAttribute('role', 'dialog');
     g.setAttribute('aria-modal', 'true');
-    g.setAttribute('aria-label', 'Intro');
-    g.innerHTML = `<button type="button" class="ix-gate-go" aria-label="Tap to enter: play the intro with sound">
-        <span class="ix-hex" aria-hidden="true"><i></i></span><span class="ix-gate-t">Tap to enter</span></button>
+    g.setAttribute('aria-label', 'Subcontinent Civ intro');
+    const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    g.innerHTML = `<button type="button" class="ix-gate-go" aria-label="Enter with sound (best with sound)">
+        <span class="ix-hex" aria-hidden="true"><i></i></span>
+        <span class="ix-gate-brand" aria-hidden="true">Subcontinent <b>Civ</b></span>
+        <span class="ix-gate-t" aria-hidden="true">Enter</span>
+        <span class="ix-gate-s" aria-hidden="true">${speaker}Best with sound</span></button>
+      <button type="button" class="ix-gate-quiet">Enter without sound</button>
       <button type="button" class="ix-gate-skip ob-cap-skip" aria-label="Skip intro">Skip ›</button>`;
     document.body.appendChild(g);
     this.gate = g;
     const go = $('.ix-gate-go', g) as HTMLButtonElement;
     go.addEventListener('click', () => this.go3());
-    ($('.ix-gate-skip', g) as HTMLElement).addEventListener('click', (e) => { e.stopPropagation(); this.finish(true, true); });
-    this.gateRelease = trapFocus(g, go);
+    ($('.ix-gate-quiet', g) as HTMLElement).addEventListener('click', (e) => { e.stopPropagation(); this.go3(true); });
+    ($('.ix-gate-skip', g) as HTMLElement).addEventListener('click', (e) => {
+      e.stopPropagation();
+      // skipped at the gate: the visitor never asked for sound, so the map opens muted (🔇 turns it on)
+      if (this.phase === 'gate') this.app.sound.setSession(false);
+      this.finish(true, true);
+    });
+    if (wait) { g.setAttribute('aria-busy', 'true'); this.gateRelease = trapFocus(g, $('.ix-gate-skip', g) as HTMLElement); }
+    else this.gateRelease = trapFocus(g, go);
+    void this.prefetch();
   }
 
-  /** the gate was pressed (inside the gesture: unlock audio now), music + braam, then the opener */
-  private go3() {
-    if (!this.active || this.openerP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
+  /** the gate leaves: crossfades away (fade) or goes at once */
+  private dropGate(fade: boolean) {
+    const g = this.gate;
+    if (!g) return;
+    this.gate = null;
+    this.gateRelease?.();
+    this.gateRelease = null;
+    if (fade && !reducedMotion()) {
+      g.classList.add('out');
+      window.setTimeout(() => g.remove(), 900);
+    } else g.remove();
+  }
+
+  /** entered (inside the gesture: unlock audio now): music + braam, then the prologue. `muted`: "Enter without
+   *  sound" (this session only; 🔇 / M turns it back on) */
+  private go3(muted = false) {
+    if (!this.active || this.prologueP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
     const v = this.variant!;
     const s = this.app.sound;
+    if (muted) s.setSession(false);
     s.unlockNow();
     s.playIntro(v.music);
     this.music = true;
     s.hit('braam');
+    this.graceUntil = performance.now() + GRACE_MS;
+    this.phase = 'prologue';
+    document.body.classList.add('ix-film');
+    if (this.gate) {
+      // the gate stays up (pulsing) until the film's first frame is under it
+      this.gate.classList.add('ix-wait');
+      this.gate.setAttribute('aria-busy', 'true');
+      this.gateRelease?.();
+      this.gateRelease = trapFocus(this.gate, $('.ix-gate-skip', this.gate) as HTMLElement);
+    } else this.showGate(true); // a replay: cover the map while the film loads
+    this.buildCaption();
+    this.showCtl();
     if (!this.entered) this.entered = Promise.resolve();
-    this.openerP = this.cinematic() ? this.playDrift() : Promise.resolve();
-    this.phase = 'opener';
-    const g = this.gate;
-    this.gate = null;
-    this.gateRelease?.();
-    this.gateRelease = null;
-    if (g) {
-      g.classList.add('out');
-      window.setTimeout(() => g.remove(), 900);
-    }
+    this.prologueP = this.playPrologue(this.token);
     this.enter?.();
     this.enter = null;
   }
@@ -241,35 +355,45 @@ export class IntroDirector {
 
   private input(e: Event) {
     if (!this.active) return;
-    const k = e.type === 'keydown' ? (e as KeyboardEvent).key : '';
-    if (k === 'Escape') { this.finish(true, true); return; }
-    const t = e.target as HTMLElement | null;
-    // the Skip buttons and the analytics opt-in belong to the intro itself
-    if (t?.closest?.('.ob-cap-skip, .analytics-control')) return;
+    const kd = e.type === 'keydown' ? (e as KeyboardEvent) : null;
+    if (kd && (kd.repeat || kd.ctrlKey || kd.metaKey || kd.altKey)) return; // held keys, browser shortcuts
+    const k = kd?.key ?? '';
+    if (k === 'Escape') {
+      if (this.app.sound.menuOpen) return; // Esc closes the sound menu first (app.key)
+      this.finish(true, true);
+      return;
+    }
+    if (k && PASSIVE_KEY.test(k)) return;
+    if (performance.now() < this.graceUntil) return;
     if (this.phase === 'gate') {
-      // any key enters (the gate button itself handles clicks, Enter and Space)
-      if (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock|m|M| |Enter)$/.test(k)) this.go3();
+      // the gate's buttons handle clicks, Enter and Space; any other key enters with sound
+      if (k && k !== 'Enter' && k !== ' ') this.go3();
       return;
     }
-    if (this.phase === 'opener' && this.driftEnd) {
-      // during the drift prologue any key or touch skips to the film
-      if (e.type === 'pointerdown' || e.type === 'touchstart' || (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock|m|M)$/.test(k))) this.driftEnd();
+    // the intro's own buttons (clicks, and Enter / Space on them) are theirs; other keys still count
+    const t = e.target as Element | null;
+    if (t?.closest?.(OWN_UI) && (!kd || k === 'Enter' || k === ' ')) return;
+    if (this.phase === 'prologue') {
+      // during the prologue (or while it loads) any key, touch, click or scroll skips to the film
+      this.skipPrologue();
       return;
     }
-    if (this.phase === 'opener') {
-      // a key cuts the opener short; clicks are the opener's own (first opens, second ends)
-      if (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(k)) this.hooks.endOpener();
-      return;
-    }
-    if (!this.filmStarted && !this.gate) return; // prelude without a gate cannot happen; be safe
+    if (this.phase !== 'film') return;
     // the visitor moved: hand the map over right where it is (that same touch/click must not also open a city)
     if (e.type === 'pointerdown' || e.type === 'touchstart') this.app.map.suppressTaps(600);
     this.finish(true, false);
   }
 
+  private skipPrologue() {
+    // the touchstart / click of this same gesture must not also hand the film over
+    this.graceUntil = performance.now() + GRACE_MS;
+    this.driftEnd?.();
+  }
+
   // ------------------------------------------------------------------ end
-  /** end the intro. `clean`: also put the map back to a plain overview (Skip / Esc) */
-  finish(remember = true, clean = false) {
+  /** end the intro. `clean`: also put the map back to a plain overview (Skip / Esc). `fade`: the caption
+   *  fades out (the film ran to its end) */
+  finish(remember = true, clean = false, fade = false) {
     if (!this.active) return;
     this.active = false;
     this.token++;
@@ -281,118 +405,270 @@ export class IntroDirector {
     this.timers = [];
     this.rafs.forEach((r) => cancelAnimationFrame(r));
     this.rafs.clear();
-    this.hooks.endOpener();
     this.driftEnd?.();
-    this.openerP = null;
+    this.driftEnd = null;
+    this.prologueP = null;
     this.entered = null;
     this.enter?.();
     this.enter = null;
-    this.gateRelease?.();
-    this.gateRelease = null;
-    this.gate?.remove();
-    this.gate = null;
+    this.dropGate(false);
     this.card?.remove();
     this.card = null;
     this.yearEl?.remove();
     this.yearEl = null;
+    document.querySelectorAll('.ix-sting, canvas.ix-drift').forEach((el) => el.remove());
     this.untilt(false);
     const a = this.app;
     this.stopMusic(clean ? 1 : 1.5);
     if (a.eras.active) a.eras.stop();
     if (a.monsoon.active) a.monsoon.stop();
+    this.holdURL(false);
     if (clean) {
       if (a.panel) a.closePanels();
       if (state.lens || a.eras.active || a.monsoon.active) void a.setLens(null);
       void a.home(900);
-    } else a.map.cancelAnim(); // hand over exactly where the camera is
+    } else {
+      a.map.cancelAnim(); // hand over exactly where the camera is
+      a.syncURL();
+    }
+    this.uiBack();
     document.body.classList.remove('ob-on', 'ix-film', 'ix-title-on');
-    this.cap?.remove();
+    const cap = this.cap;
     this.cap = null;
+    if (cap && fade && !reducedMotion()) { cap.classList.add('out'); window.setTimeout(() => cap.remove(), 360); } else cap?.remove();
+    this.ctl?.remove();
+    this.ctl = null;
+    // Skip / Esc land on the same door as the end of the film (one obvious next action)
+    if (remember && clean) this.door(false);
+    this.releaseFilm(900);
     const d = this.done;
     this.done = null;
     this.doneP = null;
     d?.();
   }
 
-  // ------------------------------------------------------------------ drift prologue
-  /** India breaks from Africa, races north and hits Asia (ui/intro/drift.ts, drawn in the map's own style);
-   *  the real map waits underneath at the home view, which is exactly where the film ends */
-  private async playDrift(): Promise<void> {
-    let film: Awaited<ReturnType<typeof import('./drift').loadDrift>>;
+  /** while an intro plays, the address bar does not follow its camera / lens / city (a reload or a shared link
+   *  mid-film would otherwise open the intro's state as a deep link). The app writes the real state when the
+   *  intro ends. */
+  private holdURL(on: boolean) {
+    if (on === this.urlHeld) return;
+    this.urlHeld = on;
+    const h = history as History & { replaceState: History['replaceState'] };
     try {
-      const { loadDrift } = await import('./drift');
-      film = await loadDrift();
-    } catch { return; } // the film is optional: no file, no prologue
-    if (!this.active) return;
-    const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    film.prepare?.(W, H, dpr);
-    const a = this.app;
-    if (a.panel) a.closePanels();
-    if (state.lens) void a.setLens(null);
-    void a.home(0);
-    const c = document.createElement('canvas');
-    c.className = 'ix-drift';
-    c.width = Math.round(W * dpr);
-    c.height = Math.round(H * dpr);
-    c.setAttribute('aria-hidden', 'true');
-    $('#app').appendChild(c); // same stacking context as the caption (z 65), which sits above it
-    const ctx = c.getContext('2d')!;
-    this.buildCaption();
-    if (this.cap) this.cap.hidden = false;
-    const ev = film.events as unknown as Record<string, number>;
-    const cues: [number, string, Hit][] = [
-      // hits only on the story's real beats (no scattered ticks or whooshes)
-      [0.2, 'India sat beside Africa', 'none'],
-      [ev.rift ?? 1.4, 'Then it broke away', 'none'],
-      [ev.breakAway ?? 2.6, 'and raced north', 'none'],
-      [ev.deccan ?? 4.6, 'Volcanoes flooded the Deccan', 'none'],
-      [(ev.impact ?? 7.0) - 1.6, '', 'riser'], // sound only: the caption stays
-      [ev.impact ?? 7.0, 'It hit Asia', 'braam'],
-      [(ev.himalayaRise ?? 7.3) + 0.9, 'The Himalayas rose', 'boom'],
-      [(ev.handoff ?? 11) - 1.7, 'You think you know this land?', 'none'],
-    ];
-    const handoff = ev.handoff ?? film.duration;
-    const kicker = (t: number) => {
-      const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
-      return ma > 0 ? `About ${ma} million years ago` : 'Today';
+      if (on) Object.defineProperty(h, 'replaceState', { configurable: true, writable: true, value: () => { /* intro playing: not recorded */ } });
+      else delete (h as unknown as Record<string, unknown>).replaceState; // back to History.prototype.replaceState
+    } catch { /* locked-down history object: the URL simply follows the film */ }
+  }
+
+  /** the app's controls come back (a short staggered fade) */
+  private uiBack() {
+    const b = document.body;
+    if (!b.classList.contains('ix-film')) return;
+    b.classList.remove('ix-film');
+    if (reducedMotion()) return;
+    b.classList.add('ix-back');
+    window.clearTimeout(this.backTimer);
+    this.backTimer = window.setTimeout(() => b.classList.remove('ix-back'), 1200);
+  }
+
+  // ------------------------------------------------------------------ the door (hand-over)
+  /** one obvious next action: the search box lights up with "Find your city" (focused on desktop; on touch
+   *  screens it only glows, so no keyboard jumps up). Goes away on the next input or after 9 s. */
+  private door(focus: boolean): DOMRect | null {
+    this.closeDoor();
+    const box = document.getElementById('search');
+    const inp = document.getElementById('search-input') as HTMLInputElement | null;
+    if (!box || !inp || document.body.classList.contains('ui-hidden') || document.body.classList.contains('tour-on')) return null;
+    const r = inp.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    box.classList.add('ix-door');
+    const tip = document.createElement('div');
+    tip.className = 'ix-door-tip';
+    tip.setAttribute('aria-hidden', 'true');
+    tip.innerHTML = '<b>Find your city</b><span>type a name, or touch the map</span>';
+    tip.style.left = `${Math.round(Math.max(12, r.left))}px`;
+    tip.style.top = `${Math.round(r.bottom + 10)}px`;
+    document.body.appendChild(tip);
+    if (focus) { try { inp.focus({ preventScroll: true }); } catch { /* detached */ } }
+    const end = () => {
+      if (this.doorEnd !== end) return;
+      this.doorEnd = null;
+      window.clearTimeout(timer);
+      for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(t, onAny, true);
+      box.classList.remove('ix-door');
+      tip.classList.add('out');
+      window.setTimeout(() => tip.remove(), 400);
     };
-    return new Promise<void>((resolve) => {
-      let t0: number | null = null;
-      let k = 0;
-      let done = false;
-      const close = (fade: boolean) => {
-        if (done) return;
-        done = true;
-        this.driftEnd = null;
-        if (fade && !reducedMotion()) {
-          c.classList.add('out');
-          window.setTimeout(() => c.remove(), 700);
-        } else c.remove();
-        this.hideCaption();
-        resolve();
-      };
-      this.driftEnd = () => close(false);
-      this.frames((now) => {
-        if (done || !this.active) { close(false); return false; }
-        if (t0 === null) t0 = now;
-        const t = (now - t0) / 1000;
-        film.render(ctx, W, H, dpr, Math.min(t, film.duration));
-        while (k < cues.length && t >= cues[k][0]) {
-          const [, text, hit] = cues[k++];
-          if (text) this.say(k < cues.length ? kicker(t) : '', text); // the last line stands alone
-          this.hit(hit);
-        }
-        const kEl = this.cap ? $('.ob-cap-k', this.cap) as HTMLElement : null;
-        if (kEl && k > 0 && k < cues.length) kEl.textContent = kicker(t);
-        if (t >= handoff) { close(true); return false; }
-        return true;
+    // input that belongs to the intro itself (its last seconds) does not close the door
+    const onAny = (e: Event) => { if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end(); };
+    const timer = window.setTimeout(end, 9000);
+    // armed after this event loop turn, so the click / key that ended the intro does not close it at once
+    window.setTimeout(() => { if (this.doorEnd === end) for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(t, onAny, { capture: true, passive: true }); }, 0);
+    this.doorEnd = end;
+    return r;
+  }
+
+  private closeDoor() { this.doorEnd?.(); }
+
+  // ------------------------------------------------------------------ drift prologue
+  /** start loading the drift film (once); prepare its pictures while the visitor is still on the gate */
+  private prefetch(): Promise<Drift | null> {
+    if (this.filmP) return this.filmP;
+    this.filmT0 = performance.now();
+    const p = import('./drift').then((m) => m.loadDrift()).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    this.filmP = p;
+    void p.then((f) => {
+      if (!f) { if (this.filmP === p) this.filmP = null; return; } // failed: a later replay asks again
+      whenIdle(() => {
+        if (!this.active || this.phase !== 'gate') return; // tapped already: the prologue prepares it itself
+        this.filmGen++;
+        f.prepare(window.innerWidth, window.innerHeight, filmDpr());
       });
     });
+    return p;
+  }
+
+  /** free the film's pictures (~75–215 MB of canvases) once nothing has used them for `ms` */
+  private releaseFilm(ms: number) {
+    const f = this.film;
+    if (!f) return;
+    const gen = ++this.filmGen;
+    window.setTimeout(() => { if (gen === this.filmGen) f.dispose(); }, ms);
+  }
+
+  /** India breaks from Africa, races north and hits Asia (ui/intro/drift.ts, drawn in the map's own style);
+   *  the real map waits underneath at the home view, which is exactly where the film ends */
+  private async playPrologue(tok: number): Promise<void> {
+    const alive = () => this.alive(tok);
+    let skip!: () => void;
+    const skipped = new Promise<null>((r) => { skip = () => r(null); });
+    let ended = false;
+    let closer: (() => void) | null = null;
+    const end = () => { ended = true; skip(); closer?.(); };
+    this.driftEnd = end;
+    try {
+      const deadline = Math.max(this.filmT0 + FILM_WAIT_MS, performance.now() + PROLOGUE_MIN_WAIT_MS);
+      const late = new Promise<null>((r) => { this.timers.push(window.setTimeout(() => r(null), Math.max(0, deadline - performance.now()))); });
+      const film = await Promise.race([this.prefetch(), skipped, late]);
+      if (!alive() || ended || !film) return; // no film (yet): the prologue is optional
+      await nextFrame(); // let the waiting gate paint before a (possibly long) prepare
+      if (!alive() || ended) return;
+      let W = window.innerWidth, H = window.innerHeight, dpr = filmDpr();
+      this.filmGen++;
+      film.prepare(W, H, dpr); // no-op when it was prepared behind the gate
+      const c = document.createElement('canvas');
+      c.className = 'ix-drift';
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+      c.setAttribute('aria-hidden', 'true');
+      const ctx = c.getContext('2d');
+      if (!ctx) return;
+      film.render(ctx, W, H, dpr, 0); // frame 0 is on the canvas before anyone sees it
+      $('#app').appendChild(c); // same stacking context as the caption (z 65), which sits above it
+      const a = this.app;
+      if (a.panel) a.closePanels();
+      if (state.lens) void a.setLens(null);
+      void a.home(0);
+      this.dropGate(true); // crossfade: the gate fades away over the film's first frame
+      const ev = film.events as unknown as Record<string, number>;
+      const handoff = ev.handoff ?? film.duration;
+      const cues: Cue[] = [
+        // hits only on the story's real beats (no scattered ticks or whooshes)
+        { at: 0.2, text: 'India sat beside Africa', hit: 'none', kicker: true },
+        { at: ev.rift ?? 1.4, text: 'Then it broke away', hit: 'none', kicker: true },
+        { at: ev.breakAway ?? 2.6, text: 'and raced north', hit: 'none', kicker: true },
+        { at: ev.deccan ?? 4.6, text: 'Volcanoes flooded the Deccan', hit: 'none', kicker: true },
+        { at: (ev.impact ?? 7.0) - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
+        { at: ev.impact ?? 7.0, text: 'It hit Asia', hit: 'braam', kicker: true },
+        { at: (ev.himalayaRise ?? 7.3) + 0.9, text: 'The Himalayas rose', hit: 'boom', kicker: true },
+        { at: handoff - 1.7, text: 'You think you know this land?', hit: 'none', kicker: false }, // the last line stands alone
+        { at: handoff - 1.3, text: '', hit: 'none', kicker: false, sting: true },
+      ];
+      const kicker = (t: number) => {
+        const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
+        return ma > 0 ? `About ${ma} million years ago` : 'Today';
+      };
+      await new Promise<void>((resolve) => {
+        let t = 0, last: number | null = null, k = 0, done = false;
+        const queue: (Cue & { ms: number })[] = [];
+        let cur: (Cue & { ms: number }) | null = null, shownAt = 0;
+        let sting: HTMLElement | null = null;
+        const close = (fade: boolean) => {
+          if (done) return;
+          done = true;
+          closer = null;
+          if (fade && !reducedMotion()) {
+            c.classList.add('out');
+            sting?.classList.add('out');
+            window.setTimeout(() => { c.remove(); sting?.remove(); }, 700);
+          } else { c.remove(); sting?.remove(); }
+          this.clearCaption();
+          resolve();
+        };
+        closer = () => close(false);
+        if (ended) { close(false); return; }
+        this.frames((now) => {
+          if (done) return false;
+          if (!alive()) { close(false); return false; }
+          // the film clock: capped steps, so a long frame or a background tab slows the film instead of
+          // skipping lines (and never fires several hits at once)
+          if (last !== null) t += Math.min((now - last) / 1000, 1 / 24);
+          last = now;
+          // rotation / resize: re-size the canvas (never stretch the film)
+          const W2 = window.innerWidth, H2 = window.innerHeight, d2 = filmDpr();
+          if (W2 !== W || H2 !== H || d2 !== dpr) {
+            W = W2; H = H2; dpr = d2;
+            c.width = Math.round(W * dpr);
+            c.height = Math.round(H * dpr);
+            film.prepare(W, H, dpr);
+          }
+          film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          while (k < cues.length && t >= cues[k].at) {
+            const q = cues[k++];
+            this.hit(q.hit);
+            if (q.text) queue.push({ ...q, ms: readMs(q.text) });
+            if (q.sting && !sting) sting = this.sting();
+          }
+          // captions in order, each up long enough to read (a backlog falls back to 900 ms each)
+          const hold = cur ? (queue.length > 1 ? 900 : cur.ms) : 0;
+          if (queue.length && (!cur || now - shownAt >= hold)) {
+            cur = queue.shift()!;
+            shownAt = now;
+            this.say(cur.kicker ? kicker(t) : '', cur.text);
+          } else if (cur?.kicker && this.cap) {
+            const kEl = $('.ob-cap-k', this.cap) as HTMLElement;
+            const kt = kicker(t);
+            if (kEl.textContent !== kt) kEl.textContent = kt;
+          }
+          // the film holds its last (home-view) frame until the last line has been read
+          if (t >= handoff && k >= cues.length && !queue.length && (!cur || now - shownAt >= cur.ms)) { close(true); return false; }
+          return true;
+        });
+      });
+    } finally {
+      if (this.driftEnd === end) this.driftEnd = null;
+      if (alive()) this.releaseFilm(900); // (a stopped intro: finish() releases it)
+    }
+  }
+
+  /** the brand sting over the film's last seconds: wordmark, ornament rule, tagline */
+  private sting(): HTMLElement {
+    const el = document.createElement('div');
+    el.className = 'ix-sting';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="ix-sting-w">Subcontinent <b>Civ</b></div><div class="ix-sting-r"></div><div class="ix-sting-t">Seven nations · One map</div>';
+    $('#app').appendChild(el);
+    return el;
   }
 
   // ------------------------------------------------------------------ helpers
   private wait(ms: number): Promise<void> {
     return new Promise((r) => { this.timers.push(window.setTimeout(r, ms)); });
+  }
+
+  /** p, or undefined after `ms` (a hung optional file never stalls the film) */
+  private within<T>(p: T | Promise<T>, ms: number): Promise<T | undefined> {
+    return Promise.race([Promise.resolve(p), this.wait(ms).then(() => undefined)]);
   }
 
   /** rAF loop until fn returns false (cancelled when the intro ends) */
@@ -415,40 +691,63 @@ export class IntroDirector {
 
   private hit(h?: Hit) { if (h && h !== 'none') this.app.sound.hit(h); }
 
+  /** the caption (lower third) and the intro's controls (Skip, sound, analytics opt-in; bottom right) */
   private buildCaption() {
     if (this.cap) return;
     const cap = document.createElement('div');
-    cap.className = 'ob-cap ui';
+    cap.className = 'ob-cap';
     cap.setAttribute('role', 'status');
     cap.setAttribute('aria-live', 'polite');
-    cap.innerHTML = `<div class="ob-cap-in"><span class="ob-cap-k"></span><span class="ob-cap-n"></span><b class="ob-cap-t"></b><span class="ob-cap-s"></span></div>
-      <div class="ob-cap-side"><button type="button" class="ob-cap-skip" aria-label="Skip intro">Skip ›</button>${analyticsControl()}</div>`;
+    cap.innerHTML = '<div class="ob-cap-in"><span class="ob-cap-k"></span><span class="ob-cap-n"></span><b class="ob-cap-t"></b><span class="ob-cap-s"></span></div>';
     cap.hidden = true;
     cap.classList.add('ix-blank');
     $('#app').appendChild(cap);
     this.cap = cap;
-    ($('.ob-cap-skip', cap) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(true, true); };
+    const ctl = document.createElement('div');
+    ctl.className = 'ix-ctl';
+    ctl.hidden = true;
+    ctl.innerHTML = `<div class="ix-ctl-row"><button type="button" class="ix-snd" data-adv="__sound" aria-label="Sound (M)">🔊</button>
+      <button type="button" class="ob-cap-skip" aria-label="Skip intro">Skip ›</button></div>${analyticsControl()}`;
+    document.body.appendChild(ctl);
+    this.ctl = ctl;
+    ($('.ob-cap-skip', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(true, true); };
+    ($('.ix-snd', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.app.sound.toggle(); };
+    this.app.sound.render(); // the 🔊 / 🔇 state
   }
 
-  /** caption for the current scene; flips in in 3D */
+  /** Skip (and the sound button) stay on screen for the whole prologue and film */
+  private showCtl() {
+    if (this.cap) this.cap.hidden = false;
+    if (this.ctl) this.ctl.hidden = false;
+  }
+
+  /** caption for the current scene: the box rises in when it appears, later lines swap only the text */
   private say(kicker: string | undefined, text: string, sub?: string, num?: string) {
     const cap = this.cap;
     if (!cap) return;
+    const fresh = cap.hidden || cap.classList.contains('ix-blank');
     cap.hidden = false;
-    cap.classList.remove('ix-blank');
+    cap.classList.remove('ix-blank', 'out');
     const set = (sel: string, v?: string) => { const el = $(sel, cap) as HTMLElement; el.textContent = v || ''; el.hidden = !v; };
     set('.ob-cap-k', kicker);
     set('.ob-cap-n', num);
     set('.ob-cap-t', text);
     set('.ob-cap-s', sub);
     const inner = $('.ob-cap-in', cap) as HTMLElement;
-    inner.classList.remove('in');
+    inner.classList.toggle('long', words(text) > 5); // sentences read better in Cormorant than in all-caps Cinzel
+    inner.classList.remove('in', 'swap');
     void inner.offsetWidth;
-    if (!reducedMotion()) inner.classList.add('in');
+    if (!reducedMotion()) inner.classList.add(fresh ? 'in' : 'swap');
   }
 
-  private hideCaption() { if (this.cap) $('.ob-cap-in', this.cap).classList.remove('in'); this.cap?.classList.add('ix-blank'); }
-  private showCaption() { if (this.cap && $('.ob-cap-t', this.cap).textContent) this.cap.classList.remove('ix-blank'); }
+  /** the caption goes blank and forgets its text (nothing stale can come back after a title card) */
+  private clearCaption() {
+    const cap = this.cap;
+    if (!cap) return;
+    for (const sel of ['.ob-cap-k', '.ob-cap-n', '.ob-cap-t', '.ob-cap-s']) { const el = $(sel, cap) as HTMLElement; el.textContent = ''; el.hidden = true; }
+    $('.ob-cap-in', cap).classList.remove('in', 'swap');
+    cap.classList.add('ix-blank');
+  }
 
   /** odometer: roll the caption number up to `to` */
   private roll(to: number, prefix: string, suffix: string, ms: number): Promise<void> {
@@ -512,12 +811,27 @@ export class IntroDirector {
     return Promise.resolve();
   }
 
-  /** back to the plain political map (no lens, no history, no monsoon, no panel) */
+  /** back to the plain political map (no lens, no history, no monsoon, no panel, no Compare / Civilopedia) */
   private async plain(tok: number) {
     const a = this.app;
+    if (a.pedia.isOpen) a.pedia.close();
+    if (a.compare.isOpen || a.compare.picking) a.compare.close();
     if (a.panel) a.closePanels();
-    if (state.lens || a.eras.active || a.monsoon.active) await a.setLens(null);
+    if (state.lens || a.eras.active || a.monsoon.active) await this.within(a.setLens(null), 2500);
     if (!this.alive(tok)) return;
+  }
+
+  /** under a black title card: put the map where the next scene starts (no wrong year / place flashes) */
+  private async prime(next: Scene) {
+    const a = this.app;
+    const at = 'at' in next && next.at ? next.at : next.kind === 'fly' ? next.to : null;
+    if (at) { void this.goTo({ ...at, tilt: false } as Target, 0); return; }
+    if (next.kind === 'history' && a.historyAvailable) {
+      void a.home(0);
+      await this.within(a.eras.setYear(next.from), 2500);
+      return;
+    }
+    if (next.kind === 'monsoon' || next.kind === 'cta') void a.home(0);
   }
 
   private lensKnown(key: string) {
@@ -533,7 +847,7 @@ export class IntroDirector {
     switch (sc.kind) {
       case 'title': {
         // cut to black, one huge line; under the black the map gets ready for the next scene
-        this.hideCaption();
+        this.clearCaption();
         document.body.classList.add('ix-title-on');
         const card = document.createElement('div');
         card.className = 'ix-title';
@@ -543,23 +857,23 @@ export class IntroDirector {
         this.card?.remove();
         this.card = card;
         this.hit(sc.hit);
-        const ms = sc.ms ?? sleepMs.title;
-        await this.plain(tok); if (!alive()) return;
-        this.untilt();
-        const nt = next && ('at' in next && next.at ? next.at : next.kind === 'fly' ? next.to : null);
-        if (nt) void this.goTo({ ...nt, tilt: false } as Target, 0);
+        const ms = Math.max(sc.ms ?? sleepMs.title, readMs(sc.kicker, sc.text));
+        const ready = (async () => {
+          await this.plain(tok); if (!alive()) return;
+          this.untilt();
+          if (next) await this.prime(next);
+        })();
         await this.wait(ms); if (!alive()) return;
+        await this.within(ready, 2500); if (!alive()) return;
         card.classList.add('out');
         document.body.classList.remove('ix-title-on');
-        this.showCaption();
         this.timers.push(window.setTimeout(() => { card.remove(); if (this.card === card) this.card = null; }, 450));
         return;
       }
       case 'fact': {
         // facts and bursts keep the map as the previous scene left it (a lens, a year, a month)
         if (a.panel) a.closePanels();
-        this.showCaption();
-        const ms = sc.ms ?? sleepMs.fact;
+        const ms = Math.max(sc.ms ?? sleepMs.fact, readMs(sc.text, sc.sub) + (sc.count ? 600 : 0));
         const fly = sc.at ? this.goTo(sc.at, Math.max(700, Math.min(1800, ms * 0.55))) : Promise.resolve();
         if (sc.count) {
           const c = sc.count;
@@ -584,14 +898,14 @@ export class IntroDirector {
       }
       case 'burst': {
         if (a.panel) a.closePanels();
-        this.showCaption();
         const beat = sc.beatMs ?? sleepMs.beat;
         for (let k = 0; k < sc.facts.length; k++) {
           const f = sc.facts[k];
-          this.say(`${k + 1} / ${sc.facts.length}`, f.text, f.sub);
+          const ms = burstMs(beat, f.text, f.sub);
+          this.say(undefined, f.text, f.sub);
           this.hit(k === 0 ? sc.hit : 'tick');
-          if (f.at) void this.goTo(f.at, Math.max(300, beat * 0.8));
-          await this.wait(beat); if (!alive()) return;
+          if (f.at) void this.goTo(f.at, Math.max(300, Math.min(1200, ms * 0.8)));
+          await this.wait(ms); if (!alive()) return;
         }
         this.untilt();
         return;
@@ -600,13 +914,12 @@ export class IntroDirector {
         const c = a.findCity(sc.city);
         if (!c) return;
         await this.plain(tok); if (!alive()) return;
-        this.showCaption();
         this.untilt();
         this.say(sc.kicker, sc.text || c.name + (c.epithet ? ` · ${c.epithet}` : ''));
         this.hit(sc.hit);
         void a.spotlightCity(c, 1600);
         await this.wait(500); if (!alive()) return;
-        await a.openCity(c.id); if (!alive()) return;
+        await this.within(a.openCity(c.id), 3000); if (!alive()) return;
         await this.wait(Math.max(800, (sc.ms ?? sleepMs.city) - 500)); if (!alive()) return;
         a.closePanels();
         return;
@@ -614,20 +927,18 @@ export class IntroDirector {
       case 'lens': {
         if (!this.lensKnown(sc.lens)) return;
         if (a.panel) a.closePanels();
-        this.showCaption();
         this.say(sc.kicker, sc.text);
         this.hit(sc.hit);
         const fly = sc.at ? this.goTo(sc.at, 1100) : Promise.resolve();
-        await a.setLens(sc.lens); if (!alive()) return;
-        await this.wait(sc.ms ?? sleepMs.lens); if (!alive()) return;
+        await this.within(a.setLens(sc.lens), 3000); if (!alive()) return;
+        await this.wait(Math.max(sc.ms ?? sleepMs.lens, readMs(sc.kicker, sc.text))); if (!alive()) return;
         await Promise.race([fly, this.wait(1000)]); if (!alive()) return;
         if (sc.at?.tilt) this.untilt();
         return;
       }
       case 'monsoon': {
-        if (!(await a.monsoon.ensure()) || !alive()) return;
+        if (!(await this.within(a.monsoon.ensure(), 2500)) || !alive()) return;
         if (a.panel) a.closePanels();
-        this.showCaption();
         this.untilt();
         const from = Math.max(1, Math.min(12, Math.round(sc.from ?? 5))), to = Math.max(1, Math.min(12, Math.round(sc.to ?? 9)));
         const months: number[] = [];
@@ -636,7 +947,7 @@ export class IntroDirector {
         this.hit(sc.hit);
         if (!framed) void a.home(1000);
         a.monsoon.setMonth(months[0], 0);
-        await a.setLens(MONSOON_LENS_KEY); if (!alive()) return;
+        await this.within(a.setLens(MONSOON_LENS_KEY), 3000); if (!alive()) return;
         if (!a.monsoon.active) return;
         const per = Math.max(250, (sc.ms ?? sleepMs.monsoon) / months.length);
         for (let k = 0; k < months.length; k++) {
@@ -648,9 +959,8 @@ export class IntroDirector {
       case 'history': {
         if (!a.historyAvailable) return;
         if (a.panel) a.closePanels();
-        this.showCaption();
         this.untilt();
-        await a.eras.setYear(sc.from); if (!alive()) return;
+        await this.within(a.eras.setYear(sc.from), 4000); if (!alive()) return;
         const ys = a.eras.years;
         if (!a.eras.active || !ys.length) return;
         const kFrom = a.eras.nearest(sc.from), kTo = a.eras.nearest(sc.to ?? ys[ys.length - 1]);
@@ -661,7 +971,7 @@ export class IntroDirector {
         this.hit(sc.hit);
         if (!framed) void a.home(900);
         const dwell = Math.max(60, sc.dwell ?? sleepMs.dwell);
-        // the big year counter rolls between snapshot years
+        // the big year counter (a slate, top left) rolls between snapshot years
         const yel = document.createElement('div');
         yel.className = 'ix-year';
         yel.setAttribute('aria-hidden', 'true');
@@ -686,13 +996,12 @@ export class IntroDirector {
           });
         });
         if (!alive()) return;
-        await this.wait(Math.max(900, dwell * 2)); if (!alive()) return;
+        await this.wait(Math.max(900, dwell * 2, readMs(sc.kicker, sc.text) - seq.length * dwell)); if (!alive()) return;
         yel.classList.add('out');
         this.timers.push(window.setTimeout(() => { yel.remove(); if (this.yearEl === yel) this.yearEl = null; }, 500));
         return;
       }
       case 'fly': {
-        this.showCaption();
         const ms = sc.ms ?? sleepMs.fly;
         await Promise.race([this.goTo(sc.to, ms), this.wait(ms + 400)]); if (!alive()) return;
         if (sc.to.tilt) { await this.wait(300); if (!alive()) return; this.untilt(); }
@@ -700,14 +1009,18 @@ export class IntroDirector {
       }
       case 'cta': {
         await this.plain(tok); if (!alive()) return;
-        this.showCaption();
         this.untilt();
+        // after a title card: let the card go before the last line comes in (no double exposure)
+        if (prev?.kind === 'title') { await this.wait(450); if (!alive()) return; }
         void a.home(1100);
         this.say(sc.kicker ?? 'Your turn', sc.text);
         this.stopMusic(2.5);
-        if (!reducedMotion()) this.hooks.burst(window.innerWidth / 2, window.innerHeight * 0.5);
-        await this.wait(sc.ms ?? sleepMs.cta); if (!alive()) return;
-        this.finish(true);
+        // the controls come back and the search box lights up: the film ends on a door, not a wall
+        this.uiBack();
+        const r = this.door(finePointer());
+        if (!reducedMotion()) this.hooks.burst(r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + r.height / 2 : window.innerHeight * 0.5);
+        await this.wait(Math.max(sc.ms ?? sleepMs.cta, readMs(sc.kicker, sc.text))); if (!alive()) return;
+        this.finish(true, false, true);
         return;
       }
     }
@@ -727,16 +1040,19 @@ export class IntroDirector {
         default: break;
       }
     }
+    markIntroSeen(v.id);
+    this.showCtl();
     for (const [k, t, n] of lines) {
       if (!this.alive(tok)) return;
       this.say(k, t, undefined, n);
-      await this.wait(2400);
+      await this.wait(Math.max(2400, readMs(k, t)));
     }
     if (!this.alive(tok)) return;
     const cta = v.scenes.find((s): s is Extract<Scene, { kind: 'cta' }> => s.kind === 'cta');
     this.say(cta?.kicker ?? 'Your turn', cta?.text ?? 'Click anything. Explore.');
+    this.door(finePointer());
     await this.wait(2200);
     if (!this.alive(tok)) return;
-    this.finish(true);
+    this.finish(true, false, true);
   }
 }

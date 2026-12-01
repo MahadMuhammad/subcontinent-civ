@@ -9,6 +9,7 @@ import { $, $$, tween } from './dom';
 import { Explorer } from './explorer';
 import {
   advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
+  keyboardReachable, activateOnEnter, CITY_RULE,
 } from './panels';
 import { clamp } from '../map/geom';
 import { reducedMotion } from './prefs';
@@ -16,7 +17,8 @@ import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
 import { Civilopedia, goV2 } from './civilopedia';
-import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug, v2Failed, normName } from './v2data';
+import { cityInfoFor, fmtYear, fmtRange, loadCityInfo, loadEras, loadPedia, slug, v2Failed, normName } from './v2data';
+import { params } from '../data';
 import { chronicleHTML } from './panels';
 import { mapKeyHTML } from '../map/legend';
 // wow features: monsoon lens, guided tour, "Did you know?", compare
@@ -26,11 +28,22 @@ import { Facts } from './facts';
 import { Compare } from './compare';
 import './wow.css';
 import './prod.css';
+import './ux.css';
 import { Sound } from './sound';
 import { Onboarding } from './onboarding';
 import { trackEvent, trackLens } from '../analytics';
 
 type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
+type SearchItem = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number; n?: string; alt?: string[] };
+
+/** what each side panel is called (its accessible name: "Delhi — City View") */
+const PANEL_NAMES: Record<string, string> = {
+  city: 'City View', hex: 'Hex', district: 'District', advisor: 'Advisor', council: 'Advisors', wonders: 'Wonders', cities: 'All cities',
+  help: 'Help', explorer: 'Explorer', polity: 'Realm',
+};
+/** URL parameters that name something opened (a panel, a Civilopedia chapter, a comparison, a History
+ *  year): a change of any of them adds a browser-history entry, everything else (camera, lens…) replaces it */
+const NAV_KEYS = ['city', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era'];
 
 export class App {
   map: MapView;
@@ -107,6 +120,52 @@ export class App {
     const mon = this.map.idle().then(() => this.monsoon.ensure()).then(() => { this.renderDock(); if (this.menuKind === 'lens') this.renderMenu(); }).catch(() => {});
     this.dockReady = Promise.all([eras, mon]).then(() => {});
     this.sound.render();
+    this.setupA11y();
+    // Back / Forward re-open what was open (pushState entries are added by syncURL)
+    window.addEventListener('popstate', () => { void this.applyNav(new URLSearchParams(location.search)); });
+    // the boot (main.ts applies the deep link) never adds history entries; after it, opened things do
+    this.map.idle().then(() => {
+      this.noPushUntil = performance.now() + 1500;
+      this.bootExtras();
+      const whenShown = () => { if (document.getElementById('loading')) window.setTimeout(whenShown, 250); else window.setTimeout(() => this.checkDeepLink(), 400); };
+      whenShown();
+    });
+  }
+
+  // ------------------------------------------------------------------ accessibility
+  private statusEl: HTMLElement | null = null;
+  private announceTimer = 0;
+
+  private setupA11y() {
+    // one polite status region for lens / year / month / city changes
+    const st = document.createElement('div');
+    st.id = 'a11y-status';
+    st.className = 'ux-sr';
+    st.setAttribute('role', 'status');
+    st.setAttribute('aria-live', 'polite');
+    st.setAttribute('aria-atomic', 'true');
+    $('#app').appendChild(st);
+    this.statusEl = st;
+    const toast = $('#toast');
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
+    const p = $('#panel');
+    p.setAttribute('aria-label', 'Details');
+    p.tabIndex = -1;
+    activateOnEnter($('#panel-body'));
+    activateOnEnter($('#popup'));
+  }
+
+  /** say something to screen-reader users (politely; quick successions only announce the last) */
+  announce(msg: string) {
+    if (!this.statusEl || this.automated || this.onboarding?.active || this.tour?.active) return;
+    window.clearTimeout(this.announceTimer);
+    this.announceTimer = window.setTimeout(() => {
+      const el = this.statusEl!;
+      el.textContent = '';
+      window.setTimeout(() => { el.textContent = msg; }, 60);
+    }, 300);
   }
 
   /** music follows the mode: tour > History > exploration */
@@ -140,6 +199,112 @@ export class App {
   }
 
   closeCompare() { this.compare.close(); }
+
+  // ------------------------------------------------------------------ deep links and history
+  /** timestamp before which syncURL only replaces the current entry (boot, Back / Forward) */
+  private noPushUntil = Infinity;
+  private lastNavSig: string | null = null;
+  private navToken = 0;
+
+  private navSig(p: URLSearchParams): string {
+    return NAV_KEYS.map((k) => `${k}=${p.get(k) ?? ''}`).join('&');
+  }
+
+  /** a shared link that names something that does not exist says so (instead of a silent plain map) */
+  private checkDeepLink() {
+    const p = params;
+    const q = (v: string) => (v.length > 40 ? v.slice(0, 38) + '…' : v);
+    const bad: string[] = [];
+    const city = p.get('city');
+    if (city != null && !this.findCity(city)) bad.push(`there is no city called “${q(city)}” on the map`);
+    const lens = p.get('lens');
+    if (lens != null && !['history', 'eras', MONSOON_LENS_KEY].includes(lens) && !this.d.lenses.some((l) => l.key === lens)) bad.push(`there is no “${q(lens)}” lens`);
+    const era = p.get('era');
+    if (era != null && !(era.trim() && Number.isFinite(Number(era)))) bad.push(`“${q(era)}” is not a year`);
+    const adv = p.get('advisor');
+    if (adv != null && !(this.d.advisors.find((a) => a.key === adv) || this.d.advisors[+adv])) bad.push(`there is no advisor “${q(adv)}”`);
+    const cmp = p.get('compare');
+    if (cmp != null) { const [a, b] = cmp.split(','); if (!this.compare.parse(a) || !this.compare.parse(b)) bad.push(`“${q(cmp)}” does not name two places to compare`); }
+    const panel = p.get('panel');
+    if (panel != null && !['wonders', 'cities', 'help', 'council'].includes(panel)) bad.push(`there is no “${q(panel)}” panel`);
+    const di = p.get('district');
+    if (di != null && !this.compare.parse('d:' + di)) bad.push(`there is no district “${q(di)}”`);
+    const hx = p.get('hex');
+    if (hx != null && this.d.indexById(hx) < 0) bad.push(`there is no hex “${q(hx)}”`);
+    if (!bad.length) return;
+    const msg = `This link could not be opened in full: ${bad.join('; ')}.`;
+    this.toast(msg[0].toUpperCase() + msg.slice(1), 6500);
+  }
+
+  /** panels a link can name that main.ts does not open (district, hex, realm, council) */
+  private bootExtras() {
+    const p = params;
+    if (this.panel || !['district', 'hex', 'polity'].some((k) => p.has(k)) && p.get('panel') !== 'council') return;
+    void this.openPanelFrom(p);
+  }
+
+  /** open the side panel a URL names (or close it); nothing happens when it is already open */
+  private openPanelFrom(p: URLSearchParams): Promise<unknown> | void {
+    const city = p.get('city');
+    if (city) { const c = this.findCity(city); if (c) { if (this.panel === 'city' && this.panelKey === c.id) return; return this.openCity(c.id); } }
+    const adv = p.get('advisor');
+    if (adv) { const a = this.d.advisors.find((x) => x.key === adv) || this.d.advisors[+adv]; if (a) { if (this.panel === 'advisor' && this.panelKey === a.key) return; return this.openAdvisor(a.key); } }
+    const ex = p.get('explorer');
+    if (ex) { const [x, y] = ex.split(','); if (this.panel === 'explorer' && `${this.explorer.x},${this.explorer.y}` === ex) return; return this.openExplorer(x, y); }
+    const pn = p.get('panel');
+    if (pn === 'wonders') return this.panel === 'wonders' ? undefined : this.openWonders();
+    if (pn === 'cities') return this.panel === 'cities' ? undefined : this.openCities();
+    if (pn === 'council') return this.panel === 'council' ? undefined : this.openCouncil();
+    const di = p.get('district');
+    if (di) { const s = this.compare.parse('d:' + di); if (s && s.kind === 'district') { if (this.panel === 'district' && this.panelKey === s.di) return; state.highlightDistrict = s.di; this.pinnedDistrict = s.di; this.map.invalidate(); return this.openDistrict(s.di); } }
+    const hx = p.get('hex');
+    if (hx) { const i = this.d.indexById(hx); if (i >= 0) { if (this.panel === 'hex' && this.panelKey === i) return; return this.openHex(i); } }
+    const pol = p.get('polity');
+    if (pol && /^\d+$/.test(pol)) { if (this.panel === 'polity' && String(this.panelKey).split('@')[0] === pol) return; return this.eras.openPolityByRef(pol); }
+    if (this.panel) return this.closePanels();
+  }
+
+  /** Back / Forward: re-apply the state an entry's URL describes (the deep-link logic, without adding entries) */
+  private async applyNav(p: URLSearchParams) {
+    // the intro owns the screen and writes no entries: Back during it is the browser's own
+    if (this.onboarding.active) return;
+    const token = ++this.navToken;
+    this.noPushUntil = Infinity;
+    try {
+      if (this.tour.active) await this.tour.stop();
+      $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu();
+      const wv = p.get('worldview') || 'defacto';
+      if (wv !== state.worldview && this.d.wvCountry[wv]) this.setWorldview(wv);
+      const lens = p.get('lens'), era = p.get('era');
+      const y = era ? Number(era) : NaN;
+      if (lens === 'history' || Number.isFinite(y)) {
+        if (Number.isFinite(y)) await this.eras.setYear(y); else if (!this.eras.active) await this.setLens('history');
+      } else if (lens === MONSOON_LENS_KEY) {
+        const m = Number(p.get('month'));
+        const mode = p.get('onset') === '1' ? 'onset' : 'rain';
+        if (!this.monsoon.active) await this.monsoon.enter(m >= 1 && m <= 12 ? m : null, mode);
+        else if (m >= 1 && m <= 12 && m !== this.monsoon.month) { this.monsoon.stop(); this.monsoon.setMonth(m); }
+      } else if ((lens || null) !== this.selectedLens) await this.setLens(lens);
+      if (token !== this.navToken) return;
+      const cmp = p.get('compare');
+      if (cmp) {
+        const [a, b] = cmp.split(',');
+        const A = this.compare.parse(a), B = this.compare.parse(b);
+        const cur = this.compare.a && this.compare.b ? `${this.compare.key(this.compare.a)},${this.compare.key(this.compare.b)}` : '';
+        if (A && B && (!this.compare.isOpen || cur !== `${this.compare.key(A)},${this.compare.key(B)}`)) void this.compare.open(A, B);
+      } else if (this.compare.isOpen || this.compare.picking) this.compare.close();
+      const pd = p.get('pedia');
+      if (pd) { if (!this.pedia.isOpen || this.pedia.param !== pd) await this.pedia.open(pd); } else if (this.pedia.isOpen) this.pedia.close();
+      if (token !== this.navToken) return;
+      await this.openPanelFrom(p);
+      const v = (p.get('view') || '').split(',').map(Number);
+      if (v.length === 3 && v.every(Number.isFinite)) void this.map.flyTo(v[0], v[1], v[2], 450);
+    } catch (e) {
+      console.warn('[history]', e);
+    } finally {
+      if (token === this.navToken) { this.lastNavSig = this.navSig(p); this.noPushUntil = performance.now() + 1000; }
+    }
+  }
 
   /** automation (window.civ) took over: no first-visit cards over captured frames */
   automated = false;
@@ -201,6 +366,8 @@ export class App {
       if ((e.target as HTMLElement).closest('[data-close]')) { $('#popup').hidden = true; return; }
       this.onRefClick(e);
     });
+    $('#popup').setAttribute('role', 'dialog');
+    $('#popup').setAttribute('aria-label', 'Details');
     $('#btn-lens').onclick = () => this.toggleMenu('lens');
     $('#btn-layers').onclick = () => this.toggleMenu('layers');
     $('#btn-yields').onclick = () => this.setYields(!state.showYields);
@@ -219,6 +386,16 @@ export class App {
     if (tab) { this.openHelp(tab.dataset.tab); return; }
     const cmp = t.closest('[data-compare]') as HTMLElement | null;
     if (cmp) { const s = this.compare.parse(cmp.dataset.compare!.replace(/^district:/, 'd:')); if (s) this.compare.startPick(s); return; }
+    const all = t.closest('[data-gp-all]') as HTMLElement | null;
+    if (all) {
+      const sec = all.closest('.sec');
+      const open = all.getAttribute('aria-expanded') !== 'true';
+      for (const r of sec ? $$('.gp-extra', sec) : []) r.hidden = !open;
+      all.setAttribute('aria-expanded', String(open));
+      all.textContent = open ? 'Show fewer' : `Show all ${sec ? $$('.ditem', sec).length : ''} great people`;
+      if (open) (sec?.querySelector('.gp-extra .gp-name') as HTMLElement | null)?.focus({ preventScroll: true });
+      return;
+    }
     const el = t.closest('[data-go]') as HTMLElement | null;
     if (!el) return;
     if (t.closest('a[href]') && !t.closest('a.cite')) return;
@@ -244,10 +421,57 @@ export class App {
     }
   }
 
-  findCity(q: string | number): City | undefined {
-    if (typeof q === 'number' || /^\d+$/.test(String(q))) { const c = this.d.cityById.get(+q); if (c) return c; }
-    const s = String(q).toLowerCase();
-    return this.d.cities.find((c) => c.name.toLowerCase() === s) || this.d.cities.find((c) => c.name.toLowerCase().startsWith(s));
+  /** a city by id, name, old / alternate name (Bombay, Gurgaon…), and — with `prefix` (default) — the
+   *  start of a name of 3+ letters. URL parameters such as ?compare= pass prefix = false. */
+  findCity(q: string | number, prefix = true): City | undefined {
+    if (typeof q === 'number' || /^\d+$/.test(String(q).trim())) { const c = this.d.cityById.get(+q); if (c) return c; }
+    const s = String(q).trim().toLowerCase();
+    if (!s) return undefined;
+    const exact = this.d.cities.find((c) => c.name.toLowerCase() === s);
+    if (exact) return exact;
+    const n = normName(s);
+    const al = this.cityAliases().get(n);
+    if (al) return al.c;
+    return prefix && n.length >= 3 ? this.d.cities.find((c) => normName(c.name).startsWith(n)) : undefined;
+  }
+
+  private aliasIndex: Map<string, { c: City; alias: string }> | null = null;
+  /** normalised name -> city, for every city name, old / colonial name and merged town */
+  cityAliases(): Map<string, { c: City; alias: string }> {
+    if (this.aliasIndex) return this.aliasIndex;
+    const d = this.d, m = new Map<string, { c: City; alias: string }>();
+    const named = (t: string) => d.cities.find((x) => normName(x.name) === normName(t));
+    for (const c of d.cities) { const k = normName(c.name); if (k && !m.has(k)) m.set(k, { c, alias: c.name }); }
+    for (const [a, t] of Object.entries(CITY_ALIASES)) { const c = named(t); const k = normName(a); if (c && k && !m.has(k)) m.set(k, { c, alias: a }); }
+    for (const c of d.cities) {
+      for (const n of [...(Array.isArray(c.includes) ? c.includes as string[] : []), ...(Array.isArray(c.alt_names) ? c.alt_names as string[] : [])]) {
+        const k = normName(String(n || ''));
+        if (k && !m.has(k)) m.set(k, { c, alias: String(n) });
+      }
+    }
+    return (this.aliasIndex = m);
+  }
+
+  /** cities for a typed name, best first: names and aliases by prefix / word, then near misses (typos) */
+  cityMatches(q0: string): { c: City; label: string; sub: string; score: number }[] {
+    const q = normName(q0);
+    if (!q) return [];
+    const d = this.d;
+    const best = new Map<number, { c: City; label: string; sub: string; score: number }>();
+    const put = (c: City, label: string, sub: string, score: number) => { const o = best.get(c.id); if (!o || o.score < score) best.set(c.id, { c, label, sub, score }); };
+    for (const [k, { c, alias }] of this.cityAliases()) {
+      const own = k === normName(c.name);
+      const p = k === q ? 4 : k.startsWith(q) ? 3 : k.includes(' ' + q) ? 2 : k.includes(q) && q.length >= 3 ? 1 : 0;
+      if (p) put(c, c.name, own ? `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}` : `“${alias}” · ${d.countryName(c.country)}`, p * 100 + (own ? 1 : 0) + c.size / 100);
+    }
+    if (!best.size && q.length >= 4) {
+      const max = q.length <= 6 ? 1 : 2;
+      for (const [k, { c }] of this.cityAliases()) {
+        const dd = nearMiss(q, k, max);
+        if (dd <= max) put(c, c.name, `Did you mean ${c.name}? · ${d.countryName(c.country)}`, 50 - dd * 10 + c.size / 100);
+      }
+    }
+    return [...best.values()].sort((a, b) => b.score - a.score);
   }
 
   /** world-x offset that centres a target in the part of the map the side panel leaves visible
@@ -333,15 +557,34 @@ export class App {
   }
 
   // ------------------------------------------------------------------ panels
+  /** the control focused when the side panel opened (focus returns there when it closes) */
+  private panelOpener: HTMLElement | null = null;
+  /** a search pick asked for the next panel to take focus (until this time) */
+  private focusPanelUntil = 0;
+
   async showPanel(kind: PanelKind, key: string | number | null, html: string, wide = false) {
     const p = $('#panel');
     const was = !p.hidden;
+    const ae = document.activeElement as HTMLElement | null;
+    // keyboard and screen-reader users land in what they opened: on a fresh open, when focus was inside the
+    // panel (a link in it replaced the content) or after a search pick; never during the intro or tour,
+    // and never on a refresh (the History year changing under an open realm card)
+    const takeFocus = !this.onboarding.active && !this.tour.active && !this.automated
+      && (!was || (!!ae && p.contains(ae) && ae !== p) || performance.now() < this.focusPanelUntil);
+    this.focusPanelUntil = 0;
+    if (!was && ae && ae !== document.body && !p.contains(ae)) this.panelOpener = ae;
     this.hideWelcome(); // the returning-visitor card never sits on top of what the visitor opened
     this.panel = kind; this.panelKey = key;
     p.classList.toggle('wide', wide);
     const body = $('#panel-body');
     body.innerHTML = html;
     body.scrollTop = 0;
+    keyboardReachable(body);
+    const h = (body.querySelector('h2, h1') || body.querySelector('h3')) as HTMLElement | null;
+    const what = PANEL_NAMES[kind || ''] || 'Details';
+    const title = h?.textContent?.replace(/\s+/g, ' ').trim();
+    p.setAttribute('aria-label', title && title !== what ? `${title} — ${what}` : what);
+    if (h) h.tabIndex = -1;
     for (const b of $$('.adv-btn')) b.classList.toggle('active', ((kind === 'advisor' || kind === 'council') && b.dataset.adv === '__council') || (kind === 'explorer' && b.dataset.adv === '__explorer') || (kind === 'wonders' && b.dataset.adv === '__wonders') || (kind === 'help' && b.dataset.adv === '__help'));
     document.body.classList.add('panel-open');
     document.body.classList.toggle('panel-wide', wide);
@@ -349,17 +592,26 @@ export class App {
     if (!was) {
       if (kind !== 'city') this.sound.fx('click');
       p.hidden = false;
+      // a display:none scroller ignores scrollTop: reset once it is shown, or the panel opens where the last one was left
+      body.scrollTop = 0;
+      if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
       p.style.opacity = '0';
       await tween(160, (t) => { p.style.opacity = String(t); p.style.transform = `translateX(${(1 - t) * 24}px)`; });
       p.style.transform = '';
-    }
+    } else if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
   }
 
   closePanels() {
     const p = $('#panel');
     if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
+    const ae = document.activeElement as HTMLElement | null;
+    const hadFocus = !p.hidden && (!ae || ae === document.body || p.contains(ae));
+    const opener = this.panelOpener;
+    this.panelOpener = null;
     this.panel = null; this.panelKey = null;
     p.hidden = true;
+    // focus goes back to whatever opened the panel (a top-bar button, the search box, the Cities chip…)
+    if (hadFocus && opener && opener.isConnected && opener.getClientRects().length) { try { opener.focus({ preventScroll: true }); } catch { /* gone */ } }
     document.body.classList.remove('panel-open', 'panel-wide');
     $('#share-pop').hidden = true;
     this.syncURL();
@@ -373,9 +625,15 @@ export class App {
     return Promise.resolve();
   }
 
-  /** close side panel and Civilopedia (automation) */
+  /** close everything the visitor opened: side panel, Civilopedia, Compare (card or pick), menus and popups
+   *  (automation, and before an intro replays) */
   closeAll() {
+    this.compare.close();
+    this.compare.cancelPick();
     this.pedia.close();
+    this.closeMenu();
+    $('#share-pop').hidden = true;
+    $('#popup').hidden = true;
     return this.closePanels();
   }
 
@@ -397,7 +655,7 @@ export class App {
         void tween(520, (t) => { if (state.selectedCity === c.id) { state.spotlight = from + (1 - from) * t; this.map.invalidate(); } });
       }
     }
-    if (this.panel !== 'city' || this.panelKey !== c.id) this.sound.fx('chime');
+    if (this.panel !== 'city' || this.panelKey !== c.id) { this.sound.fx('chime'); this.announce(`${c.name}, City View`); }
     const info = cityInfoFor(c);
     if (info === undefined) loadCityInfo().then(() => {
       const el = document.getElementById('city-chronicle');
@@ -494,16 +752,20 @@ export class App {
     };
   }
 
-  toast(msg: string) {
+  toast(msg: string, ms = 1600) {
     const t = $('#toast');
     t.textContent = msg; t.hidden = false;
+    t.classList.toggle('long', msg.length > 60);
     window.clearTimeout((t as unknown as { _t: number })._t);
-    (t as unknown as { _t: number })._t = window.setTimeout(() => { t.hidden = true; }, 1600);
+    (t as unknown as { _t: number })._t = window.setTimeout(() => { t.hidden = true; }, ms);
   }
 
   /** keep the address bar in sync with camera + lens + worldview + open panel */
   syncURL(now = false) {
     if (!now) { this.scheduleViewSync(); return; }
+    // the intro drives the map like a visitor would: keep its scenes out of the address bar (and out of
+    // history); the URL catches up once it has handed over
+    if (this.onboarding?.active) { this.scheduleViewSync(); return; }
     const u = new URL(location.href);
     const c = this.map.cam;
     const set = (k: string, v: string | null) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
@@ -514,14 +776,28 @@ export class App {
     set('advisor', this.panel === 'advisor' && this.panelKey != null ? String(this.panelKey) : null);
     // panels opened from the URL must not stick in it after they are closed (a shared link would reopen them)
     set('explorer', this.panel === 'explorer' ? `${this.explorer.x},${this.explorer.y}` : null);
-    set('panel', this.panel === 'wonders' || this.panel === 'cities' ? this.panel : null);
+    set('panel', this.panel === 'wonders' || this.panel === 'cities' || this.panel === 'council' ? this.panel : null);
+    set('district', this.panel === 'district' && typeof this.panelKey === 'number' ? this.compare.key({ kind: 'district', di: this.panelKey }).slice(2) : null);
+    set('hex', this.panel === 'hex' && typeof this.panelKey === 'number' ? this.d.ids[this.panelKey] : null);
+    const pk = this.panel === 'polity' && this.panelKey != null ? String(this.panelKey).split('@')[0] : '';
+    set('polity', /^\d+$/.test(pk) ? pk : null);
+    // History year and Civilopedia chapter (while their data loads, keep what the URL already says)
+    set('era', this.eras.active ? (this.eras.year != null ? String(this.eras.year) : u.searchParams.get('era')) : null);
+    set('pedia', this.pedia.isOpen ? (this.pedia.param ?? u.searchParams.get('pedia')) : null);
     set('ui', state.uiVisible ? null : '0');
     set('month', state.lens === MONSOON_LENS_KEY ? String(this.monsoon.month) : null);
     set('onset', state.lens === MONSOON_LENS_KEY && this.monsoon.mode === 'onset' ? '1' : null);
     set('compare', this.compare.a && this.compare.b ? `${this.compare.key(this.compare.a)},${this.compare.key(this.compare.b)}` : null);
     // ?tour= only starts the tour on load: a Share link taken later must open the shared view
     set('tour', null);
-    try { history.replaceState(null, '', u.toString()); } catch { /* sandboxed */ }
+    // opening something adds a history entry (Back closes it again); camera moves, lens changes, a year
+    // while History plays, the tour and Back / Forward themselves only replace the current entry
+    let sig = this.navSig(u.searchParams);
+    if (this.eras.playing && this.lastNavSig) sig = sig.replace(/era=[^&]*/, /era=[^&]*/.exec(this.lastNavSig)?.[0] ?? 'era=');
+    const push = this.lastNavSig != null && sig !== this.lastNavSig && performance.now() >= this.noPushUntil && !this.tour.active && !this.automated;
+    this.lastNavSig = sig;
+    if (u.toString() === location.href) return;
+    try { if (push) history.pushState(null, '', u.toString()); else history.replaceState(null, '', u.toString()); } catch { /* sandboxed */ }
   }
 
   openHelp(tab = this.helpTab, flashSource?: string) {
@@ -629,6 +905,7 @@ export class App {
     if (this.eras.active) this.eras.exit();
     if (this.monsoon.active) this.monsoon.exit();
     const L = key ? this.d.lenses.find((l) => l.key === key) : null;
+    if ((L ? L.key : null) !== state.lens) this.announce(L ? `${L.name} lens` : 'Plain map, no lens');
     state.lens = L ? L.key : null;
     this.lensScale = L ? makeLensScale(this.d, L) : null;
     this.applyLens();
@@ -642,6 +919,7 @@ export class App {
   /** a lens scale built outside lenses.json (monsoon months): same plumbing as setLens */
   setLensScale(key: string, sc: LensScale) {
     const changed = state.lens !== key;
+    if ((changed || sc.lens.name !== this.lensScale?.lens.name) && !this.monsoon.playing) this.announce(sc.lens.name);
     state.lens = key;
     this.lensScale = sc;
     this.applyLens();
@@ -652,6 +930,8 @@ export class App {
   }
 
   private applyLens() {
+    // a hover tooltip from the previous mode ("British Raj in 1900" over the Monsoon map) goes; it returns on the next move
+    $('#tooltip').hidden = true;
     this.map.setStyle({ lens: this.eraLens || this.explorerLensScale || this.lensScale });
     if (this.miniBase) this.drawMiniBase();
     document.body.classList.toggle('lens-on', !!(this.explorerLensScale || this.lensScale));
@@ -937,14 +1217,14 @@ export class App {
       if (k === '__sound') { this.sound.toggle(); return; }
       if (k === '__soundmenu') { this.sound.toggleMenu(b); return; }
       if (k === '__tour') { if (this.tour.active) this.tour.stop(); else this.tour.start(0, true); return; }
-      if (k === '__fact') { this.facts.show(); return; }
+      if (k === '__fact') { void this.facts.show(undefined, true); return; }
       if (k === '__more') { this.toggleMoreMenu(b); return; }
       if (k === '__pedia' || k === '__help') { if (this.pedia.isOpen) this.pedia.close(); else this.pedia.open(k === '__help' ? 'about' : null); return; }
       if (b.classList.contains('active')) { this.closePanels(); return; }
       if (k === '__explorer') this.openExplorer(); else if (k === '__wonders') this.openWonders(); else if (k === '__help') this.openHelp(); else if (k === '__council') this.openCouncil(); else this.openAdvisor(k);
     };
     $('#totals').onkeydown = (e) => {
-      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches?.('[data-act="cities"]')) { e.preventDefault(); (e.target as HTMLElement).click(); }
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches?.('[data-act="cities"], [data-lens]')) { e.preventDefault(); (e.target as HTMLElement).click(); }
     };
     $('#totals').onclick = (e) => {
       if ((e.target as HTMLElement).closest('[data-act="cities"]')) {
@@ -977,7 +1257,7 @@ export class App {
       if (!b) return;
       shut();
       const k = b.dataset.m;
-      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'fact') this.facts.show();
+      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'fact') void this.facts.show(undefined, true);
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
   }
@@ -1015,13 +1295,13 @@ export class App {
     const d = this.d;
     const t = this.totalsFor(state.country);
     const ys = d.meta.yields || [];
-    $('#totals').innerHTML = `${t.pop ? `<span class="chip" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
-      <span class="chip" role="button" tabindex="0" data-act="cities" title="${t.cities} cities: every city of 100,000+ people (census), each metro counted once, plus all capitals. Click for the full list."><span class="ic">🏙️</span>${compact(t.cities)}</span>
-      ${t.gdp_usd != null ? `<span class="chip" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
+    $('#totals').innerHTML = `${t.pop ? `<span class="chip" role="button" tabindex="0" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
+      <span class="chip" role="button" tabindex="0" data-act="cities" aria-label="${t.cities} cities — open the list" title="${t.cities} cities: ${esc(CITY_RULE.replace(/^E/, 'e'))}. Click for the full list."><span class="ic">🏙️</span>${compact(t.cities)}</span>
+      ${t.gdp_usd != null ? `<span class="chip" role="button" tabindex="0" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
       <span class="ygrid" title="Civ yields summed over every hex — hover one for its name, click to map it">${ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
         const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key] || '';
-        return `<span class="chip y${lk && state.lens === lk ? ' on' : ''}"${lk ? ` data-lens="${esc(lk)}"` : ''} title="${esc(y.name)}: ${esc(compact(t[y.key] || 0))} in total over every hex.${rule ? '\n' + esc(rule) : ''}${lk ? '\nClick to map it.' : ''}"><span class="ic">${y.icon}</span><span style="color:${y.color}">${compact(t[y.key] || 0)}</span><small class="muted">${esc(y.name)}</small></span>`;
+        return `<span class="chip y${lk && state.lens === lk ? ' on' : ''}"${lk ? ` data-lens="${esc(lk)}" role="button" tabindex="0"` : ''} title="${esc(y.name)}: ${esc(compact(t[y.key] || 0))} in total over every hex.${rule ? '\n' + esc(rule) : ''}${lk ? '\nClick to map it.' : ''}"><span class="ic">${y.icon}</span><span style="color:${y.color}">${compact(t[y.key] || 0)}</span><small class="muted">${esc(y.name)}</small></span>`;
       }).join('')}</span>`;
   }
 
@@ -1308,7 +1588,12 @@ export class App {
     const m = this.map;
     const pan = 160 / m.cam.s;
     switch (e.key) {
-      case 'Escape': if (!$('#share-pop').hidden) $('#share-pop').hidden = true; else if (this.menuKind) this.closeMenu(); else this.closePanels(); break;
+      case 'Escape':
+        if (!$('#share-pop').hidden) $('#share-pop').hidden = true;
+        else if (this.menuKind) { const k = this.menuKind; const inMenu = $('#menu').contains(document.activeElement); this.closeMenu(); if (inMenu) $(k === 'lens' ? '#btn-lens' : '#btn-layers').focus(); }
+        else if (!$('#popup').hidden) $('#popup').hidden = true;
+        else this.closePanels();
+        break;
       case '+': case '=': m.flyTo(m.cam.x, m.cam.y, m.cam.s * 1.8, 300); break;
       case '-': case '_': m.flyTo(m.cam.x, m.cam.y, m.cam.s / 1.8, 300); break;
       case 'ArrowLeft': m.flyTo(m.cam.x - pan, m.cam.y, m.cam.s, 250); break;
@@ -1316,14 +1601,15 @@ export class App {
       case 'ArrowUp': m.flyTo(m.cam.x, m.cam.y + pan, m.cam.s, 250); break;
       case 'ArrowDown': m.flyTo(m.cam.x, m.cam.y - pan, m.cam.s, 250); break;
       case '0': this.home(); break;
-      case 'l': case 'L': this.toggleMenu('lens'); break;
+      case 'l': case 'L': this.toggleMenu('lens'); if (this.menuKind === 'lens') window.setTimeout(() => (($('#menu [data-lens].on') || $('#menu [data-lens]')) as HTMLElement | null)?.focus({ preventScroll: true }), 0); break;
       case 'y': case 'Y': this.setYields(!state.showYields); break;
       case 'e': case 'E': this.openExplorer(); break;
       case 'w': case 'W': this.openWonders(); break;
       case '?': case 'h': case 'H': this.openHelp(); break;
       case 'u': case 'U': this.setUI(!state.uiVisible); break;
       case 't': case 'T': if (this.tour.available) this.tour.start(0, true); else return; break;
-      case 'i': case 'I': this.closePanels(); this.onboarding.start(); break;
+      // the replayed intro must not play behind a Compare card, the Civilopedia or a menu
+      case 'i': case 'I': void this.closeAll(); this.onboarding.start(); break;
       case '/': e.preventDefault(); ($('#search-input') as HTMLInputElement).focus(); break;
       default:
         if (/^[1-9]$/.test(e.key)) { const a = this.d.advisors[+e.key - 1]; if (a) this.openAdvisor(a.key); else return; break; }
