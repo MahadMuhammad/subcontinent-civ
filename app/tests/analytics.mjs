@@ -210,6 +210,8 @@ try {
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpected, [], 'all external traffic was intercepted');
   console.log('analytics: passed (hostname, consent, payloads, explicit lenses/History, tours, and revocation)');
+  // background loads (audio, history data) may still be in the route handler when the browser closes
+  await context.unrouteAll({ behavior: 'ignoreErrors' });
 } finally {
   await browser?.close();
   await server.close();

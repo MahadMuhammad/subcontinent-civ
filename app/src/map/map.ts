@@ -16,7 +16,7 @@ import { districtStyle } from '../ui/icons';
 const T = 512; // tile size (device px)
 const BASE = 1 / 16; // level 0 scale, device px per km
 const MAX_LEVEL = 10;
-const MAX_TILES = 110;
+const MAX_TILES = 110; // floor of the tile cache; it grows to hold every visible tile (big HiDPI screens need 140+)
 
 interface Tile { c: HTMLCanvasElement; gen: number; used: number; key: string }
 interface Hit { x0: number; y0: number; x1: number; y1: number; kind: 'city' | 'feature' | 'wonder' | 'cluster'; id: unknown; extra?: unknown }
@@ -32,6 +32,7 @@ export class MapView {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   W = 0; H = 0;
   cam = { x: 0, y: 0, s: 0.2 };
+  private tileCap = MAX_TILES;
   minS = 0.05; maxS = 14;
   painter: Painter;
   style: PaintStyle;
@@ -244,7 +245,7 @@ export class MapView {
     if (!t) {
       // reuse an evicted canvas if over budget
       let c: HTMLCanvasElement | null = null;
-      if (this.tiles.size >= MAX_TILES) {
+      if (this.tiles.size >= this.tileCap) {
         let oldest: Tile | null = null;
         for (const tt of this.tiles.values()) if (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used)) oldest = tt;
         if (oldest) { this.tiles.delete(oldest.key); c = oldest.c; }
@@ -273,6 +274,9 @@ export class MapView {
     const ly0 = -this.cam.y * sl - (Hd / 2) / k;
     const i0 = Math.floor(lx0 / T), i1 = Math.floor((lx0 + Wd / k) / T);
     const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
+    // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
+    // before they are shown and the map never settles (map.idle() would never resolve)
+    this.tileCap = Math.max(MAX_TILES, (i1 - i0 + 1) * (j1 - j0 + 1) + 24);
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
     const cxT = (i0 + i1) / 2, cyT = (j0 + j1) / 2;

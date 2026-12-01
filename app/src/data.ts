@@ -2,6 +2,7 @@ import type {
   Advisor, City, ColumnInfo, Columnar, FeatureLayer, Lens, LineItem, Meta, Scalar, Source, Wonder,
 } from './types';
 import { SQ3 } from './map/geom';
+import { relabel } from './relabel';
 
 export const params = new URLSearchParams(location.search);
 export const FIXTURES = params.get('fixtures') === '1';
@@ -71,7 +72,7 @@ async function readBody(res: Response, onBytes: (n: number) => void): Promise<st
 function parseJSON<T>(s: string | null, fallback: T, name: string): T {
   if (s == null) { console.warn(`[data] ${name} missing — using empty default`); return fallback; }
   try {
-    const v = JSON.parse(s);
+    const v = JSON.parse(relabel(name, s));
     if (v == null || typeof v !== 'object') { console.warn(`[data] ${name} is not an object/array — using empty default`); return fallback; }
     return v as T;
   } catch (e) { console.warn(`[data] ${name} unparseable`, e); return fallback; }

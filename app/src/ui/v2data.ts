@@ -2,6 +2,7 @@
 // Lazy-loaded on first use so first paint is unchanged; every loader tolerates a missing or
 // malformed file and resolves to an empty structure.
 import type { Data } from '../data';
+import { relabel } from '../relabel';
 import { FIXTURES, params } from '../data';
 import type { City, Ref } from '../types';
 
@@ -53,7 +54,7 @@ async function fetchOptional<T>(name: string, quiet: boolean): Promise<T | null>
       if (!quiet || transient(r.status)) console.warn(`[v2] ${name} missing (${r.status})`);
       return null;
     }
-    return (await r.json()) as T;
+    return JSON.parse(relabel(name, await r.text())) as T;
   } catch (e) {
     if (!(e instanceof SyntaxError)) failedAt.set(name, Date.now());
     console.warn(`[v2] ${name} failed`, e);
