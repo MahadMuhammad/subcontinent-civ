@@ -64,7 +64,6 @@ def main():
     wd = wikidata()
     print("Wikidata HEIs:", len(wd), wd.groupby("country").size().to_dict())
     # join on wikidata QID, then on ROR
-    wdk = wd.set_index("item")
     m = oa.merge(wd.rename(columns={"item": "wikidata", "lon": "wd_lon", "lat": "wd_lat", "country": "wd_country"}),
                  on="wikidata", how="left", suffixes=("", "_wd"))
     m = m.drop_duplicates("openalex")

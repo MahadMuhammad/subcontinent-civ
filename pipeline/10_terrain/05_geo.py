@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 from shapely import segmentize
-from shapely.geometry import Point, box
+from shapely.geometry import box
 
 from _common import H, PARTS
 

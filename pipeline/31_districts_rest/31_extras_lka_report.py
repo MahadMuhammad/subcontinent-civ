@@ -5,7 +5,7 @@ import re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import hexgrid as H  # noqa
-import pandas as pd, geopandas as gpd
+import geopandas as gpd
 from pypdf import PdfReader
 
 OUT = H.INTERIM / "districts" / "rest"; RAW = OUT / "raw" / "lka_cph2024"; WORK = OUT / "_work"

@@ -17,7 +17,6 @@ import re
 import numpy as np
 import pandas as pd
 
-from lib import hexgrid as H
 
 CN = {"IND": "India", "PAK": "Pakistan", "BGD": "Bangladesh", "NPL": "Nepal", "BTN": "Bhutan", "LKA": "Sri Lanka", "MDV": "Maldives"}
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -555,7 +554,7 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
         h = L.loc[L.gdp.idxmax()]
         F.add(f"The single richest hex, in {hname(h)}, produces about ${h.gdp/1e9:,.0f} billion a year.", "economy", gsrc, href(h.id))
         dd = D[D.gdp_pc.notna() & (D.n_hex.fillna(0) >= 1) & (D.pop_total.fillna(0) > 1e5)]
-        a = dd.gdp_pc.idxmax(); b = dd.gdp_pc.idxmin()
+        a = dd.gdp_pc.idxmax()
         F.add(f"The district with the highest GDP per person is {dname(a)}, at about ${n0(D.gdp_pc.iat[a])} a year (PPP, gridded estimate).",
               "economy", gsrc, dref(a))
         n = L.loc[L.ntl.idxmax()]
@@ -813,7 +812,6 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
         lh = city_by_name.get("Lahore")
         if lh:
             g = lh.get("great_people_counts") or {}
-            r = ci.get(str(lh["id"])) or {}
             F.add(f"Lahore's urban area has about {big(lh['pop'])} people; its Fort and Shalamar Gardens are a UNESCO World Heritage Site.", "cities",
                   ["ghsl_ucdb_r2024a", "unesco_whc"], cref(lh))
             if g:
@@ -832,8 +830,6 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
 
     # ------------------------------------------------------------ CULTURE & SCIENCE
     def culture_facts():
-        whs = items("whs")
-        adm = dict(zip(hexes.id, hexes.admin))
         W = ctx.get("culture/points_whs.parquet")
         if W is not None and len(W):
             W = W[W.in_scope.fillna(True).astype(bool)]

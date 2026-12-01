@@ -39,7 +39,6 @@ def main():
     # known GPPD duplicate: Kudankulam listed twice (2000 MW each); 'KUNDANKULAM' row has a wrong longitude (77.13E, inland)
     d = d[~((d["name"] == "KUNDANKULAM") & (d["longitude"] < 77.5))]
     gen = [c for c in d.columns if c.startswith("generation_gwh_")]
-    est = [c for c in d.columns if c.startswith("estimated_generation_gwh_")]
     last_gen = d[gen].ffill(axis=1).iloc[:, -1]
     last_gen_year = d[gen].notna().iloc[:, ::-1].idxmax(axis=1).str[-4:].where(d[gen].notna().any(axis=1))
     p = pd.DataFrame({"id": "gppd_" + d["gppd_idnr"], "name": d["name"], "kind": d["primary_fuel"].str.lower(),

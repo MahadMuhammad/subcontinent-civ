@@ -2,10 +2,9 @@
 2015 reference year), 5 arc-min dasymetric ('Da') layers, Harvard Dataverse (CC0)."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
-from _common import H, RAW, OUT, SubpixelMapper, grid, read_window_4326, save_part
+from _common import H, RAW, SubpixelMapper, grid, read_window_4326, save_part
 
 D = RAW / "glw4"
 LAYERS = {  # name: (dataverse doi suffix, file id, filename)

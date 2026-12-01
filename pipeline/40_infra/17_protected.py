@@ -9,7 +9,7 @@ core protected-area layer comes from OSM.  Reserve/Protected Forests (India WDPA
 -> points_protected_areas.parquet
 """
 import re, zipfile, io
-import numpy as np, pandas as pd, geopandas as gpd, shapely, pyogrio
+import numpy as np, pandas as pd, geopandas as gpd, pyogrio
 import common as C
 H = C.H
 RAW = C.RAW

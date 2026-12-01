@@ -1,5 +1,5 @@
 """Cached Wikidata SPARQL -> DataFrame (CSV), with retries / backoff (shared IP is rate-limited)."""
-import subprocess, io, time, hashlib
+import subprocess, io, time
 from pathlib import Path
 import pandas as pd
 import sys

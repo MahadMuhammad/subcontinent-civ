@@ -1,8 +1,9 @@
-# Subcontinent Civ — data contract (READ FIRST)
+# Subcontinent Civ: data contract
 
 A Civilization-style hex map of Bangladesh, Bhutan, India, Maldives, Nepal, Pakistan and
-Sri Lanka built from real public data.  Many agents build parts in parallel; this file is
-the interface that makes their work fit together.
+Sri Lanka built from real public data. The pipeline is split into independent domains that can be built in
+parallel; this file is the interface that makes their outputs fit together and defines the app data the front
+end reads.
 
 ## Layout
 ```
@@ -12,10 +13,11 @@ pipeline/<NN>_<domain>/      each domain's scripts, numbered run order, idempote
 pipeline/sources/<domain>.json   source registry for the in-app "?" panel
 data/raw/<source_id>/        cached downloads (never edit by hand)
 data/interim/<domain>/       domain outputs (the interface below)
-pipeline/90_build_app.py     integration: Civ translation rules -> app/public/data (lead owns)
+pipeline/90_build_app.py     integration: Civ translation rules -> app/public/data
 app/                         Vite + TypeScript front end
+scripts/pages/               public build: hash-checks app/public/data, prepares the published copy, builds out/pages
 ```
-Run python with `cd /home/user/subcontinent-civ && python3 pipeline/<NN>_<domain>/<script>.py`.
+Run scripts from the repository root: `python3 pipeline/<NN>_<domain>/<script>.py`.
 Import helpers with:
 ```python
 import sys; from pathlib import Path
@@ -29,7 +31,7 @@ from lib import hexgrid as H
 * `data/interim/grid/grid.parquet` columns:
   `hex_id q r x y lon lat land_frac is_land is_water is_lake in_scope admin dispute_id ring forced_island pov_ind pov_pak pov_chn pov_npl pov_bgd`
   - `in_scope`: land hex of the 7 countries, or a disputed area claimed by one of them (13,137 hexes).
-  - `admin`: ISO3 of the de facto administering country (NE 10m default view). Neighbour context hexes (AFG/IRN/CHN/MMR/TJK, up to 7 rings out) have `in_scope=False`.
+  - `admin`: ISO3 of the de facto administering country (NE 10m default view). Neighbour context hexes (AFG/IRN/CHN/MMR/TJK, up to 7 rings out) have `in_scope=False`. They are not published: the app shows only in-scope hexes and water hexes within 6 rings, and draws everything else as fog.
   - Water hexes (`is_water`) are kept 3 rings out from land; `is_lake` marks large lakes.
   - `dispute_id`: Natural Earth BRK_A3 code of the disputed area (see `data/interim/grid/disputes.json`).
   - `pov_xxx`: country owning the hex under that country's official worldview (NE POV layers).
@@ -84,7 +86,7 @@ Extra indicators are welcome as `x_<name>` columns (health: stunting, institutio
 etc.; economy: establishments, employment by sector `emp_<sector>`; languages `lang_main`)
 — document each in columns.json.  Keep district boundaries matched to the census vintage.
 
-## App data (produced by lead's 90_build_app.py; front end reads these) — app/public/data/
+## App data (produced by 90_build_app.py; the front end reads these) — app/public/data/
 All geometry is pre-projected to Albers **kilometres** (x east, y north). Front end only
 applies a linear transform (flip y).
 * `meta.json` — grid params, bounds, countries (name, colour), disputes, terrain/feature
@@ -100,8 +102,14 @@ applies a linear transform (flip y).
 * `features.json` — `{layers: {<key>: {name, icon, items:[{name,x,y,hex,props}]}}}`.
 * `lines.json` — `{<key>: [{name, props, coords:[[x,y],...]}]}` (rivers, rail, roads, cyclone tracks, borders, LoC).
 * `wonders.json`, `advisors.json`, `sources.json`, `about.md`.
+* `monsoon.json`, `facts.json`, `tour.json` (written by `pipeline/extras.py`; schemas in `docs/notes/extras_notes.md`).
+* `app/README.md` documents exactly which fields the front end reads from each file.
 
-## Civ vocabulary (for orientation; rules are implemented by the lead)
+**Publishing.** `scripts/pages/build.sh` pins every file in `app/public/data` by SHA-256 and refuses to build if a
+file changed, was added or was removed. A data change therefore needs a matching update to `scripts/pages/` (hashes
+and record selections) in the same pull request; see `docs/HOW_IT_WAS_BUILT.md` section 12.
+
+## Civ vocabulary (for orientation; rules are implemented in pipeline/rules.py)
 Terrain: grassland, plains, desert, tundra, snow; relief: flat/hills/mountains; features:
 forest, jungle, marsh, mangrove, floodplains, oasis, reef, glacier. Yields: Food (agriculture),
 Production (industry, energy, mining), Gold (GDP), Science (universities/research), Culture
@@ -109,11 +117,10 @@ Production (industry, energy, mining), Gold (GDP), Science (universities/researc
 Harbor, Holy Site, Theater Square, Encampment, Aerodrome, Entertainment Complex, Dam, Spaceport.
 Wonders, Great People, Religions, Disasters.
 
-## Shared machine etiquette
-4 CPUs / 15 GB RAM / ~60 GB disk shared by ~8 agents. Keep each process < 3 GB RAM, avoid
-running more than 2 heavy processes at once, stream big files, read COG overviews instead
-of full-res tiles where a 20 km hex doesn't need 10 m pixels. Don't touch other domains' folders.
-Network: only allow-listed hosts work (package registries, raw.githubusercontent.com, AWS S3
+## Build environment notes
+Keep each process under about 3 GB RAM, stream big files, and read COG overviews instead of full-resolution tiles
+where a 20 km hex doesn't need 10 m pixels. Each domain writes only to its own folders.
+The original build ran with a network allow-list; only these hosts were reachable (package registries, raw.githubusercontent.com, AWS S3
 open data incl. Overture Maps `s3://overturemaps-us-west-2/release/2026-11-18.0/`, Copernicus
 DEM, ESA WorldCover, WRI, plus: data.humdata.org, query.wikidata.org, www.wikidata.org,
 en.wikipedia.org, data.worldpop.org, globaldatalab.org, api.worldbank.org, earthquake.usgs.gov,
@@ -128,12 +135,12 @@ rchiips.org).  Known blocked: download.geofabrik.de (resets), zenodo.org & whc.u
 blocked, use a fallback and list the blocked host in NOTES.md.
 
 ---------------------------------------------------------------------------------------------------
-## v2 additions (encyclopedia, history, nature, society, neighbours)
+## v2 additions (encyclopedia, history, nature, society)
 
 **Grid v2**: `grid.parquet` now has 31,443 hexes (bbox 52–104°E, −7–42°N): all land within 28 rings of the
 7 countries (Afghanistan, Tibet/Xinjiang, Myanmar, eastern Iran, Central Asia, Oman tip) as `in_scope=False`
-context hexes, and ocean 10 rings out. Old hex ids are unchanged. Context hexes get terrain only (plus
-names/cities for neighbours); stats stay limited to in-scope hexes.
+context hexes, and ocean 10 rings out. Old hex ids are unchanged. Context hexes get terrain only; stats stay limited to in-scope hexes. The app no longer
+publishes context hexes or neighbour cities (see the grid section above).
 
 New interim domains (each with columns.json/NOTES.md/sources json as before):
 * `data/interim/history/` (pipeline/70_history, sources history.json)
@@ -146,7 +153,7 @@ New interim domains (each with columns.json/NOTES.md/sources json as before):
   - `city_info.parquet`: key (= points_cities.id), summary, wiki_url, founded_year (int, BCE negative), founded_text,
     founded_source, nicknames (json list), known_for (json list of short strings), landmarks (json list of {name, qid, sitelinks}),
     history (short paragraph), languages (json list), famous_food (json list), notable_people_extra (json list) …
-  - `neighbour_cities.parquet`: name, country, lon, lat, hex_id, pop, pop_year, capital ('national'/'admin1'/None), wikidata.
+  - `neighbour_cities.parquet`: name, country, lon, lat, hex_id, pop, pop_year, capital ('national'/'admin1'/None), wikidata. Kept in the interim layer; not published since neighbours became fog.
 * `data/interim/nature/` (pipeline/72_nature, sources nature.json)
   - `points_peaks.parquet` (top ~100 peaks: name, elevation_m, prominence_m, range, first_ascent_year, country, wikidata, sitelinks)
   - `species.json` (flagship species: key, name, scientific, iucn, description, gbif_key, national_symbol_of)

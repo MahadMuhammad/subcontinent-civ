@@ -1,8 +1,12 @@
 # Subcontinent Civ — fresh-eyes final review
 
+> **Historical record.** This review was run on 2026-11-27, before the v1.0.0 release. Its P0/P1 findings were
+> fixed in the integration layer (see [`../data_bugfix_log.md`](../data_bugfix_log.md) section E and
+> [`app/BUGFIX_LOG.md`](../../app/BUGFIX_LOG.md) section 5). The numbers quoted below describe that build, not the
+> current one. Current figures are in [`SUMMARY.md`](../../SUMMARY.md).
+
 Reviewer pass on 2026-11-27, against a fresh build of the working tree (`vite build` → served on :5195), driven by
-Playwright at 1440×900 and 390×844. Screenshots and dumps are in the reviewer scratchpad
-(`/tmp/claude-0/-home-user/7a8f52cb-6f7a-5657-b09c-137e0e990773/scratchpad/shots/`, trailer frames in `…/scratchpad/tr/`).
+Playwright at 1440×900 and 390×844. Screenshots and dumps were kept locally and are not part of the repository.
 No console errors or page errors were logged in any run. Load to first frame is about 1.4 s locally. The first
 impression is strong: the hex art, banners, lenses and History mode look like Civ. Most problems are in the
 **data text** (Wikidata vandalism and spurious "founding" dates), **epithets for iconic cities**, **wonders

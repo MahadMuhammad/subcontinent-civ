@@ -9,6 +9,7 @@ from lib import hexgrid as H
 RAW = H.INTERIM / "districts" / "rest" / "raw" / "pbs2023"
 BASE = "https://www.pbs.gov.pk/wp-content/uploads/2020/07/"
 TABLES = ["1", "9", "12", "14", "22", "23", "24", "21"]
+FAILED = []
 UNITS = ["punjab_districts", "sindh_districts", "kp_districts", "balochistan_districts", "islamabad"]
 for t in TABLES:
     for u in UNITS:
@@ -18,6 +19,10 @@ for t in TABLES:
             print("ok", f)
         except Exception as e:
             print("FAIL", f, e)
+            FAILED.append(f)
 # national table 1 for validation
 for f in ["table_1_national.xlsx"]:
     H.fetch(BASE + f, RAW / f, min_bytes=1000)
+
+if FAILED:   # every table above is used downstream: stop the run instead of failing later with a missing file
+    sys.exit(f"{len(FAILED)} download(s) failed: " + ", ".join(FAILED))

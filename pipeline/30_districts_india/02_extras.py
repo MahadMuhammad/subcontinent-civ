@@ -1,7 +1,6 @@
 """India districts — extras: employment by NIC division (Census B-18), NFHS-5 (2019-21)
 health indicators crosswalked to 2011 districts, mother tongue (Census C-16).
 Reads core.parquet (from 01_core.py), writes districts.parquet + nfhs5_crosswalk.csv."""
-import json
 import re
 import sys
 from pathlib import Path
@@ -13,7 +12,6 @@ from lib import hexgrid as H  # noqa: E402
 import nada  # noqa: E402
 from b18_parse import parse_b18  # noqa: E402
 
-import numpy as np
 import pandas as pd
 import geopandas as gpd
 

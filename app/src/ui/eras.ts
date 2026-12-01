@@ -139,6 +139,7 @@ export class Eras {
       this.app.map.invalidate();
     }
     document.body.classList.add('era-on');
+    this.app.syncSoundMode();
     this.buildBar();
     await this.ensure();
     if (!this.active) return;
@@ -156,6 +157,7 @@ export class Eras {
     this.playing = false;
     this.playToken++;
     document.body.classList.remove('era-on', 'era-playing');
+    this.app.syncSoundMode();
     this.bar?.remove(); this.bar = null;
     this.legend?.remove(); this.legend = null;
     if (state.lens === 'history') state.lens = null;
@@ -184,6 +186,7 @@ export class Eras {
     if (!this.data || !this.years.length) return;
     k = clamp(Math.round(k), 0, this.years.length - 1);
     if (k === this.idx && !force && this.app.eraLens) return;
+    if (k !== this.idx && this.app.eraLens) this.app.sound.fx('whoosh');
     this.idx = k;
     if (!this.playing) this.thumbPos = k;
     this.changedAt = performance.now();

@@ -359,7 +359,6 @@ def build_hexes(ctx: Context) -> pd.DataFrame:
     gold = ylog(col(P, "gdp_ppp_admin_2025") if "gdp_ppp_admin_2025" in P.columns else h.gdp, 2.5e8)  # administering country's output
     sci = ylog1(h.works, 500)
     cul = 3 * h.n_whs.values.astype(int) + ylog1(museums, 1) + ylog1(h.gp_arts, 1)
-    holy_wonder_hex = set()
     h["_holy_wonder"] = False  # filled after wonders
     fame = np.nan_to_num(h.holy_fame.values.astype(float))
     faith = np.minimum(ylog1(h.worship, 8), 4) + np.where(fame >= 15, np.clip(np.round(np.log2(np.maximum(fame, 1) / 10)) + 1, 1, 4), 0)
@@ -861,7 +860,6 @@ def city_details(ctx, hexes, cities, D, wonders):
     gp = pts("culture/points_great_people.parquet")
     airports = pts("infra/points_airports.parquet")
     ports = pts("infra/points_ports.parquet")
-    power = pts("infra/points_power.parquet")
     relig = pts("culture/points_religious_sites.parquet")
     whs = pts("culture/points_whs.parquet")
     comp = pts("culture/points_companies.parquet")
@@ -869,8 +867,6 @@ def city_details(ctx, hexes, cities, D, wonders):
     space = pts("culture/points_space.parquet")
     if len(space) and "kind" in space.columns:
         space = space[space.kind.astype(str).str.contains("launch", case=False)]
-    dams = pts("infra/points_dams.parquet")
-    milpts = pts("infra/points_military.parquet")
     film = pts("culture/points_film_industries.parquet")
     wonder_by_hex = defaultdict(list)
     for w in wonders:
@@ -886,7 +882,6 @@ def city_details(ctx, hexes, cities, D, wonders):
                 if pd.notna(v):
                     s[c] = v
             nat[ctry] = s
-    di = hexes.district.values
     pcol = "pop_admin" if "pop_admin" in hexes.columns else "pop"
     gcol = "gdp_admin" if "gdp_admin" in hexes.columns else "gdp"
     pop = np.nan_to_num(hexes[pcol].values)
@@ -967,7 +962,8 @@ def city_details(ctx, hexes, cities, D, wonders):
                                   zip(top.name, top.get("industry_label", top.get("industry", [""] * len(top))), top.civ_district)]
                 c["company_counts"] = cc.civ_district.value_counts().to_dict()
         # --- wonders
-        c["wonders"] = [w["id"] for k in hs for w in wonder_by_hex.get(k, [])]
+        # territory order (grid index), not set order: set iteration of str ids changes with PYTHONHASHSEED
+        c["wonders"] = [w["id"] for k in ids[ks] for w in wonder_by_hex.get(k, [])]
 
         # ================= Civ districts
         cand = []
@@ -1027,7 +1023,7 @@ def city_details(ctx, hexes, cities, D, wonders):
             top = rs.head(3)
             cand.append(("Holy Site", rs.sitelinks.iloc[0] / 15, "; ".join(f"{n} ({t}, {s} Wikipedia editions)" for n, t, s in zip(top.name, top.tradition, top.sitelinks))))
         w_ = whs[whs.hex_id.isin(hs)] if len(whs) else whs
-        nmus = float(INF.get("n_museum", pd.Series(0, index=INF.index)).reindex(list(hs)).fillna(0).sum()) if "n_museum" in INF.columns else 0
+        nmus = float(INF.get("n_museum", pd.Series(0, index=INF.index)).reindex(ids[ks]).fillna(0).sum()) if "n_museum" in INF.columns else 0
         fl = film[film.hex_id.isin(hs)] if len(film) else film
         arts_gp = int(g.gp_class.isin(["Writer", "Artist", "Musician", "Film"]).sum()) if len(g) else 0
         if len(w_) or nmus >= 8 or len(fl) or arts_gp >= 15:
@@ -1041,7 +1037,7 @@ def city_details(ctx, hexes, cities, D, wonders):
             if arts_gp >= 15:
                 parts.append(f"birthplace of {arts_gp} notable artists, writers, musicians & film people")
             cand.append(("Theater Square", 1 + len(w_) + len(fl) + arts_gp / 30, "; ".join(parts)))
-        mil = float(np.nansum(INF.get("military_area_km2", pd.Series(0, index=INF.index)).reindex(list(hs)).values)) if "military_area_km2" in INF.columns else 0
+        mil = float(np.nansum(INF.get("military_area_km2", pd.Series(0, index=INF.index)).reindex(ids[ks]).values)) if "military_area_km2" in INF.columns else 0
         pa = lq.get("emp_public_admin", (0, 0))
         if mil >= 8:
             cand.append(("Encampment", mil / 8, f"{mil:.0f} km² of military land and cantonments (OpenStreetMap)" + (f"; public administration & defence employ {pa[0]:.1f}× the national share" if pa[0] >= 1.5 else "")))
@@ -1422,8 +1418,6 @@ def build_features(ctx):
 
 
 def _proj_lines(gdf, tol_km=1.0, props=(), min_len_km=0):
-    from shapely.geometry import LineString, MultiLineString
-    from shapely import transform
     out = []
     if gdf is None or not len(gdf):
         return out
@@ -1784,7 +1778,6 @@ def collect_sources(ctx):
             for s in json.loads(f.read_text()):
                 s = dict(s)
                 s.setdefault("domain", f.stem)
-                k = (s.get("id"), s.get("domain"))
                 if s.get("id") in seen and s.get("domain") == f.stem:
                     continue
                 seen.add(s.get("id"))

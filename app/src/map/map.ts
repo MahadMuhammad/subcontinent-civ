@@ -10,6 +10,7 @@ import { Painter, FOG_BG, type PaintStyle } from './painter';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
+import { reducedMotion } from '../ui/prefs';
 import { districtStyle } from '../ui/icons';
 
 const T = 512; // tile size (device px)
@@ -65,6 +66,10 @@ export class MapView {
   constructor(private host: HTMLElement, public d: Data) {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'map-canvas';
+    // the canvas is one picture to assistive tech; everything it shows is also reachable from the
+    // search box, panels and Civilopedia
+    this.canvas.setAttribute('role', 'img');
+    this.canvas.setAttribute('aria-label', 'Hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka. Drag or use the arrow keys to pan, + and − to zoom; search for any place with /.');
     host.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d', { alpha: false })!;
     this.painter = new Painter(d);
@@ -129,7 +134,8 @@ export class MapView {
   flyTo(x: number, y: number, s?: number, ms?: number): Promise<void> {
     const s1 = clamp(s ?? this.cam.s, this.minS, this.maxS);
     if (this.anim) { this.anim.resolve(); this.anim = null; }
-    if (ms !== undefined && ms <= 0) { this.setView(x, y, s1); return Promise.resolve(); }
+    // prefers-reduced-motion: every flight is an instant jump
+    if ((ms !== undefined && ms <= 0) || reducedMotion()) { this.setView(x, y, s1); return Promise.resolve(); }
     const from: [number, number, number] = [this.cam.x, this.cam.y, this.W / this.cam.s];
     const to: [number, number, number] = [x, y, this.W / s1];
     const interp = ((interpolateZoom as any).rho ? (interpolateZoom as any).rho(1.3) : interpolateZoom)(from, to);

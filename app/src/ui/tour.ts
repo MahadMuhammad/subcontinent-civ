@@ -33,7 +33,29 @@ export class Tour {
   private lastTs: number | null = null;
   private loop = false;
 
+  private unsub: (() => void) | null = null;
+
   constructor(private app: App) {}
+
+  /** read the current stop aloud (when narration is on) */
+  private narrate() {
+    const s = this.data?.stops[this.idx];
+    if (s && this.app.sound.narrationOn) this.app.sound.speak(`${s.title}. ${s.text || ''}`);
+  }
+
+  /** narration toggle on the caption card (hidden without speech synthesis) */
+  private renderNarr() {
+    const b = this.el ? $('.tc-narr', this.el) as HTMLButtonElement | null : null;
+    if (!b) return;
+    const snd = this.app.sound;
+    b.hidden = !snd.speechSupported;
+    const on = snd.narrationOn;
+    b.textContent = '🗣';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Narration on — turn off' : 'Read the tour aloud');
+    b.title = on ? 'Narration on — click to stop reading aloud' : 'Read each stop aloud (narration)';
+  }
 
   ensure(): Promise<TourData | null> {
     return loadTour().then((t) => { this.data = t; this.available = !!t; return t; });
@@ -54,6 +76,7 @@ export class Tour {
       this.app.hideWelcome();
       this.build();
       this.startLoop();
+      this.app.syncSoundMode();
     }
     await this.go(from);
   }
@@ -70,6 +93,8 @@ export class Tour {
     const s = this.data.stops[i];
     this.dwellMs = Math.max(2000, (typeof s.dwell === 'number' && s.dwell > 0 ? s.dwell : 7) * 1000);
     this.renderCard(true);
+    this.app.sound.fx('bell');
+    this.narrate();
     await this.applyStop(s, token);
     if (token !== this.token || !this.active) return;
     await this.app.map.idle();
@@ -90,8 +115,11 @@ export class Tour {
     this.token++;
     this.loop = false;
     document.body.classList.remove('tour-on');
+    this.app.sound.cancelSpeech();
+    this.app.syncSoundMode();
     const el = this.el;
     this.el = null;
+    this.unsub?.(); this.unsub = null;
     if (el) { await tween(220, (t) => { el.style.opacity = String(1 - t); el.style.transform = `translateY(${-10 * t}px)`; }); el.remove(); }
     const sv = this.saved;
     this.saved = null;
@@ -178,7 +206,8 @@ export class Tour {
       if (!this.loop || !this.active) { this.loop = false; return; }
       const dt = this.lastTs == null ? 0 : Math.min(100, ts - this.lastTs);
       this.lastTs = ts;
-      if (this.arrived && !this.paused) {
+      // narration holds the stop until it has been read out
+      if (this.arrived && !this.paused && !this.app.sound.speaking) {
         this.elapsed += dt;
         if (this.elapsed >= this.dwellMs) {
           this.arrived = false;
@@ -203,7 +232,7 @@ export class Tour {
     el.innerHTML = `<div class="tc-top"><span class="tc-kicker"></span><span class="tc-n"></span><button class="tc-x" title="End the tour (Esc)" aria-label="End the tour">✕</button></div>
       <h3 class="tc-title"></h3><div class="tc-text"></div>
       <div class="tc-prog"><i></i></div>
-      <div class="tc-ctl"><button data-t="prev" title="Previous stop (←)">‹ Back</button><button data-t="pause" title="Pause / resume (space)">❚❚</button><button data-t="next" class="pri" title="Next stop (→)">Next ›</button></div>
+      <div class="tc-ctl"><button data-t="prev" title="Previous stop (←)">‹ Back</button><button data-t="pause" title="Pause / resume (space)">❚❚</button><button data-t="next" class="pri" title="Next stop (→)">Next ›</button><button data-t="narr" class="tc-narr" hidden></button></div>
       <div class="tc-dots"></div>`;
     $('#app').appendChild(el);
     this.el = el;
@@ -211,10 +240,20 @@ export class Tour {
       const t = e.target as HTMLElement;
       if (t.closest('.tc-x')) { this.stop(); return; }
       const b = t.closest('[data-t]') as HTMLElement | null;
-      if (b) { const k = b.dataset.t; if (k === 'prev') this.prev(); else if (k === 'next') this.next(); else this.togglePause(); return; }
+      if (b) {
+        const k = b.dataset.t;
+        if (k === 'prev') this.prev(); else if (k === 'next') this.next();
+        else if (k === 'narr') { const snd = this.app.sound; snd.set('narration', !snd.narrationOn); if (snd.narrationOn) this.narrate(); else snd.cancelSpeech(); }
+        else this.togglePause();
+        return;
+      }
       const dot = t.closest('[data-i]') as HTMLElement | null;
       if (dot) this.go(+dot.dataset.i!);
     });
+    const sync = () => this.renderNarr();
+    this.app.sound.onChange.push(sync);
+    this.unsub = () => { const a = this.app.sound.onChange; const k = a.indexOf(sync); if (k >= 0) a.splice(k, 1); };
+    this.renderNarr();
     el.style.opacity = '0';
     tween(320, (t) => { el.style.opacity = String(t); el.style.transform = `translateY(${(1 - t) * 14}px)`; }).then(() => { el.style.transform = ''; });
   }

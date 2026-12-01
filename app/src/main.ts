@@ -20,11 +20,13 @@ import '@fontsource/inter/latin-800.css';
 import '@fontsource/inter/latin-ext-800.css';
 import './style.css';
 
-import { Data, params } from './data';
+import { Data, DataLoadError, params } from './data';
 import { installAPI } from './api';
 import { App } from './ui/app';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
+import { reducedMotion } from './ui/prefs';
+import { esc } from './format';
 import type { App as AppT } from './ui/app';
 
 let app: App | null = null;
@@ -34,15 +36,74 @@ const ready = new Promise<void>((res, rej) => { resolveReady = res; rejectReady 
 ready.catch(() => {});
 installAPI(() => app, ready);
 
+// the script runs: the no-JS / old-browser hint in the loader (CSS-timed) stays hidden
+document.documentElement.classList.add('js-boot');
+const mark = (n: string) => { try { performance.mark(n); } catch { /* old browser */ } };
+
+/** what the map needs from the browser (module scripts are already a given if we got here) */
+function unsupported(): string | null {
+  try {
+    const c = document.createElement('canvas');
+    if (!c.getContext || !c.getContext('2d')) return 'canvas';
+  } catch { return 'canvas'; }
+  if (typeof fetch !== 'function' || typeof ResizeObserver !== 'function' || typeof TextDecoder !== 'function' || typeof requestAnimationFrame !== 'function') return 'api';
+  return null;
+}
+
+/** replace the loading screen's progress with a message (+ retry) — the page never sits on a frozen loader */
+function fatal(title: string, detail: string, retry = true) {
+  const ld = document.getElementById('loading');
+  const inner = ld?.querySelector('.loading-inner') as HTMLElement | null;
+  if (!ld || !inner) return;
+  ld.classList.add('failed');
+  ld.style.opacity = '1';
+  inner.style.opacity = '1'; inner.style.transform = '';
+  for (const sel of ['.bar', '#load-label', '.loading-sub']) { const e = inner.querySelector(sel) as HTMLElement | null; if (e) e.hidden = true; }
+  inner.querySelector('.load-error')?.remove();
+  const box = document.createElement('div');
+  box.className = 'load-error';
+  box.setAttribute('role', 'alert');
+  box.innerHTML = `<p class="le-t">${esc(title)}</p><p class="le-d">${esc(detail)}</p>${retry ? '<button type="button" class="le-retry">↻ Try again</button>' : ''}`;
+  inner.appendChild(box);
+  const b = box.querySelector('.le-retry') as HTMLButtonElement | null;
+  if (b) { b.onclick = () => location.reload(); b.focus(); }
+}
+
+/** some optional files failed: the map works, but say so (dismissible, with reload) */
+function partialNotice(files: string[]) {
+  const el = document.createElement('div');
+  el.className = 'data-notice card ui';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span>⚠ Some map data could not be loaded (${esc(files.slice(0, 4).join(', '))}${files.length > 4 ? ` +${files.length - 4}` : ''}). Parts of the map may be empty.</span>
+    <button type="button" class="dn-retry">Reload</button><button type="button" class="dn-x" aria-label="Dismiss">✕</button>`;
+  $('#app').appendChild(el);
+  ($('.dn-retry', el) as HTMLElement).onclick = () => location.reload();
+  ($('.dn-x', el) as HTMLElement).onclick = () => el.remove();
+}
+
 async function boot() {
   const bar = $('#load-bar'), label = $('#load-label');
+  const why = unsupported();
+  if (why) {
+    fatal('This browser cannot draw the map', why === 'canvas'
+      ? 'The map needs HTML canvas drawing, which is turned off or unavailable here. Try a current version of Chrome, Edge, Firefox or Safari.'
+      : 'Please open the map in a current version of Chrome, Edge, Firefox or Safari.', false);
+    rejectReady(new Error('unsupported browser: ' + why));
+    return;
+  }
+  // a very slow connection: say so instead of leaving a silent progress bar
+  const slow = window.setTimeout(() => { if (document.getElementById('loading') && !document.querySelector('.load-error')) label.textContent += ' — this is taking longer than usual (the map data is about 4 MB).'; }, 25000);
+  const fontSet = (document as Document & { fonts?: FontFaceSet }).fonts;
   const fonts = Promise.all([
     '700 12px Cinzel', '600 12px Cinzel', '500 12px "Cormorant Garamond"', 'italic 600 12px "Cormorant Garamond"',
     '400 12px Inter', '600 12px Inter', '700 12px Inter', '800 12px Inter',
-  ].map((f) => document.fonts.load(f).catch(() => null)));
+  ].map((f) => (fontSet && typeof fontSet.load === 'function' ? fontSet.load(f) : Promise.resolve(null)).catch(() => null)));
   const d = new Data();
   await d.load((f, l) => { bar.style.width = (f * 100).toFixed(1) + '%'; label.textContent = l; });
-  await fonts;
+  mark('civ:data');
+  // fonts never block the map for long (a blocked font request must not freeze the loader)
+  await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
+  window.clearTimeout(slow);
   label.textContent = 'Drawing the map…';
   app = new App(d);
   (window as unknown as { __civApp: App }).__civApp = app;
@@ -70,15 +131,18 @@ async function boot() {
   if (params.get('lens') === MONSOON_LENS_KEY && (params.get('month') || params.get('onset'))) await app.monsoon.enter(params.get('month') ? +params.get('month')! : null, params.get('onset') === '1' ? 'onset' : 'rain');
   if (params.get('compare')) { const [a, b] = params.get('compare')!.split(','); const A = app.compare.parse(a), B = app.compare.parse(b); if (A && B) app.compare.open(A, B); }
   await app.map.idle();
+  mark('civ:first-frame');
   bar.style.width = '100%';
   const ld = $('#loading');
   ld.classList.add('done');
   const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
   const hideUI = params.get('ui') === '0';
-  if (!deep && !hideUI) await reveal(app, ld);
+  if (!deep && !hideUI && !reducedMotion()) await reveal(app, ld);
   else await tween(350, (t) => { ld.style.opacity = String(1 - t); });
   ld.remove();
+  mark('civ:ready');
   resolveReady();
+  if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
@@ -86,6 +150,14 @@ async function boot() {
   if (A.automated) return;
   if (params.get('tour') != null && A.tour.available) { A.tour.start(Math.max(0, (+params.get('tour')! || 1) - 1)); return; }
   const narrow = window.innerWidth <= 820;
+  // first visit: the onboarding intro (it offers the tour itself); returning visitors: the small welcome card
+  if (!deep && !A.onboarding.seen) {
+    await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
+    if (A.automated || A.tour.active) return;
+    await A.onboarding.start();
+    if (A.facts.available && !A.automated && !A.tour.active) setTimeout(() => { if (!A.automated && !A.tour.active && !A.onboarding.active) A.facts.show(); }, 1200);
+    return;
+  }
   if (!deep && A.tour.available) A.showWelcome();
   if (A.facts.available) {
     // phones: the fact card waits until the welcome card is gone (both sit above the dock)
@@ -137,7 +209,13 @@ async function reveal(app: App, ld: HTMLElement) {
 }
 
 boot().catch((e) => {
-  console.error(e);
-  $('#load-label').textContent = 'Failed to load map data: ' + (e?.message || e);
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (e instanceof DataLoadError) {
+    console.warn('[boot]', e.message);
+    fatal('The map data could not be loaded', `${offline ? 'You seem to be offline. ' : ''}${e.files.join(' and ')} did not arrive intact. Check your connection and try again.`);
+  } else {
+    console.error(e);
+    fatal('Something went wrong while drawing the map', `${offline ? 'You seem to be offline. ' : ''}Reloading usually fixes it. (${String(e?.message || e).slice(0, 160)})`);
+  }
   rejectReady(e);
 });

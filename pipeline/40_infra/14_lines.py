@@ -5,7 +5,6 @@ per-hex lengths (segments densified to <=1 km pieces, each piece assigned to the
 -> parts/hex_lines.parquet (rail_km, rail_km_construction, metro_km, road_km_motorway/trunk/primary,
    road_km_major, road_km_all, road_km_<class> for all OSM road classes, powerline_km)
 """
-import json
 import numpy as np, pandas as pd, shapely
 import geopandas as gpd
 import common as C
@@ -118,8 +117,7 @@ def main():
     rd = rd[in_scope_mask(rd)]
     rd["ref"] = rd["ref"].str.split("|").str[0]
     ld = merged_lines(rd.rename(columns={"class": "road_class"}), ["road_class", "ref"], 400, 1.0)
-    # attach a representative name per (class, ref)
-    nm = rd.groupby(["road_class" if "road_class" in rd else "class", "ref"])["name"].agg(lambda x: x.dropna().mode().iloc[0] if x.notna().any() else "") if False else None
+    # name = route ref (e.g. "NH44"); per-(class, ref) representative names were not used
     ld["name"] = np.where(ld["ref"] != "", ld["ref"], "")
     write_geojson(ld, "roads")
     hv = pl[(pl["voltage_kv"] >= 220) & in_scope_mask(pl)].copy()

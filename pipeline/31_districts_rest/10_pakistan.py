@@ -2,12 +2,12 @@
 2023 figures (Wikipedia mirror of AJK/GB P&D 'at a Glance' reports).  Geometry = HDX COD-AB
 adm3 (tehsils, valid 2022-09) dissolved into 2023 census districts (crosswalk below).
 Output: data/interim/districts/rest/_work/PAK.gpkg"""
-import re, sys
+import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import hexgrid as H  # noqa
-import numpy as np, pandas as pd, geopandas as gpd
+import pandas as pd, geopandas as gpd
 import pak_parse as P
 import wikitable as W
 

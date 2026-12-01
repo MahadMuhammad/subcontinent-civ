@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import glob
 import json
-import math
 import re
 import sys
 from pathlib import Path
@@ -401,8 +400,6 @@ def split_list(raw):
                 pieces += re.split(r"\n\*|\n", str(p.value))
         else:
             pieces.append(str(node))
-    joined = []
-    buf = "".join(x if isinstance(x, str) else "" for x in [])
     text_parts = []
     for p in pieces:
         text_parts += re.split(r"<br\s*/?>|\n\*|\n|•|;", p)
@@ -903,7 +900,7 @@ def main():
     born = born_table()
     all_titles = set(titles["title"].dropna()) | {resolve(alias, t) for t in titles["title"].dropna()}
 
-    rows, cov = [], []
+    rows = []
     for _, c in cities.iterrows():
         cid, q = c["id"], c["wikidata"]
         e = E.get(q, {})

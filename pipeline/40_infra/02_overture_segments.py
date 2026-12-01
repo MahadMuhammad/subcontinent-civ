@@ -5,7 +5,7 @@ Outputs (cached reductions, data/raw/overture/):
   roads_all_cells.parquet length (km) of ALL road segments by class aggregated to 0.01deg cells
                           (segment midpoint), used for per-hex road density.
 """
-import sys, math
+import sys
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np, pandas as pd

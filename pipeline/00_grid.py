@@ -200,7 +200,6 @@ def main():
     # disputes table
     dd = disputed.copy()
     dd["area_km2"] = (dd.geometry.area / 1e6).round()
-    note = dd.NOTE_BRK.fillna("")
     recs = []
     for _, row in dd.iterrows():
         n = row.NOTE_BRK or ""

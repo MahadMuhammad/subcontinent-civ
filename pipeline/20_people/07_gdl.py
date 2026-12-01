@@ -100,7 +100,6 @@ def main():
     long = pd.concat(long, ignore_index=True).dropna(subset=["value"])
     long.to_csv(OUT / "cache" / "gdl_shdi_long.csv", index=False)
     # latest year with SHDI per region (others taken from the same year when available)
-    latest = {}
     recs = []
     for (code, region, iso), d in long.groupby(["gdlcode", "region", "iso3"]):
         rec = {"gdlcode": code, "gdl_region": region, "iso3": iso,

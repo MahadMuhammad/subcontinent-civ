@@ -251,7 +251,6 @@ def polygons_to_hex_weights(gdf, id_col: str) -> pd.DataFrame:
     Use frac_of_poly to allocate polygon totals (or better: population-weighted, see
     allocate_by_weight) and frac_of_hex to assign hexes to polygons.
     """
-    import geopandas as gpd
     from shapely.strtree import STRtree
 
     g = gdf[[id_col, "geometry"]].to_crs(CRS_PROJ4)
@@ -291,19 +290,44 @@ def allocate_by_weight(unit_values: pd.DataFrame, weights: pd.DataFrame, id_col:
 
 
 # ---------------------------------------------------------------- downloads
+def ca_bundle() -> str | None:
+    """CA bundle for HTTPS clients that do not read the system store by themselves (requests, GDAL, Arrow S3).
+
+    Order: $SCC_CA_BUNDLE, $REQUESTS_CA_BUNDLE, $SSL_CERT_FILE, $CURL_CA_BUNDLE, then the sandbox proxy bundle
+    /root/.ccr/ca-bundle.crt if it exists.  Returns None when none is set/present (= library default store).
+    """
+    for k in ("SCC_CA_BUNDLE", "REQUESTS_CA_BUNDLE", "SSL_CERT_FILE", "CURL_CA_BUNDLE"):
+        v = os.environ.get(k)
+        if v and os.path.exists(v):
+            return v
+    v = "/root/.ccr/ca-bundle.crt"   # agent sandbox proxy CA (absent on normal machines)
+    return v if os.path.exists(v) else None
+
+
+def requests_verify():
+    """Value for requests' `verify=`: the CA bundle path if one is configured, else True (certifi default)."""
+    return ca_bundle() or True
+
+
 def fetch(url: str, dest: Path | str, min_bytes: int = 1, retries: int = 4, timeout: int = 600) -> Path:
-    """Download url -> dest (cached).  Uses curl so the session proxy/CA are honoured."""
+    """Download url -> dest (cached).  Uses curl so the session proxy/CA are honoured.
+
+    Atomic (writes dest.part, then renames), retries with linear back-off, raises RuntimeError on failure.
+    """
     import subprocess, time
     dest = Path(dest)
     if dest.exists() and dest.stat().st_size >= min_bytes:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
+    rc, size = None, 0
     for i in range(retries):
         rc = subprocess.call(["curl", "-sSL", "-f", "--retry", "2", "-m", str(timeout),
                               "-A", "Mozilla/5.0 (research data pipeline)", "-o", str(tmp), url])
-        if rc == 0 and tmp.exists() and tmp.stat().st_size >= min_bytes:
+        size = tmp.stat().st_size if tmp.exists() else 0
+        if rc == 0 and size >= min_bytes:
             tmp.rename(dest)
             return dest
         time.sleep(3 * (i + 1))
-    raise RuntimeError(f"download failed: {url}")
+    tmp.unlink(missing_ok=True)
+    raise RuntimeError(f"download failed after {retries} tries (curl exit {rc}, {size} bytes < {min_bytes}): {url}")

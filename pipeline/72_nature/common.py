@@ -19,7 +19,7 @@ CACHE.mkdir(parents=True, exist_ok=True)
 UA = "SubcontinentCivDataPipeline/2.0 (educational open-data map; python-requests)"
 S = requests.Session()
 S.headers["User-Agent"] = UA
-S.verify = "/root/.ccr/ca-bundle.crt"
+S.verify = H.requests_verify()
 
 
 def _key(url, params):

@@ -73,7 +73,7 @@ VAGUE_PLACES = {
     "manipur", "meghalaya", "mizoram", "nagaland", "tripura", "arunachal pradesh", "lakshadweep", "andaman and nicobar islands",
     "malabar", "travancore", "cochin", "coorg", "konkan", "awadh", "oudh", "mysore state", "bombay state", "madras state",
     "madras presidency", "bombay presidency", "bengal presidency", "hyderabad state", "united provinces", "central provinces",
-    "east bengal", "terai", "madhesh", "sudurpashchim",  # bare Nepali province names that are also places (Lumbini, Gandaki…) are matched only as "X Province"
+    "terai", "madhesh", "sudurpashchim",  # bare Nepali province names that are also places (Lumbini, Gandaki…) are matched only as "X Province"
 }
 
 

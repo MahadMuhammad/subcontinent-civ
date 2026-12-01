@@ -11,13 +11,12 @@ Outputs:
   data/interim/cities/urban_centres.geojson
 """
 from __future__ import annotations
-import io, json, re, sys, time, unicodedata, urllib.parse
+import io, json, re, sys, unicodedata, urllib.parse
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-from shapely.geometry import Point
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))

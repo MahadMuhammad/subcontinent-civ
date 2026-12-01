@@ -6,6 +6,7 @@ import type { App } from './app';
 import type { Ref } from '../types';
 import { esc } from '../format';
 import { $, tween } from './dom';
+import { reducedMotion } from './prefs';
 import { cites } from './panels';
 import { loadFacts, type Fact } from './v2data';
 
@@ -97,7 +98,7 @@ export class Facts {
     el.hidden = true;
     el.setAttribute('aria-live', 'polite');
     el.innerHTML = `<div class="fc-head"><span class="fc-t">Did you know?</span><span class="fc-cat"></span><span class="fc-sp"></span>
-      <button class="fc-dice" title="Another fact">🎲</button><button class="fc-x" title="Dismiss" aria-label="Dismiss">✕</button></div>
+      <button class="fc-dice" type="button" title="Another fact" aria-label="Another fact">🎲</button><button class="fc-x" type="button" title="Dismiss" aria-label="Dismiss the fact">✕</button></div>
       <div class="fc-body"></div><div class="fc-timer"><i></i></div>`;
     $('#app').appendChild(el);
     this.el = el;
@@ -130,7 +131,8 @@ export class Facts {
       if (!this.el || this.el.hidden || this.dismissed) { this.loop = false; this.lastTs = null; return; }
       const dt = this.lastTs == null ? 0 : Math.min(100, ts - this.lastTs);
       this.lastTs = ts;
-      const hold = this.hovered || this.paused || document.hidden || document.body.classList.contains('panel-open') || document.body.classList.contains('pedia-open');
+      // prefers-reduced-motion: no auto-cycling (🎲 still shows the next fact)
+      const hold = this.hovered || this.paused || document.hidden || reducedMotion() || document.body.classList.contains('panel-open') || document.body.classList.contains('pedia-open') || document.body.classList.contains('ob-on');
       if (!hold) this.elapsed += dt;
       ($('.fc-timer i', this.el) as HTMLElement).style.width = `${Math.min(100, this.elapsed / this.period * 100).toFixed(1)}%`;
       if (this.elapsed >= this.period) { this.elapsed = 0; this.show(); }

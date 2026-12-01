@@ -4,7 +4,7 @@ from the ports' Wikipedia article infoboxes (which cite port-authority / Ministr
 
 -> data/interim/infra/points_ports.parquet
 """
-import io, re, zipfile
+import re, zipfile
 import numpy as np, pandas as pd, geopandas as gpd
 import common as C
 H = C.H

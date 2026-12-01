@@ -5,7 +5,6 @@ Per-hex counts (parts/hex_places.parquet): Overture places with confidence >= 0.
 de-duplicated on (hex, category, normalised name).
 Points: points_universities, points_stadiums, points_museums, points_worship (Wikidata notable), points_rail_stations.
 """
-import re
 import numpy as np, pandas as pd, shapely
 import common as C
 import religion as R

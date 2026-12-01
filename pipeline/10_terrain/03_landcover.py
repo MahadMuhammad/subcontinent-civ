@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 import rasterio
 
-from _common import H, PARTS, HexAcc, needed_cells
+from _common import PARTS, HexAcc, needed_cells
 
 BASE = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map"
 CLASSES = {10: "tree", 20: "shrub", 30: "grass", 40: "crop", 50: "built", 60: "bare",

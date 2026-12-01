@@ -12,7 +12,6 @@ get the national factor WB_PP.CD_2025 / WB_PP.KD_2024 (price + growth) only.
 """
 from __future__ import annotations
 
-import json
 
 import numpy as np
 import pandas as pd
@@ -33,7 +32,7 @@ def fetch_inputs():
 
 def gdppc_lookup():
     import rasterio
-    from rasterio.windows import from_bounds, Window
+    from rasterio.windows import from_bounds
     with rasterio.open(KUMMU / "rast_adm2_gdp_perCapita_1990_2024.tif") as s:
         band = list(s.descriptions).index(f"gdp_pc_{BAND_YEAR}") + 1
         w = from_bounds(*H.BBOX, transform=s.transform).round_offsets().round_lengths()

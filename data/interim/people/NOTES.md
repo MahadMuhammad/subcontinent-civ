@@ -161,7 +161,7 @@ Dominant crop (in-scope hexes): rice 3,740, vegetables 1,288, tropical fruit 1,1
 fruit 665, beans 544, sugarcane 508, chickpea 424 …
 Livestock (GLW4 2015, M head, in-scope by admin): IND cattle 190.7, buffalo 110.7, goats 141.3, sheep 69.7; PAK cattle 41.9,
 buffalo 35.3, goats 69.1; BGD goats 55.4.
-Check PNGs: `/tmp/claude-0/-home-user/7a8f52cb-6f7a-5657-b09c-137e0e990773/scratchpad/people_overview.png`
+Check PNGs (written locally by `09_merge.py`, not committed): `people_overview.png`
 (log pop, GDP pc, dominant crop), `people_extras.png` (NTL, RWI, SHDI), `people_resources.png` (luxury crops, livestock).
 
 ## Caveats / gaps

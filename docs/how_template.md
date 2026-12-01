@@ -1,7 +1,7 @@
 # How Subcontinent Civ was built
 
-*A complete technical account: data sources, scripts, rules, agents, verification, and how to deploy it
-to your own domain (for example `map.mmahad.com`).*
+*A complete technical account: data sources, scripts, rules, agents, verification, and how the site is built
+and deployed to `map.mmahad.com`.*
 
 {{STATS}}
 
@@ -10,8 +10,9 @@ to your own domain (for example `map.mmahad.com`).*
 ## 1. What it is
 
 Subcontinent Civ is an interactive, *Civilization VI*-style hex map of **Bangladesh, Bhutan, India, the
-Maldives, Nepal, Pakistan and Sri Lanka**, plus the surrounding lands and seas for context. Every hex, city,
-district, wonder, great person, era, river, mountain and animal comes from real public data. The data is
+Maldives, Nepal, Pakistan and Sri Lanka**, plus the surrounding seas; everything beyond the seven countries is
+drawn as Civ-style unexplored fog. Every hex, city, district, wonder, great person, era, river, mountain and animal
+comes from real public data. The data is
 translated into Civ vocabulary by explicit, documented rules:
 
 * **Gold** is GDP. **Food** is the value of crops. **Production** comes from power stations, mines and
@@ -29,8 +30,7 @@ It was inspired by Andrej Karpathy's [USA Civ](https://karpathy.ai/usaciv/).
 
 ## 2. How it was built: a lead agent plus a fleet of agents
 
-The project was built with **Claude Code** in a cloud session, by one *lead* agent coordinating parallel
-sub-agents. The lead defined the interfaces first. These are a fixed hex grid, a shared Python helper
+The project was built with **Claude Code**, by one *lead* agent coordinating parallel sub-agents. The lead defined the interfaces first. These are a fixed hex grid, a shared Python helper
 library, and a written data contract (`CONTRACT.md`). Domain agents then worked independently and in
 parallel, and the lead integrated and reviewed their work.
 
@@ -43,6 +43,7 @@ parallel, and the lead integrated and reviewed their work.
 | 3. Polish & QA | front-end polish (after studying karpathy.ai/usaciv); independent data QA; upstream data fixes; culture completion; trailer | fixes to 7 critical and 20 important issues; trailer |
 | 4. v2 content | history & empires; city encyclopedia; nature; society & culture; map detail; Civilopedia/Eras UI | eras time-slider, Civilopedia, city chronicles, Karpathy-level map detail |
 | 5. Bug bash | front-end bug bash; data & rules bug bash (both hunt **and** fix, with logs) | ~90 bugs fixed (`app/BUGFIX_LOG.md`, `docs/data_bugfix_log.md`) |
+| 6. Production | front end, data, security, docs and repository reviewers | guided tour, monsoon, facts, compare, site music and onboarding; the public build in `scripts/pages/`; Cloudflare Pages deployment; security headers, SEO files and icons |
 
 Each agent got a precise brief: the goal, inputs, output schema, spot checks to run, and the shared-machine
 limits. Each one wrote a `NOTES.md` describing its method, caveats and the real values it checked. The lead
@@ -61,13 +62,15 @@ flowchart LR
   I --> R[rules.py + advisors.py<br/>Civ translation]
   R --> A[app/public/data/*.json]
   A --> F[Vite + TS canvas app]
-  F --> S[Static site: dist/]
+  F --> P[Public build<br/>scripts/pages/build.sh]
+  P --> S[Static site: out/pages<br/>Cloudflare Pages]
   F --> T[Trailer: Playwright frame capture + ffmpeg]
 ```
 
 ```
 subcontinent-civ/
 ├── CONTRACT.md              interfaces every agent followed
+├── .github/workflows/       pages.yml: runs the public build on every pull request
 ├── pipeline/
 │   ├── lib/hexgrid.py       the ONLY way data is mapped to hexes (projection, hex math, raster/polygon helpers)
 │   ├── 00_grid.py           builds the canonical hex grid
@@ -79,10 +82,11 @@ subcontinent-civ/
 │   └── run_all.sh           end-to-end rebuild
 ├── data/raw/                cached downloads (not committed)
 ├── data/interim/            domain outputs (committed; the reproducible intermediate layer)
-├── app/                     front end (Vite + TypeScript, Canvas2D)
+├── app/                     front end (Vite + TypeScript, Canvas2D); app/public holds data, music, _headers, SEO files
 ├── trailer/                 make_trailer.sh, shots, capture, audio mix
-├── scripts/                 deploy helpers
-└── docs/                    this guide, QA report, Karpathy reference notes
+├── scripts/pages/           the public build used by Cloudflare Pages and CI
+├── scripts/                 make_docs.py (this guide), package_site.sh (zip for other hosts)
+└── docs/                    this guide and its template, data notes (notes/), review logs (reviews/)
 ```
 
 ## 4. The grid
@@ -113,7 +117,8 @@ subcontinent-civ/
 ## 5. Data sources
 
 Every number shown in the app traces to an entry below. The same table is in the in-app "?" → Sources tab.
-Licences are as stated by each publisher.
+Licences are as stated by each publisher. The public site omits the WDPA (Protected Planet) and protected-area
+entries, because its build leaves out the data that came from them (see section 12).
 
 {{SOURCES_TABLE}}
 
@@ -187,7 +192,7 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
   * Delhi airport 78.7 M passengers.
   * Vindhyachal 4,760 MW, the largest power station.
   * Mundra, the busiest port at 155 Mt.
-* **Independent QA:** a read-only agent audited the integrated data (`docs/qa_report.md`) and found 7
+* **Independent QA:** a read-only agent audited the integrated data (`docs/reviews/qa_report.md`) and found 7
   critical and 20 important issues. Examples: whole census districts leaking into city statistics,
   satellite urban areas inflating small towns, port capacity reported as traffic, Siachen drawn as sea,
   and cross-border population. All the critical issues were fixed upstream or in the rules.
@@ -202,8 +207,18 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
 * **Features:**
   * Lenses (categorical, sequential, log and diverging, with histogram legends) and a quick-lens dock.
   * City View, the advisor council, an Explorer (scatter plot plus table, linked to the map), a Wonders
-    panel, the Civilopedia and an Eras time slider.
+    panel, the Civilopedia and History mode (an Eras time slider).
+  * A guided tour (`tour.json`) with optional narration, a monsoon animation (`monsoon.json`), "Did you know?"
+    cards (`facts.json`) and a head-to-head comparison of two cities or districts.
+  * Sound (`src/ui/sound.ts`): background music by Kevin MacLeod (CC BY 4.0, `app/public/audio/`) with
+    crossfades between an exploration playlist, a History theme and a tour theme; quiet synthesized UI effects;
+    and optional tour narration through the Web Speech API (off by default). Nothing plays before the first user
+    gesture, the sound button or `M` mutes everything, and preferences persist in `localStorage`.
+  * A short first-visit introduction (`src/ui/onboarding.ts`), shown once.
+  * Automated browsers (Playwright) start muted and skip the first-run cards, so trailer capture is unaffected.
   * Worldview switching, search, a minimap, share links and PNG export.
+* **Hosting files:** `app/public/_headers` (Content-Security-Policy, HSTS and other security headers, cache
+  rules), `robots.txt`, `sitemap.xml`, `site.webmanifest`, icons and the `og.jpg` social preview.
 * **Automation API:** `window.civ` (flyTo, flyToCity, setLens, openCity, openAdvisor, openExplorer,
   setEra, openPedia, setUI, setSyncTiles, …). The trailer uses it, and so can you.
 
@@ -224,86 +239,95 @@ CC BY 4.0. The attribution is in the credits.
 ## 11. Reproduce it
 
 ```bash
-git clone <your repo> subcontinent-civ && cd subcontinent-civ
+git clone <repository-url> subcontinent-civ && cd subcontinent-civ
 python3 -m pip install geopandas rasterio pyproj shapely pyarrow duckdb overturemaps scipy librosa requests openpyxl pdfplumber
 bash pipeline/run_all.sh          # ~1–3 h on a laptop, mostly downloads; cached afterwards
-(cd app && pnpm install --frozen-lockfile && pnpm build)   # → app/dist (static site)
-bash trailer/make_trailer.sh      # optional, ~10 min
+corepack enable pnpm              # Node 24; pnpm version comes from app/package.json
+(cd app && pnpm install --frozen-lockfile && pnpm dev)     # local development at http://localhost:5173
+bash scripts/pages/build.sh       # the public build → out/pages (see section 12)
+bash trailer/make_trailer.sh      # optional, ~10 min → trailer/out/
 ```
 
 ## 12. Deploying to `map.mmahad.com`
 
-The Git-connected Cloudflare Pages project `subcontinent-civ-git` deploys the public map from `main`.
-Use the repository root, the **None** framework preset, `NODE_VERSION=24`, and `PNPM_VERSION=11.25.0`.
-Set `SKIP_DEPENDENCY_INSTALL=1` so the build script handles the app install.
-The build command is `bash scripts/pages/build.sh` and the
-output directory is `out/pages`. Pages manages the HTTPS certificate for the custom domain.
+### How production deploys work
+* **Cloudflare Pages, Git-connected.** The Pages project `subcontinent-civ-git` builds and deploys every push to
+  `main`. Its settings are:
+  * Root directory: the repository root. Framework preset: **None**.
+  * Build command: `bash scripts/pages/build.sh`. Build output directory: `out/pages`.
+  * Environment variables: `NODE_VERSION=24`, `PNPM_VERSION=11.25.0`, and `SKIP_DEPENDENCY_INSTALL=1` so that
+    Pages skips its own install and the build script installs the app's dependencies itself.
+  * Custom domain `map.mmahad.com`; Pages issues and renews the HTTPS certificate.
+* **Pull-request check.** `.github/workflows/pages.yml` runs the same `bash scripts/pages/build.sh` on Node 24
+  with pnpm (via corepack) for every pull request to `main`. It builds but does not deploy.
+* **Rollback.** In the Pages dashboard, open **Deployments** and roll back to any earlier production deployment.
 
-To package the same public map for another static host, run `bash scripts/package_site.sh <domain>`.
-It writes `out/subcontinent-civ-site.zip` with the site, the custom domain, and social preview metadata.
+### What the public build does
+`scripts/pages/build.sh` leaves the committed app and data untouched. It:
+1. Copies `app/` (without `node_modules` and `dist`) to a temporary staging directory.
+2. Runs `scripts/pages/prepare-coverage.mjs`, which first checks that every file in `app/public/data` matches a
+   pinned SHA-256 hash and that no files were added or removed. It then keeps a reviewed selection of
+   protected-area and wildlife points mapped by OpenStreetMap contributors, removes the Protected Planet (WDPA)
+   coverage column, lens and sources, and replaces the appeal values with ones recomputed from terrain alone.
+3. Runs `scripts/pages/prepare-features.mjs`, which removes the military-sites layer and other precise military
+   installations (including non-civilian airfields, using the pinned allowlist in `civil-airports.json`), and the
+   text, rankings, district badges and epithets that depend on them.
+4. Installs dependencies with `pnpm install --frozen-lockfile` and runs the Vite build into `out/pages`.
 
-### Option A: GitHub Pages (free; fits if mmahad.com is already on GitHub Pages)
-1. Create a repository, for example `subcontinent-civ`, and push the project. You can also push only the
-   contents of `out/pages/` to a `gh-pages` branch.
-2. In the repository, open **Settings → Pages**. Set the source to the `gh-pages` branch (root), or to a
-   GitHub Actions workflow that runs the public build command above and uploads `out/pages`.
-3. Make sure the published root has a file named `CNAME` containing `map.mmahad.com`.
-   `scripts/package_site.sh` writes it into `out/pages/` and the zip for you.
-4. At your DNS provider, create a **CNAME record**: host `map` → `<your-github-username>.github.io`. In Cloudflare, set it to **DNS only** (grey cloud) until GitHub has issued the certificate. Afterwards you can turn the proxy on with SSL mode **Full**.
-5. Back in **Settings → Pages**, enter the custom domain and tick **Enforce HTTPS** once the certificate
-   is issued (minutes to an hour).
+Because the selections refer to records in one specific data snapshot, any change to `app/public/data` stops the
+build with a message naming the changed file. After regenerating data, review the change and update the hashes
+and selections in `scripts/pages/` in the same pull request.
 
-### Option B: Cloudflare Pages or Netlify (free, with automatic builds and compression)
-1. Connect the repository. Set the build command to the public build command above and the output
-   directory to `out/pages`.
-2. Add the custom domain `map.mmahad.com`. The dashboard tells you which CNAME to create.
-3. Both serve the JSON with gzip or brotli automatically. `hexes.json` compresses about 8×.
+### Hosting configuration
+* `app/public/_headers` (Cloudflare Pages format) sets a strict Content-Security-Policy (`'self'` only, no
+  third-party hosts), HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`
+  and `Cross-Origin-Opener-Policy`. It caches the fingerprinted `/assets/*` for a year, music for 30 days and
+  data for an hour, and makes the HTML always revalidate.
+* `robots.txt`, `sitemap.xml` and `site.webmanifest` are served from the site root; `index.html` carries the
+  canonical URL, Open Graph and Twitter tags with absolute `og.jpg` URLs.
+* `node app/tests/serve.mjs out/pages` serves a build locally with the same Content-Security-Policy, which is a
+  quick way to catch CSP violations before deploying.
 
-### Option C: your own server (nginx)
-```nginx
-server {
-  server_name map.mmahad.com;
-  root /var/www/subcontinent-civ;          # contents of out/pages
-  gzip on; gzip_types application/json text/css application/javascript text/markdown;
-  location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
-  location /data/   { add_header Cache-Control "public, max-age=3600"; }
-}
-```
-Then run `certbot --nginx -d map.mmahad.com` for HTTPS.
+### Fallback: manual upload or another host
+`bash scripts/package_site.sh <domain>` runs the public build, adds a `CNAME` and `.nojekyll` for GitHub Pages,
+makes the social preview URLs absolute for that domain, and writes `out/subcontinent-civ-site.zip`. Upload the
+zip's contents to any static host, or deploy `out/pages` to a separate Direct Upload Pages project with
+`pnpm dlx wrangler pages deploy out/pages --project-name <project>`.
 
-### Checklist before going public
-* **Attribution:** the "?" panel already lists every source and licence. Keep it reachable, because several
-  licences require attribution:
+* **GitHub Pages:** push the contents of `out/pages/` to a `gh-pages` branch (or use an Actions workflow that runs
+  the public build and uploads `out/pages`), create a DNS CNAME record `map` → `<username>.github.io`, enter the
+  custom domain under **Settings → Pages**, and enable **Enforce HTTPS** once the certificate is issued. GitHub
+  Pages ignores `_headers`, so the security headers must be set elsewhere (for example a Cloudflare proxy).
+* **Netlify:** reads the same `_headers` format. Set the build command to `bash scripts/pages/build.sh` and the
+  publish directory to `out/pages`.
+* **nginx:**
+  ```nginx
+  server {
+    server_name map.mmahad.com;
+    root /var/www/subcontinent-civ;          # contents of out/pages
+    gzip on; gzip_types application/json text/css application/javascript text/markdown;
+    location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+    location /data/   { add_header Cache-Control "public, max-age=3600, must-revalidate"; }
+    location /audio/  { add_header Cache-Control "public, max-age=2592000"; }
+  }
+  ```
+  Copy the security headers from `app/public/_headers` into `add_header ... always;` lines, then run
+  `certbot --nginx -d map.mmahad.com` for HTTPS.
+
+### Licence and attribution checklist
+* **Attribution:** the "?" panel lists every source and licence. Keep it reachable, because several licences
+  require attribution:
   * OpenStreetMap (ODbL): "© OpenStreetMap contributors".
   * Wikipedia text: CC BY-SA 4.0.
   * WorldPop, GHSL, ESA WorldCover, MapSPAM and Seshat Cliopatria: CC BY 4.0.
   * Copernicus DEM: "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under
     COPERNICUS by the European Union and ESA".
-  * The music: CC BY 4.0, Kevin MacLeod.
+  * Music on the site and in the trailer: Kevin MacLeod (incompetech.com), CC BY 4.0.
 * **Disputed borders:** keep the neutral default and the explanation in "?" → Borders.
-* **Social preview:** `app/index.html` already has og/twitter tags and `app/public/og.jpg` (1200×630).
-  `package_site.sh` makes the URLs absolute for your domain.
-* **Non-commercial licences:** WorldClim, WDPA, Meta's Relative Wealth Index (CC BY-NC) and the Dartmouth
-  Flood Observatory allow non-commercial use only. Publishing the map as a free, public, non-commercial
-  site is fine. Commercial use would need those layers replaced.
+* **Non-commercial licences:** WorldClim, Meta's Relative Wealth Index (CC BY-NC), the Dartmouth Flood Observatory
+  and part of the GBIF occurrence records allow non-commercial use only. (WDPA has the same restriction and is
+  excluded from the public build.) Publishing the map as a free, public, non-commercial site is fine; commercial
+  use would need those layers replaced.
 
-## 13. Suggested post
-
-> I asked Claude to build a Civilization-style map of the Indian subcontinent from real public data:
-> Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka, plus the neighbouring lands.
->
-> - {{N_SRC}} real data sources: 7 national censuses, WorldPop, World Bank, ESA, Copernicus, OpenStreetMap,
->   Wikidata, OpenAlex, USGS, NOAA, GBIF, Seshat…
-> - {{N_HEX_IN}} hexes of 20 km each, {{N_DIST}} census districts, {{N_CITIES}} cities, {{N_WONDERS}} wonders, {{N_LENSES}} lenses, an Eras slider showing
->   who ruled every hex through history, and a Civilopedia of empires, rulers, languages, wildlife, food
->   and famous things.
-> - Data becomes Civ language: Gold is GDP; Bengaluru is "Silicon City" and Firozabad "Glass City"
->   (20× the national share of glassworkers).
-> - Disputed borders are shown neutrally, with a worldview switch.
-> - Built with Claude Code: a lead agent and a fleet of parallel Opus agents for data, front end, QA and
->   the trailer.
->
-> Live: https://map.mmahad.com
-
-## 14. Known limitations
+## 13. Known limitations
 {{LIMITS}}

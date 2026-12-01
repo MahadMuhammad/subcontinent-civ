@@ -26,6 +26,7 @@ shows elsewhere. Run `python3 pipeline/90_build_app.py` (about 25–45 s); the e
   break the build. Sources are filtered to ids in sources.json; a card with no resolvable source is dropped (0 dropped).
   Refs are validated (hex id in hexes.json, city/district index in range); cards with nan/None text are dropped.
   If more than 200 are generated, the largest category loses its last-added cards first.
+  The public build (`scripts/pages/`) drops the protected-area card, so the live site shows 199.
 * District facts cite the column's sources restricted to that country's census (`CENSUS_SRC`), and always name the
   census year. NFHS facts say "NFHS-5 (2019–21)".
 * Deliberately **not** used (data doubts): NFHS child marriage (Chandigarh 64 %, Lakshadweep 81 % are implausible —
@@ -50,5 +51,5 @@ After writing, every app JSON is walked: all `sources` lists must be lists of id
 `ref {type,id}` must resolve; no nulls inside facts/advisors/encyclopedia; every wonder hex exists; every city wonder
 has an id. Current result: **0 issues**.
 
-## Final-review corrections (lead request, same session)
+## Final-review corrections
 Applied in the integration layer only; see `docs/data_bugfix_log.md` section E and `pipeline/corrections/*.json`.

@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from _common import H, RAW, OUT, grid, save_part
+from _common import H, RAW, save_part
 
 YEAR = 2024
 FILE_ID = 14085059   # 2024_Version2.zip
@@ -18,7 +18,6 @@ TIF = f"/vsizip/{ZIP}/nppviirs_like_V2_{YEAR}.tif"
 def main():
     H.fetch(f"https://dataverse.harvard.edu/api/access/datafile/{FILE_ID}", ZIP, min_bytes=10_000_000)
     r = H.raster_to_hex(TIF, how="sum", window_rows=512)
-    g = grid()
     out = pd.DataFrame({"hex_id": r.index.values})
     s = r["value"].fillna(0).clip(lower=0)
     out["ntl_sum"] = s.values

@@ -84,7 +84,6 @@ def scripts():
     out = []
     for d in sorted((ROOT / "pipeline").iterdir()):
         if d.is_dir() and d.name[:2].isdigit():
-            notes = list((ROOT / "data" / "interim").glob("*/NOTES.md"))
             out.append(f"\n**`pipeline/{d.name}/`**\n")
             for p in sorted(d.glob("*.py")):
                 out.append(f"* `{p.name}` — {doc1(p) or '(helper)'}")

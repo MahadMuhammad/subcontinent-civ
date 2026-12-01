@@ -1,7 +1,8 @@
-import numpy as np
-from pathlib import Path
-import json
 """Per-hex culture/faith/science/great-people aggregates + wonder candidates + columns.json."""
+import json
+from pathlib import Path
+
+import numpy as np
 from cult import *
 
 P = lambda f: OUT / f

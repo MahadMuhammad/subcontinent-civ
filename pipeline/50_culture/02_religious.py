@@ -1,4 +1,3 @@
-import re
 """Religious sites by tradition, with fame = Wikidata sitelinks.
 
 Two sources merged:
@@ -7,6 +6,8 @@ Two sources merged:
     sites typed as e.g. 'archaeological site' or 'city' (Lumbini, Sarnath, Kushinagar,
     Anuradhapura) are still included.  Curated rows carry `set` tags (jyotirlinga, char_dham...).
 """
+import re
+
 from cult import *
 
 BASES = {  # base class -> tradition tag

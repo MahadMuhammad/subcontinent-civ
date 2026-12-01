@@ -1,8 +1,14 @@
 """Overture Maps streaming helpers (bbox row-group pruning over anonymous S3)."""
 import os
-os.environ.setdefault("AWS_CA_BUNDLE", "/root/.ccr/ca-bundle.crt")
-import pyarrow.fs as pafs
-import pyarrow.parquet as pq
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # -> pipeline/
+from lib import hexgrid as H  # noqa: E402
+
+if H.ca_bundle():   # proxy / custom CA (the AWS SDK inside Arrow does not read REQUESTS_CA_BUNDLE)
+    os.environ.setdefault("AWS_CA_BUNDLE", H.ca_bundle())
+import pyarrow.fs as pafs  # noqa: E402
 
 RELEASE = "2026-11-18.0"
 BUCKET = "overturemaps-us-west-2"

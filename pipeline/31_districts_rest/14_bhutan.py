@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib import hexgrid as H  # noqa
-import numpy as np, pandas as pd, geopandas as gpd
+import pandas as pd, geopandas as gpd
 import wikitable as W
 
 OUT = H.INTERIM / "districts" / "rest"; WORK = OUT / "_work"

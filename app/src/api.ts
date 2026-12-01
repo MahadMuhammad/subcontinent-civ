@@ -59,6 +59,13 @@ export interface CivAPI {
   /** side-by-side comparison: city ids / names, or "d:<district_id>" for districts */
   compare(a: string | number, b: string | number): Promise<void>;
   closeCompare(): Promise<void>;
+  /** sound on/off for this session (not saved). Automation starts with sound off. */
+  setSound(on: boolean): Promise<void>;
+  soundState(): ReturnType<App['sound']['state']>;
+  /** first-run intro: forget that it was seen / run it now (resolves when it is finished or skipped) */
+  resetOnboarding(): Promise<void>;
+  startOnboarding(): Promise<void>;
+  onboardingState(): { active: boolean; seen: boolean };
   info(): { lenses: string[]; advisors: string[]; layers: string[]; lines: string[]; worldviews: string[]; cities: number; districts: number };
 }
 
@@ -123,6 +130,11 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     hideFact: () => { app().facts.hide(); return Promise.resolve(); },
     compare: (a, b) => { const c = app().compare; const A = c.parse(a), B = c.parse(b); return A && B ? c.open(A, B) : Promise.resolve(); },
     closeCompare: () => { app().compare.close(); return Promise.resolve(); },
+    setSound: (on) => { app().sound.setSession(!!on); return Promise.resolve(); },
+    soundState: () => app().sound.state(),
+    resetOnboarding: () => { app().onboarding.reset(); return Promise.resolve(); },
+    startOnboarding: () => { const a = app(); a.closeAll(); return a.onboarding.start(); },
+    onboardingState: () => { const o = app().onboarding; return { active: o.active, seen: o.seen }; },
     info: () => {
       const d = app().d;
       return {
@@ -132,7 +144,7 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     },
   };
   // any automation call (trailer capture) retires the first-visit cards (welcome / Did you know?)
-  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact']);
+  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact', 'setSound', 'soundState', 'resetOnboarding', 'startOnboarding', 'onboardingState']);
   for (const [k, f] of Object.entries(api)) {
     if (typeof f !== 'function' || passive.has(k)) continue;
     (api as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { getApp()?.markAutomated(); return (f as (...x: unknown[]) => unknown)(...a); };

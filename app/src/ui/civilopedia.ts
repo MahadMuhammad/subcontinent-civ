@@ -7,7 +7,8 @@ import type { App } from './app';
 import type { City, Ref } from '../types';
 import { esc, fmt } from '../format';
 import { clamp } from '../map/geom';
-import { $, $$, tween } from './dom';
+import { $, $$, trapFocus, tween } from './dom';
+import { musicCreditsHTML } from './sound';
 import { greatPersonIcon } from './icons';
 import { cites, featurePopup, helpBody } from './panels';
 import {
@@ -44,6 +45,8 @@ export class Civilopedia {
   private index: Hit[] | null = null;
   private eras: ErasData | null = null;
 
+  private release: (() => void) | null = null;
+
   constructor(private app: App) {}
 
   // ------------------------------------------------------------------ open / close
@@ -56,6 +59,12 @@ export class Civilopedia {
     for (const b of $$('.adv-btn')) b.classList.toggle('active', b.dataset.adv === '__pedia');
     el.hidden = false;
     this.app.closeMenu();
+    if (!was) {
+      this.app.sound.fx('click');
+      this.release?.();
+      const narrow = window.innerWidth <= 820;
+      this.release = trapFocus($('.pedia-frame', el), narrow ? $('.pedia-close', el) : $('.pedia-search input', el));
+    }
     const fade = was ? Promise.resolve() : tween(200, (t) => { el.style.opacity = String(t); ($('.pedia-frame', el) as HTMLElement).style.transform = `translateY(${(1 - t) * 14}px) scale(${0.985 + 0.015 * t})`; });
     if (!this.topics) $('.pedia-main', el).innerHTML = `<div class="pedia-loading"><div class="loading-hex"></div><span>Opening the archives…</span></div>`;
     const topics = await this.allTopics();
@@ -76,6 +85,9 @@ export class Civilopedia {
     if (!this.isOpen || !this.el) return;
     this.isOpen = false;
     this.el.hidden = true;
+    const r = this.release;
+    this.release = null;
+    r?.();
     document.body.classList.remove('pedia-open');
     for (const b of $$('.adv-btn')) if (b.dataset.adv === '__pedia') b.classList.remove('active');
     this.setParam(null);
@@ -95,10 +107,10 @@ export class Civilopedia {
     el.id = 'pedia';
     el.className = 'pedia ui';
     el.hidden = true;
-    el.innerHTML = `<div class="pedia-frame" role="dialog" aria-label="Civilopedia">
+    el.innerHTML = `<div class="pedia-frame" role="dialog" aria-modal="true" aria-label="Civilopedia">
       <header class="pedia-head"><div class="pedia-brand"><span class="scroll">📜</span><h1>Civilopedia</h1><span class="kicker">The subcontinent — history, land and people</span></div>
         <div class="pedia-search"><input type="search" placeholder="Search the Civilopedia…" autocomplete="off" spellcheck="false" aria-label="Search the Civilopedia" /></div>
-        <button class="pedia-close" title="Close (Esc)">✕</button></header>
+        <button class="pedia-close" type="button" title="Close (Esc)" aria-label="Close the Civilopedia">✕</button></header>
       <div class="pedia-body"><nav class="pedia-nav"></nav><main class="pedia-main"></main></div></div>`;
     $('#app').appendChild(el);
     this.el = el;
@@ -126,6 +138,7 @@ export class Civilopedia {
   private onClick(e: MouseEvent) {
     const t = e.target as HTMLElement;
     if (t.closest('.pedia-close')) { this.close(); return; }
+    if (t.closest('[data-intro]')) { this.close(); this.app.closePanels(); this.app.onboarding.start(); return; }
     const nav = t.closest('[data-topic]') as HTMLElement | null;
     if (nav) { e.preventDefault(); ($('.pedia-search input', this.el!) as HTMLInputElement).value = ''; this.show(nav.dataset.topic!, nav.dataset.anchor || null); return; }
     const a = t.closest('a[href]') as HTMLAnchorElement | null;
@@ -218,6 +231,9 @@ export class Civilopedia {
     // --- this map
     const meta = (key: string, title: string, tab: string, intro: string) => { const t = get(key, title); t.intro = t.intro || intro; t.sections.push({ html: helpBody(d, tab) }); };
     meta('about', 'About this map', 'about', '');
+    get('about', 'About this map').sections.push({ title: 'Music & intro', html: `<div class="md pedia-credits"><p>${musicCreditsHTML()}</p>
+      <p>Sound effects are synthesized in the browser. Press <kbd>M</kbd> to mute, or use the 🔊 menu in the top bar for music, effects, narration and volume.</p>
+      <p><button type="button" class="pi-btn" data-intro>↺ Replay the intro</button> <span class="small muted">(key <kbd>I</kbd>)</span></p></div>` });
     meta('sources', `Sources (${d.sources.length})`, 'sources', 'Every dataset behind the map, with licences. Citations like [id] anywhere link here.');
     meta('rules', 'Civ rules', 'rules', 'How real data becomes yields, terrain and districts.');
     meta('borders', 'Borders', 'borders', '');

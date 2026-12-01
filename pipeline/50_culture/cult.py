@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import sys
 import time
@@ -29,11 +28,9 @@ for d in (QDIR, RAW, RAW_OA, OUT):
     d.mkdir(parents=True, exist_ok=True)
 
 UA = "SubcontinentCivDataPipeline/0.1 (open-data research map; python-requests)"
-CA = "/root/.ccr/ca-bundle.crt"
 S = requests.Session()
 S.headers["User-Agent"] = UA
-if os.path.exists(CA):
-    S.verify = CA
+S.verify = H.requests_verify()   # proxy / custom CA if configured (see lib/hexgrid.ca_bundle)
 
 ENDPOINT = "https://query.wikidata.org/sparql"
 

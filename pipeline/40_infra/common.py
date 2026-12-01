@@ -1,5 +1,5 @@
 """Shared helpers for the infra domain."""
-import sys, json, re
+import sys, json
 from pathlib import Path
 import numpy as np, pandas as pd
 

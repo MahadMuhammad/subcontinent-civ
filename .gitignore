@@ -1,16 +1,54 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+app/dist/
+/out/
+/deploy/
+.wrangler/
+
+# Data caches (downloads are reproducible with pipeline/run_all.sh)
 data/raw/
 data/interim/**/raw/
-node_modules/
-app/dist/
-trailer/frames/
-trailer/build/
-*.part
-__pycache__/
-.DS_Store
-deploy/
-data/interim/districts/*/raw/
 data/interim/**/parts/
 data/interim/**/cache/
 data/interim/**/_work/
-trailer/out/*.mp4
-out/
+*.part
+
+# Trailer working files (see also trailer/.gitignore)
+trailer/frames/
+trailer/frames_*/
+trailer/build/
+trailer/out/*
+!trailer/out/subcontinent_civ_poster.png
+
+# Test artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+*.log

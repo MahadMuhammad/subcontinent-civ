@@ -1,6 +1,6 @@
 """Download HDX COD-AB boundaries and COD-PS population tables for PAK/BGD/NPL/LKA/BTN/MDV.
 Resolves current resource URLs via the HDX CKAN API (cached into data/raw/districts_rest_hdx/)."""
-import json, subprocess, sys
+import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lib import hexgrid as H
@@ -8,6 +8,7 @@ from lib import hexgrid as H
 RAW = H.INTERIM / "districts" / "rest" / "raw" / "hdx"
 RAW.mkdir(parents=True, exist_ok=True)
 API = "https://data.humdata.org/api/3/action/package_show?id="
+FAILED = []
 
 def pkg(pid):
     dest = RAW / f"{pid}.json"
@@ -26,6 +27,7 @@ for iso in ["pak", "bgd", "npl", "lka", "btn", "mdv"]:
                     print("ok", dest.relative_to(RAW), dest.stat().st_size)
                 except Exception as e:
                     print("FAIL", r["url"], e)
+                    FAILED.append(r["url"])
 
 # extra census datasets on HDX
 EXTRA = {
@@ -36,3 +38,6 @@ EXTRA = {
 for rel, url in EXTRA.items():
     H.fetch(url, RAW / rel)
     print("ok", rel)
+
+if FAILED:   # every table above is used downstream: stop the run instead of failing later with a missing file
+    sys.exit(f"{len(FAILED)} download(s) failed: " + ", ".join(FAILED))

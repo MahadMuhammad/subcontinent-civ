@@ -14,7 +14,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import H, OUT, sparql, wiki_html, wiki_title_to_qid, write_json  # noqa: E402
+from common import OUT, sparql, wiki_html, wiki_title_to_qid, write_json  # noqa: E402
 
 RIVERS = [
     # key, display name, wikipedia title, other names, note (cultural/context)

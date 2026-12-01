@@ -1,5 +1,9 @@
 # Subcontinent Civ: data QA report
 
+> **Historical record.** Independent data QA of the 2026-11-26 build. The critical issues (C1–C7) and most
+> important ones were fixed and re-verified in [`../data_bugfix_log.md`](../data_bugfix_log.md). Numbers below
+> describe that build, not the current one.
+
 * **Reviewed build:** `app/public/data/*.json` written 2026-11-26 18:15:22. An earlier 18:01 build was also inspected, and the issues below were re-checked against 18:15.
 * **Reviewer:** independent data QA (read-only; the pipeline was not run).
 * **Method:** pandas inspection of every app JSON file, cross-checked against `data/interim/*`, `pipeline/rules.py`, `pipeline/advisors.py` and the domain NOTES. Reproduction snippets are inline.

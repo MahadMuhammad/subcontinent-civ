@@ -43,12 +43,12 @@
     </header>
 
     <div id="search" class="ui search">
-      <input id="search-input" type="search" placeholder="Search cities, districts, wonders…" autocomplete="off" spellcheck="false" />
+      <input id="search-input" type="search" placeholder="Search cities, districts, wonders…" autocomplete="off" spellcheck="false" aria-label="Search cities, districts, wonders and people" />
       <div id="search-results" class="search-results" hidden></div>
     </div>
 
     <aside id="panel" class="ui panel" hidden>
-      <button class="panel-close" id="panel-close" aria-label="Close">✕</button>
+      <button class="panel-close" id="panel-close" type="button" aria-label="Close panel">✕</button>
       <div id="panel-body" class="panel-body"></div>
     </aside>
 
@@ -56,11 +56,11 @@
       <div id="legend" class="legend card" hidden></div>
       <div class="map-controls">
         <div class="mini-wrap">
-          <canvas id="minimap"></canvas>
+          <canvas id="minimap" role="img" aria-label="Overview map: drag to move the view"></canvas>
           <div class="zoom-ctl">
-            <button id="zoom-in" title="Zoom in (+)">+</button>
-            <button id="zoom-out" title="Zoom out (−)">−</button>
-            <button id="zoom-home" title="Whole map (0)">⌂</button>
+            <button id="zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+            <button id="zoom-out" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+            <button id="zoom-home" type="button" title="Whole map (0)" aria-label="Show the whole map">⌂</button>
           </div>
         </div>
         <div class="scalebar"><div id="scale-line"></div><span id="scale-label"></span><span id="worldview-badge" class="wv-badge"></span></div>
@@ -98,9 +98,11 @@
         <p class="loading-sub">Seven nations · two billion citizens · one hex grid</p>
         <div class="bar"><div id="load-bar"></div></div>
         <p id="load-label" class="loading-label">Loading…</p>
+        <p class="loading-old">Still nothing? This map needs a recent browser (Chrome, Edge, Firefox or Safari 14+) with JavaScript turned on.</p>
       </div>
     </div>
   </div>
+  <noscript><div class="noscript-msg">Subcontinent Civ is an interactive map and needs JavaScript. Please turn JavaScript on, or open the page in a current browser (Chrome, Edge, Firefox or Safari).</div></noscript>
   <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

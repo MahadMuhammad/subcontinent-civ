@@ -24,9 +24,9 @@ GDAL_ENV = dict(
     VSI_CACHE="TRUE",
     GDAL_CACHEMAX="256",
 )
-if os.path.exists("/root/.ccr/ca-bundle.crt"):
-    GDAL_ENV["GDAL_CURL_CA_BUNDLE"] = "/root/.ccr/ca-bundle.crt"
-    GDAL_ENV["CURL_CA_BUNDLE"] = "/root/.ccr/ca-bundle.crt"
+if H.ca_bundle():   # proxy / custom CA for GDAL's /vsicurl/
+    GDAL_ENV["GDAL_CURL_CA_BUNDLE"] = H.ca_bundle()
+    GDAL_ENV["CURL_CA_BUNDLE"] = H.ca_bundle()
 for k, v in GDAL_ENV.items():
     os.environ.setdefault(k, v)
 

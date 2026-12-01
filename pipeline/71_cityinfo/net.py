@@ -20,10 +20,9 @@ from lib import hexgrid as H  # noqa: E402
 
 RAW = H.RAW / "cityinfo"
 UA = "SubcontinentCiv-data-pipeline/0.2 (research/education; cityinfo encyclopedia)"
-CA = "/root/.ccr/ca-bundle.crt"
 _S = requests.Session()
 _S.headers.update({"User-Agent": UA, "Accept-Encoding": "gzip"})
-_S.verify = CA
+_S.verify = H.requests_verify()
 _last = [0.0]
 MIN_GAP = 0.25  # seconds between requests (<= 4 req/s)
 

@@ -4,7 +4,6 @@ source.  Only city-specific founding sentences / municipal-establishment sentenc
 
 Run after a first 74_build: python3 pipeline/71_cityinfo/71b_secondary.py
 """
-import json
 import sys
 from pathlib import Path
 

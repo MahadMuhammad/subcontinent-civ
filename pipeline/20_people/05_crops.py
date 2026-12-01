@@ -15,7 +15,6 @@ B) CROPGRIDS v1.07 (Tang et al. 2024, ~2020, 0.05°, mirrored on geodata.ucdavis
 """
 from __future__ import annotations
 
-import json
 
 import numpy as np
 import pandas as pd

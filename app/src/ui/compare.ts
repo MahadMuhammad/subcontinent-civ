@@ -6,7 +6,7 @@ import type { App } from './app';
 import type { City } from '../types';
 import { esc, fmt, hasValue } from '../format';
 import type { ColumnInfo } from '../types';
-import { $, $$, tween } from './dom';
+import { $, $$, trapFocus, tween } from './dom';
 import { cityYields, gpList } from './panels';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
 
@@ -22,6 +22,7 @@ export class Compare {
   picking: Side | null = null;
   private el: HTMLElement | null = null;
   private pickEl: HTMLElement | null = null;
+  private release: (() => void) | null = null;
 
   constructor(private app: App) {}
 
@@ -135,13 +136,17 @@ export class Compare {
     if (!this.el) {
       const el = document.createElement('div');
       el.className = 'cmp-wrap ui';
-      el.innerHTML = `<div class="cmp-card card" role="dialog" aria-label="Comparison"></div>`;
+      el.innerHTML = `<div class="cmp-card card" role="dialog" aria-modal="true" aria-label="Comparison"></div>`;
       $('#app').appendChild(el);
       this.el = el;
       el.addEventListener('mousedown', (e) => { if (e.target === el) this.close(); });
       el.addEventListener('click', (e) => this.onClick(e));
     }
-    ($('.cmp-card', this.el) as HTMLElement).innerHTML = this.html(a, b);
+    const cardEl = $('.cmp-card', this.el) as HTMLElement;
+    const hadFocus = cardEl.contains(document.activeElement);
+    cardEl.innerHTML = this.html(a, b);
+    if (fresh) { this.release?.(); this.release = trapFocus(cardEl, $('.cmp-x', cardEl)); }
+    else if (hadFocus) ($('.cmp-x', cardEl) as HTMLElement | null)?.focus({ preventScroll: true });
     document.body.classList.add('cmp-open');
     this.app.syncURL();
     if (fresh) {
@@ -162,6 +167,9 @@ export class Compare {
     if (!this.el) return;
     this.el.remove();
     this.el = null;
+    const r = this.release;
+    this.release = null;
+    r?.();
     this.a = this.b = null;
     document.body.classList.remove('cmp-open');
     this.app.syncURL();

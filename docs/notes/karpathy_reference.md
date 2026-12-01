@@ -1,5 +1,8 @@
 # Reference: karpathy.ai/usaciv (studied 2026-11-26)
 
+> Design notes taken while studying the project that inspired this one. Kept as background for the front end's
+> look and feel; none of its code, assets or text is reused.
+
 Studied by fetching its HTML/CSS/JS/data (no build step: ~70 plain ES modules, ~560 KB JS, 12 JSON files ≈ 3.5 MB)
 and driving it in Playwright at 1440×900. Inspiration only — none of its code, assets or text is reused.
 

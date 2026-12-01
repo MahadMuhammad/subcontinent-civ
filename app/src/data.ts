@@ -13,10 +13,33 @@ const FIXTURE_FILES = new Set([
 
 type Progress = (frac: number, label: string) => void;
 
+/** a required data file could not be loaded or parsed (main.ts shows a retry screen) */
+export class DataLoadError extends Error {
+  constructor(public files: string[], detail: string) { super(detail); this.name = 'DataLoadError'; }
+}
+
+/** fetch with one retry for network errors and 5xx (not for 404) */
 async function fetchText(url: string, onBytes: (n: number) => void): Promise<string | null> {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetchOnce(url, onBytes);
+    if (r.ok || !r.retry || attempt >= 1) return r.text;
+    await new Promise((res) => setTimeout(res, 600));
+  }
+}
+
+async function fetchOnce(url: string, onBytes: (n: number) => void): Promise<{ ok: boolean; text: string | null; retry: boolean }> {
   try {
     const res = await fetch(url);
-    if (!res.ok) return null;
+    if (!res.ok) return { ok: false, text: null, retry: res.status >= 500 };
+    return { ok: true, text: await readBody(res, onBytes), retry: false };
+  } catch (e) {
+    console.warn('fetch failed', url, e);
+    return { ok: false, text: null, retry: true };
+  }
+}
+
+async function readBody(res: Response, onBytes: (n: number) => void): Promise<string> {
+  {
     if (!res.body) return await res.text();
     const reader = res.body.getReader();
     const chunks: Uint8Array[] = [];
@@ -32,15 +55,16 @@ async function fetchText(url: string, onBytes: (n: number) => void): Promise<str
     let o = 0;
     for (const c of chunks) { all.set(c, o); o += c.length; }
     return new TextDecoder().decode(all);
-  } catch (e) {
-    console.warn('fetch failed', url, e);
-    return null;
   }
 }
 
 function parseJSON<T>(s: string | null, fallback: T, name: string): T {
   if (s == null) { console.warn(`[data] ${name} missing — using empty default`); return fallback; }
-  try { return JSON.parse(s) as T; } catch (e) { console.warn(`[data] ${name} unparseable`, e); return fallback; }
+  try {
+    const v = JSON.parse(s);
+    if (v == null || typeof v !== 'object') { console.warn(`[data] ${name} is not an object/array — using empty default`); return fallback; }
+    return v as T;
+  } catch (e) { console.warn(`[data] ${name} unparseable`, e); return fallback; }
 }
 
 export interface ColumnDict { hex: Record<string, ColumnInfo>; district: Record<string, ColumnInfo>; city: Record<string, ColumnInfo> }
@@ -80,6 +104,8 @@ export class Data {
   sourceById = new Map<string, Source>();
   about = '';
   fixtures = FIXTURES;
+  /** optional files that failed to load or parse (the map still works; main.ts tells the user) */
+  failed: string[] = [];
 
   async load(progress: Progress): Promise<void> {
     // rough byte weights so the bar moves sensibly before content-length is known
@@ -106,32 +132,38 @@ export class Data {
     progress(0.97, 'Reconciling hexes…');
     await new Promise((r) => setTimeout(r, 0));
 
+    // required: the map cannot be drawn without meta.json + hexes.json (main.ts offers a retry);
+    // any other file falls back to an empty default and is listed in this.failed
     this.meta = parseJSON<Meta>(T['meta.json'], null as unknown as Meta, 'meta.json');
-    if (!this.meta) throw new Error('meta.json is required');
     const hx = parseJSON<Columnar>(T['hexes.json'], { n: 0, cols: {} }, 'hexes.json');
+    const bad = [!this.meta || typeof this.meta !== 'object' || !this.meta.bounds ? 'meta.json' : '', !hx || !hx.cols || !Array.isArray(hx.cols.q) || !hx.cols.q.length ? 'hexes.json' : ''].filter(Boolean);
+    if (bad.length) throw new DataLoadError(bad, `Could not load ${bad.join(' and ')}`);
+    const failed = this.failed;
+    const opt = <X>(name: string, fb: X): X => { const t = T[name]; const v = parseJSON<X>(t, fb, name); if (t == null || v === fb) failed.push(name); return v; };
     if (FIXTURES && T['hexes_overlay.json']) {
       const ov = parseJSON<{ cols: Record<string, Scalar[]> }>(T['hexes_overlay.json'], { cols: {} }, 'overlay');
       for (const [k, v] of Object.entries(ov.cols)) if (v.length === hx.n) hx.cols[k] = v;
     }
     this.initHexes(hx);
-    this.districts = parseJSON<Columnar>(T['districts.json'], { n: 0, cols: {} }, 'districts.json');
+    this.districts = opt<Columnar>('districts.json', { n: 0, cols: {} });
     if (!this.districts.n) this.districts.n = (Object.values(this.districts.cols)[0] || []).length;
-    const cities = parseJSON<City[]>(T['cities.json'], [], 'cities.json');
+    const cities = opt<City[]>('cities.json', []);
     this.cities = Array.isArray(cities) ? cities : [];
     for (const c of this.cities) this.cityById.set(c.id, c);
-    this.columns = normalizeColumns(parseJSON<Record<string, unknown>>(T['columns.json'], {}, 'columns.json'), this);
-    const lenses = parseJSON<Lens[] | { lenses: Lens[] }>(T['lenses.json'], [], 'lenses.json');
+    this.columns = normalizeColumns(opt<Record<string, unknown>>('columns.json', {}), this);
+    const lenses = opt<Lens[] | { lenses: Lens[] }>('lenses.json', []);
     this.lenses = Array.isArray(lenses) ? lenses : (lenses.lenses || []);
-    const feats = parseJSON<{ layers?: Record<string, FeatureLayer> }>(T['features.json'], { layers: {} }, 'features.json');
+    const feats = opt<{ layers?: Record<string, FeatureLayer> }>('features.json', { layers: {} });
     this.features = feats.layers || {};
-    this.lines = parseJSON<Record<string, LineItem[]>>(T['lines.json'], {}, 'lines.json') || {};
-    const w = parseJSON<Wonder[] | { wonders: Wonder[] }>(T['wonders.json'], [], 'wonders.json');
+    this.lines = opt<Record<string, LineItem[]>>('lines.json', {}) || {};
+    const w = opt<Wonder[] | { wonders: Wonder[] }>('wonders.json', []);
     this.wonders = Array.isArray(w) ? w : (w.wonders || []);
-    const adv = parseJSON<{ advisors?: Advisor[] } | Advisor[]>(T['advisors.json'], { advisors: [] }, 'advisors.json');
+    const adv = opt<{ advisors?: Advisor[] } | Advisor[]>('advisors.json', { advisors: [] });
     this.advisors = Array.isArray(adv) ? adv : (adv.advisors || []);
-    const src = parseJSON<Source[] | { sources: Source[] }>(T['sources.json'], [], 'sources.json');
+    const src = opt<Source[] | { sources: Source[] }>('sources.json', []);
     this.sources = Array.isArray(src) ? src : (src.sources || []);
     for (const s of this.sources) this.sourceById.set(s.id, s);
+    if (T['about.md'] == null) failed.push('about.md');
     this.about = T['about.md'] || '';
     this.normalize();
     // district -> hexes

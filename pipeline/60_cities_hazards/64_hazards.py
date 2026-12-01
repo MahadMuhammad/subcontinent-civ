@@ -1,6 +1,5 @@
 """Hazards: USGS earthquakes, NCEI significant earthquakes & tsunami run-ups, IBTrACS North Indian
 cyclones, Dartmouth Flood Observatory archive -> per-hex hazard table + points/lines + notable list."""
-import io
 import json
 import sys
 import zipfile
