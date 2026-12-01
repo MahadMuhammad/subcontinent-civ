@@ -92,7 +92,7 @@ async function boot() {
     return;
   }
   // a very slow connection: say so instead of leaving a silent progress bar
-  const slow = window.setTimeout(() => { if (document.getElementById('loading') && !document.querySelector('.load-error')) label.textContent += ' — this is taking longer than usual (the map data is about 4 MB).'; }, 25000);
+  const slow = window.setTimeout(() => { if (document.getElementById('loading') && !document.querySelector('.load-error')) label.insertAdjacentHTML('afterend', '<p class="loading-label loading-slow">This is taking longer than usual (the map data is about 4 MB).</p>'); }, 25000);
   const fontSet = (document as Document & { fonts?: FontFaceSet }).fonts;
   const fonts = Promise.all([
     '700 12px Cinzel', '600 12px Cinzel', '500 12px "Cormorant Garamond"', 'italic 600 12px "Cormorant Garamond"',

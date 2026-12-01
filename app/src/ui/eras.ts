@@ -56,6 +56,7 @@ export class Eras {
     if (this.data) return this.data;
     if (!this.loading) this.loading = loadEras();
     const d = await this.loading;
+    if (!d.years.length) { this.loading = null; return d; } // failed or empty: try again next time
     this.data = d;
     this.prgb = d.polities.map((p) => parseColor(p.color || '#888888'));
     // grid values are polity indices; tolerate numeric ids that differ from positions
@@ -603,9 +604,8 @@ export class Eras {
 
   async openPolityByRef(id: string | number) {
     const tok = this.enterToken;
-    await this.ensure();
-    if (tok !== this.enterToken) return;
-    const d = this.data!;
+    const d = await this.ensure();
+    if (tok !== this.enterToken || !d.polities.length) return;
     let k = d.polities.findIndex((p) => String(p.id) === String(id) || p.key === id || p.name.toLowerCase() === String(id).toLowerCase());
     if (k < 0 && /^\d+$/.test(String(id))) k = +id;
     if (k < 0 || !d.polities[k]) return;

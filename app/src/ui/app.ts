@@ -15,7 +15,7 @@ import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
 import { Civilopedia, goV2 } from './civilopedia';
-import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug } from './v2data';
+import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug, v2Failed } from './v2data';
 import { chronicleHTML } from './panels';
 import { mapKeyHTML } from '../map/legend';
 // wow features: monsoon lens, guided tour, "Did you know?", compare
@@ -85,7 +85,18 @@ export class App {
     $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(); };
     $('#welcome-skip').onclick = () => { this.hideWelcome(); };
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
-    const eras = this.map.idle().then(() => loadEras()).then((e) => { this.historyAvailable = e.years.length > 0 && e.polities.length > 0; this.historyFrom = e.years[0] ?? null; this.renderDock(); }).catch(() => { this.historyAvailable = false; });
+    // a transient failure (offline, 5xx) is retried when the connection returns or after a pause
+    const tryHistory = (): Promise<void> => loadEras().then((e) => {
+      this.historyAvailable = e.years.length > 0 && e.polities.length > 0;
+      this.historyFrom = e.years[0] ?? null;
+      this.renderDock();
+      if (!this.historyAvailable && v2Failed('eras.json').length) {
+        const again = () => { window.removeEventListener('online', again); window.clearTimeout(t); void tryHistory(); };
+        const t = window.setTimeout(again, 20000);
+        window.addEventListener('online', again);
+      }
+    }).catch(() => { this.historyAvailable = false; });
+    const eras = this.map.idle().then(tryHistory);
     // wow files are optional: their buttons appear once each file is known to exist
     this.tour.ensure().then(() => this.renderWowButtons()).catch(() => {});
     this.facts.ensure().then(() => this.renderWowButtons()).catch(() => {});
