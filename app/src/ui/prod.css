@@ -418,5 +418,6 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
 @media (max-width: 1080px) and (min-width: 1001px) { .totals .ygrid { display: none; } }
 /* portrait phones with the legend in the top-right corner: the OSM credit stays bottom-left, just above the bar / dock */
 @media (max-width: 820px) and (min-height: 501px) {
-  .bottom-left:has(> .legend:not(.compact):not([hidden])) > .osm-credit { position: fixed; left: max(8px, var(--sal)); bottom: calc(110px + var(--sab)); }
+  .bottom-left:has(> .legend:not(.compact):not([hidden])) > .osm-credit { position: fixed; left: max(8px, var(--sal)); bottom: calc(108px + var(--sab));
+    white-space: normal; max-width: 7.5em; line-height: 1.25; } /* two short lines over the Arabian Sea, clear of Sri Lanka */
 }

@@ -184,7 +184,7 @@ async function boot() {
     if (document.getElementById('loading') && !document.querySelector('.load-error') && !document.querySelector('.loading-slow')) {
       label.insertAdjacentHTML('afterend', '<p class="loading-label loading-slow">Slow connection — the map is still on its way. It opens much faster next time.</p>');
     }
-  }, 8000);
+  }, Math.max(0, 8000 - performance.now())); // 8 s after the page was opened
   const fontSet = (document as Document & { fonts?: FontFaceSet }).fonts;
   const fonts = Promise.all([
     '700 12px Cinzel', '600 12px Cinzel', '500 12px "Cormorant Garamond"', 'italic 600 12px "Cormorant Garamond"',

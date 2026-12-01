@@ -197,9 +197,12 @@ body.ix-film .now-playing { top: max(12px, env(safe-area-inset-top)); }
 .ix-drift { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 64; pointer-events: auto; opacity: 1; transition: opacity 0.65s ease; }
 .ix-drift.out { opacity: 0; pointer-events: none; }
 /* the brand sting over the film's last seconds */
-.ix-sting { position: fixed; left: 0; right: 0; top: max(7vh, 28px); z-index: 66; display: flex; flex-direction: column; align-items: center; gap: 10px;
+.ix-sting { position: fixed; left: 0; right: 0; top: max(5vh, 24px); z-index: 66; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 0 16px; text-align: center; pointer-events: none; animation: ix-sting-in 1.2s cubic-bezier(.16, .8, .2, 1) both; transition: opacity 0.6s ease; }
 .ix-sting.out { opacity: 0; }
+/* a soft night scrim so the wordmark and the tagline read over the Himalaya */
+.ix-sting::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -60px; width: min(1100px, 130vw); height: calc(100% + 120px); transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 50%, rgba(2, 7, 11, 0.78), rgba(2, 7, 11, 0.45) 45%, rgba(2, 7, 11, 0) 72%); }
 @keyframes ix-sting-in { from { opacity: 0; letter-spacing: 0.2em; filter: blur(6px); transform: translateY(-6px); } to { opacity: 1; } }
 .ix-sting-w { position: relative; overflow: hidden; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 7vw, 84px);
   line-height: 1; letter-spacing: 0.06em; padding: 0.06em 0.1em; color: #f2d488;
