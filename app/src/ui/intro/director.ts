@@ -262,7 +262,8 @@ export class IntroDirector {
       return;
     }
     if (!this.filmStarted && !this.gate) return; // prelude without a gate cannot happen; be safe
-    // the visitor moved: hand the map over right where it is
+    // the visitor moved: hand the map over right where it is (that same touch/click must not also open a city)
+    if (e.type === 'pointerdown' || e.type === 'touchstart') this.app.map.suppressTaps(600);
     this.finish(true, false);
   }
 

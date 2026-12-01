@@ -32,6 +32,8 @@ export class MapView {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   W = 0; H = 0;
   cam = { x: 0, y: 0, s: 0.2 };
+  private tapsOffUntil = 0;
+  private touchDown = false;
   private tileCap = MAX_TILES;
   minS = 0.05; maxS = 14;
   painter: Painter;
@@ -776,12 +778,18 @@ export class MapView {
   private pinch: { d: number; s: number; wx: number; wy: number } | null = null;
   private moves: { x: number; y: number; t: number }[] = [];
 
-  hitTest(x: number, y: number): Hit | null {
+  hitTest(x: number, y: number, slop = 0): Hit | null {
+    let best: Hit | null = null, bestD = Infinity;
     for (let k = this.hits.length - 1; k >= 0; k--) {
       const h = this.hits[k];
       if (x >= h.x0 && x <= h.x1 && y >= h.y0 && y <= h.y1) return h;
+      if (!slop) continue;
+      // nearest target within `slop` px (distance to its box)
+      const dx = Math.max(h.x0 - x, 0, x - h.x1), dy = Math.max(h.y0 - y, 0, y - h.y1);
+      const d = Math.hypot(dx, dy);
+      if (d <= slop && d < bestD) { best = h; bestD = d; }
     }
-    return null;
+    return best;
   }
 
   private bindInput() {
@@ -793,6 +801,7 @@ export class MapView {
       this.cancelAnim();
       this.vel.x = this.vel.y = 0;
       if (this.pointers.size === 1) {
+        this.touchDown = e.pointerType !== 'mouse';
         this.downAt = { x: e.offsetX, y: e.offsetY, t: performance.now() };
         this.moves = [{ x: e.offsetX, y: e.offsetY, t: performance.now() }];
       } else if (this.pointers.size === 2) {
@@ -827,7 +836,8 @@ export class MapView {
         this.dirty = true; this.onView();
         return;
       }
-      if (this.downAt && Math.hypot(e.offsetX - this.downAt.x, e.offsetY - this.downAt.y) > 4) this.dragging = true;
+      // a finger slips a few pixels during a normal tap: only a real movement turns a touch into a drag
+      if (this.downAt && Math.hypot(e.offsetX - this.downAt.x, e.offsetY - this.downAt.y) > (this.touchDown ? 10 : 4)) this.dragging = true;
       if (this.dragging) {
         this.cam.x -= dx / this.cam.s;
         this.cam.y += dy / this.cam.s;
@@ -849,7 +859,8 @@ export class MapView {
         const dt = Math.max(16, b.t - a.t);
         if (performance.now() - b.t < 60) { this.vel.x = (b.x - a.x) / dt; this.vel.y = (b.y - a.y) / dt; }
       }
-      if (!wasDrag && this.downAt && e.type === 'pointerup') this.click(e.offsetX, e.offsetY);
+      // a tap is judged where the finger went down (the release point can slip)
+      if (!wasDrag && this.downAt && e.type === 'pointerup') this.click(this.downAt.x, this.downAt.y, this.touchDown);
       this.dragging = false;
       this.downAt = null;
     };
@@ -880,8 +891,13 @@ export class MapView {
     this.onView();
   }
 
-  private click(x: number, y: number) {
-    const h = this.hitTest(x, y);
+  /** ignore taps on the map until `ms` from now (the touch that hands an intro over must not also open a city) */
+  suppressTaps(ms: number) { this.tapsOffUntil = performance.now() + ms; }
+
+  private click(x: number, y: number, touch = false) {
+    if (performance.now() < this.tapsOffUntil) return;
+    // fingers are less precise than a mouse: accept a city/wonder/feature within a small margin
+    const h = this.hitTest(x, y) ?? (touch ? this.hitTest(x, y, 12) : null);
     if (h) {
       if (h.kind === 'city') { const c = this.d.cityById.get(h.id as number); if (c) this.onClickCity(c); return; }
       if (h.kind === 'wonder') { this.onClickWonder(h.id as Wonder); return; }

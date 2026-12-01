@@ -475,3 +475,7 @@ body.panel-wide .lens-dock .lq:not(:first-child) { display: none; }
 @media (max-width: 1100px) {
   body.panel-open .lens-dock .lq:not(:first-child) { display: none; }
 }
+
+/* the map handles every touch itself: no browser pan/zoom/pull-to-refresh, which on Android cancels taps */
+#map, #map canvas { touch-action: none; }
+html, body { overscroll-behavior: none; }
