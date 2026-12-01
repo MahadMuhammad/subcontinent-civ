@@ -128,6 +128,16 @@ const CIV = (() => {
   check(wonders.some((w) => /^Taj Mahal/.test(w.name)) && wonders.some((w) => /^Mount Everest/.test(w.name)), 'Taj Mahal and Everest among the wonders');
   return c;
 })();
+// history in the "What if" burst (facts.json, eras.json timeline; positions from wonders.json / hexes.json / cities.json)
+const HIST = (() => {
+  const pm = fact(/showing (\d+) different states, empires and kingdoms/); check(pm, '174 states, empires and kingdoms');
+  const cm = fact(/Pataliputra served as the capital of (\d+) of the polities in our history data — more than any other city/); check(cm, 'Pataliputra capital');
+  check(fact(/Carved shell buttons from the Indus Valley are among the oldest known/) && fact(/Ornamental buttons \(Mohenjo-daro, c\. 2800-2600 BCE\)/), 'Mohenjo-daro buttons c. 2800 BCE');
+  const lo = (eras.timeline || []).find((x) => /^Lothal/.test(x.title || '')); check(lo && lo.year === -2400 && /often interpreted as one of the world's earliest dockyards/.test(lo.text), 'Lothal 2400 BCE, often interpreted as a dockyard');
+  const rv = (eras.timeline || []).find((x) => /Rigveda/.test(x.title || '')); check(rv && rv.year === -1500 && /oldest Vedic hymns/.test(rv.text), 'Rigveda c. 1500 BCE');
+  check(eraYears.includes(500) && eraYears.includes(-250), 'history snapshots for the burst');
+  return { polities: +pm[1], capitalN: ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'][+cm[1]] || cm[1], lothal: lo.hex_id, rigveda: rv.hex_id };
+})();
 // one moment for every country (facts.json / encyclopedia.json; positions from cities.json / wonders.json)
 const kdM = fact(/Karachi Central \(Sindh, Pakistan\) is the densest district: ([\d,]+) people per km²/); check(kdM, 'Karachi Central density'); const KDEN = kdM[1];
 // the deeper coda (eras.json timeline; Bhimbetka from wonders.json)
@@ -137,6 +147,9 @@ check(TL_HAR && TL_HAR.year === -2600 && /planned streets, drains/.test(TL_HAR.t
 check(TL_MEH && TL_MEH.year === -7000 && /one of the earliest known farming and herding settlements in South Asia/.test(TL_MEH.text) && /drilled teeth/.test(TL_MEH.text), 'Mehrgarh 7000 BCE');
 const hexXY = (id) => { const c = hexes.cols || {}; const i = (c.id || []).indexOf(id); check(i >= 0, 'hex ' + id); return [c.x[i], c.y[i]]; };
 const HARAPPAN = hexXY(TL_HAR.hex_id), MEHRGARH = hexXY(TL_MEH.hex_id);
+const MOH = wonders.find((w) => /^Mohenjo-daro/.test(w.name || '')); check(MOH, 'Mohenjo-daro position');
+const PAT = city('Patna');
+const LOTHAL = hexXY(HIST.lothal), RIGVEDA = hexXY(HIST.rigveda);
 const BHIM = wonders.find((w) => /^Bhimbetka/.test(w.name || '')); check(BHIM && /^30,000\+ years old/.test(BHIM.desc || ''), 'Bhimbetka 30,000+ years');
 check(eraYears.includes(-2200), 'Harappan snapshot');
 const leM = fact(/to ([\d.]+) years \(around Alifu Dhaalu \(Alifu Dhaalu Atoll, Maldives\)\)/); check(leM, 'longest life expectancy in the Maldives'); const LIFE = leM[1];
@@ -255,35 +268,35 @@ add('title', 0, 6, { ui: false, lens: null, yields: true }, { from: DRIFT.home, 
 ], { flash: [[vb(0), 0.6], [vb(0) + 0.4, 0]], dim: [[vb(0), 0.12]], tilt: [[vb(0), 0], [vb(1.5), 40], [vb(6), 50]], tiltZ: [[vb(0), 0], [vb(6), 8]] });
 braam(0, -8, 3.2); boom(0, -9, 2.5);
 
-// ---- THE GAME, IN NUMBERS: what the premise means on this map (app data, in game terms) ----------------------------------------
-Q('g_cities', 6, 8, { ui: false, lens: null, yields: true }, { from: [-70, 330, 0.42], to: [-70, 300, 0.5], ease: 'linear' },
-  `${CIV.cities} CITIES`, 'TO FOUND, GROW AND RULE', { flash: [[vb(6), 0.5], [vb(6) + 0.3, 0]] }, 150);
-Q('g_food', 8, 10, { ui: false, lens: 'y_food' }, { from: [-70, 280, 0.36], to: [-70, 260, 0.42], ease: 'linear' },
-  '', 'FOOD A TURN', {}, 150, { count: { from: 0, to: CIV.food, dec: 0, tc: 1.0 } });
-Q('g_prod', 10, 12, { ui: false, lens: 'y_prod' }, { from: [-70, 280, 0.42], to: [-70, 260, 0.36], ease: 'linear' },
-  '', 'PRODUCTION A TURN', {}, 150, { count: { from: 0, to: CIV.prod, dec: 0, tc: 1.0 } });
-Q('g_gold', 12, 14, { ui: false, lens: 'y_gold' }, { from: [-70, 280, 0.36], to: [-70, 260, 0.42], ease: 'linear' },
-  '', 'GOLD A TURN', {}, 150, { count: { from: 0, to: CIV.gold, dec: 0, tc: 1.0 } });
-Q('g_size', 14, 16, { ui: false, lens: null, yields: true }, { from: aim(DHA.x - 8, DHA.y - 4, 5.0, 0, 140), to: aim(DHA.x, DHA.y, 6.2, 0, 140), ease: 'linear' },
-  `SIZE ${CIV.size}`, `${CIV.sizeCity.toUpperCase()}, THE BIGGEST CITY ON THE MAP`, {}, 160);
-Q('g_wonders', 16, 18, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y - 4, 7.0, 0, 140), to: aim(AGR.x, AGR.y, 9.0, 0, 140), ease: 'linear' },
-  `${CIV.wonders} WONDERS`, 'FROM THE TAJ MAHAL TO EVEREST', {}, 140);
-Q('g_people', 18, 20, { ui: false, lens: 'great_people' }, { from: [-70, 300, 0.4], to: [-70, 270, 0.34], ease: 'linear' },
+// ---- WHAT THIS LAND HOLDS: big history first, then wonders and Great People (each hedged as the data is) -------------------------
+Q('g_kingdoms', 6, 8, { ui: false, era: 500 }, { from: [-70, 330, 0.42], to: [-70, 300, 0.5], ease: 'linear' },
+  `${HIST.polities} KINGDOMS`, 'STATES AND EMPIRES ACROSS 4,000 YEARS', { flash: [[vb(6), 0.5], [vb(6) + 0.3, 0]] }, 150);
+Q('g_buttons', 8, 10, { ui: false, lens: null }, { from: aim(MOH.x - 10, MOH.y - 6, 3.0, 0, 140), to: aim(MOH.x, MOH.y, 3.8, 0, 140), ease: 'linear' },
+  'BUTTONS, 2800 BCE', 'CARVED FROM SHELL AT MOHENJO-DARO', {}, 128);
+Q('g_lothal', 10, 12, { ui: false, lens: null }, { from: aim(LOTHAL[0] - 10, LOTHAL[1] - 6, 3.0, 0, 140), to: aim(LOTHAL[0], LOTHAL[1], 3.8, 0, 140), ease: 'linear' },
+  'LOTHAL, 2400 BCE', 'OFTEN CALLED ONE OF THE FIRST DOCKYARDS', {}, 128);
+Q('g_rigveda', 12, 14, { ui: false, lens: null }, { from: aim(RIGVEDA[0] - 30, RIGVEDA[1] - 10, 1.6, 0, 140), to: aim(RIGVEDA[0], RIGVEDA[1], 2.1, 0, 140), ease: 'linear' },
+  'THE RIGVEDA', 'ITS OLDEST HYMNS: C. 1500 BCE', {}, 150);
+Q('g_patali', 14, 16, { ui: false, era: -250 }, { from: aim(PAT.x - 20, PAT.y - 10, 2.2, 0, 140), to: aim(PAT.x, PAT.y, 2.8, 0, 140), ease: 'linear' },
+  'PATALIPUTRA', `CAPITAL OF ${HIST.capitalN} REALMS, MORE THAN ANY CITY`, {}, 150);
+Q('g_chess', 16, 18, { ui: false, lens: 'political' }, { from: [-70, 330, 0.5], to: [-70, 300, 0.58], ease: 'linear' },
+  'CHESS', 'BEGAN IN INDIA AS CHATURANGA', { tilt: [[vb(16), 44], [vb(18), 40]], tiltZ: [[vb(16), -8], [vb(18), 8]] }, 170);
+Q('g_wonders', 18, 20, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y - 4, 7.0, 0, 140), to: aim(AGR.x, AGR.y, 9.0, 0, 140), ease: 'linear' },
+  `${CIV.wonders} WONDERS ON THE MAP`, 'FROM THE TAJ MAHAL TO EVEREST', {}, 100);
+Q('g_people', 20, 22, { ui: false, lens: 'great_people' }, { from: [-70, 300, 0.4], to: [-70, 270, 0.34], ease: 'linear' },
   '', 'GREAT PEOPLE BORN ON THIS MAP', {}, 150, { count: { from: 0, to: CIV.people, dec: 0, tc: 1.0 } });
 
 // ---- BURST 1: one moment for each country, one per two beats --------------------------------------------------------------------
-Q('q_everest', 20, 22, { ui: false, lens: null }, { from: aim(EV.x - 40, EV.y - 40, 3.4, 0, 140), to: aim(EV.x, EV.y - 20, 4.4, 0, 140), ease: 'linear' },
-  `${EV_M.toLocaleString('en-US')} M`, 'EVEREST, THE TOP OF THE WORLD', { tilt: [[vb(20), 40], [vb(22), 30]] }, 150);          // Nepal
-Q('q_karachi', 22, 24, { ui: false, lens: 'density' }, { from: aim(KHI.x - 30, KHI.y - 10, 2.4, 0, 140), to: aim(KHI.x, KHI.y, 3.1, 0, 140), ease: 'linear' },
+Q('q_everest', 22, 24, { ui: false, lens: null }, { from: aim(EV.x - 40, EV.y - 40, 3.4, 0, 140), to: aim(EV.x, EV.y - 20, 4.4, 0, 140), ease: 'linear' },
+  `${EV_M.toLocaleString('en-US')} M`, 'EVEREST, THE TOP OF THE WORLD', { tilt: [[vb(22), 40], [vb(24), 30]] }, 150);          // Nepal
+Q('q_karachi', 24, 26, { ui: false, lens: 'density' }, { from: aim(KHI.x - 30, KHI.y - 10, 2.4, 0, 140), to: aim(KHI.x, KHI.y, 3.1, 0, 140), ease: 'linear' },
   `${KDEN} PER KM²`, 'KARACHI CENTRAL: THE DENSEST DISTRICT', {}, 134);                                                          // Pakistan
-Q('q_life', 24, 26, { ui: false, lens: null }, { from: aim(MLE.x - 20, MLE.y + 80, 1.3, 0, 140), to: aim(MLE.x - 10, MLE.y + 40, 1.7, 0, 140), ease: 'linear' },
+Q('q_life', 26, 28, { ui: false, lens: null }, { from: aim(MLE.x - 20, MLE.y + 80, 1.3, 0, 140), to: aim(MLE.x - 10, MLE.y + 40, 1.7, 0, 140), ease: 'linear' },
   `${LIFE} YEARS`, 'THE LONGEST LIVES: THE MALDIVES', {}, 140);                                                                  // Maldives
-Q('q_read', 26, 28, { ui: false, lens: null }, { from: aim(CMB.x - 30, CMB.y + 60, 2.0, 0, 140), to: aim(CMB.x, CMB.y + 40, 2.6, 0, 140), ease: 'linear' },
+Q('q_read', 28, 30, { ui: false, lens: null }, { from: aim(CMB.x - 30, CMB.y + 60, 2.0, 0, 140), to: aim(CMB.x, CMB.y + 40, 2.6, 0, 140), ease: 'linear' },
   `${LIT}% CAN READ`, 'GAMPAHA, SRI LANKA: TOP OF THE MAP', {}, 130);                                                            // Sri Lanka
-Q('q_forest', 28, 30, { ui: false, lens: 'forest' }, { from: aim(THI.x - 40, THI.y - 10, 1.8, 0, 140), to: aim(THI.x, THI.y, 2.3, 0, 140), ease: 'linear' },
+Q('q_forest', 30, 32, { ui: false, lens: 'forest' }, { from: aim(THI.x - 40, THI.y - 10, 1.8, 0, 140), to: aim(THI.x, THI.y, 2.3, 0, 140), ease: 'linear' },
   `${TREE}% FOREST`, 'BHUTAN, THE MOST WOODED OF THE SEVEN', {}, 140);                                                           // Bhutan
-Q('q_pi', 30, 32, { ui: false, lens: null }, { from: aim(TSR.x - 20, TSR.y - 20, 2.2, 0, 140), to: aim(TSR.x, TSR.y, 2.8, 0, 140), ease: 'linear' },
-  '3.14159…', 'KERALA HAD A SERIES FOR PI BEFORE NEWTON', {}, 140);                                                              // India
 
 // ---- REWIND: hard cut to black, the tee-up in the quiet, then time runs backwards -----------------------------------------
 add('h_teeup', E_B, E_RW, { ui: false, lens: null }, { from: [-60, 300, 0.4], to: [-60, 280, 0.44], ease: 'linear' }, [
