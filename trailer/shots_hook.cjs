@@ -1,8 +1,8 @@
 // Shot list for the HOOK cut of the Subcontinent Civ trailer (TRAILER_CUT=hook), directed "like Nolan":
 // restraint, a ticking pulse, huge minimal type, hard cuts to black, BRAAMs on the reveals, and time played with.
 //
-//   0 – 4 s       COLD OPEN    black; a ticking pulse that speeds up; "YOU THINK YOU KNOW / THIS LAND?"; 0.35 s of
-//                              near-silence; then a BRAAM and a hard cut into the map as Jalandhar's groove starts.
+//   0 – 5.9 s     COLD OPEN    black; Jalandhar's own intro swelling under "YOU THINK YOU KNOW / THIS LAND?"; a hard
+//                              cut into the map exactly on the groove's first downbeat (the music never stops or switches).
 //   e0  – e6      TITLE        "WHAT IF THE SUBCONTINENT WERE A GAME OF CIVILIZATION?" over a wide tabletop map
 //   e6  – e26     BIG FACTS    one per bar, each compared with something everyone knows: DHAKA 37 million (more than
 //                              Australia) · MULTAN 5,000 years (older than Rome) · EVEREST 8,849 m (almost 9 km up) ·
@@ -16,10 +16,9 @@
 //                              what will you find? share the most surprising thing you learn
 //   e96 + 5.5 s   END CARD     Discovery Hit: title, maps.mmahad.com, music credit
 //
-// Music: Kevin MacLeod's "Dhaka" (sarod & drone, under the cold open), "Jalandhar" (81 BPM: the groove from the hit
-// into the map to the end card, where it rings on under "Discovery Hit"). Synthesised ticks, risers, booms and BRAAMs
-// sit underneath as accents, never on their own.
-// Edit beats e (0.74 s) start after the cold open and map to Jalandhar beats k: e0–e40 -> k16–k56 (the groove from its
+// Music: Kevin MacLeod's "Jalandhar" (81 BPM) from its intro to the end card, where "Discovery Hit" lands on top of it.
+// Real recordings only: no synthesised hits; the rewind's year changes are stabs of a real tabla/bass hit from Jalandhar.
+// Edit beats e (0.74 s) start after the cold open (Jalandhar k8–k16) and map to Jalandhar beats k: e0–e40 -> k16–k56 (the groove from its
 // first downbeat), e40 -> k96 (the breakdown: the tee-up and the rewind build over it), so e56 lands on the re-entry k112.
 // Every number is read from the built app data (trailer/build/app/data) and checked; a failed check stops the capture.
 // Comparisons with outside figures (Australia ~27 million people, Rome founded 753 BCE, London ~0.6–0.7 m of rain a
@@ -148,7 +147,7 @@ check(MUL.founded_year < -753, 'Multan older than Rome (753 BCE)');
 const FPS = 30;
 const JB = music.jalandhar_beats_full;
 check(JB && JB.length > 160, 'Jalandhar beat grid (run analyze_music.py --extra)');
-const T_CO = 4.0;                                       // cold open (black, ticks) before the groove
+const T_CO = JB[16] - JB[8];                            // cold open = Jalandhar's own intro (k8–k16), into the groove's first downbeat
 const K_A = 16, E_B = 40, K_B = 96;                     // e0 = k16; e40 = k96 (breakdown); e56 = k112 (re-entry)
 const jb = (k) => { const i = Math.floor(k), f = k - i; return JB[i] + (f ? (JB[i + 1] - JB[i]) * f : 0); };
 const vA = jb(K_A + E_B) - jb(K_A);
@@ -194,7 +193,7 @@ const toBlack = (t, d = 0.35) => [[t - 0.001, 1], [t + d, 1], [t + d + 0.001, 0]
 // ---- COLD OPEN: black, a ticking pulse, the line; near-silence; BRAAM ------------------------------------------------------
 shots.push({ name: 'cold', t0: 0, t1: T_CO, setup: { ui: false, lens: null }, cam: { from: [-70, 260, 0.3], to: [-70, 260, 0.3], ease: 'linear' },
   dim: [[0, 1]], items: [
-    { id: 'co', type: 'line', t0: 0.55, t1: T_CO - 0.36, lines: ['YOU THINK YOU KNOW', 'THIS LAND?'], goldLine: 1, fin: 0.5, stagger: 0.75, cutOut: true, size: 104 },
+    { id: 'co', type: 'line', t0: 0.9, t1: T_CO - 0.1, lines: ['YOU THINK YOU KNOW', 'THIS LAND?'], goldLine: 1, fin: 0.6, stagger: 1.3, cutOut: true, size: 104 },
   ] });
 { let t = 0.15, d = 0.62; while (t < T_CO - 0.45) { sfx.push({ synth: 'tick', videoStart: t, dur: 0.16, gainDb: -12 }); t += d; d = Math.max(0.14, d * 0.84); } }
 sfx.push({ synth: 'riser', videoStart: T_CO - 1.7, dur: 1.35, gainDb: -19 });
@@ -254,7 +253,7 @@ add('h_teeup', E_B, E_RW, { ui: false, lens: null }, { from: [-60, 300, 0.4], to
   { id: 'q5', type: 'quiz', t0: vb(E_B) + 0.3, t1: vb(E_RE), ts: vb(E_RW), kick: 'TIME TO GO BACK', lines: ['BEFORE THE BRITISH,', 'ONE EMPIRE RULED', `${MAUR.pct}% OF THIS LAND.`], goldLine: 2, cutOut: true, size: 100 },
 ], { black: toBlack(vb(E_B), 0.3), fog: [[vb(E_B), 0.6]], dim: [[vb(E_B), 0.35]] });
 braam(E_B + 0.4, -14, 2.6);
-const rewind = { cuts: 0, years: [] };
+const rewind = { cuts: 0, years: [], steps: [] };
 {
   // every snapshot from 2024 back to 100 BCE: 4 one-beat cuts, 8 half-beat, 16 quarter-beat; 250 BCE lands on the re-entry
   const years = eraYears.filter((y) => y >= -100).sort((a, b) => b - a);
@@ -283,7 +282,7 @@ const rewind = { cuts: 0, years: [] };
   shots[shots.length - years.length].items = [{ id: 'rw', type: 'rewind', t0: vb(E_RW), t1: vb(E_RE), cutOut: true, kick: 'REWIND',
     steps: steps.map((s, i) => [vb(s), yr(years[i]), ruler(years[i])]) }];
   riser(E_RW, E_RE, -13);
-  rewind.cuts = steps.length; rewind.years = years;
+  rewind.cuts = steps.length; rewind.years = years; rewind.steps = steps;
   add('maurya', E_RE, 62, { ui: false, era: -MAUR.year }, { from: [-60, 300, 0.36], to: [-60, 280, 0.31], ease: 'out' }, [
     { id: 'a4', type: 'ans', pos: 'c', kick: `${MAUR.year} BCE`, kickSize: 56, t0: vb(E_RE), t1: vb(62), cutOut: true, title: 'THE MAURYAS', size: 150, t1a: vb(E_RE) + 0.5,
       count: { from: 0, to: MAUR.pct, dec: 0, big: '%', suffix: 'OF THIS LAND', tc: 1.3, odo: true },
@@ -353,20 +352,31 @@ shots.push({
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you find.'], tw: [T_HIT + 0.5, T_HIT + 0.9],
     cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
-    credits: ['<span class="lbl">Music</span>“Dhaka”, “Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0'],
+    credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0'],
   }],
 });
 
 // ------------------------------------------------------------------------ audio plan (mix_audio.py "clips")
 const lufsRef = [JB[16], JB[64]];
-const DHK = [8.3, 8.3 + T_CO - 0.36];                   // Dhaka (sarod & drone): two sarod phrases under the cold open
+// Real recordings only (the owner hears synthesised hits as fake): the sfx list above is kept for reference but not mixed.
+const SYNTH_FX = false;
+const XF = JB[57] - JB[56];                             // one-beat equal-power crossfade, centred on the bar line
+// the rewind's year changes: a short stab of a real tabla/bass hit from Jalandhar itself (onset at 22.245 s, beat k30)
+const STAB = 22.235;
+const stabs = rewind.steps.map((e, i) => ({ src: 'Jalandhar.mp3', trackStart: STAB, trackEnd: STAB + (i < 12 ? 0.24 : 0.17), videoStart: vb(e) - 0.004,
+  lufs: -21 + Math.min(6, i * 0.25), lufsRef, fadeIn: 0.004, fadeOut: i < 12 ? 0.12 : 0.08 }));
 const clips = [
-  { src: 'Dhaka.mp3', trackStart: DHK[0], trackEnd: DHK[1], videoStart: 0, lufs: -17, fadeIn: 0.35, fadeOut: 0.1 },
-  { src: 'Jalandhar.mp3', trackStart: JB[K_A], trackEnd: JB[K_A + E_B] + 0.05, videoStart: T_CO, lufs: -14, lufsRef, fadeIn: 0.01, fadeOut: 0.08 },
-  // the breakdown under the tee-up and the rewind (lifted as it builds), the re-entry on 250 BCE, burst 2, the ending
-  { src: 'Jalandhar.mp3', trackStart: JB[K_B] - 0.05, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - 0.05, lufs: -14, lufsRef, fadeIn: 0.1, fadeOut: 1.6,
-    rampDb: [[vb(E_B), 2], [vb(E_RW), 4], [vb(E_RE) - 0.03, 9], [vb(E_RE), 0], [vb(100), 0], [vb(100) + 0.4, -4], [T_HIT, -6], [T_END, -12]] },
-  ...sfx,
+  // Jalandhar from its intro (k8): one continuous clip through the cold open, the hit into the map (k16) and the opening
+  // facts; it swells from -9 dB into the first downbeat, then crossfades (one beat, equal power) into its own breakdown
+  { src: 'Jalandhar.mp3', trackStart: JB[8], trackEnd: JB[K_A + E_B] + XF / 2, videoStart: 0, lufs: -14, lufsRef, fadeIn: 0.8, fadeOut: XF, curve: 'qsin',
+    rampDb: [[0, -9], [T_CO - 0.6, -3], [T_CO, 0]] },
+  // the breakdown under the tee-up and the rewind (lifted as it builds), the re-entry on 250 BCE, the coda, burst 2 and the
+  // ending; it keeps playing, lower, under the end card
+  { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
+    fadeIn: XF, curve: 'qsin', fadeOut: 1.6,
+    rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(100), 0], [vb(100) + 0.4, -4], [T_HIT, -6], [T_END, -12]] },
+  ...stabs,
+  ...(SYNTH_FX ? sfx : []),
   { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },
 ];
 

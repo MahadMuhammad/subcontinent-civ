@@ -8,7 +8,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
-| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~87 s | Dhaka (cold open), Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms, BRAAMs underneath) | the same names with a `_hook` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~89 s | Jalandhar (from its intro, all the way through), Discovery Hit; real recordings only | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
@@ -19,8 +19,8 @@ words on screen. It adds 3D motion on the beat: cards flip and slam in, answers 
 roll up on 3D odometer drums, hex tiles of the last frame flip away between sections, and the map tilts into a
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
-stops if the data no longer supports one. The hook cut is directed like a Nolan trailer: a cold open in black with a ticking pulse ("You think you know this
-land?"), a BRAAM and a hard cut into the map on Jalandhar's groove, the premise as the title ("What if the
+stops if the data no longer supports one. The hook cut is directed like a Nolan trailer: a cold open in black over Jalandhar's own intro ("You think you know
+this land?"), a hard cut into the map exactly on the groove's first downbeat, the premise as the title ("What if the
 subcontinent were a game of Civilization?"), big facts one per bar (each set against something everyone knows),
 a burst of quick facts, a hard cut to black, then the rewind as the centrepiece (a year counter runs time backwards
 through 28 history snapshots, the cuts speeding up) landing on the Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE
@@ -112,7 +112,9 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
 
 - "Vadodara", "Dhaka", "Jalandhar" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
   The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
-  challenge cut Jalandhar and Discovery Hit, and the hook cut Dhaka, Jalandhar and Discovery Hit.
+  challenge and hook cuts Jalandhar and Discovery Hit. The hook cut uses no synthesised sounds: the music flows
+  through every cut (one track from its intro on, a one-beat equal-power crossfade into its own breakdown on a bar
+  line, Discovery Hit layered on top at the end), and the rewind's year changes are stabs of a real hit from Jalandhar.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a

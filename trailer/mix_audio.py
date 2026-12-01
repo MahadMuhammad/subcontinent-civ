@@ -77,8 +77,9 @@ def mix_clips(clips):
                  f"volume={c.get('gainDb', 0):.2f}dB")
         if c.get('rampDb'):
             f += f",volume='{ramp_expr(c['rampDb'], vs)}':eval=frame"
-        if c.get('fadeIn'): f += f",afade=t=in:st=0:d={c['fadeIn']:.3f}"
-        if c.get('fadeOut'): f += f",afade=t=out:st={max(0, dur - c['fadeOut']):.3f}:d={c['fadeOut']:.3f}"
+        cv = f":curve={c['curve']}" if c.get('curve') else ''   # optional fade shape (e.g. qsin = equal-power crossfade)
+        if c.get('fadeIn'): f += f",afade=t=in:st=0:d={c['fadeIn']:.3f}{cv}"
+        if c.get('fadeOut'): f += f",afade=t=out:st={max(0, dur - c['fadeOut']):.3f}:d={c['fadeOut']:.3f}{cv}"
         f += f",adelay={int(round(vs * 1000))}:all=1[c{i}]"
         parts.append(f); labels.append(f'[c{i}]')
     fc = ';'.join(parts) + ';' + ''.join(labels) + \
