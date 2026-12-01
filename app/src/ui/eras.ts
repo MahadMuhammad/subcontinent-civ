@@ -132,6 +132,26 @@ export class Eras {
     return c;
   }
 
+  /** hex count per polity over the land hexes of today's seven countries (the basis facts.json and the
+   *  intro films use: "77% of this land"), plus that land's total */
+  private landCounts = new Map<number, { c: Int32Array; land: number }>();
+  private landCountsFor(k: number): { c: Int32Array; land: number } {
+    let r = this.landCounts.get(k);
+    if (r) return r;
+    const D = this.app.d, g = this.grid(k);
+    const c = new Int32Array(this.data!.polities.length);
+    let land = 0;
+    for (let i = 0; i < D.n; i++) {
+      if (D.water[i] || !D.scope[i]) continue;
+      land++;
+      const v = g ? g[i] : -1;
+      if (v >= 0 && v < c.length) c[v]++;
+    }
+    r = { c, land };
+    this.landCounts.set(k, r);
+    return r;
+  }
+
   polityAt(i: number, k = this.idx): Polity | null {
     const g = this.data ? this.grid(k) : null;
     if (!g || i < 0) return null;
@@ -605,17 +625,17 @@ export class Eras {
       });
       this.legend = el;
     }
-    const k = this.idx, cnt = this.countsFor(k);
-    let land = 0;
-    const D = this.app.d;
-    for (let i = 0; i < D.n; i++) if (!D.water[i]) land++;
-    const ps = [...cnt.keys()].filter((p) => cnt[p] > 0).sort((a, b) => cnt[b] - cnt[a]);
+    // shares of the seven countries' land (not of every hex drawn, sea and neighbours included), so the
+    // legend agrees with the facts and the intro ("1700 · The Mughals · 77% of this land")
+    // (realms are still listed by everything they held on the map, neighbours beyond today's borders included)
+    const k = this.idx, all = this.countsFor(k), { c: cnt, land } = this.landCountsFor(k);
+    const ps = [...all.keys()].filter((p) => all[p] > 0).sort((a, b) => cnt[b] - cnt[a] || all[b] - all[a]);
     const shown = ps.slice(0, 12);
     this.legend.innerHTML = `<span class="x" title="Leave history mode" role="button" tabindex="0" aria-label="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
-      <div class="desc">Each hex is coloured by the state that ruled it. Click a realm or a hex for its story.</div>
+      <div class="desc">Each hex is coloured by the state that ruled it; % = share of today's seven countries' land. Click a realm or a hex for its story.</div>
       <div class="realms">${shown.map((p) => {
         const P = this.data!.polities[p];
-        return `<div class="realm-row" data-p="${p}" tabindex="0" role="button" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${cnt[p] / Math.max(1, land) < 0.005 ? '<1' : Math.round(cnt[p] / Math.max(1, land) * 100)}%</span></div>`;
+        return `<div class="realm-row" data-p="${p}" tabindex="0" role="button" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${!cnt[p] ? '' : cnt[p] / Math.max(1, land) < 0.005 ? '<1%' : Math.round(cnt[p] / Math.max(1, land) * 100) + '%'}</span></div>`;
       }).join('')}</div>${ps.length > shown.length ? `<div class="small muted">+${ps.length - shown.length} smaller realms</div>` : ''}
       ${ps.length ? '' : '<div class="small muted">No realm recorded for this year.</div>'}`;
   }

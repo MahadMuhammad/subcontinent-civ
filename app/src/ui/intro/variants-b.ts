@@ -62,14 +62,14 @@ export const VARIANTS_B: IntroVariant[] = [
       // the number zero", Brāhmasphuṭasiddhānta "composed in 628 CE". Kicker says South Asia, not a modern state.
       { kind: 'fact', kicker: 'South Asia · 628 CE', text: 'Zero became a number.', sub: 'Brahmagupta wrote down its rules.', at: { country: 'IND' }, hit: 'boom', ms: 5300 },
       {
-        kind: 'burst', beatMs: 3400, hit: 'tick',
+        kind: 'burst', beatMs: 3700, hit: 'tick',
         facts: [
           { text: 'Chess', sub: 'Born here as chaturanga' }, // encyclopedia.json impact "Chess (chaturanga)"; facts.json #188
           // https://en.wikipedia.org/wiki/Fibonacci_sequence — "first described in Indian mathematics as early as 200 BC in
           // work by Pingala on enumerating possible patterns of Sanskrit poetry"
           { text: "Fibonacci's numbers", sub: 'Sanskrit poets counted them first' },
           // encyclopedia.json impact "Ornamental buttons" (Mohenjo-daro, among the oldest known); cities.json Larkana wonders: Mohenjo-daro
-          { text: 'Buttons', sub: 'Carved from shell at Mohenjo-daro', at: { city: 'Larkana' } },
+          { text: 'Buttons', sub: 'Carved from shell in the Indus Valley', at: { city: 'Larkana' } },
         ],
       },
       // encyclopedia.json impact "Bose-Einstein statistics" (Dhaka, 1924; bosons named after him); facts.json #195

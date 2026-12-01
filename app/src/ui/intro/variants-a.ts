@@ -18,6 +18,9 @@ const CHERRAPUNJI: [number, number] = [91.73, 25.27];      // Cherrapunji (Sohra
 const CHAGAI: [number, number] = [62.785, 28.777];         // facts.json #1 ref hex (Chagai, Balochistan)
 const TRASHIYANGTSE: [number, number] = [91.5, 27.61];     // eastern Bhutan, where Thangtong Gyalpo's bridges stood
 const PANDUA: [number, number] = [88.17, 25.14];           // Pandua, capital of the Bengal Sultanate in 1414
+const MOHENJO_DARO: [number, number] = [68.138, 27.329];   // wonders.json "Mohenjo-daro"
+const BHIMBETKA: [number, number] = [77.614, 22.939];      // wonders.json "Bhimbetka rock shelters"
+const DHOLAVIRA: [number, number] = [70.217, 23.886];      // wonders.json "Dholavira"
 
 export const VARIANTS_A: IntroVariant[] = [
   // ───────────────────────────────────────────────────────────────── 1. one surprise for every nation
@@ -95,34 +98,41 @@ export const VARIANTS_A: IntroVariant[] = [
   },
 
   // ───────────────────────────────────────────────────────────────── 3. history, played backwards
-  // The year counter falls from 2024 through the history snapshots to 2200 BCE, keeps falling on fact cards
-  // (Mehrgarh, then Fa-Hien Lena, 48,000 years ago) and snaps forward to today.
+  // The year counter falls from 2024 through the history snapshots to 2200 BCE, then the deep end is told on cards:
+  // the Indus cities, Mehrgarh's first farmers, the bows of Fa-Hien Lena and, deepest, Bhimbetka. The hand-over (cta)
+  // resets the map to today, so there is no sweep back.
   {
     id: 'rewind',
-    name: 'Rewind: 2024 to the first bows and arrows',
+    name: 'Rewind: 2024 to the first people',
     music: 'intro-dhaka',
     scenes: [
       { kind: 'title', text: 'Now play it backwards.', hit: 'tick', ms: 2400 },
-      // eras.json years 2024 → 1700 (12 snapshots); labels 1946 British Raj, 1800 East India Company
-      { kind: 'history', from: 2024, to: 1700, dwell: 205, kicker: 'Rewind', text: 'Past independence. Past the Raj.' },
-      // eras.json years 1700 → 250 BCE (18 snapshots); top realms: Mughal (1700), Delhi Sultanate (1300), Chola (1100), Gupta (400)
-      { kind: 'history', from: 1700, to: -250, dwell: 120, kicker: 'Faster', text: 'Mughals. Sultans. Cholas. Guptas.' },
-      // facts.json #124 Maurya Empire 86% in 250 BCE (#125 Mughal Empire 77% at its own height, 1700; the history
-      // legend shows 86% too); eras.json polity "Maurya Empire" capital "Pataliputra (Patna)"
-      { kind: 'fact', kicker: '250 BCE · The Mauryas', count: { to: 86, suffix: '%' }, text: 'of this land, at its height',
-        sub: 'More than the Mughals at theirs.', at: { city: 'Patna' }, hit: 'boom', ms: 6600 },
-      // eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 (Vedic culture) → -2200 (Indus Valley)
-      { kind: 'history', from: -250, to: -2200, dwell: 500, kicker: 'Deeper', text: 'Past Alexander. Past the Vedic age.' },
-      // https://en.wikipedia.org/wiki/Cotton — the earliest cotton in the Old World: "mineralised cotton thread… in a string
-      // of eight copper beads at the Neolithic site of Mehrgarh", "dated to the sixth millennium BC" (7,000–8,000 years ago)
-      { kind: 'fact', kicker: 'Mehrgarh · 7,000+ years ago', text: "The Old World's oldest known cotton thread.",
-        at: { lonlat: MEHRGARH, zoom: 1.8 }, hit: 'tick', ms: 4650 },
+      // eras.json years 2024 → 250 BCE (29 snapshots); label 1700 Mughal Empire
+      { kind: 'history', from: 2024, to: -250, dwell: 80, kicker: 'Rewind', text: 'Back past the Mughals.' },
+      // facts.json #124 Maurya Empire 86% in 250 BCE, its largest extent (the history legend shows 86% too);
+      // eras.json polity "Maurya Empire" capital "Pataliputra (Patna)"
+      { kind: 'fact', kicker: '250 BCE · The Mauryas', count: { to: 86, suffix: '%' }, text: 'of this land, at their height',
+        at: { city: 'Patna' }, hit: 'boom', ms: 4650 },
+      // eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 → -2200 (Indus Valley)
+      { kind: 'history', from: -250, to: -2200, dwell: 235, kicker: 'Deeper', text: 'Past Alexander.' },
+      // eras.json timeline "Mature Harappan cities" (2600–1900 BCE): "Mohenjo-daro, Harappa… have planned streets, drains and
+      // granaries; its script remains undeciphered"; polity "Indus Valley (Harappan) Civilisation" (baked-brick drains);
+      // https://en.wikipedia.org/wiki/Indus_Valley_Civilisation ("the Indus script has remained undeciphered")
+      { kind: 'fact', kicker: '2600 BCE · Mohenjo-daro, Harappa', text: 'Planned streets. Brick drains.', sub: 'A script nobody can read.',
+        at: { lonlat: MOHENJO_DARO, zoom: 1.6, tilt: true }, hit: 'boom', ms: 5300 },
+      // eras.json timeline "Mehrgarh: early farming village" (c. 7000 BCE, "one of the earliest known farming and herding
+      // settlements in South Asia"); https://en.wikipedia.org/wiki/Cotton — the earliest cotton in the Old World: mineralised
+      // thread in copper beads at Mehrgarh, "dated to the sixth millennium BC" (hence "later")
+      { kind: 'fact', kicker: '7000 BCE · Mehrgarh', text: "Among South Asia's first farmers.", sub: "Later, the Old World's oldest known cotton.",
+        at: { lonlat: MEHRGARH, zoom: 1.8 }, hit: 'tick', ms: 5900 },
       // https://en.wikipedia.org/wiki/Fa_Hien_Cave — "occupants of the Fa-Hien Lena cave had developed bow and arrow technology
       // 48,000 BP. This is the oldest use of this technology outside of Africa" (as of the 2020 study)
-      { kind: 'fact', kicker: 'The deepest point · Sri Lanka', count: { to: 48000, suffix: ' years ago' }, text: 'the oldest bows and arrows outside Africa',
-        at: { lonlat: FA_HIEN, zoom: 2, tilt: true }, hit: 'braam', ms: 5900 },
-      // eras.json years -2200 → 2024, all 33 snapshots
-      { kind: 'history', from: -2200, to: 2024, dwell: 45, kicker: 'And back', text: 'To today.', hit: 'whoosh' },
+      { kind: 'fact', kicker: 'Sri Lanka', count: { to: 48000, suffix: ' years ago' }, text: 'the oldest bows outside Africa',
+        at: { lonlat: FA_HIEN, zoom: 2, tilt: true }, hit: 'boom', ms: 4300 },
+      // https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters — "At least some of the shelters were inhabited more than 100,000
+      // years ago"; encyclopedia.json wonders "Bhimbetka rock shelters" (World Heritage, Madhya Pradesh)
+      { kind: 'fact', kicker: 'The deepest point · Bhimbetka', count: { to: 100000, suffix: '+ years ago' }, text: 'people sheltered here',
+        at: { lonlat: BHIMBETKA, zoom: 2, tilt: true }, hit: 'braam', ms: 4300 },
       { kind: 'cta', kicker: 'Your turn', text: 'Rewind your city.', ms: 2700 },
     ],
   },
@@ -168,19 +178,22 @@ export const VARIANTS_A: IntroVariant[] = [
     scenes: [
       { kind: 'title', text: 'Some cities never died.', hit: 'braam', ms: 2400 },
       // lenses.json "city_age"; cityinfo.json age / founded_year
-      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Some are thousands of years old.',
-        at: { home: true }, ms: 4300 },
+      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Thousands of years old.',
+        at: { home: true }, ms: 3700 },
       // cities.json Multan.founded_year = -3000 (Wikipedia infobox "Settled"; hedged "said to be");
       // cityinfo.json age_years 5,025; https://en.wikipedia.org/wiki/Multan ("one of the oldest continuously inhabited cities")
       { kind: 'fact', kicker: 'Pakistan · Multan', text: 'Said to be 5,000 years old.', sub: 'Still busy.',
-        at: { city: 'Multan' }, hit: 'boom', ms: 4400 },
-      // cities.json Varanasi.founded_year = -800; cityinfo.json nicknames "City of Light"; summary "on the Ganges"
-      { kind: 'city', city: 'Varanasi', kicker: 'India · c. 800 BCE', text: 'The City of Light, on the Ganges.', ms: 4700 },
+        at: { city: 'Multan' }, hit: 'boom', ms: 4300 },
+      // https://en.wikipedia.org/wiki/Dholavira — a Harappan city, occupied from c. 2650 BCE, "built of stone, whereas most other
+      // Harappan sites… are almost exclusively built of brick"; https://en.wikipedia.org/wiki/Indus_Valley_Civilisation — in its
+      // mature phase "the civilisation had spread over an area larger than the others" (Egypt, Mesopotamia); wonders.json Dholavira
+      { kind: 'fact', kicker: 'India · Dholavira', text: 'An Indus city, built in stone.', sub: "Its civilisation spread wider than Egypt's.",
+        at: { lonlat: DHOLAVIRA, zoom: 1.8, tilt: true }, hit: 'boom', ms: 5600 },
       // https://en.wikipedia.org/wiki/Jetavanaramaya — 122 m, "the third tallest structure in the world (only behind the two
       // great pyramids…)" when built by King Mahasena; cities.json Anuradhapura
       { kind: 'fact', kicker: 'Sri Lanka · Anuradhapura', text: 'Once the third-tallest structure on Earth.', sub: 'Only two pyramids stood taller.',
         at: { city: 'Anuradhapura', zoom: 1.6 }, hit: 'shimmer', ms: 5600 },
-      { kind: 'burst', beatMs: 3400, hit: 'riser', facts: [
+      { kind: 'burst', beatMs: 3350, hit: 'riser', facts: [
         // cities.json Bogura.founded_year = -300 (cityinfo founded_text: Mahasthangarh, capital of Pundravardhana)
         { text: 'Bogura: a capital 2,300 years ago', sub: 'Bangladesh', at: { city: 'Bogura' } },
         // cities.json Kathmandu.founded_year = 185 (cityinfo founded_text: "statue of 185 CE")
@@ -188,7 +201,7 @@ export const VARIANTS_A: IntroVariant[] = [
         // cities.json Thimphu.founded_year = 1216 (cityinfo founded_text: the first dzong on the site)
         { text: 'Thimphu began as one dzong, 1216', sub: 'Bhutan', at: { city: 'Thimphu' } },
       ] },
-      { kind: 'cta', kicker: 'Your turn', text: 'How old is your city?', ms: 3400 },
+      { kind: 'cta', kicker: 'Your turn', text: 'How old is your city?', ms: 3350 },
     ],
   },
 
