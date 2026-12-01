@@ -139,7 +139,9 @@ async function boot() {
   ld.classList.add('done');
   const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
   const hideUI = params.get('ui') === '0';
-  if (!deep && !hideUI && !reducedMotion()) await reveal(app, ld);
+  // first visit: the cinematic onboarding opener takes over straight from the loading screen (one title, not two)
+  if (!deep && !hideUI && !app.onboarding.seen && app.onboarding.prelude()) ld.style.opacity = '0';
+  else if (!deep && !hideUI && !reducedMotion()) await reveal(app, ld);
   else await tween(350, (t) => { ld.style.opacity = String(1 - t); });
   ld.remove();
   mark('civ:ready');

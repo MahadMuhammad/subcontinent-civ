@@ -8,7 +8,8 @@ import type { App } from './app';
 import type { City } from '../types';
 import { esc } from '../format';
 import { $ } from './dom';
-import { coarsePointer, reducedMotion, storeGet, storeSet } from './prefs';
+import { automatedBrowser, coarsePointer, reducedMotion, storeGet, storeSet } from './prefs';
+import './onboarding.css';
 
 const KEY = 'scc.onboarded.v1';
 let sessionSeen = false;
@@ -36,6 +37,9 @@ export class Onboarding {
   private lastKey = '';
   private onKey = (e: KeyboardEvent) => this.key(e);
   private onResize = () => { this.lastKey = ''; };
+  private cine: HTMLElement | null = null;
+  private cineEnd: (() => void) | null = null;
+  private openerP: Promise<void> | null = null;
 
   constructor(private app: App) {}
 
@@ -54,6 +58,18 @@ export class Onboarding {
     sessionSeen = false;
     storeSet(KEY, null);
     try { window.sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+  }
+
+  /** start the cinematic opener early (from the loading screen); start() then continues from it.
+   *  Returns false when there is no opener (reduced motion, automation). */
+  prelude(): boolean {
+    if (!this.cinematic()) return false;
+    this.openerP = this.opener();
+    return true;
+  }
+
+  private cinematic(): boolean {
+    return !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
   }
 
   /** run the intro; resolves when it is finished or skipped */
@@ -86,9 +102,16 @@ export class Onboarding {
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('resize', this.onResize);
     const p = new Promise<void>((r) => { this.done = r; });
-    this.show();
-    const loop = () => { if (!this.active) return; this.place(); this.raf = requestAnimationFrame(loop); };
-    this.raf = requestAnimationFrame(loop);
+    root.style.visibility = 'hidden';
+    const op = this.openerP || this.opener();
+    this.openerP = null;
+    void op.then(() => {
+      if (!this.active || this.root !== root) return;
+      root.style.visibility = '';
+      this.show();
+      const loop = () => { if (!this.active) return; this.place(); this.raf = requestAnimationFrame(loop); };
+      this.raf = requestAnimationFrame(loop);
+    });
     return p;
   }
 
@@ -101,6 +124,7 @@ export class Onboarding {
     window.removeEventListener('keydown', this.onKey, true);
     window.removeEventListener('resize', this.onResize);
     document.body.classList.remove('ob-on');
+    this.cineEnd?.();
     this.root?.remove();
     this.root = null;
     const d = this.done;
@@ -109,7 +133,12 @@ export class Onboarding {
   }
 
   private go(i: number) {
-    if (i >= this.steps.length) { this.finish(true); return; }
+    if (i >= this.steps.length) {
+      const b = this.root ? ($('.ob-pri', this.root) as HTMLElement | null) : null;
+      if (b && !reducedMotion()) { const r = b.getBoundingClientRect(); this.burst(r.left + r.width / 2, r.top + r.height / 2); }
+      this.finish(true);
+      return;
+    }
     this.i = Math.max(0, i);
     this.app.sound.fx('click');
     this.show();
@@ -119,6 +148,7 @@ export class Onboarding {
     if (!this.active) return;
     const inField = (e.target as HTMLElement | null)?.closest?.('input, select, textarea');
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.finish(true); return; }
+    if (this.cine) { e.preventDefault(); e.stopPropagation(); this.cine.click(); return; }
     if (inField) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); this.go(this.i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); if (this.i > 0) this.go(this.i - 1); }
@@ -155,8 +185,8 @@ export class Onboarding {
     const sound = a.sound;
     const steps: Step[] = [
       {
-        id: 'welcome', title: 'Welcome to Subcontinent Civ',
-        html: () => `<p>Seven nations and two billion people on one Civilization-style hex map — terrain, cities, yields, wonders, history and the monsoon.</p><p class="ob-em">Every number is real, drawn from public data and cited in the Civilopedia.</p>`,
+        id: 'welcome', title: 'Welcome, explorer',
+        html: () => `<p class="ob-big">Two billion people. Seven nations. ${esc(this.yearsText())} of empires. One map.</p><p class="ob-q">Can you find the oldest city? The wettest place on Earth? The empire that ruled the most land?</p>`,
       },
       {
         id: 'pan', title: 'Move around the map', round: true, pointer: true,
@@ -190,7 +220,7 @@ export class Onboarding {
       },
       {
         id: 'pedia', title: 'Search & the Civilopedia', final: true,
-        html: () => `<p><b>Search</b> any city, district, wonder or person (<kbd>/</kbd>). The <b>📜 Civilopedia</b> holds empires, food, festivals and the sources behind every number.</p>
+        html: () => `<p><b>Search</b> any city, district, wonder or person (<kbd>/</kbd>). The <b>📜 Civilopedia</b> holds empires, food, festivals, wildlife and stories you won't believe.</p>
           <p class="ob-tip">${sound.enabled ? '🔊 Sound is on — press <kbd>M</kbd> to mute.' : '🔇 Sound is off — press <kbd>M</kbd> to turn it on.'}</p>`,
         target: () => rectOf(el('#search'), el('[data-adv="__pedia"]')),
       },
@@ -218,12 +248,125 @@ export class Onboarding {
     }
     ($('.ob-btns', root) as HTMLElement).innerHTML = btns.join('');
     ($('.ob-skip', root) as HTMLElement).hidden = !!s.final;
+    const card = $('.ob-card', root) as HTMLElement;
+    card.classList.remove('ob-in');
+    void card.offsetWidth; // restart the 3D flip-in
+    if (!reducedMotion()) card.classList.add('ob-in');
     root.classList.toggle('ob-center', !s.target);
     root.classList.toggle('ob-round', !!s.round);
     root.classList.toggle('ob-pointer', !!s.pointer && !reducedMotion());
     this.lastKey = '';
     this.place();
     ($('.ob-pri', root) as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  private yearsText(): string {
+    const from = this.app.historyFrom;
+    if (from == null) return '4,000 years';
+    const n = Math.floor((new Date().getFullYear() - from) / 1000) * 1000; // "4,000 years", as on the opener's counter
+    return `${n.toLocaleString('en-US')} years`;
+  }
+
+  /** cinematic opener (~3.8 s, click or any key skips): the map lies tilted under a mosaic of dark hex tiles,
+   *  the title drops in letter by letter in 3D, three counters roll up, then the tiles flip away from the
+   *  centre while the map swoops flat. Skipped under reduced motion and in automated browsers. */
+  private opener(): Promise<void> {
+    if (!this.cinematic()) return Promise.resolve();
+    const a = this.app;
+    const W = window.innerWidth, H = window.innerHeight;
+    const tw = W <= 600 ? 58 : 86, th = tw * 1.1547;
+    const cols = Math.ceil(W / tw) + 2, rows = Math.ceil(H / (th * 0.75)) + 2;
+    const cx = W / 2, cy = H * 0.48, maxD = Math.hypot(W, H) / 2;
+    const tiles: string[] = [];
+    for (let r = -1; r < rows; r++) {
+      for (let c = -1; c < cols; c++) {
+        const x = c * tw + (r & 1 ? tw / 2 : 0), y = r * th * 0.75;
+        const d = Math.hypot(x - cx, y - cy) / maxD;
+        tiles.push(`<i style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--d:${(d * 0.75 + Math.random() * 0.12).toFixed(3)}s"></i>`);
+      }
+    }
+    const pop = a.d.meta.totals?.ALL?.pop || 0;
+    const years = this.yearsText().replace(/\D/g, '');
+    const letters = (t: string, i0: number) => [...t].map((ch, k) => `<span style="--i:${i0 + k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+    const stats: [string, number, string][] = [
+      ['people', Math.round(pop), ''], ['cities', a.d.cities.length, ''], ['years of history', +years || 4000, '+'],
+    ];
+    const el = document.createElement('div');
+    el.className = 'ob-cine';
+    el.setAttribute('role', 'presentation');
+    el.style.setProperty('--tw', `${tw}px`);
+    el.style.setProperty('--th', `${th.toFixed(1)}px`);
+    el.innerHTML = `<div class="ob-tiles">${tiles.join('')}</div>
+      <div class="ob-hero"><div class="ob-kick">Seven nations · one map</div>
+        <div class="ob-title ob-shine">${letters('Subcontinent ', 0)}<b>${letters('Civ', 13)}</b></div>
+        <div class="ob-stats">${stats.map(([l, , suf], k) => `<div class="ob-stat" style="--at:${(1.0 + k * 0.32).toFixed(2)}s"><span class="v" data-k="${k}">0${suf}</span><span class="l">${esc(l)}</span></div>`).join('')}</div></div>
+      <div class="ob-hint">Click to skip</div>`;
+    document.body.appendChild(el);
+    this.cine = el;
+    const map = document.getElementById('map');
+    map?.classList.add('ob-tilt');
+    const sound = a.sound;
+    sound.fx('whoosh');
+    const timers: number[] = [];
+    const at = (ms: number, f: () => void) => { timers.push(window.setTimeout(f, ms)); };
+    // counters roll up (ease-out), each landing with a chime
+    let raf = 0;
+    const t0 = performance.now();
+    const vals = [...el.querySelectorAll<HTMLElement>('.ob-stat .v')];
+    const roll = (now: number) => {
+      stats.forEach(([, to, suf], k) => {
+        const start = 1000 + k * 320, dur = 1100;
+        const u = Math.max(0, Math.min(1, (now - t0 - start) / dur));
+        const e = 1 - Math.pow(1 - u, 4);
+        vals[k].textContent = Math.round(to * e).toLocaleString('en-US') + (u >= 1 ? suf : '');
+      });
+      if (now - t0 < 3000) raf = requestAnimationFrame(roll);
+    };
+    raf = requestAnimationFrame(roll);
+    stats.forEach((_, k) => at(1000 + k * 320 + 1100, () => sound.fx('chime')));
+    at(400, () => sound.fx('bell'));
+    return new Promise<void>((resolve) => {
+      let ended = false;
+      const open = () => {
+        if (el.classList.contains('open')) return;
+        el.classList.add('open');
+        sound.fx('whoosh');
+        if (map) { map.classList.add('ob-untilt'); map.classList.remove('ob-tilt'); }
+        at(1750, end);
+      };
+      const end = () => {
+        if (ended) return;
+        ended = true;
+        timers.forEach((t) => window.clearTimeout(t));
+        cancelAnimationFrame(raf);
+        el.remove();
+        map?.classList.remove('ob-tilt', 'ob-untilt');
+        if (this.cine === el) { this.cine = null; this.cineEnd = null; }
+        resolve();
+      };
+      this.cineEnd = end;
+      // a click opens straight away (and a second click ends the swoop)
+      el.addEventListener('click', () => { if (el.classList.contains('open')) end(); else open(); });
+      at(3500, open);
+    });
+  }
+
+  /** finale: a ring and a shower of gold hexes bursting out in 3D from the last button */
+  private burst(x: number, y: number) {
+    const b = document.createElement('div');
+    b.className = 'ob-burst';
+    b.style.left = `${x}px`;
+    b.style.top = `${y}px`;
+    const n = window.innerWidth <= 600 ? 28 : 44;
+    const parts = ['<b></b>'];
+    for (let k = 0; k < n; k++) {
+      const ang = (k / n) * Math.PI * 2 + Math.random() * 0.4, dist = 120 + Math.random() * 260;
+      parts.push(`<i style="--x:${(Math.cos(ang) * dist).toFixed(0)}px;--y:${(Math.sin(ang) * dist - 60).toFixed(0)}px;--z:${(Math.random() * 360 - 60).toFixed(0)}px;--rx:${(Math.random() * 720 - 360).toFixed(0)}deg;--ry:${(Math.random() * 720 - 360).toFixed(0)}deg;--s:${(0.6 + Math.random() * 0.9).toFixed(2)};--dl:${(Math.random() * 0.08).toFixed(2)}s"></i>`);
+    }
+    b.innerHTML = parts.join('');
+    document.body.appendChild(b);
+    this.app.sound.fx('chime');
+    window.setTimeout(() => b.remove(), 1600);
   }
 
   /** place the spotlight and the card (every frame; cheap when nothing moved) */
