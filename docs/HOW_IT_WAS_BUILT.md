@@ -5,13 +5,13 @@ and deployed to `map.mmahad.com`.*
 
 | | |
 |---|---|
-| **Lines of code** | 37,451 (Python pipeline 24,814 + 189 SPARQL queries; TypeScript/CSS front end 11,129; trailer 1,376; shell 132) |
-| **Documentation & notes** | 4,769 lines |
+| **Lines of code** | 37,717 (Python pipeline 24,834 + 189 SPARQL queries; TypeScript/CSS front end 11,375; trailer 1,376; shell 132) |
+| **Documentation & notes** | 4,902 lines |
 | **Data sources** | 135 registry entries (117 excluding individual cyclone references) |
 | **Hexes** | 17,413 total (13,027 in the 7 countries) |
 | **Census districts** | 1,003 with 284 columns |
 | **Cities / wonders / lenses** | 577 / 155 / 42 |
-| **Git commits** | 8 |
+| **Git commits** | 13 |
 
 ---
 
@@ -603,7 +603,7 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
 5. Mixes the tracks and normalises loudness to −14 LUFS.
 6. Encodes H.264 1080p30.
 
-**Music:** "Dhaka", "Vadodora" and "Discovery Hit" by Kevin MacLeod (incompetech.com), licensed
+**Music:** "Dhaka", "Vadodara" and "Discovery Hit" by Kevin MacLeod (incompetech.com), licensed
 CC BY 4.0. The attribution is in the credits.
 
 ## 11. Reproduce it

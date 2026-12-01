@@ -180,7 +180,7 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
 
 - **Music** (`public/audio/`, Kevin MacLeod, incompetech.com, CC BY 4.0; 96 kbps MP3): an exploration
   playlist (“Dhaka”, “Hidden Wonders”, “Jalandhar”; shuffled, 1.5 s crossfade between tracks), “Our Story
-  Begins” while History mode is open and “Vadodora” during the guided tour. Context changes crossfade in
+  Begins” while History mode is open and “Vadodara” during the guided tour. Context changes crossfade in
   ~1.5 s. Each file loads only when first needed (`preload="none"`); a file that fails to load is skipped.
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.

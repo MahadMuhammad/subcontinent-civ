@@ -1,0 +1,35 @@
+# Data licences
+
+The data files in this repository (`app/public/data/`, `data/`) are built from third-party sources. Each source
+keeps its own licence. The complete list, with the licence, publisher, year and link for every source, is in
+`app/public/data/sources.json`. The map shows it under **Civilopedia → Sources**, and
+[`docs/HOW_IT_WAS_BUILT.md`](docs/HOW_IT_WAS_BUILT.md) lists it in tables.
+
+This notice covers the data only. It does not set a licence for the source code.
+
+## Share-alike and attribution terms that apply to the published data
+
+| Sources | Licence | What it means for reuse |
+|---|---|---|
+| OpenStreetMap, Overture Maps (base and transportation themes), HOT exports: rail, roads, power, ports, places of worship, universities, stadiums | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors. The layers derived from OpenStreetMap in `features.json` and `hexes.json` are made available under the ODbL. Credit "© OpenStreetMap contributors" and link to <https://www.openstreetmap.org/copyright>. |
+| Wikipedia (city chronicles, curated city facts, lists) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Attribute "Wikipedia contributors" and keep the share-alike licence on derived text (`cityinfo.json`). |
+| Wikidata, OpenAlex, ROR, VIIRS-like night lights | CC0 1.0 | No conditions. |
+| GHSL, World Bank, WRI power plants, Cliopatria, GBIF richness and others | CC BY 4.0 | Attribution, as listed in `sources.json`. |
+| HDX common operational datasets | CC BY-IGO | Attribution. |
+| Natural Earth, USGS, NOAA, NGA, OurAirports | Public domain | No conditions. |
+| National censuses (India, Pakistan, Bangladesh, Nepal, Sri Lanka, Bhutan, Maldives) | Government open data and public statistics | Cite the statistics office. |
+| Historical basemaps (pre-modern borders) | GPL-3.0 | Derived boundary data carries GPL-3.0. |
+| Dartmouth Flood Observatory, Meta Relative Wealth Index, WorldClim, GDL | Non-commercial with attribution | **Not for commercial reuse.** |
+| Copernicus DEM GLO-90 | Copernicus DEM licence | "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". |
+
+## Not published on the site
+
+**WDPA protected areas** are used only to compute values that are not shown on the site. The public build
+(`scripts/pages/`) removes WDPA-derived rows and values before deployment. The WDPA terms do not allow
+redistribution, so do not republish the `protected` layer from this repository.
+
+## Music
+
+The site's music is by Kevin MacLeod ([incompetech.com](https://incompetech.com/)), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "Dhaka", "Hidden Wonders", "Jalandhar", "Our Story Begins"
+and "Vadodara".

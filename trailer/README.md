@@ -5,11 +5,11 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 
 | Cut | Command | Shot list | Length | Music | Output (`trailer/out/`) |
 |---|---|---|---|---|---|
-| **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodora, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
-| **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodora, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
+| **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
+| **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
-near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodora's drop. Both cuts end
+near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. Both cuts end
 on the Discovery Hit end card with the call to action and the music credits.
 
 ## Requirements
@@ -63,7 +63,7 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
 
 ## Music credits
 
-- "Vadodora", "Dhaka" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
+- "Vadodara", "Dhaka" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of both cuts and in the metadata of every encoded file. If you publish a

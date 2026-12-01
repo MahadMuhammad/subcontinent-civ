@@ -233,7 +233,7 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
 5. Mixes the tracks and normalises loudness to −14 LUFS.
 6. Encodes H.264 1080p30.
 
-**Music:** "Dhaka", "Vadodora" and "Discovery Hit" by Kevin MacLeod (incompetech.com), licensed
+**Music:** "Dhaka", "Vadodara" and "Discovery Hit" by Kevin MacLeod (incompetech.com), licensed
 CC BY 4.0. The attribution is in the credits.
 
 ## 11. Reproduce it
