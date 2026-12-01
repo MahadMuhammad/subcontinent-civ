@@ -15,7 +15,8 @@ let allowedLenses: ReadonlySet<string> = new Set();
 let enabled = false;
 let script: HTMLScriptElement | null = null;
 let loaded = false;
-let configured = false;
+let prepared = false;
+let pageViewSent = false;
 const pending: UsageEvent[] = [];
 
 function gtag(..._command: unknown[]) {
@@ -29,31 +30,41 @@ function referrerOrigin(): string {
   } catch { return ''; }
 }
 
+const page = { page_location: `${location.origin}/`, page_referrer: referrerOrigin() };
+
+function sendEvent(...[name, params]: UsageEvent | [name: 'page_view']) {
+  gtag('event', name, { ...page, ...params });
+}
+
 function startTracking() {
-  if (!configured) {
-    configured = true;
-    const page = { page_location: `${location.origin}/`, page_referrer: referrerOrigin() };
-    gtag('js', new Date());
-    gtag('config', measurementID, {
-      ...page,
-      send_page_view: false,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      cookie_domain: location.hostname,
-    });
-    gtag('event', 'page_view', page);
+  if (!pageViewSent) {
+    pageViewSent = true;
+    sendEvent('page_view');
   }
-  for (const event of pending) gtag('event', ...event);
+  for (const event of pending) sendEvent(...event);
   pending.length = 0;
 }
 
 function loadTag() {
   if (script) return;
+  if (!prepared) {
+    prepared = true;
+    const settings = {
+      ...page,
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      cookie_domain: location.hostname,
+    };
+    // The tag reads these defaults during startup, before the script's load event.
+    gtag('set', settings);
+    gtag('js', new Date());
+    gtag('config', measurementID, settings);
+  }
   script = document.createElement('script');
   script.async = true;
   script.referrerPolicy = 'no-referrer';
   script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementID}`;
-  tagWindow.dataLayer ??= [];
   script.addEventListener('load', () => {
     loaded = true;
     if (enabled) startTracking();
@@ -95,12 +106,15 @@ export function initAnalytics(lensKeys: readonly string[]) {
 
 export function analyticsControl(): string {
   if (!available) return '';
-  return `<label class="analytics-control"><input type="checkbox" data-analytics-opt-in${enabled ? ' checked' : ''}> Share map usage with Google Analytics</label>`;
+  return `<div class="analytics-settings">
+    <label class="analytics-control"><input type="checkbox" data-analytics-opt-in${enabled ? ' checked' : ''}> Share map usage with Google Analytics</label>
+    <small>Google Analytics uses cookies to measure page views, lens choices, and tour activity. Change your choice in Civilopedia → About. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses this data</a></small>
+  </div>`;
 }
 
 function track(...event: UsageEvent) {
   if (!enabled) return;
-  if (loaded) gtag('event', ...event);
+  if (loaded) sendEvent(...event);
   else if (script && pending.length < 64) pending.push(event);
 }
 

@@ -37,6 +37,7 @@ h1, h2, h3, h4 { font-family: var(--display); color: var(--gold2); font-weight: 
 a { color: var(--gold2); }
 .analytics-control { display: inline-flex; align-items: center; gap: 7px; margin-block: 7px; color: var(--muted); font: 12.5px var(--ui); cursor: pointer; }
 .analytics-control input { margin: 0; accent-color: var(--gold2); }
+.analytics-settings small { display: block; margin-bottom: 7px; color: var(--muted); font: 12px/1.4 var(--ui); }
 
 /* ---------- top bar ---------- */
 #topbar {
