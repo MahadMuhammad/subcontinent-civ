@@ -1,7 +1,7 @@
 # How Subcontinent Civ was built
 
 *A complete technical account: data sources, scripts, rules, agents, verification, and how the site is built
-and deployed to `map.mmahad.com`.*
+and deployed. The first public release was at `map.mmahad.com`. The current site is at `maps.mmahad.com`.*
 
 {{STATS}}
 
@@ -249,7 +249,7 @@ bash scripts/pages/build.sh       # the public build → out/pages (see section 
 bash trailer/make_trailer.sh      # optional, ~10 min → trailer/out/
 ```
 
-## 12. Deploying to `map.mmahad.com`
+## 12. Deploying to `maps.mmahad.com`
 
 ### How production deploys work
 * **Cloudflare Pages, Git-connected.** The Pages project `subcontinent-civ-git` builds and deploys every push to
@@ -258,7 +258,7 @@ bash trailer/make_trailer.sh      # optional, ~10 min → trailer/out/
   * Build command: `bash scripts/pages/build.sh`. Build output directory: `out/pages`.
   * Environment variables: `NODE_VERSION=24`, `PNPM_VERSION=11.25.0`, and `SKIP_DEPENDENCY_INSTALL=1` so that
     Pages skips its own install and the build script installs the app's dependencies itself.
-  * Custom domain `map.mmahad.com`; Pages issues and renews the HTTPS certificate.
+  * Custom domain `maps.mmahad.com`. Pages issues and renews the HTTPS certificate.
 * **Pull-request check.** `.github/workflows/pages.yml` runs the same `bash scripts/pages/build.sh` on Node 24
   with pnpm (via corepack) for every pull request to `main`. It builds but does not deploy.
 * **Rollback.** In the Pages dashboard, open **Deployments** and roll back to any earlier production deployment.
@@ -296,7 +296,7 @@ zip's contents to any static host, or deploy `out/pages` to a separate Direct Up
 `pnpm dlx wrangler pages deploy out/pages --project-name <project>`.
 
 * **GitHub Pages:** push the contents of `out/pages/` to a `gh-pages` branch (or use an Actions workflow that runs
-  the public build and uploads `out/pages`), create a DNS CNAME record `map` → `<username>.github.io`, enter the
+  the public build and uploads `out/pages`), create a DNS CNAME record `maps` → `<username>.github.io`, enter the
   custom domain under **Settings → Pages**, and enable **Enforce HTTPS** once the certificate is issued. GitHub
   Pages ignores `_headers`, so the security headers must be set elsewhere (for example a Cloudflare proxy).
 * **Netlify:** reads the same `_headers` format. Set the build command to `bash scripts/pages/build.sh` and the
@@ -304,7 +304,7 @@ zip's contents to any static host, or deploy `out/pages` to a separate Direct Up
 * **nginx:**
   ```nginx
   server {
-    server_name map.mmahad.com;
+    server_name maps.mmahad.com;
     root /var/www/subcontinent-civ;          # contents of out/pages
     gzip on; gzip_types application/json text/css application/javascript text/markdown;
     location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
@@ -313,7 +313,7 @@ zip's contents to any static host, or deploy `out/pages` to a separate Direct Up
   }
   ```
   Copy the security headers from `app/public/_headers` into `add_header ... always;` lines, then run
-  `certbot --nginx -d map.mmahad.com` for HTTPS.
+  `certbot --nginx -d maps.mmahad.com` for HTTPS.
 
 ### Licence and attribution checklist
 * **Attribution:** the "?" panel lists every source and licence. Keep it reachable, because several licences

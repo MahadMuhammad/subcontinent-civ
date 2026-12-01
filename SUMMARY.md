@@ -1,6 +1,6 @@
 # Subcontinent Civ: summary
 
-* **Live site:** https://map.mmahad.com (Cloudflare Pages, deployed from `main`)
+* **Live site:** https://maps.mmahad.com (Cloudflare Pages, deployed from `main`)
 * **Full guide:** [docs/HOW_IT_WAS_BUILT.md](docs/HOW_IT_WAS_BUILT.md)
 * **Trailer:** built locally with `bash trailer/make_trailer.sh` → `trailer/out/subcontinent_civ_trailer.mp4`
   (about 90 s, 1080p30; music by Kevin MacLeod, CC BY 4.0). Video files are not committed.

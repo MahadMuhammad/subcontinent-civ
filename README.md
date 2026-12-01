@@ -8,9 +8,9 @@ Wikidata and more than a hundred other sources are translated into Civ vocabular
 Gold is GDP, Food is crop value, Science is research output, and every city's districts and epithet come from
 its real economy. Every number in the app is cited in its "?" panel.
 
-**Live: [map.mmahad.com](https://map.mmahad.com)**
+**Live: [maps.mmahad.com](https://maps.mmahad.com)**
 
-[![Subcontinent Civ: the seven countries as a Civ-style hex map](app/public/og.jpg)](https://map.mmahad.com)
+[![Subcontinent Civ: the seven countries as a Civ-style hex map](app/public/og.jpg)](https://maps.mmahad.com)
 
 ## Features
 
@@ -80,7 +80,7 @@ subcontinent-civ/
 
 ## Deployment
 
-The site is a static build served by **Cloudflare Pages** at `map.mmahad.com`.
+The site is a static build served by **Cloudflare Pages** at `maps.mmahad.com`.
 
 - **Production.** The Git-connected Pages project builds and deploys every push to `main`.
   Settings: repository root, build command `bash scripts/pages/build.sh`, output directory `out/pages`,
@@ -95,12 +95,12 @@ The site is a static build served by **Cloudflare Pages** at `map.mmahad.com`.
   and names the changed file until the selections in `scripts/pages/` are reviewed and updated.
 - **Headers.** `app/public/_headers` sets the Content-Security-Policy, HSTS and other security headers, and the
   cache rules (immutable hashed assets, short-lived data, revalidated HTML).
-- **Fallback.** `bash scripts/package_site.sh map.mmahad.com` runs the public build and writes
+- **Fallback.** `bash scripts/package_site.sh maps.mmahad.com` runs the public build and writes
   `out/subcontinent-civ-site.zip` for manual upload to any static host. Rollbacks are one click in the Pages
   dashboard under Deployments.
 
 Details, including GitHub Pages and nginx alternatives, are in
-[the guide, section 12](docs/HOW_IT_WAS_BUILT.md#12-deploying-to-mapmmahadcom).
+[the guide, section 12](docs/HOW_IT_WAS_BUILT.md#12-deploying-to-mapsmmahadcom).
 
 ## Data and licences
 

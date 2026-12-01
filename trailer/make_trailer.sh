@@ -99,7 +99,7 @@ python3 mix_audio.py
 echo "== encode"
 OUTMP4=$OUT/subcontinent_civ_trailer$SUF.mp4
 META=(-metadata title="Subcontinent Civ — trailer"
-      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: map.mmahad.com")
+      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: maps.mmahad.com")
 ffmpeg -v error -y -framerate 30 -i $FRAMES/f%05d.jpg -i build/music_mix$SUF.wav \
   -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.2 \
   -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest "${META[@]}" "$OUTMP4"

@@ -15,7 +15,7 @@
 //   e71 – e85   FACTS      rapid-fire montage, one fact per cut, the map flying to each place
 //   e85 – e88   SCORE      "How many did you get?"
 //   e88 – e91   TEASE      "What will you find?" in the dark
-//   e91 + 5.5 s END        Discovery Hit: title, "Find your city. Explore 4,000 years.", map.mmahad.com, music credit
+//   e91 + 5.5 s END        Discovery Hit: title, "Find your city. Explore 4,000 years.", maps.mmahad.com, music credit
 //
 // Every number is read from the built app data (trailer/build/app/data) and checked below; if the data stops
 // supporting an answer the capture fails instead of rendering a wrong claim.
@@ -291,7 +291,7 @@ shots.push({
   flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0]], fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]], black: [[T_END - 0.7, 0], [T_END, 1]],
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Explore 4,000 years.'], tw: [T_HIT + 0.5, T_HIT + 0.9],
-    cta: 'EXPLORE IT <span class="url">map.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
+    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
     credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0'],
   }],
 });

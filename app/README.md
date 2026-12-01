@@ -208,7 +208,7 @@ Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`.
 ## Analytics
 
 Set `VITE_GA4_MEASUREMENT_ID` to the public `G-…` measurement ID in the Cloudflare Pages production
-build environment. The integration runs only on production builds served from `map.mmahad.com`.
+build environment. The integration runs only on production builds served from `maps.mmahad.com`.
 Disable Enhanced Measurement and Google Signals for the GA4 stream so the map controls its interaction reporting.
 
 Visitors can opt in on the first intro card and change their choice in **Civilopedia → About**. The tag
