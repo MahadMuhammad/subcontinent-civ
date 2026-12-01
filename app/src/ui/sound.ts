@@ -20,14 +20,14 @@ export const MUSIC = {
     { file: 'ambient-jalandhar.mp3', title: 'Jalandhar' },
   ],
   history: [{ file: 'history-our-story-begins.mp3', title: 'Our Story Begins' }],
-  tour: [{ file: 'tour-vadodora.mp3', title: 'Vadodora' }],
+  tour: [{ file: 'tour-vadodora.mp3', title: 'Vadodara' }],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour];
 
 /** HTML credit line (sound menu + Civilopedia "About") */
 export function musicCreditsHTML(): string {
-  return `Music: Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener">incompetech.com</a>), licensed under
-    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> —
+  return `Music: Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed under
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> —
     ${ALL_TRACKS.map((t) => `“${esc(t.title)}”`).join(', ')}.`;
 }
 

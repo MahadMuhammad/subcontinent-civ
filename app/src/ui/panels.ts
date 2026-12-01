@@ -1,7 +1,7 @@
 // HTML builders for the side panel: City View, Hex inspector, Advisor, Wonders, Help.
 import { md } from './md';
 import type { Data } from '../data';
-import { esc, fmt, hasValue } from '../format';
+import { esc, fmt, hasValue, safeUrl } from '../format';
 import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
 import { districtStyle, greatPersonIcon, hazardIcon } from './icons';
 import { ageText, fmtYear, normName, type CityInfo } from './v2data';
@@ -169,7 +169,7 @@ export function chronicleHTML(d: Data, c: City, info: CityInfo | null | undefine
   const extra = strList(info.notable_people_extra).filter((n) => !gpNames.has(normName(n)));
   if (extra.length) out.push(`<h4>Also from here</h4><div class="small">${extra.slice(0, 20).map(esc).join(' · ')}</div>`);
   const fs = prettySource(info.founded_source);
-  out.push(`<div class="attrib">${info.wiki_url ? `<a href="${esc(info.wiki_url)}" target="_blank" rel="noopener">Read on Wikipedia ↗</a> · ` : ''}Text: Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>${fs ? ` · founding date: ${esc(fs)}` : ''}</div>`);
+  out.push(`<div class="attrib">${safeUrl(info.wiki_url) ? `<a href="${esc(safeUrl(info.wiki_url))}" target="_blank" rel="noopener noreferrer">Read on Wikipedia ↗</a> · ` : ''}Text: Wikipedia, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>${fs ? ` · founding date: ${esc(fs)}` : ''}</div>`);
   return `<div id="city-chronicle" class="sec chronicle"><h3>Chronicle</h3>${out.join('')}</div>`;
 }
 
@@ -529,7 +529,7 @@ export function helpBody(d: Data, tab: string): string {
     body = `<div class="sec"><input class="filter" id="src-filter" placeholder="Filter sources…" />
       <table class="src" id="src-table"><thead><tr><th>Source</th><th>Year</th><th>License</th><th>Used for</th></tr></thead><tbody>
       ${d.sources.map((s) => `<tr data-src="${esc(s.id)}" data-text="${esc([s.id, s.name, s.publisher, s.used_for, s.license, s.notes].join(' ').toLowerCase())}">
-        <td><b style="color:var(--parch)">${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>` : esc(s.name)}</b><br><span class="small muted">${esc(s.publisher || '')} · <code>${esc(s.id)}</code></span>${s.notes ? `<br><span class="small muted">${esc(s.notes)}</span>` : ''}</td>
+        <td><b style="color:var(--parch)">${safeUrl(s.url) ? `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>` : esc(s.name)}</b><br><span class="small muted">${esc(s.publisher || '')} · <code>${esc(s.id)}</code></span>${s.notes ? `<br><span class="small muted">${esc(s.notes)}</span>` : ''}</td>
         <td>${esc(s.year ?? '')}</td><td class="small">${esc(s.license || '')}</td><td class="small">${esc(s.used_for || '')}</td></tr>`).join('')}
       </tbody></table></div>`;
   } else if (tab === 'rules') {

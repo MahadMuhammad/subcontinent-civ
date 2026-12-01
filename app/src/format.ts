@@ -6,6 +6,21 @@ export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 }
 
+/** An http(s) URL, normalised, or '' for anything else (javascript:, data:, relative paths, junk). */
+export function safeUrl(u: unknown): string {
+  try {
+    const x = new URL(String(u ?? ''));
+    return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : '';
+  } catch {
+    return '';
+  }
+}
+
+/** A Wikidata item link, or '' if the id is not a Q-number. */
+export function wikidataUrl(q: unknown): string {
+  return /^Q\d+$/.test(String(q ?? '')) ? `https://www.wikidata.org/wiki/${q}` : '';
+}
+
 const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });

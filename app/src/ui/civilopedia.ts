@@ -5,7 +5,7 @@
 import { loadMarkdown, md } from './md';
 import type { App } from './app';
 import type { City, Ref } from '../types';
-import { esc, fmt } from '../format';
+import { esc, fmt, safeUrl, wikidataUrl } from '../format';
 import { clamp } from '../map/geom';
 import { $, $$, trapFocus, tween } from './dom';
 import { musicCreditsHTML } from './sound';
@@ -258,7 +258,7 @@ export class Civilopedia {
         ${p.summary ? `<div class="pi-text">${esc(p.summary)}</div>` : ''}
         ${rulers.length ? `<div class="pi-rulers">${rulers.slice(0, 6).map((r) => `<span><b>${esc(r.name)}</b>${r.reign ? ` <i>${esc(r.reign)}</i>` : ''}</span>`).join('')}${rulers.length > 6 ? `<span class="muted">+${rulers.length - 6} more</span>` : ''}</div>` : ''}
         ${p.impact ? `<div class="pi-impact">🌍 ${esc(p.impact)}</div>` : ''}
-        <div class="pi-act"><button class="pi-btn" data-go="polity:${k}">⏳ Show on the history map</button>${p.wikidata ? `<a class="pi-btn ghost" href="https://www.wikidata.org/wiki/${esc(p.wikidata)}" target="_blank" rel="noopener">Wikidata ↗</a>` : ''}${cites(this.app.d, p.sources || undefined)}</div></article>`;
+        <div class="pi-act"><button class="pi-btn" data-go="polity:${k}">⏳ Show on the history map</button>${wikidataUrl(p.wikidata) ? `<a class="pi-btn ghost" href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Wikidata ↗</a>` : ''}${cites(this.app.d, p.sources || undefined)}</div></article>`;
     }).join('')}</div>`;
   }
 
@@ -377,7 +377,7 @@ export class Civilopedia {
       const acts = [
         ref ? `<button class="pi-btn" data-go="${esc(ref.type)}:${esc(ref.id)}">${ref.type === 'city' ? '🏙 Visit' : '📍 Show on map'}</button>` : '',
         pk != null ? `<button class="pi-btn" data-go="polity:${pk}">⏳ History map</button>` : '',
-        it.url ? `<a class="pi-btn ghost" href="${esc(it.url)}" target="_blank" rel="noopener">Read more ↗</a>` : '',
+        safeUrl(it.url) ? `<a class="pi-btn ghost" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer">Read more ↗</a>` : '',
       ].join('');
       if (compactList) return `<div class="pi-row" id="pi-${esc(slug(it.name))}"${ref ? ` data-go="${esc(ref.type)}:${esc(ref.id)}"` : ''} title="${esc(it.text || '')}"><b>${esc(it.name)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ''}</div>`;
       return `<article class="pi-card" id="pi-${esc(slug(it.name))}"><div class="pi-name">${esc(it.name)}</div>${it.sub ? `<div class="pi-sub">${esc(it.sub)}</div>` : ''}${it.text ? `<div class="pi-text">${esc(it.text)}</div>` : ''}${acts ? `<div class="pi-act">${acts}</div>` : ''}</article>`;

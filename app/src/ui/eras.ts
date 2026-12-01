@@ -7,7 +7,7 @@ import type { LensScale } from '../lens';
 import type { PaintStyle } from '../map/painter';
 import type { Lens } from '../types';
 import { bus, state } from '../state';
-import { esc, fmt, compact } from '../format';
+import { esc, fmt, compact, safeUrl, wikidataUrl } from '../format';
 import { parseColor, mix, desaturate, scale, type RGB } from '../color';
 import { CORNERS, S, clamp } from '../map/geom';
 import { DISPLAY_FONT } from '../map/map';
@@ -532,7 +532,7 @@ export class Eras {
     const go = e.ref ? ` data-go="${esc(e.ref.type)}:${esc(e.ref.id)}"` : '';
     const html = `<span class="x" data-close>✕</span><div class="ev-pop"><div class="kicker">${KIND_ICON[e.kind || 'event'] || '◆'} ${esc(e.kind || 'event')} · ${esc(fmtRange(e.year, e.end_year ?? e.year).replace(/^(.+)–\1/, '$1') || fmtYear(e.year))}</div>
       <h4>${esc(e.title)}</h4>${e.text ? `<div class="ev-text">${esc(e.text)}</div>` : ''}
-      <div class="small" style="margin-top:6px">${go ? `<span class="link"${go}>Show on map</span> ` : ''}${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">Read more ↗</a>` : ''}${cites(this.app.d, e.sources || undefined)}</div></div>`;
+      <div class="small" style="margin-top:6px">${go ? `<span class="link"${go}>Show on map</span> ` : ''}${safeUrl(e.url) ? `<a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener noreferrer">Read more ↗</a>` : ''}${cites(this.app.d, e.sources || undefined)}</div></div>`;
     if (typeof e.wx === 'number' && typeof e.wy === 'number') {
       m.flyTo(e.wx, e.wy, clamp(Math.max(m.cam.s, 0.9), 0.9, 2.2)).then(() => this.app.popupAt(html, e.wx!, e.wy!, 0, -40));
     } else this.app.popup(html, m.W / 2, m.H / 2 - 80);
@@ -625,8 +625,8 @@ export class Eras {
       ${present.length ? `<div class="era-chips">${present.map(([y, j]) => `<button class="era-chip${j === this.idx ? ' on' : ''}" data-go="era:${y}">${esc(fmtYear(y))}</button>`).join('')}</div>` : ''}</div>
       ${p.summary ? `<div class="sec"><p class="lede">${esc(p.summary)}</p></div>` : ''}
       ${p.impact ? `<div class="sec"><h3>World impact</h3><div class="quote impact">${esc(p.impact)}</div></div>` : ''}
-      ${rulers.length ? `<div class="sec"><h3>Rulers</h3><ol class="rulers">${rulers.map((r) => `<li><span class="rn">${r.qid ? `<a href="https://www.wikidata.org/wiki/${esc(r.qid)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}</span>${r.reign ? `<span class="rr">${esc(r.reign)}</span>` : ''}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
-      <div class="sec">${p.wikidata || p.sources?.length ? `<h3>Sources</h3><div class="small muted">${p.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(p.wikidata)}" target="_blank" rel="noopener">Wikidata ${esc(p.wikidata)}</a> ` : ''}${cites(D, p.sources || undefined)}</div>` : ''}
+      ${rulers.length ? `<div class="sec"><h3>Rulers</h3><ol class="rulers">${rulers.map((r) => `<li><span class="rn">${wikidataUrl(r.qid) ? `<a href="${esc(wikidataUrl(r.qid))}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>` : esc(r.name)}</span>${r.reign ? `<span class="rr">${esc(r.reign)}</span>` : ''}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
+      <div class="sec">${p.wikidata || p.sources?.length ? `<h3>Sources</h3><div class="small muted">${wikidataUrl(p.wikidata) ? `<a href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(p.wikidata)}</a> ` : ''}${cites(D, p.sources || undefined)}</div>` : ''}
       <div class="small muted" style="margin-top:4px">Territories are approximate snapshots, drawn on today's hex grid.</div></div>
       ${this.othersHTML(k)}`;
     if (refresh && this.app.panel !== 'polity') return;
