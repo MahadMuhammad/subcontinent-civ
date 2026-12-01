@@ -51,7 +51,7 @@ Cloudflare builds the Git-connected Pages project `subcontinent-civ-git` on push
 serves it at `map.mmahad.com`. Pull requests also run the public build in GitHub Actions.
 
 From the repository root, use the following build command with Node 24 and pnpm 11.25.0.
-The Pages build output directory is `out/pages`.
+Set `SKIP_DEPENDENCY_INSTALL=1` so Pages runs the install inside the app staging directory. The Pages build output directory is `out/pages`.
 
 ```bash
 bash scripts/pages/build.sh

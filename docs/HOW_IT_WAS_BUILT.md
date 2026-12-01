@@ -605,6 +605,7 @@ bash trailer/make_trailer.sh      # optional, ~10 min
 
 The Git-connected Cloudflare Pages project `subcontinent-civ-git` deploys the public map from `main`.
 Use the repository root, the **None** framework preset, `NODE_VERSION=24`, and `PNPM_VERSION=11.25.0`.
+Set `SKIP_DEPENDENCY_INSTALL=1` so the build script handles the app install.
 The build command is `bash scripts/pages/build.sh` and the
 output directory is `out/pages`. Pages manages the HTTPS certificate for the custom domain.
 
