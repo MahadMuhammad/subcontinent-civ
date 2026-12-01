@@ -340,13 +340,15 @@ export class IntroDirector {
     if (this.cap) this.cap.hidden = false;
     const ev = film.events as unknown as Record<string, number>;
     const cues: [number, string, Hit][] = [
-      [0.2, 'India sat beside Africa', 'tick'],
-      [ev.rift ?? 1.4, 'Then it broke away', 'tick'],
-      [ev.breakAway ?? 2.6, 'and raced north', 'whoosh'],
-      [ev.deccan ?? 4.6, 'Volcanoes flooded the Deccan', 'riser'],
+      // hits only on the story's real beats (no scattered ticks or whooshes)
+      [0.2, 'India sat beside Africa', 'none'],
+      [ev.rift ?? 1.4, 'Then it broke away', 'none'],
+      [ev.breakAway ?? 2.6, 'and raced north', 'none'],
+      [ev.deccan ?? 4.6, 'Volcanoes flooded the Deccan', 'none'],
+      [(ev.impact ?? 7.0) - 1.6, '', 'riser'], // sound only: the caption stays
       [ev.impact ?? 7.0, 'It hit Asia', 'braam'],
       [(ev.himalayaRise ?? 7.3) + 0.9, 'The Himalayas rose', 'boom'],
-      [(ev.handoff ?? 11) - 1.7, 'You think you know this land?', 'tick'],
+      [(ev.handoff ?? 11) - 1.7, 'You think you know this land?', 'none'],
     ];
     const handoff = ev.handoff ?? film.duration;
     const kicker = (t: number) => {
@@ -376,7 +378,7 @@ export class IntroDirector {
         film.render(ctx, W, H, dpr, Math.min(t, film.duration));
         while (k < cues.length && t >= cues[k][0]) {
           const [, text, hit] = cues[k++];
-          this.say(k < cues.length ? kicker(t) : '', text); // the last line stands alone
+          if (text) this.say(k < cues.length ? kicker(t) : '', text); // the last line stands alone
           this.hit(hit);
         }
         const kEl = this.cap ? $('.ob-cap-k', this.cap) as HTMLElement : null;

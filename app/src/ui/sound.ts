@@ -47,7 +47,13 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
 /** Cinematic hits (the intro films' accents): real one-shots cut from Kevin MacLeod recordings (CC BY 4.0) by
  *  trailer/make_sfx.py, which lists each sample's source and timestamp. audio/hits/<kind>-<n>.mp3, n = 1..count;
  *  ~450 KB in all, fetched and decoded only after the audio is unlocked. */
-const HIT_FILES: Record<string, number> = { braam: 3, boom: 3, tick: 3, riser: 3, whoosh: 3, shimmer: 3 };
+// Only low, percussive, cinematic hits: no chimes, gamelan, bells or crashes (they read as "coins" over the
+// groove). 'shimmer' therefore has no files and plays nothing; boom-1 (gamelan tail) and whoosh-2 (reversed
+// crash + chimes) are left out.
+const HIT_FILES: Record<string, string[]> = {
+  braam: ['braam-1', 'braam-2', 'braam-3'], boom: ['boom-2', 'boom-3'], tick: ['tick-1', 'tick-2', 'tick-3'],
+  riser: ['riser-1', 'riser-2', 'riser-3'], whoosh: ['whoosh-1', 'whoosh-3'], shimmer: [],
+};
 /** the pieces the hits are cut from (credited with the music) — braam: “Danse Macabre - Big Hit 1/2”, “Discovery Hit”;
  *  boom: “Mountain Emperor”, “Naraina”, “Gustav Sting”; tick: “Western Streets”; riser: “Redletter”, “Sneak 'n Get
  *  Caught”, “Western Streets”; whoosh: “Redletter”, “Western Streets”, “Discovery Hit”; shimmer: “Western Streets”,
@@ -491,8 +497,7 @@ export class Sound {
 
   /** the next variant of `kind`, round-robin; a decoded one is preferred over one still loading, failed ones skipped */
   private pickHit(kind: string): string | null {
-    const n = HIT_FILES[kind] ?? 0;
-    const names = Array.from({ length: n }, (_, i) => `${kind}-${i + 1}`).filter((f) => this.hitBufs.get(f) !== null);
+    const names = (HIT_FILES[kind] ?? []).filter((f) => this.hitBufs.get(f) !== null);
     if (!names.length) return null;
     const i = this.hitNext[kind] ?? 0;
     this.hitNext[kind] = i + 1;
@@ -522,7 +527,7 @@ export class Sound {
     void one(first);
     if (this.hitsQueued) return;
     this.hitsQueued = true;
-    const all = Object.entries(HIT_FILES).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => `${k}-${i + 1}`));
+    const all = Object.values(HIT_FILES).flat();
     void all.reduce<Promise<unknown>>((prev, name) => prev.then(() => one(name)), one(first));
   }
 
