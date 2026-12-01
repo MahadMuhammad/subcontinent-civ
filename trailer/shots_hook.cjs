@@ -437,6 +437,14 @@ Q('f_peak', 71, 73, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30,
   braam(87, -6, 3.2); boom(87, -7, 2.5);
 }
 
+// sound-effect credits: the tracks the real hit samples are cut from (trailer/sfx/sfx.json), only for the kinds this mix uses
+const FX_SOURCES = (() => {
+  let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'sfx', 'sfx.json'), 'utf8')); } catch (e) { return []; }
+  const used = new Set(sfx.map((c) => c.synth));
+  const names = (j.samples || []).filter((x) => used.has(x.kind)).map((x) => x.source.replace(/ - Big Hit \d$/, ''));
+  return [...new Set(names)].filter((n) => n !== 'Discovery Hit').sort();
+})();
+
 // ---- END CARD -------------------------------------------------------------------------------------------------------------------------
 const early = dhOn.find((x) => x > 1.0 && x < 3.0) || 1.2;
 shots.push({
@@ -446,7 +454,8 @@ shots.push({
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['What if this land were a game?'], tw: [T_HIT + 0.5],
     cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
     credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
-      '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory'],
+      '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory',
+      ...(FX_SOURCES.length ? [`<span class="lbl">Sound</span>hits cut from Kevin MacLeod: ${FX_SOURCES.map((n) => `“${n}”`).join(', ')} (incompetech.com), CC BY 4.0`] : [])],
   }],
 });
 
@@ -485,6 +494,6 @@ module.exports = {
   poster: T_HIT + 3.2,
   facts: {
     dhaka: fmt1(DHA.pop), multan: MUL.founded_year, everest: EV_M, wet: WET_MM, monsoon: monPct, maurya: MAUR, mughal: MUGH, popB, cold: COLD, hot: HOT,
-    peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, civ: CIV, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
+    fxSources: FX_SOURCES, peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, civ: CIV, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
   },
 };

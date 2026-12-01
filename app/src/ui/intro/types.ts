@@ -16,7 +16,7 @@
 /** suspense / cinematic intro music (South Asian flavour), registered in ui/sound.ts */
 export type IntroMusic = 'intro-dhaka' | 'intro-jalandhar' | 'intro-naraina' | 'intro-vadodara' | 'intro-discovery';
 
-/** synthesised cinematic accents (Web Audio, no files) */
+/** cinematic accents: real recorded one-shots cut from Kevin MacLeod tracks (app/public/audio/hits, built by trailer/make_sfx.py) */
 export type Hit = 'braam' | 'boom' | 'tick' | 'riser' | 'whoosh' | 'shimmer' | 'none';
 
 /** where the camera goes. `city`: a city name or id as in cities.json; `lonlat`: a point; `country`: ISO3
