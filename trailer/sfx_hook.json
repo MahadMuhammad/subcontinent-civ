@@ -1,0 +1,4 @@
+{
+  "note": "Hook cut: the only real hit samples it may use (trailer/sfx/). Low orchestral tutti hits, low drums without metallic tails, and swells that resolve on a downbeat; no ticks, whooshes, shimmers, crashes, chimes or gamelan tails.",
+  "keep": ["braam-1", "braam-2", "braam-4", "boom-2", "boom-3", "riser-3", "riser-4"]
+}

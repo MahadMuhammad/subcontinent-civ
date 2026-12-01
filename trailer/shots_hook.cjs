@@ -171,8 +171,8 @@ check(MUL.founded_year < -753, 'Multan older than Rome (753 BCE)');
 const FPS = 30;
 const JB = music.jalandhar_beats_full;
 check(JB && JB.length > 160, 'Jalandhar beat grid (run analyze_music.py --extra)');
-const T_D = JB[20];                                     // the title lands on Jalandhar's k20 downbeat (after the drift and the suspense beat)
-const K_A = 20, E_B = 4, K_B = 96;                      // e0 = k20; e4 = k96 (breakdown); e20 = k112 (re-entry)
+const T_D = JB[16] + (JB[16] - JB[12]);                 // drift over the intro (k0–k16), its last bar again under the words, the title on k16
+const K_A = 16, E_B = 4, K_B = 96;                      // e0 = k16 (the groove's first downbeat); e4 = k96 (breakdown); e20 = k112 (re-entry)
 const jb = (k) => { const i = Math.floor(k), f = k - i; return JB[i] + (f ? (JB[i + 1] - JB[i]) * f : 0); };
 const vA = jb(K_A + E_B) - jb(K_A);
 const vb = (e) => T_D + (e <= E_B ? jb(K_A + e) - jb(K_A) : vA + jb(K_B + (e - E_B)) - jb(K_B));
@@ -439,9 +439,11 @@ Q('f_peak', 71, 73, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30,
 
 // sound-effect credits: the tracks the real hit samples are cut from (trailer/sfx/sfx.json), only for the kinds this mix uses
 const FX_SOURCES = (() => {
-  let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'sfx', 'sfx.json'), 'utf8')); } catch (e) { return []; }
-  const used = new Set(sfx.map((c) => c.synth));
-  const names = (j.samples || []).filter((x) => used.has(x.kind)).map((x) => x.source.replace(/ - Big Hit \d$/, ''));
+  let j = {}, keep = null;
+  try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'sfx', 'sfx.json'), 'utf8')); } catch (e) { return []; }
+  try { keep = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'sfx_hook.json'), 'utf8')).keep); } catch (e) { /* whole library */ }
+  const used = new Set(['braam', 'boom', 'riser']);    // the story hits below
+  const names = (j.samples || []).filter((x) => used.has(x.kind) && (!keep || keep.has(x.name))).map((x) => x.source.replace(/ - Big Hit \d$/, ''));
   return [...new Set(names)].filter((n) => n !== 'Discovery Hit').sort();
 })();
 
@@ -462,29 +464,37 @@ shots.push({
 // ------------------------------------------------------------------------ audio plan (mix_audio.py "clips")
 const lufsRef = [JB[16], JB[64]];
 // Real recordings only (the owner hears synthesised hits as fake): the sfx list above is kept for reference but not mixed.
-const SYNTH_FX = true;                                  // the owner asked for the synthesised hits back, on top of the real music
 const XF = JB[57] - JB[56];                             // one-beat equal-power crossfade, centred on the bar line
 // the rewind's year changes: a short stab of a real tabla/bass hit from Jalandhar itself (onset at 22.245 s, beat k30)
 const STAB = 22.235;
 const stabs = rewind.steps.map((e, i) => ({ src: 'Jalandhar.mp3', trackStart: STAB, trackEnd: STAB + (i < 12 ? 0.24 : 0.17), videoStart: vb(e) - 0.004,
   lufs: -21 + Math.min(6, i * 0.25), lufsRef, fadeIn: 0.004, fadeOut: i < 12 ? 0.12 : 0.08 }));
+// hits only on the story beats, from curated real samples (sfx_hook.json): the impact, the drop into "What if", the cut
+// into "Time to go back", the Mauryas landing and the final hit. No ticks, whooshes, shimmers or thumps anywhere.
+const hit = (kind, t, dur, gainDb) => ({ synth: kind, videoStart: t, dur, gainDb });
+const storyHits = [
+  hit('riser', drift_t.impact - 2.2, 2.2, -16), hit('braam', drift_t.impact, 4.0, -5), hit('boom', drift_t.impact, 3.0, -7),   // the impact
+  hit('braam', vb(0), 3.2, -8), hit('boom', vb(0), 2.5, -9),                                                                  // "What if…"
+  hit('braam', vb(E_B) + 0.3, 2.6, -13),                                                                                       // "Time to go back"
+  hit('riser', vb(E_RW), vb(E_RE) - vb(E_RW), -15), hit('braam', vb(E_RE), 3.5, -9), hit('boom', vb(E_RE), 3.5, -9),         // the Mauryas
+  hit('riser', vb(85), vb(87) - vb(85), -15), hit('braam', vb(87), 3.2, -7), hit('boom', vb(87), 2.5, -8),                   // the final hit
+];
 const clips = [
-  // Jalandhar from its intro (k8): one continuous clip through the cold open, the hit into the map (k16) and the opening
-  // facts; it swells from -9 dB into the first downbeat, then crossfades (one beat, equal power) into its own breakdown
-  { src: 'Jalandhar.mp3', trackStart: 0, trackEnd: JB[16] + 0.15, videoStart: 0, lufs: -14, lufsRef, fadeIn: 0.05, fadeOut: 0.3,
-    rampDb: [[0, -6], [drift_t.impact - 0.05, -3], [drift_t.impact + 0.6, -1]] },
-  // the groove arrives muffled (low-passed) under the drift's push-in, then thins to almost nothing under the words
-  { src: 'Jalandhar.mp3', trackStart: JB[16] - 0.15, trackEnd: T_D - 0.5, videoStart: JB[16] - 0.15, lufs: -14, lufsRef, fadeIn: 0.3, fadeOut: 0.25,
-    af: 'lowpass=f=320,lowpass=f=320', rampDb: [[JB[16], -2], [T_DR, -6], [T_D - 0.6, -15]] },
-  // the breath (0.5 s), then the full groove on k24, crossfading into its own breakdown one bar later
+  // Jalandhar's intro under the drift (k0–k16), the same track all through
+  { src: 'Jalandhar.mp3', trackStart: 0, trackEnd: JB[16] + 0.06, videoStart: 0, lufs: -14, lufsRef, fadeIn: 0.05, fadeOut: 0.12, curve: 'qsin',
+    rampDb: [[0, -6], [drift_t.impact - 0.05, -3], [drift_t.impact + 0.6, -1], [T_DR, -2], [JB[16], -5]] },
+  // under the words: the intro's last bar once more (k12–k16), unfiltered, dipping lower as the words land, then a breath
+  { src: 'Jalandhar.mp3', trackStart: JB[12] - 0.06, trackEnd: JB[16] - 0.5, videoStart: JB[16] - 0.06, lufs: -14, lufsRef, fadeIn: 0.12, fadeOut: 0.3, curve: 'qsin',
+    rampDb: [[JB[16], -5], [T_D - 1.4, -10], [T_D - 0.6, -14]] },
+  // the breath (0.5 s), then the groove's first downbeat (k16) with the hit, crossfading into its own breakdown one bar later
   { src: 'Jalandhar.mp3', trackStart: JB[K_A], trackEnd: JB[K_A + E_B] + XF / 2, videoStart: T_D, lufs: -14, lufsRef, fadeIn: 0.006, fadeOut: XF, curve: 'qsin' },
-  // the breakdown under the tee-up and the rewind (lifted as it builds), the re-entry on 250 BCE, the coda, burst 2 and the
+  // the breakdown under the tee-up and the rewind (lifted as it builds), the re-entry on 250 BCE, the coda, the bursts and the
   // ending; it keeps playing, lower, under the end card
   { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
     fadeIn: XF, curve: 'qsin', fadeOut: 1.6,
     rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(87), 0], [T_HIT, -4], [T_END, -12]] },
   ...stabs,
-  ...(SYNTH_FX ? sfx : []),
+  ...storyHits,
   { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },
 ];
 

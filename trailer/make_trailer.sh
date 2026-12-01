@@ -93,6 +93,20 @@ if [[ -z "${SKIP_CAPTURE:-}" ]]; then
   node capture.cjs --out "$FRAMES" --url "$URL"
 fi
 
+# hook cut: a curated copy of the real-hit library (only the samples listed in sfx_hook.json)
+if [[ "$CUT" == hook && -f sfx/sfx.json && -f sfx_hook.json ]]; then
+  python3 - <<'PY'
+import json, os, shutil
+keep = set(json.load(open('sfx_hook.json'))['keep'])
+lib = json.load(open('sfx/sfx.json'))
+lib['samples'] = [s for s in lib['samples'] if s['name'] in keep]
+os.makedirs('build/sfx_hook', exist_ok=True)
+for f in os.listdir('build/sfx_hook'): os.remove(os.path.join('build/sfx_hook', f))
+for s in lib['samples']: shutil.copy(os.path.join('sfx', s['name'] + '.wav'), 'build/sfx_hook/')
+json.dump(lib, open('build/sfx_hook/sfx.json', 'w'), indent=1)
+PY
+  export TRAILER_SFX_DIR="$TR/build/sfx_hook"
+fi
 # 5. music edit
 echo "== audio"
 python3 mix_audio.py
@@ -101,7 +115,7 @@ python3 mix_audio.py
 echo "== encode"
 OUTMP4=$OUT/subcontinent_civ_trailer$SUF.mp4
 META=(-metadata title="Subcontinent Civ — trailer"
-      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; hook) echo 'Jalandhar, Discovery Hit; sound effects cut from Ambush, Danse Macabre, Gustav Sting, Mountain Emperor, Naraina, Redletter, Sneak n Get Caught, Western Streets';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: maps.mmahad.com")
+      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; hook) echo 'Jalandhar, Discovery Hit; sound effects cut from Ambush, Danse Macabre, Gustav Sting, Naraina, Sneak n Get Caught, Western Streets';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: maps.mmahad.com")
 ffmpeg -v error -y -framerate 30 -i $FRAMES/f%05d.jpg -i build/music_mix$SUF.wav \
   -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.2 \
   -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest "${META[@]}" "$OUTMP4"
