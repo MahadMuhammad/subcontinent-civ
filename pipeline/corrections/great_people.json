@@ -1,11 +1,47 @@
 {
- "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md).",
+ "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description (and keeps an entry the exclusion policy would otherwise drop); 'name' replaces a vandalised label. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md).",
  "drop": [
   {
    "wikidata": "Q222815",
    "name": "Daniel Jarque",
    "why": "Spanish footballer born in Barcelona (1983); Wikidata/SPARQL join gave birth year 2001 and birthplace 'Sri Lanka' (wrong person/place).",
    "source": "https://en.wikipedia.org/wiki/Daniel_Jarque"
+  },
+  {
+   "wikidata": "Q30644956",
+   "name": "Shrinivash vanzara (…)",
+   "why": "Overwritten Wikidata item: self-promotion for a private local figure with an impossible birth year (1580).",
+   "source": "https://www.wikidata.org/wiki/Q30644956"
+  },
+  {
+   "wikidata": "Q58198703",
+   "name": "Asia Bibi",
+   "why": "Living person acquitted of a blasphemy charge and living in hiding; listing her birthplace is a safety risk.",
+   "source": "https://www.wikidata.org/wiki/Q58198703"
+  },
+  {
+   "wikidata": "Q2855185",
+   "name": "Rizana Nafeek",
+   "why": "Notable only through a disputed criminal conviction and execution.",
+   "source": "https://www.wikidata.org/wiki/Q2855185"
+  },
+  {
+   "wikidata": "Q2203378",
+   "name": "Hina Saleem",
+   "why": "Murder victim; not a fit for a laudatory list.",
+   "source": "https://www.wikidata.org/wiki/Q2203378"
+  },
+  {
+   "wikidata": "Q7240234",
+   "name": "Premawathie Manamperi",
+   "why": "Murder victim; not a fit for a laudatory list.",
+   "source": "https://www.wikidata.org/wiki/Q7240234"
+  },
+  {
+   "wikidata": "Q1400560",
+   "name": "Selvarasa Pathmanathan",
+   "why": "Living person described only by a criminal label.",
+   "source": "https://www.wikidata.org/wiki/Q1400560"
   }
  ],
  "description": [
@@ -71,6 +107,69 @@
    "description": "Indian film director, actor and politician",
    "why": "Vandalised Wikidata description ('World Best liar').",
    "source": "https://en.wikipedia.org/wiki/Seeman_(politician)"
+  },
+  {
+   "wikidata": "Q3709847",
+   "name": "Śrīpati",
+   "description": "Indian astronomer and mathematician (1019–1066)",
+   "why": "Vandalised Wikidata description ('Lanza-born').",
+   "source": "https://www.wikidata.org/wiki/Q3709847"
+  },
+  {
+   "wikidata": "Q11359",
+   "name": "Aryabhata",
+   "description": "Indian mathematician and astronomer (476–550)",
+   "why": "Rewritten Wikidata description with disputed claims.",
+   "source": "https://www.wikidata.org/wiki/Q11359"
+  },
+  {
+   "wikidata": "Q29534122",
+   "name": "Sathish Kalathil",
+   "description": "Indian documentary filmmaker",
+   "why": "Wikidata English description was in Marathi.",
+   "source": "https://www.wikidata.org/wiki/Q29534122"
+  },
+  {
+   "wikidata": "Q57934162",
+   "name": "Senjuti Saha",
+   "description": "Bangladeshi microbiologist",
+   "why": "Description carried an ORCID identifier.",
+   "source": "https://www.wikidata.org/wiki/Q57934162"
+  },
+  {
+   "wikidata": "Q7292986",
+   "name": "Mariam Vattalil",
+   "description": "Indian Catholic nun and social worker, beatified in 2017 (1954–1995)",
+   "why": "Kept: notable for her social work and beatification, not as a crime victim.",
+   "source": "https://www.wikidata.org/wiki/Q7292986"
+  },
+  {
+   "wikidata": "Q621039",
+   "name": "Mohammad Salman Hamdani",
+   "description": "Pakistani-American police cadet and first responder who died on 9/11 (1977–2001)",
+   "why": "Kept: honoured as a first responder.",
+   "source": "https://www.wikidata.org/wiki/Q621039"
+  },
+  {
+   "wikidata": "Q24287854",
+   "name": "Mai Bakhtawar Shaheed",
+   "description": "Sindhi peasant leader whose death led to tenancy reform (1880–1947)",
+   "why": "Kept: commemorated as a peasant-rights figure.",
+   "source": "https://www.wikidata.org/wiki/Q24287854"
+  }
+ ],
+ "name": [
+  {
+   "wikidata": "Q3351726",
+   "name": "Tarasankar Bandyopadhyay",
+   "why": "Label carried a Kannada transliteration suffix.",
+   "source": "https://www.wikidata.org/wiki/Q3351726"
+  },
+  {
+   "wikidata": "Q2886847",
+   "name": "Allama Nasir al-Din Nasir Hunzai",
+   "why": "Over-long honorific label shortened to the common name.",
+   "source": "https://www.wikidata.org/wiki/Q2886847"
   }
  ]
 }

@@ -131,6 +131,15 @@ _GP_CRIME = re.compile(r"\b(convicted|murderer|murder|rapist|criminal|terrorist|
 _GP_CRIME_OK_CLASS = {"Statesman", "General", "Other", "Prophet", "Merchant"}  # classes under which a crime may be what someone is notable for
 _GP_FOREIGN_ORIGIN = re.compile(r",?\s+of (Saudi|Arab|Iraqi|Iranian|Persian|Afghan|Turkish|Egyptian|Yemeni) (origin|descent)", re.I)
 _GP_DUMP_YEAR = 2026  # Wikidata query year (Nov 2026): a description year later than this is not trustworthy
+# "Great People" is a laudatory list: people notable for crimes, violence or accusations, and victims of crimes, are left
+# out whatever their class (defamation and safety risk, especially for living people). Override per QID via a corrected
+# description in corrections/great_people.json.
+_GP_EXCLUDE = re.compile(r"\b(terroris[tm]s?|militants?|criminals?|gangsters?|mafia|murder(?:s|ed|er|ers)?|rapists?|smugglers?|"
+                         r"convicted|accused|alleged(?:ly)?|victims?|blasphemy|assassins?|assassinated|assinator|hijackers?|"
+                         r"killers?|killed by|bombers?|fugitive|traffick\w*|smuggl\w*|separatists?|maoist)\b", re.I)
+_GP_MIN_AGE = 18  # living minors are not listed
+_GP_BAD_NAME = re.compile(r"private limited|founder of|\(king of", re.I)
+_GP_NON_LATIN = re.compile(r"[\u0900-\u0DFF\u0600-\u06FF\u0F00-\u0FFF]")  # Indic, Arabic-script and Tibetan blocks
 
 
 def sanitize_great_people(df):
@@ -139,6 +148,9 @@ def sanitize_great_people(df):
       * insults -> neutral generated line "<Class> · b. <year> · <birthplace>"
       * years in the text later than the dump year -> neutral line
       * crime labels for people listed under an arts/science/sport class -> neutral line
+      * people described by crimes, violence, accusations or as victims (_GP_EXCLUDE), living minors, and
+        self-promotional / overwritten items (very long names, company names) are excluded
+      * descriptions in a non-Latin script or carrying an ORCID id -> neutral line
       * 'of <Middle-Eastern> origin' suffixes (a recurring vandalism pattern) are stripped
       * a '(YYYY–YYYY)' life-span that disagrees with the birth year (P569) by > 1 year: dropped as a wrong-person join
         when the birthplace is only a country, otherwise the parenthetical is removed (career years, not life dates)."""
@@ -146,6 +158,9 @@ def sanitize_great_people(df):
     corr = json.loads(_GP_CORR.read_text()) if _GP_CORR.exists() else {}
     drop = {d["wikidata"] for d in corr.get("drop", [])}
     setd = {d["wikidata"]: d["description"] for d in corr.get("description", [])}
+    setn = {d["wikidata"]: d["name"] for d in corr.get("name", [])}
+    if setn:
+        df["name"] = [setn.get(q, n) for q, n in zip(df["wikidata"], df["name"])]
     countries = {"India", "Pakistan", "Bangladesh", "Nepal", "Bhutan", "Sri Lanka", "Maldives", "British India", "British Raj", "Ceylon",
                  "Dominion of India", "Dominion of Pakistan", "East Pakistan"}
 
@@ -156,21 +171,25 @@ def sanitize_great_people(df):
         return " · ".join(x for x in [str(r.get("gp_class") or "Notable person"), born, bp] if x)
     keep = np.ones(len(df), bool)
     out = []
-    n_fix = 0
+    n_fix = n_excl = 0
     for i, r in enumerate(df.to_dict("records")):
         q = r.get("wikidata")
         d = r.get("description") if isinstance(r.get("description"), str) else ""
-        if q in drop:
-            keep[i] = False; out.append(d); continue
+        by = r.get("birth_year")
+        if q in drop or (pd.notna(by) and by > _GP_DUMP_YEAR - _GP_MIN_AGE) or _GP_BAD_NAME.search(str(r.get("name") or "")) \
+                or len(str(r.get("name") or "")) > 60:
+            keep[i] = False; n_excl += 1; out.append(d); continue
         if q in setd:
             out.append(setd[q]); n_fix += 1; continue
+        if _GP_EXCLUDE.search(d):
+            keep[i] = False; n_excl += 1; out.append(d); continue
         d0 = d
         d = _GP_FOREIGN_ORIGIN.sub("", d).strip()
         years = [int(y) for y in re.findall(r"(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)", d)]
-        if _GP_INSULT.search(d) or any(y > _GP_DUMP_YEAR for y in years) or (_GP_CRIME.search(d) and r.get("gp_class") not in _GP_CRIME_OK_CLASS):
+        if _GP_INSULT.search(d) or any(y > _GP_DUMP_YEAR for y in years) or _GP_NON_LATIN.search(d) or re.search(r"\bORCID\b", d) \
+                or (_GP_CRIME.search(d) and r.get("gp_class") not in _GP_CRIME_OK_CLASS):
             d = neutral(r)
         m = re.search(r"\s*\((?:born |b\. )?(\d{3,4})\s*[–-]\s*(\d{3,4})?\s*\)", d)
-        by = r.get("birth_year")
         if m and pd.notna(by) and abs(int(m.group(1)) - int(by)) > 1:
             if r.get("birthplace") in countries:
                 keep[i] = False; out.append(d); continue
@@ -180,7 +199,8 @@ def sanitize_great_people(df):
         out.append(d)
     df["description"] = out
     df = df[keep].reset_index(drop=True)
-    print(f"  great people: {n_fix} descriptions corrected, {int((~keep).sum())} wrong-person entries dropped")
+    print(f"  great people: {n_fix} descriptions corrected, {n_excl} excluded by policy, "
+          f"{int((~keep).sum()) - n_excl} wrong-person entries dropped")
     return df
 
 
