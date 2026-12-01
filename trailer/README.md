@@ -119,8 +119,11 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
   The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
   challenge and hook cuts Jalandhar and Discovery Hit. In the hook cut the music flows through every cut (one track
   from its first note, a one-beat equal-power crossfade into its own breakdown on a bar line, Discovery Hit layered on
-  top at the end); synthesised ticks, risers, booms and BRAAMs sit on top of it, and the rewind's year changes also
-  get stabs of a real hit from Jalandhar.
+  top at the end). Its ticks, risers, whooshes, thumps, booms and BRAAMs are real recorded one-shots (`trailer/sfx/`,
+  built by `make_sfx.py`), cut from Kevin MacLeod's "Ambush", "Danse Macabre" (Big Hit 1 and 2), "Discovery Hit",
+  "Gustav Sting", "Mountain Emperor", "Naraina", "Redletter", "Sneak 'n Get Caught" and "Western Streets"; the hook
+  cut credits exactly the tracks behind the kinds of hit it uses (read from `sfx/sfx.json`) on its end card and in its
+  metadata. The rewind's year changes also get stabs of a real hit from Jalandhar.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a
