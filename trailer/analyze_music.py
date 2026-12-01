@@ -4,6 +4,8 @@
 Vadodora (96 BPM): beat grid used for montage cuts (librosa beat tracker, first 100 s).
 Discovery Hit: time of its first big hit (strongest onset in the first second) and of the
 later accents, used to time the end title.
+Jalandhar (81 BPM, challenge cut): beat grid of the whole track, added when the file is present
+(`--extra` adds it to an existing music.json without re-analysing the other tracks).
 """
 import json, os, sys
 import numpy as np
@@ -29,7 +31,27 @@ def onsets_of(fn, dur=None, top=12):
     return sorted([(round(float(t[i]), 3), round(float(env[i]), 2)) for i in pk])
 
 
+EXTRA = {  # optional tracks used by later cuts (challenge: Jalandhar); analysed only when present
+    'jalandhar_beats_full': ('Jalandhar.mp3', 81),
+}
+
+
+def add_extra(out):
+    for key, (fn, bpm) in EXTRA.items():
+        if key not in out and os.path.exists(os.path.join(MUSIC, fn)):
+            out[key] = beats_of(fn, None, bpm)
+            d = np.diff(out[key])
+            print(f'{fn}: {len(out[key])} beats, first {out[key][0]:.2f}s, period {d.mean():.4f}s')
+    return out
+
+
 def main():
+    if '--extra' in sys.argv and os.path.exists(OUT):   # add the optional tracks to an existing music.json
+        with open(OUT) as f:
+            out = add_extra(json.load(f))
+        with open(OUT, 'w') as f:
+            json.dump(out, f, indent=1)
+        return
     for fn in ('Vadodora.mp3', 'Discovery Hit.mp3', 'Dhaka.mp3'):
         if not os.path.exists(os.path.join(MUSIC, fn)):
             sys.exit(f'music file missing: {os.path.join(MUSIC, fn)} (make_trailer.sh downloads it; or set TRAILER_MUSIC_DIR)')
@@ -46,6 +68,7 @@ def main():
         'discovery_hit_accents': accents,
         'dhaka_onsets': onsets_of('Dhaka.mp3', 30),
     }
+    add_extra(out)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
         json.dump(out, f, indent=1)

@@ -40,8 +40,12 @@ SYNTH = {  # mono expressions for ffmpeg aevalsrc (t in seconds, D = clip durati
     'thump': "sin(2*PI*(45*t+90*(1-exp(-25*t))/25))*exp(-7*t)",
     'boom': "0.8*sin(2*PI*(34*t+120*(1-exp(-14*t))/14))*exp(-1.3*t)+0.5*(random(0)*2-1)*exp(-7*t)",
     'drone': "(0.5*sin(2*PI*55*t)+0.35*sin(2*PI*110.3*t)+0.2*sin(2*PI*164.8*t))*(0.75+0.25*sin(2*PI*0.7*t))",
+    # challenge cut: clock tick (countdowns, the rewind) and an airy whoosh into a reveal
+    'tick': "(0.8*sin(2*PI*1850*t)+0.5*sin(2*PI*3100*t)+0.6*(random(0)*2-1))*exp(-70*t)+0.6*sin(2*PI*620*t)*exp(-40*t)",
+    'whoosh': "(random(0)*2-1)*pow(sin(PI*t/D),2)*(0.3+0.7*t/D)",
 }
-SYNTH_POST = {'riser': 'highpass=f=120', 'thump': 'lowpass=f=400', 'boom': 'lowpass=f=1400', 'drone': 'lowpass=f=900'}
+SYNTH_POST = {'riser': 'highpass=f=120', 'thump': 'lowpass=f=400', 'boom': 'lowpass=f=1400', 'drone': 'lowpass=f=900',
+              'tick': 'highpass=f=300', 'whoosh': 'bandpass=f=1800:width_type=o:w=2'}
 
 
 def ramp_expr(points, t0):
@@ -60,7 +64,8 @@ def mix_clips(clips):
         if 'src' in c:
             fn = os.path.join(MUS, c['src'])
             dur = c['trackEnd'] - c['trackStart']
-            g = c['lufs'] - lufs(fn, c['trackStart'], dur) if 'lufs' in c else c.get('gainDb', 0)
+            ref = c.get('lufsRef') or [c['trackStart'], c['trackEnd']]   # optional window to measure (keeps pieces of one track level)
+            g = c['lufs'] - lufs(fn, ref[0], ref[1] - ref[0]) if 'lufs' in c else c.get('gainDb', 0)
             inputs += ['-i', fn]
             f = f"[{len(inputs) // 2 - 1}:a]atrim={c['trackStart']:.4f}:{c['trackEnd']:.4f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={g:.2f}dB"
         else:

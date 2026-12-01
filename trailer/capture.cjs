@@ -164,6 +164,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
       items, fog: opts.bare ? 0 : keyed(shot.fog, t, 0), black: opts.bare ? 0 : keyed(shot.black, t, 0),
       flash: opts.bare ? 0 : keyed(shot.flash, t, 0), dim: opts.bare ? 0 : keyed(shot.dim, t, 0), vig: shot.setup.ui ? 0.35 : 1, xf: opts.xf || null,
     };
+    if (shot.tilt) { ov.tilt = keyed(shot.tilt, t, 0); ov.tiltZ = keyed(shot.tiltZ, t, 0); } // challenge cut: 3D tabletop tilt of the map
     const sc = scrollAt(shot, t);
     await page.evaluate(async ({ cam, t, ov, sc }) => {
       civ.flyTo(cam[0], cam[1], cam[2], 0);
@@ -190,7 +191,11 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     if (!frames.length) continue;
     // cross-dissolve: render the previous shot past its end (map only) and fade it out over this one
     const xf = new Map();
-    if (shot.xfade && i > 0) {
+    // challenge cut: hex-tile flip transition over the previous shot's last captured frame (overlay included)
+    const lastPrev = path.join(OUT, `f${String(F0 - 1).padStart(5, '0')}.jpg`);
+    const hexFrom = shot.xfade && i > 0 && shot.xfadeMode === 'hex' && fs.existsSync(lastPrev) ? fs.readFileSync(lastPrev).toString('base64') : null;
+    if (hexFrom) for (const f of frames.filter((f) => f < F0 + Math.round(shot.xfade * FPS))) xf.set(f, hexFrom);
+    else if (shot.xfade && i > 0) {
       const prev = S.shots[i - 1];
       const need = frames.filter((f) => f < F0 + Math.round(shot.xfade * FPS));
       if (need.length) {
@@ -204,6 +209,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
       if (xf.has(f)) {
         const u = (f - F0) / (shot.xfade * FPS);
         x = { src: 'data:image/jpeg;base64,' + xf.get(f), opacity: 1 - (u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2) };
+        if (shot.xfadeMode) { x.mode = shot.xfadeMode; x.u = u; }
       }
       const buf = await renderFrame(shot, f, { xf: x });
       fs.writeFileSync(path.join(OUT, `f${String(f).padStart(5, '0')}.jpg`), buf);

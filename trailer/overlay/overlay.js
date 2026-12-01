@@ -59,6 +59,226 @@
     <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="none" stroke="url(#trlg)" stroke-width="2.5" opacity=".9"/>
     <polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7" fill="url(#trlg)"/></svg>`;
 
+  // ---------------------------------------------------------------- challenge cut (quiz) item types
+  // quiz: question card that flips in, then shrinks to a header at it.ts · timer: countdown ring · cand: a candidate
+  // ans: the answer reveal (3D title + odometer count + line) · rewind: giant year counter + ruler name
+  // fact: rapid-fire fact (3D slam, optional odometer) · burst: gold hex shards exploding in 3D
+  // Everything is driven by the overlay time t (no CSS animations), so frames are deterministic under the fake clock.
+  const lineHtml = (ls, gold, cls) => ls.map((l, i) => `<div class="${cls}${(Array.isArray(gold) ? gold.includes(i) : i === gold) ? ' trl-gold gold' : ''}">${esc(l)}</div>`).join('');
+  const shine = (u, d = 1.2) => `${130 - 160 * clamp(u / d)}% 0, 0 0`;
+  const stepAt = (steps, t) => { let cur = steps[0]; for (const s of steps) if (t >= s[0]) cur = s; return cur; };
+  const eBack = (u, k = 1.7) => { u = clamp(u); const c3 = k + 1; return 1 + c3 * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2); };
+  const HEXCLIP = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)';
+  // odometer: one 3D drum (ten faces round the X axis) per digit; v is the current value
+  function odoBuild(host, target, dec) {
+    const s = target.toLocaleString('en-US', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
+    let k = s.replace(/[^0-9]/g, '').length - 1 - (dec || 0);
+    host.innerHTML = [...s].map((ch) => {
+      if (!/[0-9]/.test(ch)) return `<span class="qz-osep">${esc(ch)}</span>`;
+      const faces = Array.from({ length: 10 }, (_, d) => `<span class="qz-of" style="transform:rotateX(${-36 * d}deg) translateZ(var(--R))">${d}</span>`).join('');
+      return `<span class="qz-oc" data-k="${k--}"><span class="qz-od">${faces}</span></span>`;
+    }).join('');
+  }
+  function odoSet(host, v, vPrev) {
+    const kMin = Math.min(...[...host.querySelectorAll('.qz-oc')].map((x) => +x.dataset.k));
+    host.querySelectorAll('.qz-oc').forEach((c) => {
+      const k = +c.dataset.k, P = Math.pow(10, k), U = Math.pow(10, kMin), pk = v / P, base = Math.floor(pk + 1e-9);
+      // a column rolls only while every lower digit is 9 and the lowest (continuous) column passes 9 -> 0
+      const pos = k === kMin ? pk : base + clamp((v - base * P - (P - U)) / U);
+      c.firstChild.style.transform = `translateZ(calc(-1 * var(--R))) rotateX(${pos * 36}deg)`;
+      const speed = Math.abs(v - vPrev) * 30 / Math.pow(10, k);           // digits per second
+      c.style.filter = speed > 12 ? `blur(${Math.min(3, speed / 25)}px)` : '';
+      c.style.opacity = v + 1e-9 >= Math.pow(10, k) || k === 0 ? 1 : 0.32;  // leading zeros dimmed
+    });
+  }
+  const countVal = (c, t, t1) => c.from + (c.to - c.from) * eOut(clamp((t - t1) / (c.tc || 1.2)));
+  const QZ = {
+    quiz: {
+      build(el, it) {
+        el.className = 'trl-quiz';
+        el.innerHTML = `<div class="bd"></div><div class="qz-hb"></div><div class="qz-qb">${it.kick ? `<div class="qz-qk">${esc(it.kick)}</div>` : ''}${lineHtml(it.lines, it.goldLine, 'qz-ql')}</div>`;
+        if (it.size) el.querySelectorAll('.qz-ql').forEach((q) => (q.style.fontSize = it.size + 'px'));
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t;
+        el.style.opacity = it.cutOut ? (r > 0 ? clamp(u / .05) : 0) : Math.min(clamp(u / .05), eInOut(r / .25));
+        const qb = el.querySelector('.qz-qb');
+        const sh = it.ts != null ? eInOut((t - it.ts) / .4) : 0;
+        const h = qb.offsetHeight || 300, s = 1 - (1 - (it.small || .58)) * sh;
+        const ty = (36 + h * s / 2 - 540) * sh;
+        qb.style.transform = `translateY(${ty}px) scale(${s})`;
+        el.querySelector('.bd').style.opacity = 1 - sh;
+        el.querySelector('.qz-hb').style.opacity = sh;
+        el.querySelectorAll('.qz-ql').forEach((q, i) => {
+          const w = (u - .08 - i * .16) / .5, v = eBack(w, 1.4), o = clamp(w * 3);
+          q.style.opacity = o;
+          q.style.transform = `perspective(1100px) rotateX(${(1 - v) * -100}deg) translateZ(${(1 - clamp(w)) * 120}px)`;
+          if (q.classList.contains('gold')) q.style.backgroundPosition = shine(u - .45, 1.0);
+        });
+        const k = el.querySelector('.qz-qk'); if (k) { const v = eOut(u / .35); k.style.opacity = v; k.style.letterSpacing = (.6 - .2 * v) + 'em'; }
+      },
+    },
+    timer: {
+      build(el, it) {
+        el.className = 'trl-timer';
+        el.innerHTML = `<svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="86" class="qz-tr0"/><circle cx="100" cy="100" r="86" class="qz-tr1"/></svg><div class="qz-tn"></div>`;
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t;
+        el.style.opacity = it.cutOut ? (r > 0 ? clamp(u / .08) : 0) : Math.min(clamp(u / .08), eInOut(r / .2));
+        const cur = stepAt(it.steps, t);
+        const tn = el.querySelector('.qz-tn');
+        if (tn.dataset.cur !== cur[1]) { tn.textContent = cur[1]; tn.dataset.cur = cur[1]; }
+        const pv = eBack((t - cur[0]) / .3, 2);
+        tn.style.transform = `perspective(600px) rotateY(${(1 - pv) * 120}deg) scale(${1.25 - .25 * clamp(pv)})`;
+        const C = 2 * Math.PI * 86, p = clamp((t - it.t0) / (it.t1 - it.t0));
+        const ring = el.querySelector('.qz-tr1');
+        ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C * p;
+        el.style.transform = `scale(${1 + .08 * (1 - eOut((t - cur[0]) / .2))})`;
+      },
+    },
+    cand: {
+      build(el, it) {
+        el.className = 'trl-cand';
+        el.innerHTML = `<div class="bd"></div><div class="qz-ct trl-gold">${esc(it.text)}</div>${it.sub ? `<div class="qz-cs">${esc(it.sub)}</div>` : ''}`;
+        if (it.size) el.querySelector('.qz-ct').style.fontSize = it.size + 'px';
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t, v = eBack(u / .32, 1.6);
+        el.style.opacity = r > 0 ? clamp(u / .04) : 0;
+        const ct = el.querySelector('.qz-ct');
+        ct.style.transform = `perspective(900px) rotateX(${(1 - v) * 75}deg) scale(${1.45 - .45 * v})`;
+        ct.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`;
+        ct.style.backgroundPosition = shine(u - .05, .55);
+        const cs = el.querySelector('.qz-cs'); if (cs) cs.style.opacity = eOut((u - .08) / .2);
+      },
+    },
+    ans: {
+      build(el, it) {
+        el.className = 'trl-ans ' + (it.pos || 'l');
+        el.innerHTML = `<div class="bd"></div><div class="qz-ab"><div class="qz-ak">${esc(it.kick || 'ANSWER')}</div><div class="qz-at trl-gold">${esc(it.title)}</div>` +
+          `${it.l1 != null || it.count ? `<div class="qz-a1${it.count && it.count.odo ? ' odo' : ''}"></div>` : ''}${it.l2 ? `<div class="qz-a2">${it.l2}</div>` : ''}</div>`;
+        if (it.size) el.querySelector('.qz-at').style.fontSize = it.size + 'px';
+        const c = it.count, a1 = el.querySelector('.qz-a1');
+        if (c && c.odo) { a1.innerHTML = `${c.prefix ? `<span>${esc(c.prefix)}</span>` : ''}<span class="qz-odo"></span>${c.big ? `<span class="qz-big">${esc(c.big.trim())}</span>` : ''}<span class="qz-unit">${esc(c.suffix || '')}</span>`; odoBuild(a1.querySelector('.qz-odo'), c.to, c.dec); }
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t;
+        el.style.opacity = it.cutOut ? (r > 0 ? clamp(u / .05) : 0) : Math.min(clamp(u / .05), eInOut(r / .3));
+        const at = el.querySelector('.qz-at'), s = eBack(u / .5, 1.5);
+        at.style.transform = `perspective(1300px) rotateY(${(1 - s) * -85}deg) scale(${1.3 - .3 * clamp(u / .35)})`;
+        at.style.filter = `blur(${(1 - clamp(u / .25)) * 8}px) drop-shadow(0 6px 22px rgba(0,0,0,.9))`;
+        at.style.opacity = clamp(u / .08);
+        at.style.backgroundPosition = shine(u - .3, 1.0);
+        const k = el.querySelector('.qz-ak'); const kv = eOut(u / .3); k.style.opacity = kv; k.style.letterSpacing = (.7 - .25 * kv) + 'em';
+        const a1 = el.querySelector('.qz-a1');
+        if (a1) {
+          const t1 = it.t1a ?? it.t0 + .45, v = eBack((t - t1) / .4, 1.3);
+          a1.style.opacity = clamp((t - t1) / .1);
+          a1.style.transform = `perspective(900px) rotateX(${(1 - v) * -70}deg)`;
+          const c = it.count;
+          if (c && c.odo) odoSet(a1.querySelector('.qz-odo'), countVal(c, t, t1), countVal(c, t - 1 / 30, t1));
+          else if (c) a1.textContent = (c.prefix || '') + countVal(c, t, t1).toLocaleString('en-US', { minimumFractionDigits: c.dec || 0, maximumFractionDigits: c.dec || 0 }) + (c.suffix || '');
+          else if (a1.dataset.done !== '1') { a1.innerHTML = it.l1; a1.dataset.done = '1'; }
+        }
+        const a2 = el.querySelector('.qz-a2');
+        if (a2) { const v = eOut((t - (it.t2 ?? it.t0 + 1.6)) / .4); a2.style.opacity = v; a2.style.transform = `translateY(${(1 - v) * 14}px)`; }
+      },
+    },
+    rewind: {
+      build(el, it) {
+        el.className = 'trl-rewind';
+        el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="qz-rk">${esc(it.kick)}</div>` : ''}<div class="qz-ry trl-gold"></div><div class="qz-rn"></div>`;
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t;
+        el.style.opacity = Math.min(clamp(u / .1), it.cutOut ? (r > 0 ? 1 : 0) : eInOut(r / .3));
+        const cur = stepAt(it.steps, t);
+        const ry = el.querySelector('.qz-ry'), rn = el.querySelector('.qz-rn');
+        if (ry.dataset.cur !== cur[1]) { ry.textContent = cur[1]; ry.dataset.cur = cur[1]; rn.textContent = cur[2] || ''; }
+        const pv = eOut((t - cur[0]) / .1);
+        ry.style.transform = `perspective(1000px) rotateX(${(1 - pv) * 70}deg) scale(${1.12 - .12 * pv})`;
+        rn.style.opacity = eOut((t - cur[0]) / .08);
+        const k = el.querySelector('.qz-rk'); if (k) k.style.opacity = eOut(u / .3);
+      },
+    },
+    fact: {
+      build(el, it) {
+        el.className = 'trl-fact ' + (it.pos || 'bc');
+        el.innerHTML = `<div class="bd"></div><div class="qz-fw">${it.count ? '<span class="qz-odo qz-fodo"></span>' : `<div class="qz-ft trl-gold">${esc(it.text)}</div>`}</div>${it.sub ? `<div class="qz-fs">${esc(it.sub)}</div>` : ''}`;
+        if (it.size) el.querySelector('.qz-fw').style.fontSize = it.size + 'px';
+        if (it.count) odoBuild(el.querySelector('.qz-odo'), it.count.to, it.count.dec);
+      },
+      update(el, it, t) {
+        const u = t - it.t0, r = it.t1 - t, v = eBack(u / .38, 1.6);
+        el.style.opacity = r > 0 ? clamp(u / .04) : 0;
+        const fw = el.querySelector('.qz-fw');
+        fw.style.transform = `perspective(1000px) rotateX(${(1 - v) * -90}deg) scale(${1.3 - .3 * clamp(u / .3)})`;
+        fw.style.opacity = clamp(u / .1);
+        const ft = el.querySelector('.qz-ft');
+        if (ft) { ft.style.backgroundPosition = shine(u - .1, .7); ft.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`; }
+        if (it.count) { const c = it.count, t1 = it.t0 + (c.delay || .15); odoSet(el.querySelector('.qz-odo'), countVal(c, t, t1), countVal(c, t - 1 / 30, t1)); }
+        const fs = el.querySelector('.qz-fs'); if (fs) { const w = eOut((u - .14) / .25); fs.style.opacity = w; fs.style.transform = `translateY(${(1 - w) * 12}px)`; }
+      },
+    },
+    burst: {
+      build(el, it) {
+        el.className = 'trl-burst';
+        el.style.left = it.x + 'px'; el.style.top = it.y + 'px';
+        let sd = it.seed || 11; const rr = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+        el._p = Array.from({ length: it.n || 34 }, () => ({ a: rr() * Math.PI * 2, d: (0.45 + rr() * 0.75) * (it.power || 620), z: (rr() - .3) * 700,
+          s: 18 + rr() * 46, ax: rr() - .5, ay: rr() - .5, az: rr() - .5, spin: (rr() > .5 ? 1 : -1) * (300 + rr() * 520), l: 0.55 + rr() * 0.5, tone: rr() }));
+        el.innerHTML = '<div class="qz-ring"></div>' + el._p.map((p) => `<div class="qz-shard${p.tone < .3 ? ' dk' : ''}" style="width:${p.s}px;height:${p.s * 1.1547}px;margin:${-p.s * .577}px 0 0 ${-p.s / 2}px"></div>`).join('');
+      },
+      update(el, it, t) {
+        const u = t - it.t0;
+        el.style.opacity = u >= 0 ? 1 : 0;
+        el.querySelectorAll('.qz-shard').forEach((sh, i) => {
+          const p = el._p[i], w = clamp(u / p.l), e = eOut(w);
+          const x = Math.cos(p.a) * p.d * e, y = Math.sin(p.a) * p.d * e * .75 + 160 * w * w;
+          sh.style.transform = `translate3d(${x}px, ${y}px, ${p.z * e}px) rotate3d(${p.ax}, ${p.ay}, ${p.az}, ${p.spin * e}deg) scale(${1 - .35 * w})`;
+          sh.style.opacity = w >= 1 ? 0 : Math.min(1, (1 - w) * 1.6);
+        });
+        const ring = el.querySelector('.qz-ring'), rw = clamp(u / .55);
+        ring.style.transform = `translate(-50%, -50%) scale(${.15 + eOut(rw) * 2.2})`; ring.style.opacity = rw >= 1 ? 0 : (1 - rw) * .9;
+      },
+    },
+  };
+
+  // challenge cut: hex-tile flip transition (st.xf.mode === 'hex') and the map's 3D tabletop tilt (st.tilt)
+  let hexEl = null, mapTilted = false;
+  function hexTiles(xf) {
+    if (!hexEl) {
+      hexEl = document.createElement('div'); hexEl.id = 'trl-hexx';
+      const w = 160, h = w * 1.1547, tiles = [];
+      for (let r = -1; r * h * .75 < 1080 + h; r++) for (let c = -1; c * w < 1920 + w; c++) {
+        const x = c * w + (r & 1 ? w / 2 : 0), y = r * h * .75;
+        const d = Math.hypot(x + w / 2 - 960, (y + h / 2 - 540) * 1.25) / 1150;
+        tiles.push(`<div class="qz-hex" data-d="${d.toFixed(3)}" style="left:${x}px;top:${y}px;width:${w + 2}px;height:${h + 2}px;background-position:${-x}px ${-y}px"></div>`);
+      }
+      hexEl.innerHTML = tiles.join('');
+      $('trl').insertBefore(hexEl, $('trl-items'));
+    }
+    hexEl.style.display = 'block';
+    hexEl.style.setProperty('--xf', `url("${xf.src}")`);
+    const u = clamp(xf.u);
+    hexEl.querySelectorAll('.qz-hex').forEach((tl) => {
+      const a = clamp((u - (+tl.dataset.d) * .5) / .42), e = eInOut(a);
+      tl.style.transform = `perspective(900px) rotateY(${e * 180}deg) scale(${1 - .18 * Math.sin(Math.PI * a)})`;
+      tl.style.filter = a > 0 && a < 1 ? `brightness(${1 + .9 * Math.sin(Math.PI * a)})` : '';
+      tl.style.visibility = a >= 1 ? 'hidden' : 'visible';
+    });
+  }
+  function mapTilt(st) {
+    const m = document.getElementById('map'); if (!m) return;
+    if (st.tilt || st.tiltZ) {
+      const a = st.tilt || 0, z = st.tiltZ || 0;
+      m.style.transformOrigin = '50% 62%';
+      m.style.transform = `perspective(1600px) rotateX(${a}deg) rotateZ(${z}deg) scale(${1 + a / 70})`;
+      mapTilted = true;
+    } else if (mapTilted) { m.style.transform = ''; m.style.transformOrigin = ''; mapTilted = false; }
+  }
+
   function build(it) {
     const el = document.createElement('div');
     if (it.type === 'card') {
@@ -96,7 +316,7 @@
       if (it.noEmblem) el.querySelector('.emb').style.display = 'none';
       if (it.noBd) el.querySelector('.bd').style.display = 'none';
       if (it.bdLight) el.querySelector('.bd').style.background = 'radial-gradient(ellipse 46% 22% at 50% 50%, rgba(3,14,19,.72) 0%, rgba(3,14,19,.35) 60%, rgba(3,14,19,0) 100%)';
-    }
+    } else if (QZ[it.type]) QZ[it.type].build(el, it);
     items.appendChild(el);
     return el;
   }
@@ -214,7 +434,7 @@
       const cta = el.querySelector('.cta'); if (cta) { const v = eOut((t - it.tcta) / .45); cta.style.opacity = v; cta.style.transform = `translateY(${(1 - v) * 16}px) scale(${1.08 - .08 * v})`; }
       const cr = el.querySelector('.credits'); const c = eOut((t - it.tc) / 1.0);
       cr.style.opacity = c; cr.style.transform = `translateY(${(1 - c) * 12}px)`;
-    }
+    } else if (QZ[it.type]) QZ[it.type].update(el, it, t);
   }
 
   async function set(t, st) {
@@ -234,7 +454,12 @@
     $('trl-vig').style.opacity = st.vig ?? 1;
     flash.style.opacity = st.flash || 0;
     const xf = $('trl-xf');
-    if (st.xf && st.xf.src) {
+    if (st.tilt || st.tiltZ || mapTilted) mapTilt(st);
+    if (hexEl && !(st.xf && st.xf.mode === 'hex')) hexEl.style.display = 'none';
+    if (st.xf && st.xf.src && st.xf.mode === 'hex') {
+      if (xf.getAttribute('src') !== st.xf.src) { xf.src = st.xf.src; try { await xf.decode(); } catch (e) {} }
+      xf.style.opacity = 0; hexTiles(st.xf);
+    } else if (st.xf && st.xf.src) {
       if (xf.getAttribute('src') !== st.xf.src) { xf.src = st.xf.src; try { await xf.decode(); } catch (e) {} }
       xf.style.opacity = st.xf.opacity;
     } else { xf.style.opacity = 0; }
