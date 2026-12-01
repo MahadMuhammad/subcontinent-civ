@@ -5,6 +5,7 @@
 // when the tour starts and restored when it ends. All timing runs on requestAnimationFrame
 // timestamps so Playwright's page.clock can drive it frame by frame.
 import type { App } from './app';
+import { trackEvent } from '../analytics';
 import { state } from '../state';
 import { esc } from '../format';
 import { clamp } from '../map/geom';
@@ -26,6 +27,9 @@ export class Tour {
   private saved: Saved | null = null;
   private el: HTMLElement | null = null;
   private token = 0;
+  private trackCompletion = false;
+  /** Last stop reached in order, starting at the first stop. */
+  private visitedThrough = -1;
   /** dwell clock: ms of dwell elapsed on the current stop (advanced per rAF frame while not paused) */
   private elapsed = 0;
   private dwellMs = 7000;
@@ -67,7 +71,7 @@ export class Tour {
 
   // ------------------------------------------------------------------ control
   /** start (or restart) the tour; resolves once the first stop has arrived */
-  async start(from = 0): Promise<void> {
+  async start(from = 0, fromUser = false): Promise<void> {
     const t = await this.ensure();
     if (!t) { this.app.toast('The tour is not available yet'); return; }
     // the tour replaces the first-run intro (it would otherwise sit on top of the tour card)
@@ -76,6 +80,8 @@ export class Tour {
     // or the tour's own camera and lens would be saved as the user's view
     while (!this.active && this.stopping) await this.stopping.catch(() => {});
     if (!this.active) {
+      this.trackCompletion = fromUser;
+      this.visitedThrough = -1;
       this.saved = this.snapshot();
       this.active = true;
       document.body.classList.add('tour-on');
@@ -84,13 +90,20 @@ export class Tour {
       this.build();
       this.startLoop();
       this.app.syncSoundMode();
+      if (fromUser) trackEvent('tour_start');
     }
-    await this.go(from);
+    if (!fromUser) this.trackCompletion = false;
+    await this.moveTo(from);
   }
 
   /** go to stop i (starts the tour if needed); resolves when the flight has landed and tiles are drawn */
   async go(i: number): Promise<void> {
     if (!this.active) return this.start(i);
+    this.trackCompletion = false;
+    await this.moveTo(i);
+  }
+
+  private async moveTo(i: number): Promise<void> {
     if (!this.data) return;
     i = clamp(Math.round(i), 0, this.n - 1);
     const token = ++this.token;
@@ -107,12 +120,24 @@ export class Tour {
     await this.app.map.idle();
     if (token !== this.token || !this.active) return;
     this.arrived = true;
+    if (i === this.visitedThrough + 1) this.visitedThrough = i;
     // a monsoon stop plays a year of rain while it dwells
     if (this.app.monsoon.active && !this.app.monsoon.playing) this.app.monsoon.play({ loops: Infinity, msPerMonth: clamp(this.dwellMs / 12, 500, 900) });
   }
 
-  next() { if (this.active) { if (this.idx >= this.n - 1) this.stop(); else this.go(this.idx + 1); } }
-  prev() { if (this.active && this.idx > 0) this.go(this.idx - 1); }
+  private complete() {
+    if (!this.trackCompletion || !this.arrived || this.visitedThrough !== this.n - 1) return;
+    this.trackCompletion = false;
+    trackEvent('tour_complete');
+  }
+
+  private next() {
+    if (!this.active) return;
+    if (this.idx < this.n - 1) this.moveTo(this.idx + 1);
+    else { this.complete(); this.stop(); }
+  }
+
+  private prev() { if (this.active && this.idx > 0) this.moveTo(this.idx - 1); }
   togglePause(p = !this.paused) { this.paused = p; this.renderCard(false); }
 
   /** end the tour and restore the user's view; resolves when the camera is back */
@@ -127,6 +152,7 @@ export class Tour {
 
   private async doStop(): Promise<void> {
     this.active = false;
+    this.trackCompletion = false;
     this.token++;
     this.loop = false;
     document.body.classList.remove('tour-on');
@@ -225,8 +251,9 @@ export class Tour {
       if (this.arrived && !this.paused && !this.app.sound.speaking) {
         this.elapsed += dt;
         if (this.elapsed >= this.dwellMs) {
+          if (this.idx === this.n - 1) this.complete();
           this.arrived = false;
-          if (this.idx < this.n - 1) this.go(this.idx + 1);
+          if (this.idx < this.n - 1) this.moveTo(this.idx + 1);
           else this.renderCard(false, true);
         }
       }
@@ -263,7 +290,7 @@ export class Tour {
         return;
       }
       const dot = t.closest('[data-i]') as HTMLElement | null;
-      if (dot) this.go(+dot.dataset.i!);
+      if (dot) this.moveTo(+dot.dataset.i!);
     });
     const sync = () => this.renderNarr();
     this.app.sound.onChange.push(sync);

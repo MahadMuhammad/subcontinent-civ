@@ -205,10 +205,26 @@ underneath. Esc or "Skip intro" ends it anywhere, ← → step, buttons are keyb
 card is a bottom (or top) sheet. Returning visitors get the small welcome card instead. Replay: key `I`,
 Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`.
 
+## Analytics
+
+Set `VITE_GA4_MEASUREMENT_ID` to the public `G-…` measurement ID in the Cloudflare Pages production
+build environment. The integration runs only on production builds served from `map.mmahad.com`.
+Disable Enhanced Measurement and Google Signals for the GA4 stream so the map controls its interaction reporting.
+
+Visitors can opt in on the first intro card and change their choice in **Civilopedia → About**. The tag
+loads only with consent. The map sends a single `page_view` per opted-in page load with the canonical
+map URL and, if available, the referring site's origin. Opting out stops future GA4 events.
+
+`lens_change` records a visitor's selection of a different lens with its `lens_key`. Selecting History
+also records `history_open`. `tour_start` records a visitor starting the guided tour, and `tour_complete`
+records finishing it after visiting every stop in order. Check event counts in Realtime or Engagement →
+Events. Register `lens_key` as an event-scoped custom dimension to report on individual lenses.
+[GA4 Events report](https://support.google.com/analytics/answer/12926615) · [GA4 custom dimensions](https://support.google.com/analytics/answer/14240153)
+
 ## Production notes
 
-- Works under the production CSP (`script-src 'self'`, no inline script, no eval, no external requests;
-  `marked` is a lazily imported same-origin chunk).
+- The production CSP permits same-origin scripts and the Cloudflare and Google Analytics endpoints.
+  `marked` is a lazily imported same-origin chunk.
 - Failure handling: `meta.json` / `hexes.json` missing or unparseable → the loader turns into a message
   with "Try again"; any other data file → the map loads and a dismissible notice names the files. Network
   errors and 5xx are retried once. A browser without canvas gets an explanation; with JavaScript off a

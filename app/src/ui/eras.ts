@@ -211,10 +211,10 @@ export class Eras {
     if (this.app.panel === 'polity' && this.app.panelKey != null) this.openPolity(+String(this.app.panelKey).split('@')[0], true);
   }
 
-  async setYear(year: number | null): Promise<void> {
+  async setYear(year: number | null, fromUser = false): Promise<void> {
     if (year == null) { this.exit(); return; }
     const tok = this.enterToken;
-    if (!this.active) await this.app.setLens('history');
+    if (!this.active) await (fromUser ? this.app.selectLens('history') : this.app.setLens('history'));
     if (!this.active || tok !== this.enterToken) return;
     await this.ensure();
     // the user may have left History while the data loaded: do not repaint the map in history colours
@@ -613,14 +613,14 @@ export class Eras {
     return true;
   }
 
-  async openPolityByRef(id: string | number) {
+  async openPolityByRef(id: string | number, fromUser = false) {
     const tok = this.enterToken;
     const d = await this.ensure();
     if (tok !== this.enterToken || !d.polities.length) return;
     let k = d.polities.findIndex((p) => String(p.id) === String(id) || p.key === id || p.name.toLowerCase() === String(id).toLowerCase());
     if (k < 0 && /^\d+$/.test(String(id))) k = +id;
     if (k < 0 || !d.polities[k]) return;
-    if (!this.active) await this.app.setLens('history');
+    if (!this.active) await (fromUser ? this.app.selectLens('history') : this.app.setLens('history'));
     if (!this.active || tok !== this.enterToken) return;
     const p = d.polities[k];
     // jump to the snapshot where it was largest

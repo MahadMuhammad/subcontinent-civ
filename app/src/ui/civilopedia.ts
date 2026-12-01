@@ -4,6 +4,7 @@
 // search across everything, deep links via ?pedia=topic[/item].
 import { loadMarkdown, md } from './md';
 import type { App } from './app';
+import { analyticsControl } from '../analytics';
 import type { City, Ref } from '../types';
 import { esc, fmt, safeUrl, wikidataUrl } from '../format';
 import { clamp } from '../map/geom';
@@ -122,6 +123,12 @@ export class Civilopedia {
     $('#app').appendChild(el);
     this.el = el;
     el.addEventListener('click', (e) => this.onClick(e));
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !(e.target instanceof HTMLInputElement) || e.target.type !== 'checkbox') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.close();
+    });
     window.addEventListener('online', () => { if (this.isOpen && this.topics && this.missing.length) this.retry(); });
     el.addEventListener('mousedown', (e) => { if (e.target === el) this.close(); });
     const inp = $('.pedia-search input', el) as HTMLInputElement;
@@ -179,7 +186,7 @@ export class Civilopedia {
     if (ref.type === 'pedia' || ref.type === 'topic') { const [k, an] = String(ref.id).split('/'); this.show(k, an || null); return; }
     this.close();
     if (ref.type === 'city') { const c = this.app.findCity(ref.id); if (c) { this.app.focusCity(c, 2.6); this.app.openCity(c.id); } return; }
-    this.app.go(ref);
+    this.app.go(ref, true);
   }
 
   // ------------------------------------------------------------------ topics
@@ -372,6 +379,7 @@ export class Civilopedia {
     main.innerHTML = `${warn}<div class="pt-head"><div class="pt-icon"><span>${esc(t.icon || '📖')}</span></div><div><div class="kicker">${esc(t.group || '')}</div><h2>${esc(t.title)}</h2>
         ${t.intro ? `<p class="pt-intro">${esc(t.intro)}</p>` : ''}
         ${story ? `<button class="pi-btn era-cta" data-go="era:${this.app.eras.year ?? 1600}">⏳ Open the history map</button>` : ''}</div></div>
+      ${t.key === 'about' ? analyticsControl() : ''}
       ${tocs ? (() => {
         const ts = t.sections.filter((s) => s.title);
         const links = ts.map((s) => `<a data-topic="${esc(t.key)}" data-anchor="s-${esc(slug(s.title!))}" href="?pedia=${esc(t.key)}/s-${esc(slug(s.title!))}">${esc(s.title)}</a>`).join('');
@@ -471,12 +479,12 @@ export function gpPinnedCard(name: string, cat: string, born: unknown, died: unk
 }
 
 /** extra ref types: polity, era, xy, lonlat, feature, pedia */
-export function goV2(app: App, ref: Ref) {
+export function goV2(app: App, ref: Ref, fromUser: boolean) {
   const id = String(ref.id);
   const m = app.map;
   switch (ref.type) {
-    case 'polity': app.eras.openPolityByRef(id); break;
-    case 'era': app.eras.setYear(parseFloat(id)); break;
+    case 'polity': app.eras.openPolityByRef(id, fromUser); break;
+    case 'era': app.eras.setYear(parseFloat(id), fromUser); break;
     case 'xy': case 'lonlat': {
       const [a, b] = id.split(',').map(Number);
       if (!Number.isFinite(a) || !Number.isFinite(b)) break;

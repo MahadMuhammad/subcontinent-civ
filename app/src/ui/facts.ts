@@ -121,7 +121,7 @@ export class Facts {
 
   goTo(ref: Ref) {
     this.elapsed = 0;
-    this.app.go(ref);
+    this.app.go(ref, true);
   }
 
   private startLoop() {

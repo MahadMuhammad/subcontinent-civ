@@ -24,10 +24,16 @@ jobs:
           node-version: 24
       - run: corepack enable pnpm
       - name: Build the public map
+        env:
+          VITE_GA4_MEASUREMENT_ID: G-TESTMAP000
         run: bash scripts/pages/build.sh
       - name: Smoke-test the public build (Chromium, production CSP)
         timeout-minutes: 10
+        working-directory: app
         run: |
-          pnpm --dir app install --frozen-lockfile
-          pnpm --dir app exec playwright install --with-deps chromium
-          node app/tests/smoke.mjs out/pages
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          node tests/smoke.mjs ../out/pages
+      - name: Test analytics opt-in (Chromium, intercepted Google tag)
+        timeout-minutes: 10
+        run: node app/tests/analytics.mjs out/pages
