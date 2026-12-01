@@ -14,7 +14,7 @@
 //   e62 – e80     BURST 2      eight facts on the full groove
 //   e80 – e96     ENDING       hard cut to black; the "What if" echo; find your city / the one you've heard the most about;
 //                              what will you find? share the most surprising thing you learn
-//   e96 + 5.5 s   END CARD     Discovery Hit: title, map.mmahad.com, music credit
+//   e96 + 5.5 s   END CARD     Discovery Hit: title, maps.mmahad.com, music credit
 //
 // Music: Kevin MacLeod's "Dhaka" (sarod & drone, under the cold open), "Jalandhar" (81 BPM: the groove from the hit
 // into the map to the end card, where it rings on under "Discovery Hit"). Synthesised ticks, risers, booms and BRAAMs
@@ -352,7 +352,7 @@ shots.push({
   flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0]], fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]], black: [[T_END - 0.7, 0], [T_END, 1]],
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you find.'], tw: [T_HIT + 0.5, T_HIT + 0.9],
-    cta: 'EXPLORE IT <span class="url">map.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
+    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
     credits: ['<span class="lbl">Music</span>“Dhaka”, “Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0'],
   }],
 });
