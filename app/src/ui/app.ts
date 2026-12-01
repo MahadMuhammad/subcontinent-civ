@@ -11,6 +11,7 @@ import {
   advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
 } from './panels';
 import { clamp } from '../map/geom';
+import { reducedMotion } from './prefs';
 import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
@@ -167,7 +168,7 @@ export class App {
     m.onHover = (i, ev) => this.tooltip(i, ev);
     m.onHoverCity = (c, ev) => this.cityTooltip(c, ev);
     m.onClickHex = (i) => { $('#popup').hidden = true; if (this.compare.onMapHex(i)) return; this.openHex(i); };
-    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; this.openCity(c.id); };
+    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; void this.spotlightCity(c); this.openCity(c.id); };
     m.onClickWonder = (w) => this.showWonder(w);
     m.onClickFeature = (k, idx) => { const it = this.d.features[k]?.items[idx]; if (it) this.popupAt(featurePopup(this.d, k, idx), it.x, it.y); };
     m.onView = () => {
@@ -232,7 +233,7 @@ export class App {
     if (!ref) return;
     const id = ref.id;
     switch (ref.type) {
-      case 'city': { const c = this.findCity(id); if (c) { this.focusCity(c, undefined, undefined, true); if (this.panel !== 'advisor') this.openCity(c.id); } break; }
+      case 'city': { const c = this.findCity(id); if (c) { if (this.panel !== 'advisor') { void this.spotlightCity(c); this.openCity(c.id); } else this.focusCity(c, undefined, undefined, true); } break; }
       case 'district': this.flyToDistrict(+id); break;
       case 'hex': { const i = typeof id === 'number' ? id : this.d.indexById(String(id)); if (i >= 0) { const s = Math.max(this.map.cam.s, 3); this.map.flyTo(this.d.x[i] + this.panelShift(s, true), this.d.y[i], s); state.selectedHex = i; this.map.invalidate(); if (this.panel !== 'advisor') this.openHex(i); } break; }
       case 'wonder': { const w = this.d.wonders.find((x) => String(x.id) === String(id)); if (w) this.showWonder(w); break; }
@@ -255,6 +256,21 @@ export class App {
     if (this.map.W < 820 || (!willOpen && $('#panel').hidden)) return 0;
     const w = $('#panel').hidden ? 430 : $('#panel').getBoundingClientRect().width + 10;
     return (w / 2) / s;
+  }
+
+  /** fly so the city's whole territory fills the free space beside the panel */
+  spotlightCity(c: City, ms = 900) {
+    const d = this.d;
+    let x0 = c.x, x1 = c.x, y0 = c.y, y1 = c.y;
+    for (let i = 0; i < d.n; i++) if (d.owner[i] === c.id) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
+    const narrow = this.map.W < 820;
+    const freeW = narrow ? this.map.W : Math.max(320, this.map.W - 460);
+    const freeH = narrow ? this.map.H * 0.36 : this.map.H - 160;
+    const z = clamp(Math.min(freeW * 0.7 / (x1 - x0 + 40), freeH * 0.7 / (y1 - y0 + 40)), 1.2, 5);
+    // phones: the panel is a bottom sheet, so the city sits in the upper part of the screen
+    // (world y points up: centring the camera south of the city lifts the city up the screen)
+    const dy = narrow ? (this.map.H * 0.24) / z : 0;
+    return this.map.flyTo((x0 + x1) / 2 + (narrow ? 0 : this.panelShift(z, true)), (y0 + y1) / 2 - dy, z, ms);
   }
 
   focusCity(c: City, s?: number, ms?: number, besidePanel = false) {
@@ -320,6 +336,7 @@ export class App {
   async showPanel(kind: PanelKind, key: string | number | null, html: string, wide = false) {
     const p = $('#panel');
     const was = !p.hidden;
+    this.hideWelcome(); // the returning-visitor card never sits on top of what the visitor opened
     this.panel = kind; this.panelKey = key;
     p.classList.toggle('wide', wide);
     const body = $('#panel-body');
@@ -348,6 +365,7 @@ export class App {
     this.syncURL();
     $('#popup').hidden = true;
     state.selectedCity = -1; state.selectedHex = -1; state.highlightDistrict = -1; state.highlightHexes = null;
+    state.spotlight = 0;
     this.pinnedDistrict = -1;
     for (const b of $$('.adv-btn')) b.classList.remove('active');
     this.closeMenu();
@@ -369,8 +387,16 @@ export class App {
     const c = this.findCity(id);
     if (!c) return Promise.resolve();
     this.leaveExplorer();
+    const fresh = state.selectedCity !== c.id;
     state.selectedCity = c.id; state.selectedHex = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
     this.map.clearSprites();
+    // the city steps into a spotlight: the rest of the map dims over half a second
+    if (fresh || state.spotlight < 1) {
+      if (reducedMotion()) { state.spotlight = 1; this.map.invalidate(); } else {
+        const from = fresh ? 0 : state.spotlight;
+        void tween(520, (t) => { if (state.selectedCity === c.id) { state.spotlight = from + (1 - from) * t; this.map.invalidate(); } });
+      }
+    }
     if (this.panel !== 'city' || this.panelKey !== c.id) this.sound.fx('chime');
     const info = cityInfoFor(c);
     if (info === undefined) loadCityInfo().then(() => {
@@ -1264,7 +1290,7 @@ export class App {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'm' || e.key === 'M') { this.sound.toggle(); e.preventDefault(); return; }
     if (e.key === 'Escape' && this.sound.menuOpen) { this.sound.closeMenu(true); e.preventDefault(); return; }
-    // the first-run intro handles Esc and ← → itself; nothing else may open behind it
+    // the first-run intro hands over on the first key (its own capture listener ends it before this runs)
     if (this.onboarding.active) return;
     if (this.tour.key(e)) return;
     if (e.key === 'Escape' && (this.compare.isOpen || this.compare.picking)) { this.compare.close(); e.preventDefault(); return; }

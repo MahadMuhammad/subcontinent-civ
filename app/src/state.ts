@@ -21,6 +21,8 @@ export const state = {
   hover: -1,
   selectedHex: -1,
   selectedCity: -1,
+  /** 0..1: how strongly the selected city's territory is spotlit (the rest of the map dims) */
+  spotlight: 0,
   highlightDistrict: -1,
   /** generic hex set highlight (explorer brushing etc.) */
   highlightHexes: null as number[] | null,

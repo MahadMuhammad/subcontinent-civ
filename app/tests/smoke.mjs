@@ -79,20 +79,19 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   const marks = await page.evaluate(() => Object.fromEntries(['civ:data', 'civ:first-frame', 'civ:ready'].map((n) => [n, Math.round(performance.getEntriesByName(n)[0]?.startTime ?? -1)])));
   notes.push(`desktop load: data ${marks['civ:data']} ms, first map frame ${marks['civ:first-frame']} ms, ready (after title reveal) ${marks['civ:ready']} ms; wall ${readyMs} ms`);
 
-  await step('onboarding appears for a first-time visitor', async () => {
-    await page.locator('.ob-card').waitFor({ state: 'visible', timeout: 15000 });
+  await step('onboarding demo plays for a first-time visitor and hands over on the first input', async () => {
+    // the cinematic opener is skipped in automated browsers; the self-running demo starts straight away
+    await page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
     check(await page.evaluate(() => window.civ.onboardingState().active), 'onboarding active');
     check(!(await visible(page, '#welcome')), 'welcome card not shown together with the onboarding');
-    let n = 0;
-    while (await visible(page, '.ob-card') && n < 10) {
-      const title = await page.locator('#ob-title').textContent();
-      const nextBtn = page.locator('.ob-card [data-ob="next"]');
-      check(await page.evaluate(() => document.activeElement?.closest('.ob-card') != null), `onboarding step "${title}" focuses its button`);
-      await nextBtn.click();
-      n++;
-    }
-    check(n >= 4, `onboarding has ≥ 4 steps (${n})`);
+    await page.locator('#panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
+    check(await page.evaluate(() => /story/i.test(document.querySelector('.ob-cap-k')?.textContent || '')), 'demo opens a city first');
+    await page.keyboard.press('Shift');
+    await page.waitForTimeout(300);
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'any key hands the map over');
+    check(!(await visible(page, '.ob-cap')), 'demo caption removed');
     check(await page.evaluate(() => window.civ.onboardingState().seen), 'onboarding remembered');
+    await page.keyboard.press('Escape'); // close the city the demo opened (no civ.* call: that would mark the session automated)
   });
 
   await step('sound toggle', async () => {
@@ -190,7 +189,7 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     const p2 = await open(ctx);
     await ready(p2.page);
     await p2.page.waitForTimeout(5000);
-    check(!(await visible(p2.page, '.ob-card')), 'no onboarding on a return visit');
+    check(!(await visible(p2.page, '.ob-cap')), 'no onboarding on a return visit');
     await collect(p2.page, p2.problems, 'return visit');
     await p2.page.close();
   });
@@ -206,13 +205,14 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: true, deviceScaleFactor: 2 });
   const { page, problems } = await open(ctx);
   await step(`${vp.name}: load`, () => ready(page));
-  await step(`${vp.name}: onboarding sheet`, async () => {
-    await page.locator('.ob-card').waitFor({ state: 'visible', timeout: 15000 });
-    await page.locator('.ob-card [data-ob="next"]').tap();
-    const box = await page.locator('.ob-card').boundingBox();
-    check(box && box.x >= -1 && box.x + box.width <= vp.width + 1, `${vp.name}: onboarding card fits the screen`);
-    await page.locator('.ob-skip').tap();
-    check(!(await visible(page, '.ob-card')), `${vp.name}: Skip ends the onboarding`);
+  await step(`${vp.name}: onboarding demo`, async () => {
+    await page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    const box = await page.locator('.ob-cap').boundingBox();
+    check(box && box.x >= -1 && box.x + box.width <= vp.width + 1, `${vp.name}: demo caption fits the screen`);
+    await page.locator('.ob-cap-skip').tap();
+    await page.waitForTimeout(300);
+    check(!(await visible(page, '.ob-cap')), `${vp.name}: Skip ends the onboarding`);
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: onboarding inactive after Skip`);
   });
   const overflow = async (what) => {
     const o = await page.evaluate((W) => {

@@ -402,6 +402,7 @@ export class MapView {
     this.hits = [];
     const R = this.R;
     const d = this.d;
+    if (state.selectedCity >= 0 && state.spotlight > 0.01) this.drawSpotlight(state.selectedCity, state.spotlight);
     // highlighted district / hex set
     if (state.highlightDistrict >= 0) this.drawDistrictOutline(state.highlightDistrict, '#ffd66b');
     if (state.highlightHexes && state.highlightHexes.length) {
@@ -439,6 +440,54 @@ export class MapView {
     this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
+  }
+
+  private spotCache = new Map<number, { hexes: number[]; edges: Float32Array }>();
+  /** a city's territory (hexes it owns, plus its centre) and the outer edges of that territory */
+  private spotFor(id: number) {
+    let v = this.spotCache.get(id);
+    if (v) return v;
+    const d = this.d;
+    const inT = (i: number) => d.owner[i] === id || d.city[i] === id;
+    const hexes: number[] = [];
+    for (let i = 0; i < d.n; i++) if (inT(i)) hexes.push(i);
+    const out: number[] = [];
+    for (const i of hexes) {
+      for (let k = 0; k < 6; k++) {
+        const j = d.neighbors[i * 6 + k];
+        if (j >= 0 && inT(j)) continue;
+        const a = CORNERS[k], b = CORNERS[(k + 1) % 6];
+        out.push(d.x[i] + a[0] * S, d.y[i] - a[1] * S, d.x[i] + b[0] * S, d.y[i] - b[1] * S);
+      }
+    }
+    v = { hexes, edges: Float32Array.from(out) };
+    this.spotCache.set(id, v);
+    return v;
+  }
+
+  /** spotlight: everything outside the selected city's territory sinks into shadow; its border glows gold */
+  private drawSpotlight(id: number, a: number) {
+    const { hexes, edges } = this.spotFor(id);
+    if (!hexes.length) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-1e5, -1e5, 2e5, 2e5);
+    for (const i of hexes) this.hexPathScreen(ctx, i, this.R + 0.6);
+    ctx.fillStyle = `rgba(3, 10, 16, ${(0.68 * a).toFixed(3)})`;
+    ctx.fill('evenodd');
+    ctx.beginPath();
+    for (let t = 0; t < edges.length; t += 4) {
+      const [ax, ay] = this.toScreen(edges[t], edges[t + 1]);
+      const [bx, by] = this.toScreen(edges[t + 2], edges[t + 3]);
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.shadowColor = `rgba(255, 210, 110, ${a.toFixed(3)})`; ctx.shadowBlur = 16;
+    ctx.strokeStyle = `rgba(255, 220, 130, ${(0.95 * a).toFixed(3)})`;
+    ctx.lineWidth = Math.max(2, Math.min(5, this.R * 0.16));
+    ctx.stroke();
+    ctx.restore();
   }
 
   private districtEdges(di: number): Float32Array {
@@ -708,7 +757,10 @@ export class MapView {
         ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1d0c'; ctx.stroke();
         ctx.beginPath(); ctx.moveTo(sx, sy + (by > sy ? 3 : -3)); ctx.lineTo(sx, by > sy ? by : by + h); ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke();
       }
+      const dim = state.selectedCity >= 0 && state.spotlight > 0.01 && c.id !== state.selectedCity;
+      if (dim) ctx.globalAlpha = 1 - 0.55 * state.spotlight;
       ctx.drawImage(spr, bx, by, w, h);
+      if (dim) ctx.globalAlpha = 1;
       this.hits.push({ x0: bx, y0: by, x1: bx + w, y1: by + h, kind: 'city', id: c.id });
     }
   }

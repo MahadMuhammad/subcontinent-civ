@@ -54,46 +54,11 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   button.mitem { min-height: 40px; }
 }
 
-/* ---- first-run onboarding (ui/onboarding.ts) */
-.ob { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.ob-hole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(4, 11, 17, 0.58); outline: 2px solid var(--gold2); outline-offset: 0; transition: left .32s ease, top .32s ease, width .32s ease, height .32s ease, border-radius .32s ease; }
-.ob.ob-center .ob-hole { outline: none; }
-.ob.ob-round .ob-hole { border-radius: 50%; }
-.ob-hand { display: none; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(240,214,138,0.85); box-shadow: 0 0 0 6px rgba(240,214,138,0.25); }
-.ob.ob-pointer .ob-hand { display: block; animation: ob-drag 2.4s ease-in-out infinite; }
-@keyframes ob-drag { 0% { transform: translate(-34px, 10px) scale(1); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(30px, -12px) scale(0.86); } 70% { transform: translate(30px, -12px) scale(1.25); opacity: 1; } 100% { transform: translate(30px, -12px) scale(1.6); opacity: 0; } }
-.ob-card { position: fixed; pointer-events: auto; width: 380px; max-width: calc(100vw - 24px); padding: 14px 18px 14px; border-radius: 10px; border-color: var(--gold); box-shadow: 0 12px 40px rgba(0,0,0,0.6); }
-.ob.ob-center .ob-card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 460px; text-align: center; }
-.ob-top { display: flex; align-items: center; justify-content: space-between; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-.ob-skip { background: none; border: 0; color: var(--muted); font: 12px var(--ui); text-decoration: underline; cursor: pointer; padding: 8px 4px; min-height: 32px; }
-.ob-skip:hover { color: var(--parch); }
-.ob-card h3 { font-family: var(--display); font-size: 19px; color: var(--gold2); margin: 4px 0 6px; letter-spacing: 0.03em; }
-.ob.ob-center .ob-card h3 { font-size: 24px; }
-.ob-body p { margin: 0 0 8px; font-family: var(--serif); font-size: 17px; line-height: 1.4; color: var(--text); }
-.ob-body .ob-em { color: var(--parch); font-style: italic; }
-.ob-body .ob-tip { font-family: var(--ui); font-size: 13px; color: var(--parch); background: rgba(201,166,74,0.12); border: 1px solid rgba(201,166,74,0.35); border-radius: 6px; padding: 6px 9px; }
-.ob-body kbd { font-family: var(--ui); }
-.ob-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
-.ob.ob-center .ob-btns { justify-content: center; }
-.ob-btns button { font: 600 13.5px var(--ui); color: var(--parch); background: linear-gradient(180deg, #1d4a60, #0d2433); border: 1px solid var(--gold-dim); border-radius: 18px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
-.ob-btns button:hover { border-color: var(--gold2); }
-.ob-btns .ob-pri { color: #1a1205; background: linear-gradient(180deg, var(--gold2), var(--gold)); border-color: var(--gold2); }
-.ob-arrow { position: absolute; width: 14px; height: 14px; margin-left: -7px; background: inherit; border: inherit; transform: rotate(45deg); }
-.ob-card .ob-arrow { background: #102a3c; border: 1px solid var(--gold); }
-.ob-arrow.up { top: -8px; border-right: 0; border-bottom: 0; }
-.ob-arrow.down { bottom: -8px; border-left: 0; border-top: 0; }
-/* phones: bottom sheet (or top sheet when the target sits low) */
-@media (max-width: 600px) {
-  .ob.ob-sheet .ob-card { left: 0 !important; right: 0; top: auto !important; bottom: 0; width: 100%; max-width: none; border-radius: 14px 14px 0 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
-  .ob.ob-sheet.ob-sheet-top .ob-card { top: 0 !important; bottom: auto; border-radius: 0 0 14px 14px; }
-  .ob.ob-center .ob-card { width: calc(100vw - 24px); }
-  .ob-btns button { flex: 1 1 auto; }
-}
+/* ---- first-run onboarding: see ui/onboarding.css */
 
 /* ---- prefers-reduced-motion: no animation, no smooth scrolling (JS tweens and flights are instant too) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .ob.ob-pointer .ob-hand { animation: none; }
 }
 
 /* All-cities directory (🏙️ counter) */
