@@ -41,7 +41,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // facts.json #149 / cities.json Thimphu pop 138,446: smallest of the seven national capitals
       { kind: 'fact', kicker: 'And then, Thimphu', count: { to: 138446 }, text: 'people in a whole capital', sub: 'The smallest of the seven capitals.', at: { city: 'Thimphu' }, hit: 'shimmer', ms: 2600 },
       // facts.json #148: the map has 577 cities
-      { kind: 'cta', kicker: '577 cities are waiting', text: 'Your turn. Find your city.', ms: 3500 },
+      { kind: 'cta', kicker: '577 cities over 100,000 people', text: 'Your turn. Find your city.', ms: 3500 },
     ],
   },
 

@@ -103,7 +103,7 @@ export class Onboarding {
     const years = this.yearsText().replace(/\D/g, '');
     const letters = (t: string, i0: number) => [...t].map((ch, k) => `<span style="--i:${i0 + k}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
     const stats: [string, number, string][] = [
-      ['people', Math.round(pop), ''], ['cities', a.d.cities.length, ''], ['years of history', +years || 4000, '+'],
+      ['people', Math.round(pop), ''], ['cities over 100,000 people', a.d.cities.length, ''], ['years of history', +years || 4000, '+'],
     ];
     const el = document.createElement('div');
     el.className = 'ob-cine';

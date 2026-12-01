@@ -477,7 +477,7 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
   const where = country ? d.countryName(country) : 'the subcontinent';
   const tab = (k: CitySort, label: string) => `<button type="button" class="ctl${sort === k ? ' on' : ''}" data-csort="${k}" aria-pressed="${sort === k}">${label}</button>`;
   return `<div class="ph"><div class="sub">Every city of 100,000+ people (latest census), each metro counted once, plus every national, state and provincial capital</div>
-    <h2>${cs.length} cities of ${esc(where)}</h2></div>
+    <h2>${cs.length} big cities of ${esc(where)}</h2></div>
     <div class="cities-tools"><input class="filter" id="city-filter" type="search" placeholder="Find a city…" aria-label="Filter cities" autocomplete="off" />
       <div class="cities-sort" role="group" aria-label="Sort cities">${tab('pop', 'Biggest')}${tab('old', 'Oldest')}${tab('name', 'A–Z')}</div></div>
     <ol class="city-list">${rows.map((c, k) => {
