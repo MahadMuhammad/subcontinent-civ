@@ -240,7 +240,8 @@ CC BY 4.0. The attribution is in the credits.
 
 ```bash
 git clone <repository-url> subcontinent-civ && cd subcontinent-civ
-python3 -m pip install geopandas rasterio pyproj shapely pyarrow duckdb overturemaps scipy librosa requests openpyxl pdfplumber
+python3 -m pip install -r requirements.txt            # pipeline (pinned)
+python3 -m pip install -r trailer/requirements.txt    # trailer only (librosa)
 bash pipeline/run_all.sh          # ~1–3 h on a laptop, mostly downloads; cached afterwards
 corepack enable pnpm              # Node 24; pnpm version comes from app/package.json
 (cd app && pnpm install --frozen-lockfile && pnpm dev)     # local development at http://localhost:5173

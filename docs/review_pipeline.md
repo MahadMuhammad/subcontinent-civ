@@ -18,6 +18,12 @@ Production review of the Python data pipeline (`pipeline/`), the helper scripts 
   critical paths.
 - **Determinism.** `pipeline/90_build_app.py` was run in a copy of the repository with different `PYTHONHASHSEED`
   values, and the outputs were compared byte for byte with each other and with the committed data.
+- **End-to-end run.** `bash pipeline/run_all.sh districts app` ran in a copy of the repository from the local caches
+  and exited 0. Every district table, `columns.json` and `pipeline/sources` file came out byte-identical to the
+  committed snapshot, with one exception. `hex_district_weights.parquet` gained a few sliver rows: 17,117 instead of
+  17,108 for India, and one more for the rest. The original code produces the same extra rows on this machine, so
+  they come from the environment (GEOS/GDAL versions), not from this review. The only effect on the app data is
+  last-digit float noise in three `advisors.json` rankings.
 - **Trailer.** `node --check` on every `.cjs` and `.js` file. Both shot lists load. `analyze_music.py` and
   `mix_audio.py` were rerun in a copy for both cuts: `music.json`, `music_mix.wav` and
   `music_mix_suspense.wav` came out byte-identical to the existing build.
@@ -94,7 +100,8 @@ Production review of the Python data pipeline (`pipeline/`), the helper scripts 
   MacLeod's music.
 
 ### scripts/
-- `make_docs.py`:
+- `make_docs.py` (this review regenerated `docs/HOW_IT_WAS_BUILT.md` with it; only the stats, two source links and
+  two script descriptions changed):
   - New `--out` and `--check` options. It fails on unfilled `{{…}}` placeholders.
   - It counts documentation lines under `docs/**`.
   - Repo-relative source URLs get a `../` prefix, so their links work from `docs/`.

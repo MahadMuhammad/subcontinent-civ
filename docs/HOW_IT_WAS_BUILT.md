@@ -5,13 +5,13 @@ and deployed to `map.mmahad.com`.*
 
 | | |
 |---|---|
-| **Lines of code** | 37,361 (Python pipeline 24,861 + 189 SPARQL queries; TypeScript/CSS front end 11,106; trailer 1,331; shell 63) |
-| **Documentation & notes** | 3,865 lines |
+| **Lines of code** | 37,451 (Python pipeline 24,814 + 189 SPARQL queries; TypeScript/CSS front end 11,129; trailer 1,376; shell 132) |
+| **Documentation & notes** | 4,769 lines |
 | **Data sources** | 135 registry entries (117 excluding individual cyclone references) |
 | **Hexes** | 17,413 total (13,027 in the 7 countries) |
 | **Census districts** | 1,003 with 284 columns |
 | **Cities / wonders / lenses** | 577 / 155 / 42 |
-| **Git commits** | 6 |
+| **Git commits** | 8 |
 
 ---
 
@@ -164,7 +164,7 @@ entries, because its build leaves out the data that came from them (see section 
 |---|---|---|---|---|
 | [English Wikipedia — city articles (lead, infobox, History/Culture/Cuisine/Tourism sections)](https://en.wikipedia.org/w/api.php) | Wikimedia Foundation / Wikipedia contributors | 2026 | CC BY-SA 4.0 (text); attribute 'Wikipedia contributors' and link wiki_url | summaries, founding dates/text, history, known_for, nicknames, languages, dishes, elevation/area/demonym (infobox) |
 | [Wikidata (entities via wbgetentities; WDQS SPARQL)](https://www.wikidata.org/) | Wikimedia Foundation / Wikidata contributors | 2026 | CC0 1.0 | P571 inception, P1249 earliest record, P1449 nickname, P190 sister cities, P2044 elevation, P2046 area, P1549 demonym, P19 people born in the city, nearby items (landmarks/institutions, wikibase:around), sitelink counts |
-| [Hand-checked overrides (pipeline/71_cityinfo/make_curated.py)](pipeline/71_cityinfo/make_curated.py) | Subcontinent Civ pipeline | 2026 | CC BY-SA 4.0 (restates Wikipedia content) | founding dates of ~30 ancient/flagship cities (hedged text, each citing the Wikipedia article section it restates), famous food of ~60 major cities (common culinary associations), a few nicknames, and the extended Lahore entry (history_long, culture_text, known_for, institutions, people, fun facts) |
+| [Hand-checked overrides (pipeline/71_cityinfo/make_curated.py)](../pipeline/71_cityinfo/make_curated.py) | Subcontinent Civ pipeline | 2026 | CC BY-SA 4.0 (restates Wikipedia content) | founding dates of ~30 ancient/flagship cities (hedged text, each citing the Wikipedia article section it restates), famous food of ~60 major cities (common culinary associations), a few nicknames, and the extended Lahore entry (history_long, culture_text, known_for, institutions, people, fun facts) |
 
 ### Culture, wonders, great people
 
@@ -304,7 +304,7 @@ entries, because its build leaves out the data that came from them (see section 
 | [English Wikipedia product articles (Himalayan salt, Sindhri mango, Lokta paper, Maldive fish, Bhutanese red rice, ...)](https://en.wikipedia.org/) | Wikimedia Foundation | 2026 | CC BY-SA 4.0 | Curated famous products of Pakistan, Sri Lanka, Nepal, Bhutan, Maldives in points_gi.parquet (approximate town/region coordinates) |
 | [Wikipedia: List of Intangible Cultural Heritage elements in India / Bangladesh / Pakistan](https://en.wikipedia.org/wiki/List_of_Intangible_Cultural_Heritage_elements_in_India) | Wikimedia Foundation | 2026 | CC BY-SA 4.0 | UNESCO ICH elements, year inscribed, list, UNESCO element URL |
 | [UNESCO Lists of Intangible Cultural Heritage](https://ich.unesco.org/en/lists) | UNESCO | 2026 | UNESCO terms (facts) | Originator of ICH inscriptions (element URLs kept in ich_url) |
-| [Subcontinent Civ district tables (districts_india, districts_rest domains)](data/interim/districts/) | this project | 2026 | derived | District ids, names, India/Nepal lang_main, Sri Lanka ethnicity shares, district polygons for GI geolocation |
+| [Subcontinent Civ district tables (districts_india, districts_rest domains)](../data/interim/districts/) | this project | 2026 | derived | District ids, names, India/Nepal lang_main, Sri Lanka ethnicity shares, district polygons for GI geolocation |
 
 ### Terrain & climate
 
@@ -416,14 +416,14 @@ in parallel. Downloads are cached in `data/raw/`.
 **`pipeline/50_culture/`**
 
 * `01_whs.py` — World Heritage Sites in the 7 countries (Wikidata P1435=Q9259, P757 WHS id).
-* `02_religious.py` — (helper)
+* `02_religious.py` — Religious sites by tradition, with fame = Wikidata sitelinks.
 * `03_universities.py` — Universities & research institutions: OpenAlex institutions (research output) joined with
 * `04_natural.py` — Natural wonders: 7000 m+ peaks (global elevation query, clipped to the grid), other mountains,
 * `05_great_people.py` — Great People: notable humans (Q5) born (P19) in a place located in one of the 7 countries.
 * `06_heritage_parks.py` — Monuments (heritage designations P1435), museums, national parks / tiger reserves / sanctuaries.
 * `07_companies.py` — Companies headquartered (P159) in the 7 countries -> points_companies.parquet.
 * `08_misc.py` — Stadiums, film industries, space & science sites, engineering works (dams, bridges, tall structures).
-* `99_hex_and_wonders.py` — (helper)
+* `99_hex_and_wonders.py` — Per-hex culture/faith/science/great-people aggregates + wonder candidates + columns.json.
 * `cult.py` — Shared helpers for the 50_culture domain (Wikidata SPARQL, Wikipedia, OpenAlex).
 * `fetch_openalex.py` — Download OpenAlex institutions for IN, PK, BD, NP, LK, BT, MV (cursor paging) -> data/raw/openalex/.
 
@@ -610,7 +610,8 @@ CC BY 4.0. The attribution is in the credits.
 
 ```bash
 git clone <repository-url> subcontinent-civ && cd subcontinent-civ
-python3 -m pip install geopandas rasterio pyproj shapely pyarrow duckdb overturemaps scipy librosa requests openpyxl pdfplumber
+python3 -m pip install -r requirements.txt            # pipeline (pinned)
+python3 -m pip install -r trailer/requirements.txt    # trailer only (librosa)
 bash pipeline/run_all.sh          # ~1–3 h on a laptop, mostly downloads; cached afterwards
 corepack enable pnpm              # Node 24; pnpm version comes from app/package.json
 (cd app && pnpm install --frozen-lockfile && pnpm dev)     # local development at http://localhost:5173
