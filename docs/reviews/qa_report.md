@@ -1,6 +1,6 @@
 # Subcontinent Civ: data QA report
 
-> **Historical record.** Independent data QA of the 2026-11-26 build. The critical issues (C1–C7) and most
+> **Historical record (fixed).** Independent data QA of the 2026-11-26 build. The critical issues (C1–C7) and most
 > important ones were fixed and re-verified in [`../data_bugfix_log.md`](../data_bugfix_log.md). Numbers below
 > describe that build, not the current one.
 

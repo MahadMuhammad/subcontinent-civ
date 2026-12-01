@@ -1,11 +1,12 @@
 # Data licences
 
-The data files in this repository (`app/public/data/`, `data/`) are built from third-party sources. Each source
+The data files in this repository (`app/public/data/`, `app/public/intro/`, `data/`) are built from third-party sources. Each source
 keeps its own licence. The complete list, with the licence, publisher, year and link for every source, is in
 `app/public/data/sources.json`. The map shows it under **Civilopedia → Sources**, and
 [`docs/HOW_IT_WAS_BUILT.md`](docs/HOW_IT_WAS_BUILT.md) lists it in tables.
 
-This notice covers the data only. It does not set a licence for the source code.
+This notice covers the data, imagery, music and sound effects only. It does not set a licence for the source code
+(see "Licence" in [README.md](README.md#licence)).
 
 ## Share-alike and attribution terms that apply to the published data
 
@@ -16,7 +17,8 @@ This notice covers the data only. It does not set a licence for the source code.
 | Wikidata, OpenAlex, ROR, VIIRS-like night lights | CC0 1.0 | No conditions. |
 | GHSL, World Bank, WRI power plants, Cliopatria, GBIF richness and others | CC BY 4.0 | Attribution, as listed in `sources.json`. |
 | HDX common operational datasets | CC BY-IGO | Attribution. |
-| Natural Earth, USGS, NOAA, NGA, OurAirports | Public domain | No conditions. |
+| Natural Earth, USGS, NOAA, NGA, OurAirports | Public domain | No conditions. Natural Earth also supplies the land outlines of the continental-drift intro (`app/public/intro/drift.json`). |
+| NASA Blue Marble (NASA Earth Observatory / Visible Earth) | Public domain | No conditions; NASA asks for credit: "Blue Marble imagery: NASA Earth Observatory". Used for the terrain colours of the continental-drift intro (`app/public/intro/drift.json`, built by `pipeline/80_drift/make_drift_hexes.py`) and the trailer. |
 | National censuses (India, Pakistan, Bangladesh, Nepal, Sri Lanka, Bhutan, Maldives) | Government open data and public statistics | Cite the statistics office. |
 | Historical basemaps (pre-modern borders) | GPL-3.0 | Derived boundary data carries GPL-3.0. |
 | Dartmouth Flood Observatory, Meta Relative Wealth Index, WorldClim, GDL | Non-commercial with attribution | **Not for commercial reuse.** |
@@ -32,12 +34,26 @@ redistribution, so do not republish the `protected` layer from this repository.
 
 The site's music is by Kevin MacLeod ([incompetech.com](https://incompetech.com/)), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "Dhaka", "Hidden Wonders", "Jalandhar", "Our Story Begins",
-"Vadodara", "Naraina" and "Discovery Hit". The intro films use excerpts of "Dhaka", "Jalandhar", "Naraina" and
-"Vadodara", and "Discovery Hit" followed by "Vadodara" (`app/public/audio/intro-*.mp3`); the excerpts are cut and
+"Vadodora", "Naraina" and "Discovery Hit". The intro films use excerpts of "Dhaka", "Jalandhar", "Naraina" and
+"Vadodora", and "Discovery Hit" followed by "Vadodora" (`app/public/audio/intro-*.mp3`); the excerpts are cut and
 level-matched, not otherwise changed.
 
-The intro films' sound effects (`app/public/audio/hits/`) and the trailer's (`trailer/sfx/`) are short one-shots cut
-from Kevin MacLeod recordings, under the same licence: "Danse Macabre - Big Hit 1", "Danse Macabre - Big Hit 2",
-"Discovery Hit", "Mountain Emperor", "Naraina", "Gustav Sting", "Western Streets", "Redletter", "Sneak 'n Get
-Caught", "Hidden Wonders" and, in the trailer only, "Ambush" and "Dhaka". They are trimmed, faded, filtered (high-pass), some
-reversed, and level-matched; `trailer/make_sfx.py` lists the source and timestamp of each.
+The intro films' sound effects (`app/public/audio/hits/`: `braam-4`, `boom-2`, `riser-3`, `whoosh-1`) are short
+one-shots cut from Kevin MacLeod recordings, under the same licence: "Ambush", "Naraina", "Western Streets" and
+"Redletter".
+
+The trailer's sample library (`trailer/sfx/`, listed with the source and timestamp of every sample in
+`trailer/sfx/sfx.json`) is cut from Kevin MacLeod recordings under the same licence. The trailer cuts use samples from
+"Ambush", "Naraina", "Western Streets" and "Sneak 'n Get Caught" (hook cut); "Mountain Emperor", "Western Streets",
+"Sneak 'n Get Caught" and "Dhaka" (suspense cut); and "Mountain Emperor", "Naraina", "Gustav Sting", "Western
+Streets", "Redletter", "Sneak 'n Get Caught", "Discovery Hit" and "Dhaka" (challenge cut). The main cut uses none.
+The library also holds six samples no current cut uses (`braam-1` to `braam-3`, `shimmer-1` to `shimmer-3`), from
+"Danse Macabre - Big Hit 1", "Danse Macabre - Big Hit 2", "Discovery Hit", "Western Streets", "Hidden Wonders" and
+"Mountain Emperor". All samples are trimmed, faded, filtered (high- or
+low-pass), some reversed, and level-matched; `trailer/make_sfx.py` builds them.
+
+## Imagery
+
+The continental-drift intro and the trailer use NASA Blue Marble imagery (public domain). Credit: "Blue Marble
+imagery: NASA Earth Observatory". Land outlines come from Natural Earth (public domain). Provenance is recorded in
+[`pipeline/80_drift/NOTES.md`](pipeline/80_drift/NOTES.md).

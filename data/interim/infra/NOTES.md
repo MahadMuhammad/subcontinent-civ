@@ -126,7 +126,7 @@ Overture places are ~85 % India; Pakistan/Bangladesh are 5–10x under-represent
 * Worship: Harmandir Sahib (Golden Temple, sikh, 87 sitelinks, hex -62_76 — that hex has 86 Sikh places of worship in Overture)
   and Badshahi Mosque (muslim, 68 sitelinks, hex -65_76) present. ✔
 * Protected: Kanha hex protected_frac 0.65; Mumbai hex 0.23 (Sanjay Gandhi NP); Corbett, Manas Tiger Reserves (OSM), Chitwan, Khunjerab, Yala, Royal Manas, Sundarbans (WDPA) present. ✔
-* Check map: scratchpad `infra_check.png` (rails, roads, airports by pax, ports by cargo, power by fuel/MW).
+* Check map: `infra_check.png`, written locally and not committed (rails, roads, airports by pax, ports by cargo, power by fuel/MW).
 
 ## Blocked / unavailable
 * download.geofabrik.de — not used (known reset); OSM accessed via Overture + HOT HDX exports instead.

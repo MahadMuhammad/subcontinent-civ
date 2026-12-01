@@ -74,8 +74,10 @@ export class Tour {
   async start(from = 0, fromUser = false): Promise<void> {
     const t = await this.ensure();
     if (!t) { this.app.toast('The tour is not available yet'); return; }
-    // the tour replaces the first-run intro (it would otherwise sit on top of the tour card)
+    // the tour replaces the first-run intro (it would otherwise sit on top of the tour card), and a
+    // Compare card or pick (?compare=…&tour=2) must not stay stacked over the tour
     this.app.onboarding?.finish(true);
+    this.app.compare?.close();
     // a tour that is still restoring the user's view (Esc then T): let it land before snapshotting,
     // or the tour's own camera and lens would be saved as the user's view
     while (!this.active && this.stopping) await this.stopping.catch(() => {});

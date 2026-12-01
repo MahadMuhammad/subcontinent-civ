@@ -11,7 +11,7 @@ import { clamp } from '../map/geom';
 import { $, $$, trapFocus, tween } from './dom';
 import { musicCreditsHTML } from './sound';
 import { greatPersonIcon } from './icons';
-import { cites, featurePopup, helpBody } from './panels';
+import { activateOnEnter, cites, featurePopup, helpBody, keyboardReachable } from './panels';
 import {
   loadPedia, loadEras, loadCityInfo, loadFacts, cityInfoFor, v2Failed, fmtRange, fmtYear, ageText, lonLatToXY, slug, normName,
   type PediaTopic, type PediaItem, type PediaSection, type ErasData,
@@ -51,6 +51,8 @@ export class Civilopedia {
   private want: string | null = null;
 
   private release: (() => void) | null = null;
+  /** the ?pedia= value of what is shown (topic or topic/item); app.syncURL writes it */
+  param: string | null = null;
 
   constructor(private app: App) {}
 
@@ -62,6 +64,8 @@ export class Civilopedia {
     const el = this.el!;
     const was = this.isOpen;
     this.isOpen = true;
+    if (topic) this.param = item ? `${topic}/${item}` : topic;
+    else if (!was) this.param = this.cur || null;
     document.body.classList.add('pedia-open');
     for (const b of $$('.adv-btn')) b.classList.toggle('active', b.dataset.adv === '__pedia');
     el.hidden = false;
@@ -84,6 +88,8 @@ export class Civilopedia {
     if (key.includes('/') && !item) [key, anchor] = key.split('/', 2);
     const f = this.find(key);
     this.want = !(f && f.sections.length) && this.missing.length ? (anchor ? `${key}/${anchor}` : key) : null;
+    // a link to a chapter that does not exist (?pedia=nonsense) says so instead of silently showing another
+    if (topic && !(f && f.sections.length) && !this.missing.length) this.app.toast(`There is no “${key}” chapter in the Civilopedia — showing ${topics.find((x) => x.key === 'history' && x.sections.length) ? 'History' : 'the first chapter'}`, 4000);
     const t = (f && f.sections.length ? f : null) || topics.find((x) => x.key === 'history' && x.sections.length) || topics.find((x) => x.sections.length) || topics[0];
     if (t) this.show(t.key, anchor);
     await fade;
@@ -101,12 +107,21 @@ export class Civilopedia {
     this.setParam(null);
   }
 
+  /** the address bar follows the open chapter (app.syncURL writes it, and adds a history entry for
+   *  each chapter opened, so Back returns to the previous one) */
   private setParam(v: string | null) {
-    try {
-      const u = new URL(location.href);
-      if (v) u.searchParams.set('pedia', v); else u.searchParams.delete('pedia');
-      history.replaceState(null, '', u.toString());
-    } catch { /* sandboxed */ }
+    this.param = v;
+    this.app.syncURL();
+  }
+
+  /** open the Civilopedia on a search (the map search's "Search the Civilopedia for …" row) */
+  async openSearch(q: string): Promise<void> {
+    await this.open(null);
+    if (!this.isOpen || !this.el) return;
+    const inp = $('.pedia-search input', this.el) as HTMLInputElement;
+    inp.value = q;
+    this.search(q);
+    inp.focus({ preventScroll: true });
   }
 
   private build() {
@@ -122,6 +137,7 @@ export class Civilopedia {
       <div class="pedia-body"><nav class="pedia-nav"></nav><main class="pedia-main"></main></div></div>`;
     $('#app').appendChild(el);
     this.el = el;
+    activateOnEnter(el);
     el.addEventListener('click', (e) => this.onClick(e));
     el.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || !(e.target instanceof HTMLInputElement) || e.target.type !== 'checkbox') return;
@@ -154,7 +170,7 @@ export class Civilopedia {
     const t = e.target as HTMLElement;
     if (t.closest('.pedia-close')) { this.close(); return; }
     if (t.closest('[data-pedia-retry]')) { this.retry(); return; }
-    if (t.closest('[data-intro]')) { this.close(); this.app.closePanels(); this.app.onboarding.start(); return; }
+    if (t.closest('[data-intro]')) { this.app.closeAll(); this.app.onboarding.start(); return; }
     const nav = t.closest('[data-topic]') as HTMLElement | null;
     if (nav) { e.preventDefault(); ($('.pedia-search input', this.el!) as HTMLInputElement).value = ''; this.show(nav.dataset.topic!, nav.dataset.anchor || null); return; }
     const a = t.closest('a[href]') as HTMLAnchorElement | null;
@@ -218,7 +234,8 @@ export class Civilopedia {
     this.missing = [...v2Failed('encyclopedia.json', 'eras.json', 'cityinfo.json', 'facts.json'), ...(marked ? [] : ['markdown'])];
     this.eras = eras;
     const d = this.app.d;
-    const topics: PediaTopic[] = file.map((t) => ({ ...t, sections: [...t.sections] }));
+    // a great person's "Show on map" opens their birth city (encyclopedia.json points at a bare hex)
+    const topics: PediaTopic[] = file.map((t) => ({ ...t, sections: t.key === 'great_people' ? t.sections.map((s) => ({ ...s, items: s.items?.map((it) => ({ ...it, ref: this.personRef(it) })) })) : [...t.sections] }));
     const get = (key: string, title: string) => {
       let t = topics.find((x) => x.key === key);
       if (!t) { t = { key, title, sections: [] }; topics.push(t); }
@@ -283,6 +300,20 @@ export class Civilopedia {
     const pos = new Map(topics.map((t, i) => [t, i]));
     topics.sort((a, b) => gi(a.group!) - gi(b.group!) || ki(a.key) - ki(b.key) || pos.get(a)! - pos.get(b)!);
     return topics;
+  }
+
+  /** birth city of a person item ("b. 1921 · Kolkata", else the city whose area holds the birth hex) */
+  private personRef(it: PediaItem): Ref | null | undefined {
+    const d = this.app.d;
+    const place = /·\s*([^·]+)$/.exec(String(it.sub || ''))?.[1]?.trim();
+    const c = place ? this.app.findCity(place, false) : undefined;
+    if (c) return { type: 'city', id: c.id };
+    if (it.ref?.type === 'hex') {
+      const i = d.indexById(String(it.ref.id));
+      const cc = i >= 0 ? d.cityRef(d.city[i]) || d.cityRef(d.owner[i]) : undefined;
+      if (cc) return { type: 'city', id: cc.id };
+    }
+    return it.ref;
   }
 
   private politiesHTML(eras: ErasData): string {
@@ -398,9 +429,44 @@ export class Civilopedia {
     const f = $('#src-filter', main) as HTMLInputElement | null;
     if (f) f.oninput = () => { const q = f.value.toLowerCase(); for (const tr of $$('#src-table tbody tr', main)) tr.hidden = !!q && !tr.dataset.text!.includes(q); };
     if (anchor) {
-      const el = main.querySelector(`#${CSS.escape(anchor.startsWith('s-') ? anchor : 'pi-' + anchor)}`) || main.querySelector(`#pi-${CSS.escape(slug(anchor))}`);
-      if (el) { (el as HTMLElement).scrollIntoView({ block: 'start' }); main.scrollTop -= 12; el.classList.add('flash'); }
+      // an item of a long list (a great person among 7,000) gets its own card at the top of the chapter
+      const focus = anchor.startsWith('s-') ? null : this.itemCard(t, anchor);
+      if (focus) {
+        $('.pt-head', main).insertAdjacentHTML('afterend', `<section class="pt-sec pi-focus" aria-label="${esc(focus.name)}">${focus.html}</section>`);
+        main.scrollTop = 0;
+      } else {
+        const el = main.querySelector(`#${CSS.escape(anchor.startsWith('s-') ? anchor : 'pi-' + anchor)}`) || main.querySelector(`#pi-${CSS.escape(slug(anchor))}`);
+        if (el) { (el as HTMLElement).scrollIntoView({ block: 'start' }); main.scrollTop -= 12; el.classList.add('flash'); }
+        else if (!anchor.startsWith('s-') && /[a-z]{3}/i.test(anchor)) {
+          // not listed under that name: search for it rather than leave the reader at the top of a long chapter
+          const inp = $('.pedia-search input', this.el) as HTMLInputElement;
+          inp.value = anchor.replace(/-/g, ' ');
+          this.search(inp.value);
+          return;
+        }
+      }
     }
+    keyboardReachable(main);
+  }
+
+  /** a full card for the item `anchor` (name or slug) when it sits in a compact list */
+  private itemCard(t: PediaTopic, anchor: string): { name: string; html: string } | null {
+    const want = slug(anchor);
+    for (const s of t.sections) {
+      const items = s.items || [];
+      if (items.length <= 36) continue;
+      const it = items.find((x) => slug(x.name) === want);
+      if (!it) continue;
+      const ref = it.ref && it.ref.type != null && it.ref.id != null ? it.ref : null;
+      const city = ref?.type === 'city' ? this.app.findCity(ref.id) : undefined;
+      const url = safeUrl(it.url);
+      const acts = [
+        ref ? `<button class="pi-btn" data-go="${esc(ref.type)}:${esc(ref.id)}">${city ? `🏙 ${t.key === 'great_people' ? 'Birthplace: ' : ''}${esc(city.name)}` : '📍 Show on map'}</button>` : '',
+        url ? `<a class="pi-btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${/wikidata\.org/.test(url) ? 'Wikidata' : /wikipedia\.org/.test(url) ? 'Wikipedia' : 'Read more'} ↗</a>` : '',
+      ].join('');
+      return { name: it.name, html: `<div class="pi-grid"><article class="pi-card flash"><div class="kicker">${esc(s.title || t.title)}</div><div class="pi-name">${esc(it.name)}</div>${it.sub ? `<div class="pi-sub">${esc(it.sub)}</div>` : ''}${it.text ? `<div class="pi-text">${esc(it.text)}</div>` : ''}${acts ? `<div class="pi-act">${acts}</div>` : ''}</article></div>` };
+    }
+    return null;
   }
 
   private sectionHTML(t: PediaTopic, s: PediaSection): string {
@@ -463,8 +529,9 @@ export class Civilopedia {
       return part.split(hl).map((x, k) => (k % 2 ? `<mark>${esc(x)}</mark>` : esc(x))).join('');
     };
     main.innerHTML = `<div class="pt-head"><div class="pt-icon"><span>🔎</span></div><div><div class="kicker">Search</div><h2>“${esc(q0.trim())}”</h2><p class="pt-intro">${res.length ? `${res.length} result${res.length > 1 ? 's' : ''}` : 'Nothing found — try another spelling.'}</p></div></div>
-      <div class="hits">${res.slice(0, 80).map(({ h, k }) => `<div class="hit" data-hit="${k}"><span class="ic">${esc(h.icon)}</span><div><b>${esc(h.name)}</b><div class="pi-sub">${esc(h.sub)}</div>${h.text ? `<div class="hit-snip">${snip(h.text)}</div>` : ''}</div></div>`).join('')}</div>`;
+      <div class="hits">${res.slice(0, 80).map(({ h, k }) => `<div class="hit" data-hit="${k}" tabindex="0" role="link"><span class="ic">${esc(h.icon)}</span><div><b>${esc(h.name)}</b><div class="pi-sub">${esc(h.sub)}</div>${h.text ? `<div class="hit-snip">${snip(h.text)}</div>` : ''}</div></div>`).join('')}</div>`;
     main.scrollTop = 0;
+    keyboardReachable(main);
   }
 }
 

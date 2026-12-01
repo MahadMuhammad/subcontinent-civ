@@ -1,6 +1,6 @@
 # Subcontinent Civ — fresh-eyes final review
 
-> **Historical record.** This review was run on 2026-11-27, before the v1.0.0 release. Its P0/P1 findings were
+> **Historical record (fixed).** This review was run on 2026-11-27, before the v1.0.0 release. Its P0/P1 findings were
 > fixed in the integration layer (see [`../data_bugfix_log.md`](../data_bugfix_log.md) section E and
 > [`app/BUGFIX_LOG.md`](../../app/BUGFIX_LOG.md) section 5). The numbers quoted below describe that build, not the
 > current one. Current figures are in [`SUMMARY.md`](../../SUMMARY.md).

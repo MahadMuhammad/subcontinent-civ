@@ -16,7 +16,21 @@ import { districtStyle } from '../ui/icons';
 const T = 512; // tile size (device px)
 const BASE = 1 / 16; // level 0 scale, device px per km
 const MAX_LEVEL = 10;
-const MAX_TILES = 110; // floor of the tile cache; it grows to hold every visible tile (big HiDPI screens need 140+)
+const MAX_TILES = 110; // cache budget on a roomy desktop; it still grows to hold every visible tile (big HiDPI screens need 140+)
+
+/** How many 512² tile canvases (1 MB of pixels each) to keep. Phones get a smaller budget: about three
+ *  screens' worth of tiles, and less on devices that report little memory (navigator.deviceMemory, Chrome).
+ *  The cache always holds every tile visible in the current frame on top of this (see draw()). */
+export function tileBudget(screenPx: number): number {
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const mem = typeof nav.deviceMemory === 'number' && nav.deviceMemory > 0 ? nav.deviceMemory : null;
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  // by memory: <= 1 GB 24 tiles, 2 GB 36, 3–4 GB 64; touch devices that do not say (iOS) 64
+  const byMem = mem != null ? (mem <= 1 ? 24 : mem <= 2 ? 36 : mem <= 4 ? 64 : MAX_TILES) : coarse ? 64 : MAX_TILES;
+  // by screen: a tile shows as 230–460 device px, so one screen needs up to screenPx / (0.45 T)² tiles
+  const byScreen = Math.ceil(screenPx / (0.45 * T) ** 2) * 3;
+  return Math.max(24, Math.min(byMem, byScreen, MAX_TILES));
+}
 
 interface Tile { c: HTMLCanvasElement; gen: number; used: number; key: string }
 interface Hit { x0: number; y0: number; x1: number; y1: number; kind: 'city' | 'feature' | 'wonder' | 'cluster'; id: unknown; extra?: unknown }
@@ -35,6 +49,8 @@ export class MapView {
   private tapsOffUntil = 0;
   private touchDown = false;
   private tileCap = MAX_TILES;
+  /** tile cache size for this device and screen (tileBudget()); tileCap = this or every visible tile + margin */
+  private tileBudget = MAX_TILES;
   minS = 0.05; maxS = 14;
   painter: Painter;
   style: PaintStyle;
@@ -93,6 +109,23 @@ export class MapView {
     requestAnimationFrame(loop);
   }
 
+  /** Data that arrives after the first map frame (Data.LATE_PARTS: rivers / roads / rail, the district
+   *  table, feature layers) changes what the map derives at start-up (line index, improvements, state and
+   *  mountain-range labels, river names). Rebuild those and repaint the tiles in place: the old tiles stay
+   *  on screen until their replacements are drawn, so nothing flashes. */
+  refreshData() {
+    const p = new Painter(this.d);
+    this.dv = derive(this.d);
+    p.dv = this.dv;
+    this.painter = p;
+    this.districtAt = this.dv.districtAt;
+    this.cityCentres = this.dv.cityCentres;
+    this.labels = new MapLabels(this, this.d, this.dv);
+    this.districtEdgeCache.clear();
+    this.spotCache.clear();
+    this.setStyle({ lineLayers: [...state.lineLayers] });
+  }
+
   // ------------------------------------------------------------------ camera
   resize() {
     const r = this.host.getBoundingClientRect();
@@ -105,6 +138,7 @@ export class MapView {
     this.canvas.height = Math.round(this.H * this.dpr);
     this.canvas.style.width = this.W + 'px';
     this.canvas.style.height = this.H + 'px';
+    this.tileBudget = tileBudget(this.canvas.width * this.canvas.height);
     const b = this.d.meta.bounds;
     this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
     if (this.cam.s < this.minS) this.cam.s = this.minS;
@@ -263,6 +297,18 @@ export class MapView {
     t.used = this.frameNo;
   }
 
+  /** the budget shrank (rotation, smaller window): free the least recently used tiles beyond it, never one
+   *  drawn in the last frame. A canvas sized 0×0 gives its pixel memory back at once. */
+  private trimTiles() {
+    const old = [...this.tiles.values()].filter((t) => t.used < this.frameNo - 1)
+      .sort((a, b) => (a.gen !== this.gen ? a.used - 1e6 : a.used) - (b.gen !== this.gen ? b.used - 1e6 : b.used));
+    for (const t of old) {
+      if (this.tiles.size <= this.tileCap) break;
+      this.tiles.delete(t.key);
+      t.c.width = t.c.height = 0;
+    }
+  }
+
   draw() {
     const ctx = this.ctx;
     const dpr = this.dpr;
@@ -278,7 +324,8 @@ export class MapView {
     const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
-    this.tileCap = Math.max(MAX_TILES, (i1 - i0 + 1) * (j1 - j0 + 1) + 24);
+    this.tileCap = Math.max(this.tileBudget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
+    if (this.tiles.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
     const cxT = (i0 + i1) / 2, cyT = (j0 + j1) / 2;

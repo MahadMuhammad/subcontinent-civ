@@ -10,6 +10,37 @@ import { wonderFame } from '../map/fame';
 
 const go = (r: Ref | null | undefined) => (r && r.type && r.id !== undefined && r.id !== null ? ` data-go="${esc(r.type)}:${esc(r.id)}"` : '');
 
+// ------------------------------------------------------------------ keyboard reachability
+/** clickable things that are not native controls (span[data-go] links, table rows, cards…) */
+const CLICKABLE = '[data-go], [data-compare], [data-close], [data-tab], [data-gp-all], [data-hit], .link, a.cite:not([href])';
+const NATIVE = 'a[href], button, input, select, textarea, summary';
+
+/** give every clickable non-control inside `root` a tab stop (and a link / button role where that does
+ *  not break table or list semantics), so keyboard users can reach people, districts, landmarks… */
+export function keyboardReachable(root: ParentNode): void {
+  for (const el of root.querySelectorAll<HTMLElement>(CLICKABLE)) {
+    if (el.matches(NATIVE) || el.hasAttribute('tabindex') || el.closest(NATIVE)) continue;
+    // a card that already holds a real button or link for the same action needs no extra tab stop
+    if (el.querySelector(NATIVE)) continue;
+    el.tabIndex = 0;
+    if (!/^(TR|TD|LI)$/.test(el.tagName) && !el.hasAttribute('role')) el.setAttribute('role', el.matches('[data-close], [data-gp-all], [data-compare]') ? 'button' : 'link');
+    if (el.matches('[data-close]') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Close');
+  }
+}
+
+/** Enter (and Space) on one of those tab stops clicks it; installed once per container */
+export function activateOnEnter(root: HTMLElement): void {
+  if (root.dataset.kbd === '1') return;
+  root.dataset.kbd = '1';
+  root.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const t = e.target as HTMLElement;
+    if (t === root || t.matches(NATIVE) || t.tabIndex !== 0 || !t.matches(CLICKABLE)) return;
+    e.preventDefault();
+    t.click();
+  });
+}
+
 /** country a source belongs to, from its id (national statistics offices, country boundary files) */
 const SRC_COUNTRY: [RegExp, string][] = [
   [/census2011|pigshell|datameet|danofer|nfhs|_ind$/, 'IND'], [/^pbs_|_pak$|^ajk_|^gb_glance/, 'PAK'], [/^bbs_|_bgd$/, 'BGD'],
@@ -237,7 +268,7 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
   let gp = gpList(c);
   if (gp.length) {
     gp = [...gp.filter((g) => g.pinned), ...gp.filter((g) => !g.pinned)];
-    out.push(`<div class="sec"><h3>Great People born here</h3><div class="dlist">${gp.slice(0, 24).map((g) => {
+    out.push(`<div class="sec"><h3>Great People born here</h3><div class="dlist">${gp.map((g, k) => {
       const cat = hasValue(g.category ?? g.type) ? String(g.category ?? g.type) : '';
       const yrs = hasValue(g.born) ? `${fmtYear(Number(g.born)) || g.born}${hasValue(g.died) ? '–' + (fmtYear(Number(g.died)) || g.died) : ''}` : '';
       const why = [cat && cat !== 'Other' ? cat : '', yrs, hasValue(g.desc) ? String(g.desc) : ''].filter(Boolean).map(esc).join(' · ');
@@ -245,8 +276,9 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
         const creator = /creator|this map/i.test(String(g.desc ?? ''));
         return `<div class="ditem gp-pin${creator ? ' creator' : ''}"><div class="medal">${creator ? '🗺️' : greatPersonIcon(cat)}</div><div><div class="gp-badge">${creator ? 'Creator of this map' : '★ Featured'}</div><b>${esc(g.name)}</b>${why ? `<div class="why">${why}</div>` : ''}${hasValue(g.source) ? `<div class="why small">${esc(g.source)}</div>` : ''}</div></div>`;
       }
-      return `<div class="ditem"><div class="medal">${greatPersonIcon(cat)}</div><div><b>${esc(g.name)}</b>${why ? `<div class="why">${why}</div>` : ''}</div></div>`;
-    }).join('')}</div>${gp.length > 24 ? `<div class="muted small">+${gp.length - 24} more</div>` : ''}</div>`);
+      // the name opens the person's Civilopedia card (birthplace, years, Wikidata link)
+      return `<div class="ditem${k >= 24 ? ' gp-extra' : ''}"${k >= 24 ? ' hidden' : ''}><div class="medal">${greatPersonIcon(cat)}</div><div><button type="button" class="gp-name link" data-go="pedia:great_people/${esc(String(g.name))}" title="${esc(String(g.name))} in the Civilopedia">${esc(g.name)}</button>${why ? `<div class="why">${why}</div>` : ''}</div></div>`;
+    }).join('')}</div>${gp.length > 24 ? `<button type="button" class="gp-all link" data-gp-all aria-expanded="false">Show all ${gp.length} great people</button>` : ''}</div>`);
   }
   const comp = ((c.companies || []) as unknown[]).filter(hasValue);
   if (comp.length) {
@@ -466,6 +498,8 @@ export function advisorView(d: Data, a: Advisor): string {
 
 // ------------------------------------------------------------------ Wonders
 export type CitySort = 'pop' | 'old' | 'name';
+/** which places count as cities on the map (pipeline rule; also the 🏙️ chip's tooltip) */
+export const CITY_RULE = 'Every city of 100,000+ people (census), plus all capitals and the main towns of Bhutan and the Maldives';
 /** "All cities" directory (opened from the 🏙️ counter): every city on the map, filtered by the country selector */
 export function citiesView(d: Data, country: string | null, sort: CitySort): string {
   const cs = d.cities.filter((c) => !country || c.country === country);
@@ -476,8 +510,9 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
         : (b.pop || 0) - (a.pop || 0));
   const where = country ? d.countryName(country) : 'the subcontinent';
   const tab = (k: CitySort, label: string) => `<button type="button" class="ctl${sort === k ? ' on' : ''}" data-csort="${k}" aria-pressed="${sort === k}">${label}</button>`;
-  return `<div class="ph"><div class="sub">Every city of 100,000+ people (latest census), each metro counted once, plus every national, state and provincial capital</div>
-    <h2>${cs.length} big cities of ${esc(where)}</h2></div>
+  const small = cs.filter((c) => !(typeof c.pop === 'number' && c.pop >= 100000)).length;
+  return `<div class="ph"><div class="sub">${esc(CITY_RULE)}${small ? ` · ${small} of the ${cs.length} have fewer than 100,000 people` : ''}</div>
+    <h2>${cs.length} cities of ${esc(where)}</h2></div>
     <div class="cities-tools"><input class="filter" id="city-filter" type="search" placeholder="Find a city…" aria-label="Filter cities" autocomplete="off" />
       <div class="cities-sort" role="group" aria-label="Sort cities">${tab('pop', 'Biggest')}${tab('old', 'Oldest')}${tab('name', 'A–Z')}</div></div>
     <ol class="city-list">${rows.map((c, k) => {

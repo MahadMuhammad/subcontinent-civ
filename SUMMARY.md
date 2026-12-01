@@ -3,7 +3,8 @@
 * **Live site:** https://maps.mmahad.com (Cloudflare Pages, deployed from `main`)
 * **Full guide:** [docs/HOW_IT_WAS_BUILT.md](docs/HOW_IT_WAS_BUILT.md)
 * **Trailer:** built locally with `bash trailer/make_trailer.sh` → `trailer/out/subcontinent_civ_trailer.mp4`
-  (about 90 s, 1080p30; music by Kevin MacLeod, CC BY 4.0). Video files are not committed.
+  (main cut about 70 s, 1080p30; three more cuts of 67–76 s with `TRAILER_CUT=suspense|challenge|hook`, see
+  [trailer/README.md](trailer/README.md); music by Kevin MacLeod, CC BY 4.0). Video files are not committed.
 
 ## What it is
 
@@ -18,9 +19,12 @@ from real public data and translated into Civ vocabulary by documented rules.
 * **Civilopedia:** 15 topics and 9,734 entries (empires, world impact, cities through time, mountains and rivers,
   wildlife, languages and scripts, architecture, cuisine, arts and festivals, crafts, sports, Great People,
   famous products, wonders).
+* **Intro films:** ten short films played on the live map, one per visit, after a "Tap to enter" gate. Each opens
+  on a continental-drift prologue drawn in the map's hex style (India leaves Africa and crashes into Asia), with
+  intro music and real recorded hits; `?intro=<id>` picks one.
 * **Guided features:** a 17-stop guided tour with optional narration, a monsoon animation (monthly rainfall and
-  onset), "Did you know?" facts, city and district comparison, background music with a mute toggle, and a
-  first-visit introduction.
+  onset), "Did you know?" facts, a sortable list of all cities, a city spotlight, city and district comparison, and
+  background music with a mute toggle.
 * **Borders:** a worldview switch for disputed borders, neutral (de facto) by default.
 
 ## Numbers at a glance
@@ -38,6 +42,7 @@ The full build is what `pipeline/90_build_app.py` writes to `app/public/data`. T
 | "Did you know?" facts | 200 | 199 |
 | Data sources (excluding individual cyclone references) | 117 | 115 |
 | Tour stops / Eras snapshots / Civilopedia topics | 17 / 33 / 15 | same |
+| Intro films | 10 | same |
 
 Code and documentation line counts are generated in [docs/HOW_IT_WAS_BUILT.md](docs/HOW_IT_WAS_BUILT.md).
 
@@ -52,3 +57,5 @@ Code and documentation line counts are generated in [docs/HOW_IT_WAS_BUILT.md](d
 * Neighbouring countries are not drawn; China-administered disputed areas carry terrain only.
 * Some layers are licensed for non-commercial use only (WorldClim, Meta RWI, Dartmouth Flood Observatory, part of
   GBIF). The site is free and non-commercial.
+* The continental-drift prologue simplifies plate motion (rigid blocks; no Greater India or crustal shortening) and
+  is illustrative, not a geological reconstruction.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real recorded cinematic hits for the site intros and the trailer, cut from Kevin MacLeod's music.
 
-The owner hears synthesised BRAAMs / booms / risers / ticks / whooshes as fake, so every accent is a one-shot cut
+Synthesised BRAAMs / booms / risers / ticks / whooshes sounded artificial, so every accent is a one-shot cut
 from a real recording: orchestral tutti hits, taiko and drum hits, stick clicks, cymbal / orchestral swells, chimes
 and bells. All sources are by Kevin MacLeod (incompetech.com), licensed CC BY 4.0, and are credited with the site's
 music (app/src/ui/sound.ts musicCreditsHTML, DATA_LICENSE.md, README.md).

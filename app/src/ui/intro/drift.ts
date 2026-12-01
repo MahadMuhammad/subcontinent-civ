@@ -58,6 +58,9 @@ export interface Drift {
   prepare(cssW: number, cssH: number, dpr: number): void;
   /** draw frame t into ctx (its canvas is cssW*dpr x cssH*dpr device px); overwrites the whole canvas */
   render(ctx: Ctx, cssW: number, cssH: number, dpr: number, t: number, opts?: DriftRenderOptions): void;
+  /** free every cached picture (world atlas tiles, slab sprites, glyphs, the fine map: ~75–215 MB of canvases
+   *  on phones / HiDPI desktops). The film stays usable: the next prepare() / render() rebuilds them. */
+  dispose(): void;
 }
 
 // ------------------------------------------------------------------------------------------------ timeline
@@ -76,7 +79,6 @@ const mixC = (a: ArrayLike<number>, b: ArrayLike<number>, t: number): RGB => [a[
 const scaleC = (a: ArrayLike<number>, f: number): RGB => [Math.min(255, a[0] * f), Math.min(255, a[1] * f), Math.min(255, a[2] * f)];
 const parseHex = (s: string): RGB => { const h = s.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
 const DEEP: RGB = [22, 62, 102];
-const ROCK: RGB = [139, 125, 107];
 
 function monotone(keys: [number, number][]) {
   const n = keys.length, xs = keys.map((k) => k[0]), ys = keys.map((k) => k[1]);
@@ -185,11 +187,6 @@ function fogTexture(): HTMLCanvasElement {
 }
 
 // ------------------------------------------------------------------------------------------------ glyphs (= painter.ts)
-const FEATURE_TINT: Record<string, [string, number]> = {
-  forest: ['#3f6b2c', 0.42], jungle: ['#245a2c', 0.55], marsh: ['#6b8f6a', 0.35], mangrove: ['#2f6a55', 0.5],
-  floodplains: ['#a9c26a', 0.28], oasis: ['#7fb36a', 0.18], glacier: ['#e8f1f7', 0.75], reef: ['#6fd3c3', 0.25],
-};
-
 /** painter.feature(): the natural feature glyph of a hex (q, r only seed the layout) */
 function drawFeature(ctx: Ctx, f: string, cx: number, cy: number, R: number, q: number, r: number) {
   if (!f || f === 'none' || R < 4) return;
@@ -592,6 +589,8 @@ class DriftFilm implements Drift {
     const sA = Math.max(0.08, Math.min(pb.smax * dpr * 1.02, 0.42, Math.sqrt(budget / Math.max(1, ax * ay))));
     const old = this.cache;
     const reuse = old && Math.abs(old.sA - sA) < 1e-6;
+    // a new viewport (rotation, resize): give the pictures that cannot be reused back at once
+    if (old) { this.cache = reuse ? { ...old, tiles: new Map(), sprites: {} } : old; this.dispose(); }
     this.cache = { key: k, sA, tiles: reuse ? old!.tiles : new Map(), sprites: reuse ? old!.sprites : {}, fine: null, fineKey: '' };
     if (!reuse) {
       this.cache.sprites.india = this.blockSprite(this.india, sA, (i) => !this.young.has(i) && !this.late.has(i), true);
@@ -885,6 +884,23 @@ class DriftFilm implements Drift {
     if (al < 1) ctx.globalAlpha = al;
     ctx.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
     if (al < 1) ctx.globalAlpha = 1;
+  }
+
+  dispose() {
+    // a canvas shrunk to 0x0 gives its backing store back at once (Safari counts canvas memory until GC)
+    const free = (c: HTMLCanvasElement | null | undefined) => { if (c) { c.width = 0; c.height = 0; } };
+    const c0 = this.cache;
+    if (c0) {
+      for (const c of c0.tiles.values()) free(c);
+      for (const s of Object.values(c0.sprites)) { free(s.land); free(s.halo); free(s.border); }
+      free(c0.fine?.c);
+    }
+    this.cache = null;
+    for (const c of this.glyphs.values()) free(c);
+    this.glyphs.clear();
+    free(this.veil);
+    this.veil = null;
+    this.fogPat = null; // a pattern belongs to the context it was made for (the next film has a new canvas)
   }
 
   // ---------------------------------------------------------------------------------------------- render
@@ -1403,14 +1419,22 @@ function dustSprite(v: number): HTMLCanvasElement {
 }
 
 let loading: Promise<Drift> | null = null;
-/** load intro/drift.json (once) and the map's fonts; resolves to the film */
+/** load intro/drift.json (once) and the map's fonts; resolves to the film. A request that hangs is given up
+ *  after 20 s (the director stops waiting much sooner and skips the prologue), so a later replay can retry. */
 export function loadDrift(url = 'intro/drift.json'): Promise<Drift> {
   if (!loading) {
     loading = (async () => {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`drift: ${res.status} ${url}`);
-      const j = (await res.json()) as Json;
-      try { await Promise.all([document.fonts.load("600 27px 'Cinzel'"), document.fonts.load("italic 500 21px 'Cormorant Garamond'")]); } catch { /* fonts are optional */ }
+      const ac = typeof AbortController === 'function' ? new AbortController() : null;
+      const giveUp = ac ? window.setTimeout(() => ac.abort(), 20000) : 0;
+      let j: Json;
+      try {
+        const res = await fetch(url, ac ? { signal: ac.signal } : undefined);
+        if (!res.ok) throw new Error(`drift: ${res.status} ${url}`);
+        j = (await res.json()) as Json;
+      } finally { window.clearTimeout(giveUp); }
+      // the labels use the map's fonts; never wait long for them (a missing font only changes the face)
+      const fonts = Promise.all([document.fonts.load("600 27px 'Cinzel'"), document.fonts.load("italic 500 21px 'Cormorant Garamond'")]).catch(() => {});
+      await Promise.race([fonts, new Promise((r) => window.setTimeout(r, 1500))]);
       return new DriftFilm(j);
     })();
     loading.catch(() => { loading = null; });

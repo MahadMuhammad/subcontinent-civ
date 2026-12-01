@@ -18,15 +18,19 @@
 #   nature     72_nature  (peaks, rivers, wildlife, GBIF)            needs infra
 #   society    73_society (languages, architecture, GI, culture)     needs cities, districts
 #   app        pipeline/90_build_app.py -> app/public/data           needs everything above
+#   drift      80_drift (Natural Earth, NASA Blue Marble) -> app/public/intro/drift.json   needs grid, app
+#              (the Blue Marble textures are fetched from the npm package three-globe@2.31.1 if missing; see
+#              pipeline/80_drift/NOTES.md)
 #
 # NOTE: the `app` stage rewrites app/public/data/*.json. Those files are SHA-256 pinned by the public build
 # (scripts/pages/prepare-coverage.mjs), which then stops and names every changed file until the selections in
-# scripts/pages/ are reviewed. Requirements: see requirements.txt (Python) and docs/review_pipeline.md.
+# scripts/pages/ are reviewed. Requirements: see requirements.txt (Python) and README.md
+# (Requirements).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python3}
 
-STAGES=(grid terrain people districts infra culture cities history cityinfo nature society app)
+STAGES=(grid terrain people districts infra culture cities history cityinfo nature society app drift)
 if (($#)); then
   for s in "$@"; do [[ " ${STAGES[*]} " == *" $s "* ]] || { echo "unknown stage '$s' (one of: ${STAGES[*]})" >&2; exit 2; }; done
   SEL=" $* "
@@ -105,6 +109,17 @@ if want society; then
 fi
 
 if want app; then run 90_build_app.py; fi
+
+if want drift; then     # the continental-drift intro film's data (app/src/ui/intro/drift.ts)
+  BM=data/raw/bluemarble
+  if [[ ! -f $BM/earth-blue-marble.jpg || ! -f $BM/earth-topology.png ]]; then
+    echo "== fetching NASA Blue Marble textures (public domain) from the npm package three-globe@2.31.1"
+    mkdir -p "$BM"
+    curl -fsSL https://registry.npmjs.org/three-globe/-/three-globe-2.31.1.tgz | tar xz -C "$BM" --strip-components=3 \
+      package/example/img/earth-blue-marble.jpg package/example/img/earth-topology.png package/example/img/earth-water.png
+  fi
+  run 80_drift/make_drift_hexes.py
+fi
 
 echo "== done in $((SECONDS - T0)) s"
 echo "Next: bash scripts/pages/build.sh (public build -> out/pages/) or: cd app && pnpm install --frozen-lockfile && pnpm build"

@@ -22,7 +22,7 @@ python3 pipeline/20_people/04_rwi.py          # Meta RWI
 python3 pipeline/20_people/05_crops.py        # MapSPAM 2010 + CROPGRIDS
 python3 pipeline/20_people/06_livestock.py    # GLW4
 python3 pipeline/20_people/07_gdl.py          # GDL SHDI
-python3 pipeline/20_people/09_merge.py        # merge, columns.json, spot checks, PNGs (scratchpad)
+python3 pipeline/20_people/09_merge.py        # merge, columns.json, spot checks, PNGs (written locally, not committed)
 ```
 
 ## Column groups (see columns.json for every column)

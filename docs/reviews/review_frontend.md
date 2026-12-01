@@ -1,7 +1,11 @@
 # Front-end review: Subcontinent Civ (`app/`)
 
-Reviewer: independent front-end code review, branch `prod` at `5661c66`, with uncommitted data changes from other agents in `app/public/data/`. Date: 2026-12-01.
-Scope: `app/src/**`, `app/index.html`, `app/public/_headers`, `app/tests/*.mjs`. Nothing outside this file was edited.
+> **Historical record (fixed).** Review of `prod` at `5661c66` (2026-12-01). All P1 items and P2-1 to P2-15 were
+> fixed in the commits that followed (see [CHANGELOG](../../CHANGELOG.md), "Unreleased"). Line numbers refer to that
+> commit, not the current code.
+
+Reviewer: independent front-end code review, branch `prod` at `5661c66`. Date: 2026-12-01.
+Scope: `app/src/**`, `app/index.html`, `app/public/_headers`, `app/tests/*.mjs`.
 
 ## Summary
 

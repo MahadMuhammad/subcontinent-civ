@@ -413,7 +413,7 @@ shots.push({
 
 // ------------------------------------------------------------------------ audio plan (mix_audio.py "clips")
 const lufsRef = [JB[16], JB[64]];
-// Real recordings only (the owner hears synthesised hits as fake): the sfx list above is kept for reference but not mixed.
+// Real recordings only (synthesised accents sounded artificial): the sfx list above is kept for reference but not mixed.
 const XF = JB[57] - JB[56];                             // one-beat equal-power crossfade, centred on the bar line
 // the rewind's year changes: a short stab of a real tabla/bass hit from Jalandhar itself (onset at 22.245 s, beat k30)
 const STAB = 22.235;

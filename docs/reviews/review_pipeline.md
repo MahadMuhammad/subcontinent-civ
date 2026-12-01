@@ -1,5 +1,10 @@
 # Pipeline and tooling review
 
+> **Historical record (fixed).** Production review of the pipeline and tooling before the v1.0.0 release
+> (2026-12-01). Its fixes are in the repository; the "Guide" item under "Remaining" was fixed afterwards. The
+> current setup requirements are in the [README](../../README.md#requirements); numbers and line references below
+> describe the build that was reviewed.
+
 Production review of the Python data pipeline (`pipeline/`), the helper scripts (`scripts/`, except
 `scripts/pages/`) and the trailer tooling (`trailer/`). The published data snapshot (`app/public/data/`,
 `data/interim/`) was not modified. Every check that runs pipeline code ran in a throwaway copy of the repository.

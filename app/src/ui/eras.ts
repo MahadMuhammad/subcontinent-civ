@@ -208,6 +208,11 @@ export class Eras {
     this.renderBar();
     this.renderLegend();
     this.setParam(String(this.years[k]));
+    // screen readers hear the year and its largest realm (one polite status region, debounced)
+    const cnt = this.countsFor(k);
+    let top = -1;
+    for (let p = 0; p < cnt.length; p++) if (cnt[p] > 0 && (top < 0 || cnt[p] > cnt[top])) top = p;
+    this.app.announce(`History, ${this.yl(this.years[k], { era: true })}${top >= 0 ? `: ${this.data.polities[top].name}` : ''}`);
     if (this.app.panel === 'polity' && this.app.panelKey != null) this.openPolity(+String(this.app.panelKey).split('@')[0], true);
   }
 
@@ -269,12 +274,9 @@ export class Eras {
     });
   }
 
-  private setParam(v: string | null) {
-    try {
-      const u = new URL(location.href);
-      if (v) u.searchParams.set('era', v); else u.searchParams.delete('era');
-      history.replaceState(null, '', u.toString());
-    } catch { /* sandboxed */ }
+  /** ?era= follows the year: app.syncURL writes it (a new history entry per year chosen, none while playing) */
+  private setParam(_v: string | null) {
+    this.app.syncURL();
   }
 
   // ------------------------------------------------------------------ colour scale
@@ -480,6 +482,21 @@ export class Eras {
       if (tk) { this.stop(); this.setIndex(+tk.dataset.k!); }
     });
     const rail = $('.era-rail', el);
+    // the rail is a slider for keyboards and screen readers too (arrows, Page Up / Down, Home, End)
+    rail.setAttribute('role', 'slider');
+    rail.tabIndex = 0;
+    rail.setAttribute('aria-label', 'Year');
+    rail.addEventListener('keydown', (e) => {
+      const n = this.years.length;
+      if (!n) return;
+      const k = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? this.idx + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? this.idx - 1
+        : e.key === 'PageUp' ? this.idx + 5 : e.key === 'PageDown' ? this.idx - 5 : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+      if (k == null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.stop();
+      this.setIndex(k);
+    });
     const fromX = (cx: number) => { const r = rail.getBoundingClientRect(); return clamp((cx - r.left) / r.width, 0, 1) * (this.years.length - 1); };
     rail.addEventListener('pointerdown', (e) => {
       if (!this.years.length) return;
@@ -540,6 +557,11 @@ export class Eras {
       s.classList.toggle('minor', j !== k && ((j % every !== 0 && j !== ys.length - 1) || Math.abs(j - k) < every));
     }
     for (const s of stops.children) s.classList.toggle('past', +(s as HTMLElement).dataset.k! <= k);
+    const rail = $('.era-rail', el);
+    rail.setAttribute('aria-valuemin', '0');
+    rail.setAttribute('aria-valuemax', String(ys.length - 1));
+    rail.setAttribute('aria-valuenow', String(k));
+    rail.setAttribute('aria-valuetext', this.yl(y, { era: true }));
     // events of the current era glow
     const lo = k > 0 ? (ys[k - 1] + y) / 2 : -Infinity, hi = k < ys.length - 1 ? (ys[k + 1] + y) / 2 : Infinity;
     $('.era-events', el).querySelectorAll<HTMLElement>('[data-ev]').forEach((b) => { const e = this.events[+b.dataset.ev!]; b.classList.toggle('now', e.year >= lo && e.year < hi); });
@@ -568,11 +590,18 @@ export class Eras {
       const el = document.createElement('div');
       el.id = 'era-legend';
       el.className = 'legend card era-legend';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', 'Realms in this year');
       $('#bottom-left').insertBefore(el, $('#bottom-left').firstChild);
       el.addEventListener('click', (e) => {
         const r = (e.target as HTMLElement).closest('[data-p]') as HTMLElement | null;
         if (r) this.openPolity(+r.dataset.p!, false, true);
         if ((e.target as HTMLElement).closest('.x')) this.app.setLens(null);
+      });
+      el.addEventListener('keydown', (e) => {
+        const r = (e.target as HTMLElement).closest('[data-p], .x') as HTMLElement | null;
+        if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.click(); }
       });
       this.legend = el;
     }
@@ -582,11 +611,11 @@ export class Eras {
     for (let i = 0; i < D.n; i++) if (!D.water[i]) land++;
     const ps = [...cnt.keys()].filter((p) => cnt[p] > 0).sort((a, b) => cnt[b] - cnt[a]);
     const shown = ps.slice(0, 12);
-    this.legend.innerHTML = `<span class="x" title="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
+    this.legend.innerHTML = `<span class="x" title="Leave history mode" role="button" tabindex="0" aria-label="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
       <div class="desc">Each hex is coloured by the state that ruled it. Click a realm or a hex for its story.</div>
       <div class="realms">${shown.map((p) => {
         const P = this.data!.polities[p];
-        return `<div class="realm-row" data-p="${p}" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${cnt[p] / Math.max(1, land) < 0.005 ? '<1' : Math.round(cnt[p] / Math.max(1, land) * 100)}%</span></div>`;
+        return `<div class="realm-row" data-p="${p}" tabindex="0" role="button" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${cnt[p] / Math.max(1, land) < 0.005 ? '<1' : Math.round(cnt[p] / Math.max(1, land) * 100)}%</span></div>`;
       }).join('')}</div>${ps.length > shown.length ? `<div class="small muted">+${ps.length - shown.length} smaller realms</div>` : ''}
       ${ps.length ? '' : '<div class="small muted">No realm recorded for this year.</div>'}`;
   }

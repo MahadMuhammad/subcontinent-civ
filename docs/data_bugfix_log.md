@@ -4,7 +4,7 @@ Scope: `app/public/data/*.json` as produced by `pipeline/90_build_app.py` (rules
 `advisors.py`, `encyclopedia.py`), plus root-cause fixes in the culture domain (`pipeline/50_culture`).
 Method: pandas over every app JSON and the interim inputs (`L.py`/`scan.py` style loaders), a recursive
 text-leak scanner (nan/None/undefined/empty strings/nulls/mojibake), lens/column/source cross-checks, and
-spot checks against published figures. The earlier QA round (`docs/qa_report.md`) was re-verified: C1–C7 and most
+spot checks against published figures. The earlier QA round ([`reviews/qa_report.md`](reviews/qa_report.md)) was re-verified: C1–C7 and most
 Important items were already fixed; what was still open is listed below.
 
 Every row: **bug** — evidence → cause → fix → verification.
@@ -88,7 +88,7 @@ eras grids are aligned to the 17,413 filtered hexes (all 33 snapshots).
 * Lucknow-type citizens include the rural parts of the surrounding districts (B-18 has no urban-only split).
 * Front-end items in `app/DATA_REQUESTS.md` ("From data bug-bash").
 
-## E. Final-review fixes (2026-11-27, integration layer; `docs/final_review.md` [DATA] items)
+## E. Final-review fixes (2026-11-27, integration layer; [`reviews/final_review.md`](reviews/final_review.md) [DATA] items)
 
 All applied at integration (`pipeline/rules.py`, `encyclopedia.py`, `advisors.py`, `extras.py`); `data/interim` is
 untouched. Explicit, cited corrections live in `pipeline/corrections/{great_people,cities,eras}.json` (each entry has

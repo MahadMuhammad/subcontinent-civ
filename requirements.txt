@@ -2,7 +2,7 @@
 # Versions are the ones the published data was built and verified with (Python 3.13, GDAL 3.12 wheels).
 #   python3 -m pip install -r requirements.txt
 # Trailer extras (beat detection): trailer/requirements.txt.  Lint: ruff (config in ruff.toml).
-# System tools: curl (every download goes through it); see docs/review_pipeline.md for the full list.
+# System tools: curl (every download goes through it); see README.md (Requirements) for the full list.
 
 numpy==2.5.3
 pandas==3.0.5

@@ -25,6 +25,8 @@ export class Compare {
   private release: (() => void) | null = null;
   /** bumped by every open() and close(): a slow cityinfo.json load must not reopen a closed card */
   private token = 0;
+  /** the control that started the pick (the panel's ⚖ Compare): focus goes back there when the card closes */
+  private opener: HTMLElement | null = null;
 
   constructor(private app: App) {}
 
@@ -49,7 +51,9 @@ export class Compare {
       if (k < 0) { const nm = (D.districts.cols.name || []) as unknown[]; k = nm.findIndex((x) => String(x).toLowerCase() === dm[2].toLowerCase()); }
       return k >= 0 && k < D.districts.n ? { kind: 'district', di: k } : null;
     }
-    const c = this.app.findCity(s.replace(/^city:/i, ''));
+    // ?compare= names a city exactly (or by an old / alternate name): "a" or "IND" must not pick the
+    // first city that happens to start with those letters
+    const c = this.app.findCity(s.replace(/^city:/i, ''), false);
     return c ? { kind: 'city', c } : null;
   }
 
@@ -62,41 +66,56 @@ export class Compare {
 
   // ------------------------------------------------------------------ pick
   startPick(first: Side) {
+    const opener = document.activeElement as HTMLElement | null;
     this.close();
+    this.opener = opener && opener !== document.body && !opener.closest('.cmp-wrap') ? opener : null;
     this.picking = first;
     const el = this.pickEl || document.createElement('div');
     el.className = 'cmp-pick card ui';
     const what = first.kind === 'city' ? 'city' : 'district';
     el.innerHTML = `<span class="cp-ic">⚖</span><div class="cp-main"><div class="cp-t">Compare <b>${esc(this.name(first))}</b> with…</div>
       <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or click a ${what === 'city' ? 'city banner' : 'hex'} on the map</span></div>
-      <div class="cp-res" hidden></div></div><button class="cp-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>`;
+      <div class="cp-res" id="cp-res" role="listbox" aria-label="Matching ${what === 'city' ? 'cities' : 'districts'}" hidden></div></div><button class="cp-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>`;
     if (!this.pickEl) { $('#app').appendChild(el); this.pickEl = el; }
     document.body.classList.add('cmp-picking');
     const inp = $('input', el) as HTMLInputElement;
     const res = $('.cp-res', el);
+    inp.setAttribute('role', 'combobox');
+    inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-controls', 'cp-res');
+    inp.setAttribute('aria-expanded', 'false');
+    inp.setAttribute('enterkeyhint', 'go');
     let shown: Side[] = [];
     let active = 0;
     const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const mark = () => {
+      $$('.sr', res).forEach((x, k) => { x.classList.toggle('active', k === active); x.setAttribute('aria-selected', String(k === active)); });
+      if (shown.length && !res.hidden) inp.setAttribute('aria-activedescendant', `cp-opt-${active}`); else inp.removeAttribute('aria-activedescendant');
+    };
     const render = () => {
       const q = norm(inp.value.trim());
-      if (!q) { res.hidden = true; return; }
+      if (!q) { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); return; }
       const D = this.app.d;
       const cand: { s: Side; n: string; sub: string; r: number }[] = [];
-      if (first.kind === 'city') for (const c of D.cities) { if (c.id === first.c.id) continue; const n = norm(c.name); const p = n === q ? 4 : n.startsWith(q) ? 3 : n.includes(q) ? 1 : 0; if (p) cand.push({ s: { kind: 'city', c }, n: c.name, sub: D.countryName(c.country), r: p * 100 + c.size }); }
+      // the same names as the map search: Bangalore, Bombay, Gurgaon… and "did you mean" for typos
+      if (first.kind === 'city') for (const m of this.app.cityMatches(inp.value)) { if (m.c.id === first.c.id || cand.some((x) => x.s.kind === 'city' && x.s.c.id === m.c.id)) continue; cand.push({ s: { kind: 'city', c: m.c }, n: m.label, sub: m.sub, r: m.score }); }
       else for (let i = 0; i < D.districts.n; i++) { if (i === first.di) continue; const nm = String(D.districtValue('name', i) ?? ''); const n = norm(nm); const p = n === q ? 4 : n.startsWith(q) ? 3 : n.includes(q) ? 1 : 0; if (p) cand.push({ s: { kind: 'district', di: i }, n: nm, sub: `${D.districtValue('admin1', i) ?? ''}, ${D.countryName(String(D.districtValue('country', i) ?? ''))}`, r: p * 100 }); }
       cand.sort((x, y) => y.r - x.r);
       const top = cand.slice(0, 8);
       shown = top.map((x) => x.s);
       active = 0;
       res.hidden = false;
-      res.innerHTML = top.length ? top.map((x, k) => `<div class="sr${k === 0 ? ' active' : ''}" data-k="${k}"><div>${esc(x.n)}<br><small>${esc(x.sub)}</small></div></div>`).join('') : '<div class="sr muted">No matches</div>';
+      res.innerHTML = top.length ? top.map((x, k) => `<div class="sr${k === 0 ? ' active' : ''}" id="cp-opt-${k}" role="option" aria-selected="${k === 0}" data-k="${k}"><div>${esc(x.n)}<br><small>${esc(x.sub)}</small></div></div>`).join('') : `<div class="sr muted" role="option" aria-disabled="true">No ${what} called “${esc(inp.value.trim())}” — check the spelling, or click one on the map</div>`;
+      inp.setAttribute('aria-expanded', 'true');
+      mark();
     };
     inp.oninput = render;
     inp.onkeydown = (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') { this.cancelPick(); return; }
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, Math.min(shown.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1))); $$('.sr', res).forEach((x, k) => x.classList.toggle('active', k === active)); }
-      if (e.key === 'Enter' && shown[active]) this.choose(shown[active]);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, Math.min(shown.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1))); mark(); }
+      // Enter picks: its default action must not also press the card's ✕, which takes focus in this same keystroke
+      if (e.key === 'Enter') { e.preventDefault(); if (shown[active]) this.choose(shown[active]); }
     };
     res.onmousedown = (e) => { const r = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (r) { e.preventDefault(); this.choose(shown[+r.dataset.k!]); } };
     ($('.cp-x', el) as HTMLElement).onclick = () => this.cancelPick();
@@ -107,15 +126,27 @@ export class Compare {
   }
 
   cancelPick() {
+    const wasPicking = !!this.picking;
     this.picking = null;
     document.body.classList.remove('cmp-picking');
-    if (this.pickEl) this.pickEl.hidden = true;
+    if (this.pickEl) {
+      const hadFocus = this.pickEl.contains(document.activeElement);
+      this.pickEl.hidden = true;
+      // cancelled from the keyboard: back to the ⚖ Compare button
+      if (wasPicking && hadFocus && this.opener?.isConnected) this.opener.focus({ preventScroll: true });
+    }
   }
 
   private choose(s: Side) {
     const a = this.picking;
+    // the card's focus trap returns focus to whatever is focused now: make that the ⚖ Compare button,
+    // not the picker's input, which is about to be hidden
+    if (this.opener?.isConnected) this.opener.focus({ preventScroll: true });
+    else (document.activeElement as HTMLElement | null)?.blur?.();
+    this.picking = null;
     this.cancelPick();
-    if (a) this.open(a, s);
+    // open on the next frame: nothing of this keystroke or click can reach the new card
+    if (a) requestAnimationFrame(() => { void this.open(a, s); });
   }
 
   /** map clicks while picking: true when consumed */

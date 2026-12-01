@@ -43,12 +43,23 @@ src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
 src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), intro hits (recorded samples), synthesized UI effects, narration
-src/ui/onboarding.ts  first-run coach marks (spotlight + callouts, phone bottom sheet)
+src/ui/onboarding.ts  "Tap to enter" gate, cinematic 3D opener and intro hand-over (the films are in src/ui/intro/)
+src/ui/intro/         intro films: director.ts (gate, selection, music and hits, hand-over), drift.ts (the
+                      continental-drift prologue), registry.ts, types.ts (scene vocabulary), variants-a.ts and
+                      variants-b.ts (the ten films)
+src/ui/civilopedia.ts Civilopedia (topics, entries, Sources, About with credits and the analytics choice)
+src/ui/eras.ts        History mode (eras time slider, polity cards, timeline)
+src/ui/v2data.ts      lazy loaders for the v2 data (eras, encyclopedia, city info)
+src/state.ts          shared UI state (selected city, spotlight, lens, …)
+src/analytics.ts      opt-in Google Analytics (GA4), see "Analytics" below
 src/ui/prefs.ts       guarded localStorage, prefers-reduced-motion, automation detection
 src/ui/md.ts          markdown via a lazily loaded `marked` chunk (Civilopedia only)
 src/ui/prod.css       focus rings, touch targets, reduced motion, load errors, sound menu, onboarding
 tests/serve.mjs       static server for out/pages with the production CSP (+ gzip)
 tests/smoke.mjs       Playwright smoke test (CI: .github/workflows/pages.yml)
+tests/analytics.mjs   analytics opt-in test against the production CSP (CI)
+public/intro/drift.json  continental-drift film data (pipeline/80_drift/make_drift_hexes.py)
+public/audio/         music, intro excerpts (intro-*.mp3) and the four intro hits (hits/)
 dev-fixtures/         synthetic data in the real schema (only loaded with ?fixtures=1)
 ```
 
@@ -156,6 +167,12 @@ civ.highlightDistrict(id | index | null)
 civ.getView()  -> {x, y, zoom};  civ.idle()   // resolves when all visible tiles are rendered
 civ.setSyncTiles(true)                         // deterministic frame capture
 civ.info()  -> {lenses, advisors, layers, lines, worldviews, cities, districts}
+// Civilopedia and History
+civ.openPedia(topic?, item?); civ.closePedia()
+civ.setEra(year | null)                        // History at the snapshot nearest year (negative = BCE); null leaves it
+civ.playEras({from, to, dwell: 1600})          // animate through the snapshots; resolves at the end
+civ.openPolity(id | key | name)                // polity card, jump to its largest extent
+civ.eraYears() -> number[]
 // wow features (tour.json, monsoon.json, facts.json — each optional)
 civ.startTour(from = 0)                        // resolves when that stop has landed
 civ.tourStep(i); civ.stopTour()                // stopTour restores the user's view
@@ -164,12 +181,14 @@ civ.setMonsoonMonth(1..12, 'rain' | 'onset')   // enters the monthly lens (key '
 civ.playMonsoon({msPerMonth: 800, loops: 1, from, mode})   // resolves at the end
 civ.showFact(i?); civ.hideFact()
 civ.compare('Kolkata', 'Mumbai' | 'd:IND-2011-572'); civ.closeCompare()
-// sound and first-run intro
+// sound and intro films
 civ.setSound(on)                               // this session only (not saved)
 civ.soundState() -> {enabled, unlocked, mode, intro, music, effects, narration, volume, playing, track, speaking}
-civ.startOnboarding()                          // resolves when the intro is finished or skipped
-civ.resetOnboarding()                          // forget the "seen" flag
-civ.onboardingState() -> {active, seen}
+civ.intros() -> string[]                       // ids of every intro film
+civ.startOnboarding(id?)                       // play an intro film (id forces one); resolves when finished, skipped or handed over
+civ.resetOnboarding()                          // forget which intros were seen
+civ.onboardingState() -> {active, seen, intro}
+civ.driftFrame(t | null)                       // draw frame t (s) of the drift film on a full-screen canvas; null removes it
 ```
 
 Any other `civ.*` call (the trailer) retires the first-visit cards (onboarding, welcome card, "Did you
@@ -180,21 +199,24 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
 
 - **Music** (`public/audio/`, Kevin MacLeod, incompetech.com, CC BY 4.0; 96 kbps MP3): an exploration
   playlist (“Dhaka”, “Hidden Wonders”, “Jalandhar”; shuffled, 1.5 s crossfade between tracks), “Our Story
-  Begins” while History mode is open and “Vadodara” during the guided tour. Context changes crossfade in
+  Begins” while History mode is open and “Vadodora” (published title; the site's labels spell it “Vadodara”)
+  during the guided tour. Context changes crossfade in
   ~1.5 s. Each file loads only when first needed (`preload="none"`); a file that fails to load is skipped.
 - **Intro music** (the first-screen films): `intro-dhaka`, `intro-jalandhar`, `intro-naraina`, `intro-vadodara`
-  and `intro-discovery` (“Discovery Hit” into “Vadodara”), 40–47 s excerpts (a few seconds of suspense, then the
+  and `intro-discovery` (“Discovery Hit” into “Vadodora”), 40–47 s excerpts (a few seconds of suspense, then the
   groove) cut on bar lines so they loop seamlessly, levelled to −20 LUFS like the other tracks. `sound.playIntro(key)`
   crossfades to one (0.8 s) and holds it over the mode's music until `sound.stopIntro(sec)` crossfades back;
   `sound.unlockNow()` unlocks audio inside the intro's tap. `sound.hit(kind)` adds a cinematic accent on the
-  effects bus, under the music (braam, boom, tick, riser, whoosh, shimmer; off with Effects).
-- **Intro hits** (`public/audio/hits/<kind>-<n>.mp3`, 3 variants per kind, ~450 KB): real recorded one-shots cut
-  from Kevin MacLeod recordings (CC BY 4.0, credited with the music) by `trailer/make_sfx.py`, which lists each
-  sample's source and timestamp: orchestral tutti hits (“Danse Macabre - Big Hit 1/2”, “Discovery Hit”), taiko
-  and drum strokes (“Mountain Emperor”, “Naraina”, “Gustav Sting”), stick clicks, a drum roll, crash and chimes
-  (“Western Streets”), cymbal / orchestral swells (“Redletter”, “Sneak 'n Get Caught”), reversed crashes and a
-  santur figure (“Hidden Wonders”). They are fetched and decoded once, after the audio is unlocked (the first
-  hit's file first); variants take turns; a hit whose file is still loading plays if it is ready within 0.35 s.
+  effects bus, under the music (braam, boom, riser, whoosh; `tick` and `shimmer` play nothing; off with Effects).
+  Built by `trailer/make_intro_audio.py` (see trailer/README.md).
+- **Intro hits** (`public/audio/hits/`, four files, ~100 KB): real recorded one-shots cut from Kevin MacLeod
+  recordings (CC BY 4.0, credited with the music) by `trailer/make_sfx.py`, which records each sample's source and
+  timestamp in `trailer/sfx/sfx.json`. One file per kind (`HIT_FILES` in `src/ui/sound.ts`): `braam-4` (the hit
+  from “Ambush”), `boom-2` (the final drum hit of “Naraina”, low-passed), `riser-3` (an unpitched snare and timpani
+  roll from “Western Streets”) and `whoosh-1` (a cymbal swell from “Redletter”). The rule: only low, percussive hits
+  that sit in key with the intro music, and only on the drift film's story beats; no chimes, gamelan, bells, gongs,
+  cymbal crashes, orchestral hits with metallic partials or tick trains. They are fetched and decoded once, after
+  the audio is unlocked; a hit whose file is still loading plays if it is ready within 0.35 s.
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
 - **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),
@@ -207,16 +229,44 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   `localStorage['scc.sound.v1']` (wrapped in try/catch; without storage they last for the page load).
 - Credits also appear in Civilopedia → About ("Music & intro", rendered from code; `about.md` is unchanged).
 
-## First-run onboarding
+## Intro films
 
-Shown once, after the title reveal, to visitors without the `localStorage['scc.onboarded.v1']` flag (falls
-back to sessionStorage, then to the page load) and without a deep link: 1 welcome ("Every number is real";
-▶ Take the 2-minute tour / Explore on my own / Skip), 2 pan & zoom (animated pointer hint), 3 city banners
-(spotlights Lahore, else the biggest visible banner), 4 the lens dock, 5 History & Monsoon, 6 search & the
-Civilopedia with a sound tip. A spotlight cut-out and arrow callout mark each target; the map stays usable
-underneath. Esc or "Skip intro" ends it anywhere, ← → step, buttons are keyboard focusable; on phones the
-card is a bottom (or top) sheet. Returning visitors get the small welcome card instead. Replay: key `I`,
-Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`.
+Every visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel`, `pedia`, `era`, `compare`, `tour`,
+`lens`) and without `?ui=0` opens with an intro film (`src/ui/intro/`, played by `IntroDirector`):
+
+- **Gate.** A "Tap to enter" screen takes over from the loading screen (`onboarding.prelude`), because browsers
+  allow sound only after a gesture. The tap unlocks the audio and starts the intro music.
+- **Drift prologue.** Every film opens on the continental-drift film (`src/ui/intro/drift.ts`, data
+  `public/intro/drift.json`): India breaks from Africa, races north, hits Asia and the Himalaya rise, with a falling
+  "million years ago" caption and hits on its story beats. It ends exactly on the map's home view, so the real map
+  takes over without a jump. Any key or touch skips it.
+- **Films.** Ten variants (`variants-a.ts`, `variants-b.ts`): `seven-nations`, `roof-of-the-world`, `rewind`,
+  `monsoon`, `ancient-cities`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
+  `islands-and-coasts`. Each drives the real map through a few scenes (cities, lenses, the monsoon, history) with one
+  caption each. `registry.ts` falls back to a `classic` demo only if no variant is registered.
+- **Selection.** The first visit gets a random film; later visits a random one not seen yet, from
+  `localStorage['scc.intro.seen.v1']` (oldest first; falls back to sessionStorage, then the page load). Once all
+  have been seen the list starts over, never with the one just shown. `?intro=<id>` or `civ.startOnboarding(id)`
+  forces one.
+- **Hand-over.** The visitor's first click, drag, scroll, touch or key hands the map over where it is; Skip or Esc
+  end the film and return to a clean map.
+- **Reduced motion.** Under `prefers-reduced-motion` a calm version runs: no gate, no 3D, no camera moves, a few
+  captions.
+- **Automation.** No gate in automated browsers (Playwright) unless `window.__sccCine` is set; any other `civ.*`
+  call retires the intro.
+- **Replay.** Key `I`, Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`. The "seen at least
+  one" flag is `localStorage['scc.onboarded.v1']`.
+
+The first intro card also carries the analytics choice (see below).
+
+## Cities list and city spotlight
+
+- The city counter in the top bar (🏙️) opens a list of all cities over 100,000 people (`openCities` in
+  `src/ui/app.ts`): sort by size, age or name, filter by word prefix, follows the country selector; each row flies to
+  its city. Deep link: `?panel=cities`.
+- Selecting a city (a banner, search, the list, an advisor link) puts it in a spotlight: its territory is lit with a
+  gold border, the rest of the map and the other banners dim over half a second (`state.spotlight`, drawn by
+  `MapView.drawSpotlight`), and the camera fits the territory beside the panel (`App.spotlightCity`).
 
 ## Analytics
 
@@ -236,7 +286,8 @@ Events. Register `lens_key` as an event-scoped custom dimension to report on ind
 
 ## Production notes
 
-- The production CSP permits same-origin scripts and the Cloudflare and Google Analytics endpoints.
+- The production CSP permits same-origin resources plus the Cloudflare Web Analytics and Google Analytics
+  endpoints (the Google tag loads only after opt-in). Data files are served `no-cache` (revalidated on every load).
   `marked` is a lazily imported same-origin chunk.
 - Failure handling: `meta.json` / `hexes.json` missing or unparseable → the loader turns into a message
   with "Try again"; any other data file → the map loads and a dismissible notice names the files. Network
@@ -247,9 +298,14 @@ Events. Register `lens_key` as an event-scoped custom dimension to report on ind
 - Performance marks: `civ:data` (data parsed), `civ:first-frame` (all visible tiles drawn), `civ:ready`.
 - Smoke test: `bash scripts/pages/build.sh && node app/tests/smoke.mjs` (or `pnpm smoke` in `app/`).
 
+### URL parameters and keyboard
+
 URL parameters: `?view=x,y,zoom` (kept in sync while panning), `lens=`, `worldview=`, `city=`,
-`advisor=`, `explorer=xCol,yCol`, `panel=wonders|help`, `ui=0`, `sync=1`, `fixtures=1`, `lens=monsoon_months&month=7[&onset=1]`,
-`compare=a,b`, `tour=N` (start the tour at stop N).
+`advisor=`, `explorer=xCol,yCol`, `panel=cities|wonders|help`, `era=<year>` (History at that snapshot; negative =
+BCE), `pedia=<topic>` (open the Civilopedia), `ui=0`, `sync=1`, `fixtures=1`, `lens=monsoon_months&month=7[&onset=1]`,
+`compare=a,b`, `tour=N` (start the tour at stop N), `intro=<id>` (play that intro film; ids under "Intro films").
+Any of `view city advisor explorer panel pedia era compare tour lens` makes the visit a deep link, which skips the
+intro film.
 
 Keyboard: drag / wheel / pinch, `+ −`, arrows, `0` home, `L` lenses, `Y` yields, `/` search,
 `E` Explorer, `W` Wonders, `1–9` advisors, `?` help, `U` hide UI, `T` tour (then ← → space Esc), `[ ]` / space

@@ -110,7 +110,7 @@ In-scope land (13,137 hexes):
 * Terrain: grassland 6,230, plains 4,416, desert 1,720, tundra 429, snow 341, lake 1.
 * Relief: hills 3,185, mountains 1,798; the rest is flat.
 
-Visual check (`terrain_check*.png` in the scratchpad):
+Visual check (`terrain_check*.png`, written locally and not committed):
 * Green: the Indo-Gangetic plain from Punjab to Bengal, Bangladesh, the Konkan, Kerala and the wet zone of Sri Lanka.
 * Plains: the Deccan, Kathiawar, east Rajasthan and Pakistani Punjab.
 * Desert: the Thar, Cholistan, Balochistan, Makran, Sindh outside the Indus strip, plus Iran and Afghanistan.

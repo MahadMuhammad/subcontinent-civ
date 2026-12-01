@@ -26,14 +26,14 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'ambient-jalandhar.mp3', title: 'Jalandhar' },
   ],
   history: [{ file: 'history-our-story-begins.mp3', title: 'Our Story Begins' }],
-  tour: [{ file: 'tour-vadodora.mp3', title: 'Vadodara' }],
+  tour: [{ file: 'tour-vadodora.mp3', title: 'Vadodora' }],
   // first-screen intro films: ~40–47 s excerpts (suspense, then the groove), cut on bar lines so they loop
   intro: [
     { file: 'intro-dhaka.mp3', title: 'Dhaka' },
     { file: 'intro-jalandhar.mp3', title: 'Jalandhar' },
     { file: 'intro-naraina.mp3', title: 'Naraina' },
-    { file: 'intro-vadodara.mp3', title: 'Vadodara' },
-    { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodara' },
+    { file: 'intro-vadodara.mp3', title: 'Vadodora' },
+    { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
@@ -45,8 +45,8 @@ const introFile = (key: string): string | null => MUSIC.intro.find((t) => t.file
 const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with] : [t.title])))];
 
 /** Cinematic hits (the intro films' accents): real one-shots cut from Kevin MacLeod recordings (CC BY 4.0) by
- *  trailer/make_sfx.py, which lists each sample's source and timestamp. audio/hits/<kind>-<n>.mp3, n = 1..count;
- *  ~450 KB in all, fetched and decoded only after the audio is unlocked. */
+ *  trailer/make_sfx.py, which lists each sample's source and timestamp. audio/hits/<name>.mp3 (the files listed in HIT_FILES);
+ *  about 100 KB in all, fetched and decoded only after the audio is unlocked. */
 // Only low, percussive hits that sit in key with the intro music: no chimes, gamelan, bells, gongs, crashes or
 // orchestral hits with metallic partials (they read as "coins"), and no tick trains. braam = the Ambush hit,
 // boom = Naraina's final drum hit (low-passed); 'tick' and 'shimmer' play nothing.

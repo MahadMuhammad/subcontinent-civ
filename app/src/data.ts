@@ -5,13 +5,15 @@ import { SQ3 } from './map/geom';
 import { relabel } from './relabel';
 
 export const params = new URLSearchParams(location.search);
-export const FIXTURES = params.get('fixtures') === '1';
+// dev builds only: a shared ?fixtures=1 link must not load the (absent) synthetic files in production
+export const FIXTURES = import.meta.env.DEV && params.get('fixtures') === '1';
 
 const FIXTURE_FILES = new Set([
   'cities.json', 'districts.json', 'wonders.json', 'features.json', 'lines.json', 'columns.json',
   'lenses.json', 'advisors.json', 'sources.json', 'about.md',
 ]);
 
+/** boot progress: `frac` 0..1 follows the bytes received; `label` is plain words for the loading screen */
 type Progress = (frac: number, label: string) => void;
 
 /** a required data file could not be loaded or parsed (main.ts shows a retry screen) */
@@ -22,16 +24,17 @@ export class DataLoadError extends Error {
 /** a file that sends nothing for this long is given up on (a required one then shows main.ts's retry screen) */
 const STALL_MS = 45000;
 
-/** fetch with one retry for network errors and 5xx (not for 404, and not after a stall) */
-async function fetchText(url: string, onBytes: (n: number) => void): Promise<string | null> {
+/** fetch with one retry for network errors and 5xx (not for 404, and not after a stall).
+ *  `onSize` learns the exact body size when the server sends it uncompressed with a content-length. */
+async function fetchText(url: string, onBytes: (n: number) => void, onSize?: (n: number) => void): Promise<string | null> {
   for (let attempt = 0; ; attempt++) {
-    const r = await fetchOnce(url, onBytes);
+    const r = await fetchOnce(url, onBytes, onSize);
     if (r.ok || !r.retry || attempt >= 1) return r.text;
     await new Promise((res) => setTimeout(res, 600));
   }
 }
 
-async function fetchOnce(url: string, onBytes: (n: number) => void): Promise<{ ok: boolean; text: string | null; retry: boolean }> {
+async function fetchOnce(url: string, onBytes: (n: number) => void, onSize?: (n: number) => void): Promise<{ ok: boolean; text: string | null; retry: boolean }> {
   // abort when no response / no bytes arrive for STALL_MS (a slow but moving download is left alone)
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   let stalled = false, timer = 0;
@@ -40,6 +43,8 @@ async function fetchOnce(url: string, onBytes: (n: number) => void): Promise<{ o
   try {
     const res = await fetch(url, ac ? { signal: ac.signal } : undefined);
     if (!res.ok) return { ok: false, text: null, retry: res.status >= 500 };
+    const len = Number(res.headers.get('content-length'));
+    if (onSize && len > 0 && !res.headers.get('content-encoding')) onSize(len);
     return { ok: true, text: await readBody(res, (n) => { arm(); onBytes(n); }), retry: false };
   } catch (e) {
     console.warn(stalled ? `fetch stalled for ${STALL_MS / 1000} s` : 'fetch failed', url, e);
@@ -50,23 +55,21 @@ async function fetchOnce(url: string, onBytes: (n: number) => void): Promise<{ o
 }
 
 async function readBody(res: Response, onBytes: (n: number) => void): Promise<string> {
-  {
-    if (!res.body) return await res.text();
-    const reader = res.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      total += value.length;
-      onBytes(value.length);
-    }
-    const all = new Uint8Array(total);
-    let o = 0;
-    for (const c of chunks) { all.set(c, o); o += c.length; }
-    return new TextDecoder().decode(all);
+  if (!res.body) return await res.text();
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.length;
+    onBytes(value.length);
   }
+  const all = new Uint8Array(total);
+  let o = 0;
+  for (const c of chunks) { all.set(c, o); o += c.length; }
+  return new TextDecoder().decode(all);
 }
 
 function parseJSON<T>(s: string | null, fallback: T, name: string): T {
@@ -76,6 +79,50 @@ function parseJSON<T>(s: string | null, fallback: T, name: string): T {
     if (v == null || typeof v !== 'object') { console.warn(`[data] ${name} is not an object/array — using empty default`); return fallback; }
     return v as T;
   } catch (e) { console.warn(`[data] ${name} unparseable`, e); return fallback; }
+}
+
+/** give the browser a turn (paint the loading screen, handle input) between heavy boot steps.
+ *  rAF lets the progress bar paint; the timeout keeps a background tab (no rAF) moving. */
+function breathe(): Promise<void> {
+  return new Promise((res) => {
+    let done = false;
+    const go = () => { if (!done) { done = true; setTimeout(res, 0); } };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(go);
+    setTimeout(go, 50);
+  });
+}
+
+/** run when the main thread is idle (falls back to a short timeout) */
+function whenIdle(timeout: number): Promise<void> {
+  return new Promise((res) => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (typeof ric === 'function') ric(() => res(), { timeout }); else setTimeout(res, 30);
+  });
+}
+
+/** Files the first map is drawn from, with their rough decoded size (bytes) so the bar can follow the
+ *  download before a content-length is known. Everything else (`LATE_PARTS`) arrives after first paint. */
+const CORE_FILES: [string, number][] = [
+  ['meta.json', 12e3], ['hexes.json', 5.4e6], ['columns.json', 85e3], ['lenses.json', 27e3], ['cities.json', 2.03e6],
+  ['wonders.json', 78e3], ['advisors.json', 47e3], ['sources.json', 69e3], ['about.md', 10e3],
+];
+
+/** data the first map frame does not need: fetched right after the core files, in this order (unless a
+ *  feature asks for one first via ensure()), and applied once the map is on screen.
+ *  lines: rivers, roads, rail, cyclone tracks · districts: district table (names, district lenses, search,
+ *  Explorer, Compare) · features: point layers, improvements, Great People, mountain-range labels */
+export const LATE_PARTS = ['lines', 'districts', 'features'] as const;
+export type LatePart = typeof LATE_PARTS[number];
+
+interface Late {
+  part: LatePart;
+  text?: Promise<string | null>;
+  /** applying waits for this: main.ts opens the gate after the first frame, ensure() opens it at once */
+  go: Promise<void>;
+  release: () => void;
+  urgent: boolean;
+  done?: Promise<void>;
+  loaded: boolean;
 }
 
 export interface ColumnDict { hex: Record<string, ColumnInfo>; district: Record<string, ColumnInfo>; city: Record<string, ColumnInfo> }
@@ -101,13 +148,16 @@ export class Data {
   qmin = 0; rmin = 0; qspan = 0; rspan = 0;
   dense!: Int32Array;
 
+  /** district table — empty until the `districts` part has loaded (see ensureDistricts) */
   districts: Columnar = { n: 0, cols: {} };
   districtHexes: Map<number, number[]> = new Map();
   cities: City[] = [];
   cityById = new Map<number, City>();
   columns: ColumnDict = { hex: {}, district: {}, city: {} };
   lenses: Lens[] = [];
+  /** point layers — empty until the `features` part has loaded (see ensureFeatures) */
   features: Record<string, FeatureLayer> = {};
+  /** rivers, roads, rail… — empty until the `lines` part has loaded (see ensureLines) */
   lines: Record<string, LineItem[]> = {};
   wonders: Wonder[] = [];
   advisors: Advisor[] = [];
@@ -118,55 +168,81 @@ export class Data {
   /** optional files that failed to load or parse (the map still works; main.ts tells the user) */
   failed: string[] = [];
 
+  private rawColumns: Record<string, unknown> = {};
+  private late = new Map<LatePart, Late>();
+  private listeners = new Set<(part: LatePart, ok: boolean) => void>();
+  private lateGo = false;
+
+  constructor() {
+    for (const part of LATE_PARTS) {
+      let release!: () => void;
+      const go = new Promise<void>((r) => { release = r; });
+      this.late.set(part, { part, go, release, urgent: false, loaded: false });
+    }
+  }
+
+  private static url(name: string) {
+    return name === 'hexes_overlay.json' || (FIXTURES && FIXTURE_FILES.has(name)) ? `dev-fixtures/${name}` : `data/${name}`;
+  }
+
+  /** Load what the first map needs (meta, hexes, columns, lenses, cities, wonders, advisors, sources, about).
+   *  The rest (LATE_PARTS) starts downloading as soon as these have arrived and is applied after
+   *  allowLate() (main.ts: once the map is on screen) or as soon as something calls ensure*() for it. */
   async load(progress: Progress): Promise<void> {
-    // rough byte weights so the bar moves sensibly before content-length is known
-    const files: [string, number][] = [
-      ['meta.json', 0.01], ['hexes.json', 0.55], ['columns.json', 0.01], ['lenses.json', 0.01], ['districts.json', 0.08],
-      ['cities.json', 0.08], ['features.json', 0.08], ['lines.json', 0.08], ['wonders.json', 0.01],
-      ['advisors.json', 0.02], ['sources.json', 0.01], ['about.md', 0.01],
-    ];
-    if (FIXTURES) files.push(['hexes_overlay.json', 0.1]);
-    let loaded = 0;
-    const estTotal = 6e6;
-    let doneW = 0;
-    const totalW = files.reduce((a, f) => a + f[1], 0);
-    const tick = (label: string) => progress(Math.min(0.97, 0.5 * doneW / totalW + 0.5 * Math.min(1, loaded / estTotal)), label);
-    const get = async (name: string, w: number) => {
-      const url = name === 'hexes_overlay.json' || (FIXTURES && FIXTURE_FILES.has(name)) ? `dev-fixtures/${name}` : `data/${name}`;
-      const t = await fetchText(url, (b) => { loaded += b; tick(`Loading ${name}`); });
-      doneW += w; tick(`Loaded ${name}`);
+    const files = CORE_FILES.map(([f, w]) => [f, w] as [string, number]);
+    if (FIXTURES) files.push(['hexes_overlay.json', 1e6]);
+    const est = new Map(files), got = new Map<string, number>(), done = new Set<string>();
+    const totalEst = () => { let s = 0; for (const v of est.values()) s += v; return s; };
+    const label = () => (!done.has('hexes.json') ? 'Surveying the land…' : !done.has('cities.json') ? 'Gathering the cities…' : 'Calling the advisors…');
+    let lastTick = 0;
+    const tick = (force = false) => {
+      const now = performance.now();
+      if (!force && now - lastTick < 100) return;
+      lastTick = now;
+      let s = 0;
+      for (const [f, e] of est) s += done.has(f) ? e : Math.min(e * 0.98, got.get(f) || 0);
+      // download = the first 88% of the bar; parsing and drawing take the rest
+      progress(0.88 * s / totalEst(), label());
+    };
+    const get = async (name: string) => {
+      const t = await fetchText(Data.url(name), (b) => { got.set(name, (got.get(name) || 0) + b); tick(); }, (n) => est.set(name, n));
+      done.add(name);
+      tick(true);
       return t;
     };
-    const texts = await Promise.all(files.map(([f, w]) => get(f, w)));
+    progress(0, label());
+    const texts = await Promise.all(files.map(([f]) => get(f)));
     const T: Record<string, string | null> = {};
     files.forEach(([f], i) => (T[f] = texts[i]));
-    progress(0.97, 'Reconciling hexes…');
-    await new Promise((r) => setTimeout(r, 0));
+    progress(0.9, 'Drawing the land…');
+    await breathe();
 
     // required: the map cannot be drawn without meta.json + hexes.json (main.ts offers a retry);
     // any other file falls back to an empty default and is listed in this.failed
     this.meta = parseJSON<Meta>(T['meta.json'], null as unknown as Meta, 'meta.json');
-    const hx = parseJSON<Columnar>(T['hexes.json'], { n: 0, cols: {} }, 'hexes.json');
+    let hx: Columnar | null = parseJSON<Columnar>(T['hexes.json'], { n: 0, cols: {} }, 'hexes.json');
+    T['hexes.json'] = null;
     const bad = [!this.meta || typeof this.meta !== 'object' || !this.meta.bounds ? 'meta.json' : '', !hx || !hx.cols || !Array.isArray(hx.cols.q) || !hx.cols.q.length ? 'hexes.json' : ''].filter(Boolean);
     if (bad.length) throw new DataLoadError(bad, `Could not load ${bad.join(' and ')}`);
+    // the map can be drawn: start fetching the rest now, while the first map is being prepared
+    this.pump();
     const failed = this.failed;
-    const opt = <X>(name: string, fb: X): X => { const t = T[name]; const v = parseJSON<X>(t, fb, name); if (t == null || v === fb) failed.push(name); return v; };
+    const opt = <X>(name: string, fb: X): X => { const t = T[name]; T[name] = null; const v = parseJSON<X>(t, fb, name); if (t == null || v === fb) failed.push(name); return v; };
     if (FIXTURES && T['hexes_overlay.json']) {
       const ov = parseJSON<{ cols: Record<string, Scalar[]> }>(T['hexes_overlay.json'], { cols: {} }, 'overlay');
       for (const [k, v] of Object.entries(ov.cols)) if (v.length === hx.n) hx.cols[k] = v;
     }
     this.initHexes(hx);
-    this.districts = opt<Columnar>('districts.json', { n: 0, cols: {} });
-    if (!this.districts.n) this.districts.n = (Object.values(this.districts.cols)[0] || []).length;
+    hx = null;
+    progress(0.94, 'Gathering the cities…');
+    await breathe();
     const cities = opt<City[]>('cities.json', []);
     this.cities = Array.isArray(cities) ? cities : [];
     for (const c of this.cities) this.cityById.set(c.id, c);
-    this.columns = normalizeColumns(opt<Record<string, unknown>>('columns.json', {}), this);
+    this.rawColumns = opt<Record<string, unknown>>('columns.json', {});
+    this.columns = normalizeColumns(this.rawColumns, this);
     const lenses = opt<Lens[] | { lenses: Lens[] }>('lenses.json', []);
     this.lenses = Array.isArray(lenses) ? lenses : (lenses.lenses || []);
-    const feats = opt<{ layers?: Record<string, FeatureLayer> }>('features.json', { layers: {} });
-    this.features = feats.layers || {};
-    this.lines = opt<Record<string, LineItem[]>>('lines.json', {}) || {};
     const w = opt<Wonder[] | { wonders: Wonder[] }>('wonders.json', []);
     this.wonders = Array.isArray(w) ? w : (w.wonders || []);
     const adv = opt<{ advisors?: Advisor[] } | Advisor[]>('advisors.json', { advisors: [] });
@@ -177,7 +253,7 @@ export class Data {
     if (T['about.md'] == null) failed.push('about.md');
     this.about = T['about.md'] || '';
     this.normalize();
-    // district -> hexes
+    // district -> hexes (from the hex table: no need to wait for districts.json)
     for (let i = 0; i < this.n; i++) {
       const d = this.district[i];
       if (d >= 0) {
@@ -186,7 +262,90 @@ export class Data {
         a.push(i);
       }
     }
-    progress(1, 'Ready');
+    progress(0.97, `Placing ${this.cities.length} cities…`);
+    await breathe();
+  }
+
+  // ------------------------------------------------------------------ data that arrives after first paint
+
+  /** true once every LATE_PARTS file has been applied (or failed) */
+  get complete(): boolean { for (const L of this.late.values()) if (!L.loaded) return false; return true; }
+
+  /** has this deferred part been applied (successfully or with an empty fallback)? */
+  has(part: LatePart): boolean { return !!this.late.get(part)?.loaded; }
+
+  /** called for each deferred part once it is applied (ok = false: it failed and an empty default is in
+   *  place). Returns an unsubscribe function. Parts already applied are not replayed. */
+  onLoad(cb: (part: LatePart, ok: boolean) => void): () => void {
+    this.listeners.add(cb);
+    return () => { this.listeners.delete(cb); };
+  }
+
+  /** load and apply these deferred parts now (all of them when none are named); resolves once they are in
+   *  place. Never rejects: a failed file leaves an empty default and is listed in `failed`. */
+  ensure(...parts: LatePart[]): Promise<void> {
+    const list = parts.length ? parts : [...LATE_PARTS];
+    return Promise.all(list.map((p) => { const L = this.late.get(p)!; L.urgent = true; L.release(); return this.apply(L); })).then(() => {});
+  }
+  ensureDistricts() { return this.ensure('districts'); }
+  ensureFeatures() { return this.ensure('features'); }
+  ensureLines() { return this.ensure('lines'); }
+  ensureAll() { return this.ensure(); }
+
+  /** the first map is on screen: apply deferred parts as they arrive (each in an idle moment) */
+  allowLate() {
+    if (this.lateGo) return;
+    this.lateGo = true;
+    for (const L of this.late.values()) { L.release(); void this.apply(L); }
+  }
+
+  private fetchLate(L: Late): Promise<string | null> {
+    return (L.text ??= fetchText(Data.url(`${L.part}.json`), () => {}));
+  }
+
+  /** download the deferred parts one after another (in LATE_PARTS order), so each arrives as early as it can */
+  private async pump() {
+    for (const part of LATE_PARTS) await this.fetchLate(this.late.get(part)!);
+  }
+
+  private apply(L: Late): Promise<void> {
+    return (L.done ??= (async () => {
+      const t = await this.fetchLate(L);
+      await L.go;
+      if (!L.urgent) await whenIdle(1500);
+      let ok = true;
+      try { ok = this.applyPart(L.part, t); } catch (e) { ok = false; console.warn(`[data] ${L.part}.json could not be applied`, e); }
+      L.loaded = true;
+      L.text = Promise.resolve(null); // drop the raw text
+      if (!ok) this.failed.push(`${L.part}.json`);
+      for (const cb of [...this.listeners]) { try { cb(L.part, ok); } catch (e) { console.error(e); } }
+    })());
+  }
+
+  private applyPart(part: LatePart, t: string | null): boolean {
+    const name = `${part}.json`;
+    if (part === 'lines') {
+      const v = parseJSON<Record<string, LineItem[]>>(t, {}, name) || {};
+      for (const [k, a] of Object.entries(v)) if (!Array.isArray(a)) delete v[k];
+      this.lines = v;
+      return t != null && Object.keys(v).length > 0;
+    }
+    if (part === 'districts') {
+      const fb: Columnar = { n: 0, cols: {} };
+      const v = parseJSON<Columnar>(t, fb, name);
+      if (!v.cols || typeof v.cols !== 'object') v.cols = {};
+      if (!v.n) v.n = (Object.values(v.cols)[0] || []).length;
+      this.districts = v;
+      // columns marked table "both" are routed by where they exist
+      this.columns = normalizeColumns(this.rawColumns, this);
+      return t != null && v !== fb;
+    }
+    const fb = { layers: {} };
+    const feats = parseJSON<{ layers?: Record<string, FeatureLayer> }>(t, fb, name);
+    const layers = feats.layers || {};
+    this.normalizeFeatures(layers);
+    this.features = layers;
+    return t != null && feats !== fb;
   }
 
   private initHexes(hx: Columnar) {
@@ -281,14 +440,9 @@ export class Data {
     }
   }
 
-  /** fill in derivable fields so partial pipeline output still renders */
+  /** fill in derivable fields so partial pipeline output still renders (cities, wonders; features: normalizeFeatures) */
   private normalize() {
-    const fromHex = (o: { x?: number; y?: number; hex?: string }) => {
-      if ((typeof o.x !== 'number' || typeof o.y !== 'number') && o.hex) {
-        const i = this.indexById(o.hex);
-        if (i >= 0) { o.x = this.x[i]; o.y = this.y[i]; }
-      }
-    };
+    const fromHex = (o: { x?: number; y?: number; hex?: string }) => this.fromHex(o);
     // neighbouring-country cities are not mapped (only the seven countries are)
     this.cities = this.cities.filter((c) => c && c.name && !c.neighbour);
     this.cities.forEach((c, k) => {
@@ -308,16 +462,27 @@ export class Data {
     this.cities = this.cities.filter((c) => typeof c.x === 'number' && typeof c.y === 'number');
     this.cityById.clear();
     for (const c of this.cities) this.cityById.set(c.id, c);
-    for (const L of Object.values(this.features)) {
-      if (!L || !Array.isArray(L.items)) { if (L) L.items = []; continue; }
-      L.items.forEach(fromHex);
-      L.items = L.items.filter((it) => typeof it.x === 'number' && typeof it.y === 'number');
-    }
     for (const w of this.wonders) {
       fromHex(w);
       if (typeof w.x !== 'number' && w.city != null) { const c = this.cityById.get(w.city); if (c) { w.x = c.x; w.y = c.y; } }
     }
-    for (const [k, v] of Object.entries(this.lines)) if (!Array.isArray(v)) delete this.lines[k];
+  }
+
+  private fromHex(o: { x?: number; y?: number; hex?: string }) {
+    if ((typeof o.x !== 'number' || typeof o.y !== 'number') && o.hex) {
+      const i = this.indexById(o.hex);
+      if (i >= 0) { o.x = this.x[i]; o.y = this.y[i]; }
+    }
+  }
+
+  /** feature items placed by hex id only get coordinates; items that cannot be placed are dropped */
+  private normalizeFeatures(layers: Record<string, FeatureLayer>) {
+    for (const [k, L] of Object.entries(layers)) {
+      if (!L || typeof L !== 'object') { delete layers[k]; continue; }
+      if (!Array.isArray(L.items)) { L.items = []; continue; }
+      L.items.forEach((it) => this.fromHex(it));
+      L.items = L.items.filter((it) => typeof it.x === 'number' && typeof it.y === 'number');
+    }
   }
 
   /** city referenced by a hex `city`/`owner` value (index into cities.json, or id) */
@@ -362,7 +527,8 @@ export class Data {
 
   districtName(d: number): string {
     const n = this.districtValue('name', d);
-    return n == null ? `District ${d}` : String(n);
+    // until districts.json has arrived (a second or two after first paint) there is no name to show
+    return n == null ? (this.has('districts') ? `District ${d}` : 'District') : String(n);
   }
 
   countryOf(i: number, wv = 'defacto'): string | null {

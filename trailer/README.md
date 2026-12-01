@@ -5,13 +5,13 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 
 | Cut | Command | Shot list | Length | Music | Output (`trailer/out/`) |
 |---|---|---|---|---|---|
-| **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
-| **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
-| **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
-| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~76 s | Jalandhar (from its first note, all the way through), Discovery Hit; real hits on the story beats | the same names with a `_hook` suffix |
+| **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodora, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
+| **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodora, Discovery Hit (+ recorded one-shots from `trailer/sfx/`: a swell, thumps, a boom, the Dhaka drone) | the same names with a `_suspense` suffix |
+| **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ recorded one-shots from `trailer/sfx/`: ticks, whooshes, risers, booms, thumps, the Dhaka drone) | the same names with a `_challenge` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~76 s | Jalandhar (from its first note, all the way through), Discovery Hit; recorded hits from `trailer/sfx/` on the story beats only | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
-near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
+near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodora's drop. The challenge
 cut is a quiz the viewer plays along with: a dare, four questions (each a question card, a 3-2-1 countdown over
 candidate places, then the answer revealed on the map), a rewind through 4,000 years of rulers for the last one,
 a rapid-fire montage of surprising facts, "How many did you get?" and "What will you find?". It has no technical
@@ -64,7 +64,7 @@ longer holds.
 
 ## Requirements
 
-- **Node** 22 or later and **pnpm** (`corepack enable pnpm`). App dependencies: `cd app && pnpm install --frozen-lockfile`.
+- **Node** 24 (22 or later works) and **pnpm** (`corepack enable pnpm`). App dependencies: `cd app && pnpm install --frozen-lockfile`.
 - **Playwright Chromium.** `capture.cjs` uses a global `playwright` install if there is one, and otherwise the
   version pinned in `app/package.json`. Install the browser once with `cd app && pnpm exec playwright install chromium`.
 - **ffmpeg / ffprobe** with libx264 and the `drawtext` filter (libfreetype). Most distribution builds have both.
@@ -86,10 +86,13 @@ longer holds.
 3. **Serve.** Serves `build/app` on `127.0.0.1:$TRAILER_PORT`, or reuses a server already running there.
 4. **Capture.** `capture.cjs` loads the app in headless Chromium at 1920×1080 with a fake clock. For every frame at
    30 fps it sets the camera (`civ.flyTo`), the lens and layers, and the overlay, advances the clock by 1/30 s and
-   takes a JPEG screenshot. The shot list (`shots.cjs`, `shots_suspense.cjs` or `shots_challenge.cjs`) also writes the edit plan to
+   takes a JPEG screenshot. The shot list (`shots.cjs`, `shots_suspense.cjs`, `shots_challenge.cjs` or `shots_hook.cjs`) also writes the edit plan to
    `build/timeline*.json`.
 5. **Audio.** `mix_audio.py` cuts and crossfades the tracks on bar lines, following the timeline's `audio` plan. It
-   then normalises the mix to −14 LUFS integrated with a −1.5 dBTP ceiling (`build/music_mix*.wav`).
+   then normalises the mix to −14 LUFS integrated with a −1.5 dBTP ceiling (`build/music_mix*.wav`). The shot
+   lists' accents (`{synth: kind, …}` clips) are played from the recorded one-shots in `trailer/sfx/`, matched to
+   the loudness the old synthesised versions had; the hook cut places named samples directly. Only with
+   `TRAILER_SYNTH_FX=1`, or when the library is missing, does it fall back to synthesis.
 6. **Encode.** Encodes H.264 High at 1080p30: a master at CRF 18 and a web copy at CRF 25, both with AAC audio and
    `+faststart`. The music credit is written into the file metadata.
 7. **Poster and contact sheet.** Exports the end card as a PNG and a contact sheet with one frame per second.
@@ -106,6 +109,8 @@ longer holds.
 | `SKIP_BUILD=1` | – | reuses the existing `build/app` |
 | `SKIP_CAPTURE=1` | – | reuses the existing frames (for example, to re-mix the audio only) |
 | `REANALYSE=1` | – | runs the beat detection again |
+| `TRAILER_SFX_DIR` | `trailer/sfx` | folder of the recorded one-shots and `sfx.json` |
+| `TRAILER_SYNTH_FX=1` | – | uses the synthesised accents instead of the recorded one-shots (fallback only) |
 
 Shot options used only by the challenge and hook cuts: `tilt` / `tiltZ` (keyframes in degrees for the map's 3D tilt) and
 `xfadeMode: 'hex'` (with `xfade`: a hex-tile flip over the previous shot's last captured frame; it falls back to
@@ -116,10 +121,30 @@ You can also call `capture.cjs` directly: `node trailer/capture.cjs --out DIR [-
 
 A full render of one cut takes about 10 minutes on a laptop, and the frame capture takes 5 to 7 minutes of that.
 
+## Site audio and the sample library
+
+Two scripts here also build the site's audio. Their outputs are committed; rerun them only when you change them.
+
+- **`python3 trailer/make_sfx.py`** cuts the recorded one-shots from Kevin MacLeod tracks (it downloads any missing
+  source track into `TRAILER_MUSIC_DIR`) and writes the trailer's library `trailer/sfx/<kind>-<n>.wav`, its
+  manifest `trailer/sfx/sfx.json` (source, timestamps, length, loudness, peak of every sample) and the site's hits
+  `app/public/audio/hits/<kind>-<n>.mp3`. `--audit DIR` also writes spectrograms and an audition file per kind.
+  The site plays exactly four hits, set in `HIT_FILES` in `app/src/ui/sound.ts`: `braam-4` ("Ambush"), `boom-2`
+  ("Naraina", low-passed), `riser-3` ("Western Streets", an unpitched drum roll) and `whoosh-1` ("Redletter").
+  **Caution:** the script's `site` flags do not yet match that list (it marks more samples for the site and not
+  `braam-4`), so after a rerun keep only those four files in `app/public/audio/hits/` and check that `braam-4.mp3`
+  is still there.
+- **`python3 trailer/make_intro_audio.py`** writes the intro films' music, `app/public/audio/intro-*.mp3`: beat-aligned,
+  loudness-matched, seamlessly looping excerpts of "Dhaka", "Jalandhar", "Naraina", "Vadodora" and "Discovery Hit"
+  into "Vadodora". It needs those five tracks in `data/raw/incompetech/` and the beat grids in
+  `trailer/build/music.json`, including Jalandhar's. Run `python3 trailer/make_sfx.py` once (it downloads "Naraina"
+  and "Dhaka") and `TRAILER_CUT=hook PREVIEW=30 bash trailer/make_trailer.sh` once (it downloads the other tracks
+  and writes `music.json` with Jalandhar's beats; the `PREVIEW` run is the quickest way).
+
 ## Music credits
 
-- "Vadodara", "Dhaka", "Jalandhar" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
-  The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
+- "Vadodora", "Dhaka", "Jalandhar" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
+  The main cut uses Vadodora and Discovery Hit, the suspense cut Dhaka, Vadodora and Discovery Hit, and the
   challenge and hook cuts Jalandhar and Discovery Hit. In the hook cut the music flows through every cut (one track
   from its first note, a one-beat equal-power crossfade into its own breakdown on a bar line, Discovery Hit layered on
   top at the end, where Jalandhar hands over to it). Hits only on story beats (the impact, "What if…", "Time to go back",
@@ -128,6 +153,11 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
   "riser-3" from "Western Streets"; no ticks, whooshes, shimmers, chimes or gongs (a spectral audit found metallic
   ringing in the others), and no other section of Jalandhar layered over the playing music. The rewind's year changes get stabs of a real hit from Jalandhar.
   The end card and the metadata credit these source tracks.
+- The other cuts' accents come from the same library (`trailer/sfx/`, cut by `make_sfx.py` from Kevin MacLeod
+  recordings): the suspense cut uses samples from "Mountain Emperor", "Western Streets", "Sneak 'n Get Caught" and
+  "Dhaka"; the challenge cut from "Mountain Emperor", "Naraina", "Gustav Sting", "Western Streets", "Redletter",
+  "Sneak 'n Get Caught", "Discovery Hit" and "Dhaka". The main cut uses none. `trailer/sfx/sfx.json` lists every
+  sample's source and timestamp.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a
@@ -135,5 +165,9 @@ trailer, put the same credit in the video description.
 
 ## Imagery credits
 
-- Continental-drift opener (`overlay/drift.js`): **Blue Marble imagery: NASA Earth Observatory** (NASA Visible Earth,
-  public domain; see `data/raw/bluemarble/NOTES.md`). Outlines from Natural Earth (public domain).
+- Continental-drift opener of the hook cut: the app's own drift film (`app/src/ui/intro/drift.ts`, drawn frame by
+  frame through `civ.driftFrame`), with data from `pipeline/80_drift/make_drift_hexes.py`. Terrain colours from
+  **NASA Blue Marble** (public domain; credit "Blue Marble imagery: NASA Earth Observatory"), land outlines from
+  **Natural Earth** (public domain). Provenance: [`pipeline/80_drift/NOTES.md`](../pipeline/80_drift/NOTES.md).
+- The older photoreal globe opener (`overlay/drift.js`, `drift/make_drift.py`) is kept for reference; no current cut
+  uses it.

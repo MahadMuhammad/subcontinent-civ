@@ -22,9 +22,20 @@ export interface LensScale {
   categories?: { key: string; label: string; color: string; count: number }[];
 }
 
+/** named ramps that d3-scale-chromatic does not have. 'Terrain' (the Elevation lens) is a hypsometric
+ *  tint: lowland greens -> upland tans and browns -> grey rock -> snow, on a square-root scale so the
+ *  plains (most hexes lie under 1,000 m) are not all one colour. */
+const NAMED_RAMPS: Record<string, { colors: string[]; scale?: 'sqrt' }> = {
+  terrain: { colors: ['#4f7f45', '#8fae5a', '#d8cf8a', '#c9a466', '#9c7549', '#7d6656', '#b9aea6', '#f4f2ee'], scale: 'sqrt' },
+  hypsometric: { colors: ['#4f7f45', '#8fae5a', '#d8cf8a', '#c9a466', '#9c7549', '#7d6656', '#b9aea6', '#f4f2ee'], scale: 'sqrt' },
+};
+const namedRamp = (name: unknown) => (typeof name === 'string' ? NAMED_RAMPS[name.replace(/^(interpolate|scheme)/, '').toLowerCase()] : undefined);
+
 function findInterp(name: string | undefined, kind: string): (t: number) => string {
   const def = kind === 'div' ? chroma.interpolateRdBu : chroma.interpolateYlGnBu;
   if (!name) return def;
+  const own = namedRamp(name);
+  if (own) return interpolateRgbBasis(own.colors);
   const n = name.replace(/^interpolate/, '').replace(/^scheme/, '');
   const cands = [n, n[0].toUpperCase() + n.slice(1), n[0].toUpperCase() + n.slice(1).toLowerCase()];
   const lib = chroma as unknown as Record<string, unknown>;
@@ -35,6 +46,9 @@ function findInterp(name: string | undefined, kind: string): (t: number) => stri
   // case-insensitive search
   const want = ('interpolate' + n).toLowerCase();
   for (const [k, f] of Object.entries(lib)) if (k.toLowerCase() === want && typeof f === 'function') return f as (t: number) => string;
+  // a palette name nobody knows would silently paint the lens in the default ramp (the Himalaya came out
+  // as deep water once): say so while developing
+  if (import.meta.env.DEV) console.warn(`[lens] unknown palette "${name}" — using ${kind === 'div' ? 'RdBu' : 'YlGnBu'}`);
   return def;
 }
 
@@ -75,7 +89,8 @@ export function makeLensScale(data: Data, lens: Lens): LensScale {
     return { lens, table, kind: 'cat', domain: [], log: false, valueOf, colorOfValue, colorOf: (i) => colorOfValue(valueOf(i)), categories };
   }
   const log = lens.scale === 'log';
-  const sqrt = lens.scale === 'sqrt';
+  // a named ramp may bring its own scale (Terrain: square root) unless the lens asks for log
+  const sqrt = lens.scale === 'sqrt' || (!log && namedRamp(lens.palette)?.scale === 'sqrt' && lens.scale !== 'div' && lens.scale !== 'diverging');
   const div = lens.scale === 'div' || lens.scale === 'diverging';
   let domain = (lens.domain || []).filter((v) => v != null && Number.isFinite(+v)).map(Number);
   if (domain.length < 2) {
