@@ -1,7 +1,7 @@
 """Polite cached HTTP helpers for the cityinfo domain (Wikipedia + Wikidata).
 
 * every raw response is cached under data/raw/cityinfo/<bucket>/<key>.json
-* <= ~4 requests/s globally, exponential back-off on 429/5xx (shared IP with other agents)
+* <= ~4 requests/s globally, exponential back-off on 429/5xx (Wikipedia/Wikidata throttle shared IPs)
 """
 from __future__ import annotations
 

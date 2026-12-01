@@ -5,8 +5,8 @@ Outputs (data/interim/districts/india/):
   districts.parquet       full table (rewritten by 02_extras.py when extras are added)
   districts.geojson       EPSG:4326, simplified ~0.002 deg
   hex_district_weights.parquet
-Raw downloads are cached in data/interim/districts/india/raw/ (this agent may only write
-inside its own folders; the contract's data/raw/<source_id>/ would be the usual place).
+Raw downloads are cached in data/interim/districts/india/raw/ (kept inside the domain's own folder
+instead of the contract's usual data/raw/<source_id>/).
 """
 import sys
 from pathlib import Path

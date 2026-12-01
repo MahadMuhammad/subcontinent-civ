@@ -10,7 +10,7 @@ import numpy as np
 import librosa
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MUSIC = os.path.join(HERE, '..', 'data', 'raw', 'incompetech')
+MUSIC = os.environ.get('TRAILER_MUSIC_DIR') or os.path.join(HERE, '..', 'data', 'raw', 'incompetech')
 OUT = os.path.join(HERE, 'build', 'music.json')
 
 
@@ -30,6 +30,9 @@ def onsets_of(fn, dur=None, top=12):
 
 
 def main():
+    for fn in ('Vadodora.mp3', 'Discovery Hit.mp3', 'Dhaka.mp3'):
+        if not os.path.exists(os.path.join(MUSIC, fn)):
+            sys.exit(f'music file missing: {os.path.join(MUSIC, fn)} (make_trailer.sh downloads it; or set TRAILER_MUSIC_DIR)')
     vb = beats_of('Vadodora.mp3', 100, 96)
     vfull = beats_of('Vadodora.mp3', None, 96)   # whole track: the re-cut jumps to the breakdown / drop
     dh = onsets_of('Discovery Hit.mp3', 12)
@@ -44,7 +47,8 @@ def main():
         'dhaka_onsets': onsets_of('Dhaka.mp3', 30),
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump(out, open(OUT, 'w'), indent=1)
+    with open(OUT, 'w') as f:
+        json.dump(out, f, indent=1)
     d = np.diff(vb)
     print(f'Vadodora: {len(vb)} beats, first {vb[0]:.2f}s, period {d.mean():.4f}±{d.std():.4f}s')
     print(f'Discovery Hit: first hit {first_hit}s, accents {accents}')

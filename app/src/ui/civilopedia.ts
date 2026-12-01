@@ -2,7 +2,7 @@
 // the app's own data (empires from eras.json, every city + cityinfo, great people, wonders, sources,
 // about/rules/borders/shortcuts). Left nav grouped by topic.group, markdown + item cards on the right,
 // search across everything, deep links via ?pedia=topic[/item].
-import { marked } from 'marked';
+import { loadMarkdown, md } from './md';
 import type { App } from './app';
 import type { City, Ref } from '../types';
 import { esc, fmt } from '../format';
@@ -179,7 +179,7 @@ export class Civilopedia {
   }
 
   private async assemble(): Promise<PediaTopic[]> {
-    const [file, eras, , facts] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts()]);
+    const [file, eras, , facts] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts(), loadMarkdown().catch(() => null)]);
     this.eras = eras;
     const d = this.app.d;
     const topics: PediaTopic[] = file.map((t) => ({ ...t, sections: [...t.sections] }));
@@ -370,7 +370,7 @@ export class Civilopedia {
     const items = s.items || [];
     const compactList = items.length > 36;
     const polNames = new Map((this.eras?.polities || []).map((p, k) => [normName(p.name), k]));
-    const body = s.body ? `<div class="md">${marked.parse(s.body, { async: false }) as string}</div>` : '';
+    const body = s.body ? `<div class="md">${md(s.body)}</div>` : '';
     const cards = items.length ? `<div class="pi-grid${compactList ? ' compact' : ''}">${items.map((it) => {
       const ref = it.ref && it.ref.type != null && it.ref.id != null ? it.ref : null;
       const pk = t.key === 'empires' || t.key === 'history' ? polNames.get(normName(it.name)) : undefined;

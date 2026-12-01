@@ -1,7 +1,10 @@
 """Render docs/HOW_IT_WAS_BUILT.md from docs/how_template.md + the actual repo (sources, scripts, rules, stats)."""
+import argparse
 import ast
 import json
+import re
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +18,7 @@ def loc(globs):
             if p.is_file() and "node_modules" not in p.parts and "__pycache__" not in p.parts and "/build/" not in str(p):
                 try:
                     n += sum(1 for _ in p.open(encoding="utf-8", errors="ignore"))
-                except Exception:
+                except OSError:
                     pass
     return n
 
@@ -26,7 +29,7 @@ def stats():
     ts = loc(["app/src/**/*.ts", "app/src/**/*.css", "app/index.html"])
     tr = loc(["trailer/*.cjs", "trailer/*.js", "trailer/*.sh", "trailer/*.py", "trailer/overlay/*"])
     sh = loc(["pipeline/**/*.sh"])
-    md = loc(["*.md", "docs/*.md", "data/interim/**/NOTES.md", "pipeline/about.md"])
+    md = loc(["*.md", "docs/**/*.md", "data/interim/**/NOTES.md", "pipeline/about.md"])
     src = json.loads((DATA / "sources.json").read_text())
     meta = json.loads((DATA / "meta.json").read_text())
     nh = json.loads((DATA / "hexes.json").read_text())["n"] if (DATA / "hexes.json").exists() else 0
@@ -64,6 +67,8 @@ def sources_table():
         for s in items:
             nm = str(s.get("name", "")).replace("|", "/")
             url = s.get("url") or ""
+            if url and not url.startswith(("http://", "https://", "/", "#", "../")):
+                url = "../" + url  # repo-relative path (e.g. pipeline/...): the guide is rendered inside docs/
             out.append(f"| {'[' + nm + '](' + url + ')' if url else nm} | {str(s.get('publisher', '')).replace('|', '/')} | {s.get('year', '')} | "
                        f"{str(s.get('license', '')).replace('|', '/')} | {str(s.get('used_for', '')).replace('|', '/')} |")
     nref = len([s for s in src if str(s.get("id", "")).startswith("tc_ref")])
@@ -76,7 +81,7 @@ def doc1(p):
         m = ast.parse(p.read_text(encoding="utf-8", errors="ignore"))
         d = ast.get_docstring(m)
         return (d or "").strip().split("\n")[0][:160]
-    except Exception:
+    except (OSError, SyntaxError, ValueError):
         return ""
 
 
@@ -120,20 +125,25 @@ def counts():
             "N_LENSES": f"{len(rd('lenses.json'))}", "N_LAYERS": f"{len(rd('features.json')['layers'])}", "N_ADVISORS": f"{len(rd('advisors.json')['advisors'])}"}
 
 
-def summary():
-    c = counts()
-    t = (ROOT / "SUMMARY.md").read_text() if (ROOT / "SUMMARY.md").exists() else ""
-    return c
-
-
 def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "HOW_IT_WAS_BUILT.md", help="output path")
+    ap.add_argument("--check", action="store_true", help="do not write; exit 1 if the output file is out of date")
+    a = ap.parse_args()
     t = (ROOT / "docs" / "how_template.md").read_text()
     t = t.replace("{{STATS}}", stats()).replace("{{SOURCES_TABLE}}", sources_table()).replace("{{SCRIPTS}}", scripts())
     t = t.replace("{{RULES}}", rules()).replace("{{LIMITS}}", LIMITS)
     for k, v in counts().items():
         t = t.replace("{{" + k + "}}", v)
-    (ROOT / "docs" / "HOW_IT_WAS_BUILT.md").write_text(t)
-    print("wrote docs/HOW_IT_WAS_BUILT.md", len(t.splitlines()), "lines")
+    left = sorted(set(re.findall(r"\{\{[A-Z_]+\}\}", t)))
+    if left:
+        sys.exit(f"unfilled placeholders in docs/how_template.md: {left}")
+    if a.check:
+        same = a.out.exists() and a.out.read_text() == t
+        print(f"{a.out}: {'up to date' if same else 'OUT OF DATE (run python3 scripts/make_docs.py)'}")
+        sys.exit(0 if same else 1)
+    a.out.write_text(t)
+    print("wrote", a.out, len(t.splitlines()), "lines")
 
 
 if __name__ == "__main__":

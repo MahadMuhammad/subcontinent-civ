@@ -1,5 +1,5 @@
 // HTML builders for the side panel: City View, Hex inspector, Advisor, Wonders, Help.
-import { marked } from 'marked';
+import { md } from './md';
 import type { Data } from '../data';
 import { esc, fmt, hasValue } from '../format';
 import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
@@ -524,7 +524,7 @@ export function helpView(d: Data, tab: string): string {
 export function helpBody(d: Data, tab: string): string {
   let body = '';
   if (tab === 'about') {
-    body = d.about ? `<div class="md">${marked.parse(d.about, { async: false }) as string}</div>` : '';
+    body = d.about ? `<div class="md">${md(d.about)}</div>` : '';
   } else if (tab === 'sources') {
     body = `<div class="sec"><input class="filter" id="src-filter" placeholder="Filter sources…" />
       <table class="src" id="src-table"><thead><tr><th>Source</th><th>Year</th><th>License</th><th>Used for</th></tr></thead><tbody>
@@ -552,9 +552,9 @@ export function helpBody(d: Data, tab: string): string {
     const k = (a: string, b: string) => `<tr><td>${a.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join(' ')}</td><td class="v">${esc(b)}</td></tr>`;
     body = `<div class="sec"><table class="kv">${[
       ['Drag', 'Pan the map'], ['Wheel', 'Zoom at cursor'], ['+ −', 'Zoom in / out'], ['← → ↑ ↓', 'Pan'], ['0', 'Whole map'],
-      ['L', 'Lens menu'], ['Y', 'Toggle yield icons'], ['/', 'Search'], ['E', 'Explorer'], ['W', 'Wonders'], ['1 … 9', 'Advisors'], ['?', 'Civilopedia'], ['[ ]', 'History: previous / next era'], ['Space', 'History: play / pause'], ['Esc', 'Close panels'], ['U', 'Hide / show interface'],
+      ['L', 'Lens menu'], ['Y', 'Toggle yield icons'], ['/', 'Search'], ['E', 'Explorer'], ['W', 'Wonders'], ['1 … 9', 'Advisors'], ['?', 'Civilopedia'], ['[ ]', 'History: previous / next era'], ['Space', 'History: play / pause'], ['Esc', 'Close panels'], ['U', 'Hide / show interface'], ['T', 'Guided tour'], ['M', 'Sound on / off'], ['I', 'Replay the intro'],
     ].map(([a, b]) => k(a, b)).join('')}</table>
-    <h3 style="margin-top:14px">Automation API</h3><div class="small muted" style="line-height:1.5">window.civ.flyTo(x, y, zoom, ms), flyToCity(name), setLens(key), setWorldview(key), openCity(id), openAdvisor(key), openExplorer(x, y), openWonders(), openHelp(), closePanels(), setUI(bool), setLayer(key, on), highlightDistrict(id), openPedia(topic, item), setEra(year), playEras({from, to, dwell}), openPolity(id). URL: <code>?view=x,y,zoom</code>, <code>?pedia=topic</code>, <code>?era=year</code>.</div></div>`;
+    <h3 style="margin-top:14px">Automation API</h3><div class="small muted" style="line-height:1.5">window.civ.flyTo(x, y, zoom, ms), flyToCity(name), setLens(key), setWorldview(key), openCity(id), openAdvisor(key), openExplorer(x, y), openWonders(), openHelp(), closePanels(), setUI(bool), setLayer(key, on), highlightDistrict(id), openPedia(topic, item), setEra(year), playEras({from, to, dwell}), openPolity(id), startTour(i), setSound(on), startOnboarding(). URL: <code>?view=x,y,zoom</code>, <code>?pedia=topic</code>, <code>?era=year</code>.</div></div>`;
   }
   return body;
 }

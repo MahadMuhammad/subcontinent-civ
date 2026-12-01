@@ -1,0 +1,29 @@
+# Python dependencies of the data pipeline (pipeline/**) and scripts/*.py.
+# Versions are the ones the published data was built and verified with (Python 3.13, GDAL 3.12 wheels).
+#   python3 -m pip install -r requirements.txt
+# Trailer extras (beat detection): trailer/requirements.txt.  Lint: ruff (config in ruff.toml).
+# System tools: curl (every download goes through it); see docs/review_pipeline.md for the full list.
+
+numpy==2.5.3
+pandas==3.0.5
+pyarrow==26.0.1            # parquet I/O + Overture streaming (pyarrow.fs.S3FileSystem)
+scipy==1.18.1
+
+# geospatial
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+rasterio==1.5.2            # also reads remote COGs via GDAL /vsicurl/
+
+# web + parsing
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.1.3                # BeautifulSoup parser and pandas.read_html
+mwparserfromhell==0.7.2    # Wikipedia wikitext
+openpyxl==3.1.5            # .xlsx census tables
+xlrd==2.0.2                # legacy .xls tables (Census of India, DFO)
+pypdf==6.17.0              # Sri Lanka census report PDF
+
+# check maps / PNGs (20_people/09_merge.py, 40_infra/90_check_map.py, 10_terrain)
+matplotlib==3.11.2

@@ -1,16 +1,23 @@
 #!/usr/bin/env bash
-# Build the static site for your own domain (e.g. map.mmahad.com) and zip it.
-#   bash scripts/package_site.sh map.mmahad.com
+# Build the public static site for your own domain and zip it (fallback for hosts other than Cloudflare Pages).
+#   bash scripts/package_site.sh map.mmahad.com   -> out/pages/ + out/subcontinent-civ-site.zip
+# Runs the same public build as Cloudflare Pages (scripts/pages/build.sh), then adds GitHub Pages files
+# (CNAME, .nojekyll) and absolute social-preview URLs for the domain. Needs: node, pnpm, zip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DOMAIN="${1:-map.mmahad.com}"
+[[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || { echo "usage: $0 <domain>   (bare host name, e.g. map.example.com)" >&2; exit 2; }
+command -v zip >/dev/null || { echo "zip is required" >&2; exit 1; }
+
 bash scripts/pages/build.sh
 echo "$DOMAIN" > out/pages/CNAME                      # GitHub Pages custom domain
-true  # og.jpg ships from app/public
 touch out/pages/.nojekyll                              # GitHub Pages: serve files as-is
-# social previews need absolute URLs
-sed -i.bak "s|content=\"og.jpg\"|content=\"https://$DOMAIN/og.jpg\"|" out/pages/index.html
-grep -q 'og:url' out/pages/index.html || sed -i.bak "s|<meta property=\"og:type\" content=\"website\" />|<meta property=\"og:type\" content=\"website\" />\n  <meta property=\"og:url\" content=\"https://$DOMAIN/\" />|" out/pages/index.html
-rm -f out/pages/index.html.bak out/subcontinent-civ-site.zip
+# canonical / social-preview / sitemap URLs are absolute and name map.mmahad.com: point them at $DOMAIN
+for f in index.html robots.txt sitemap.xml; do
+  if [[ -f "out/pages/$f" ]]; then
+    sed -i.bak "s|https://map\.mmahad\.com/|https://$DOMAIN/|g" "out/pages/$f" && rm -f "out/pages/$f.bak"
+  fi
+done
+rm -f out/subcontinent-civ-site.zip
 (cd out/pages && zip -qr ../subcontinent-civ-site.zip .)
 echo "site: out/pages  ->  out/subcontinent-civ-site.zip ($(du -h out/subcontinent-civ-site.zip | cut -f1))"

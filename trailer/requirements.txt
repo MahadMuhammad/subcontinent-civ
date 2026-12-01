@@ -1,0 +1,5 @@
+# Trailer beat / onset detection (trailer/analyze_music.py). Pipeline packages: ../requirements.txt
+#   python3 -m pip install -r trailer/requirements.txt
+numpy==2.5.3
+librosa==1.0.1
+soundfile==0.14.0

@@ -1,12 +1,20 @@
 #!/usr/bin/env node
 // Deterministic frame capture for the Subcontinent Civ trailer.
 //   node capture.cjs [--out frames] [--from SEC] [--to SEC] [--stride N] [--shots a,b] [--url URL]
-// Loads the built app (served on :5180) in headless Chromium with a fake clock, injects the
+// Loads the built app (served by make_trailer.sh on 127.0.0.1:$TRAILER_PORT, default 5180) in headless Chromium with a fake clock, injects the
 // trailer overlay (overlay/overlay.js + css) and renders every frame of shots.cjs:
 // per frame -> civ.flyTo(x,y,z,0) + overlay.set(t) + clock.runFor(1000/30) + JPEG screenshot.
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+// Playwright: a global/NODE_PATH install, else the copy pinned in app/package.json (app/node_modules)
+const { chromium } = (() => {
+  try { return require('playwright'); } catch (e) {
+    try { return require(require.resolve('playwright', { paths: [path.join(__dirname, '..', 'app')] })); } catch (e2) {
+      console.error('playwright not found: run `cd app && pnpm install --frozen-lockfile && pnpm exec playwright install chromium`');
+      process.exit(1);
+    }
+  }
+})();
 // TRAILER_CUT=suspense -> shots_suspense.cjs / build/timeline_suspense.json (default: shots.cjs)
 const CUT = process.env.TRAILER_CUT && process.env.TRAILER_CUT !== 'main' ? process.env.TRAILER_CUT : '';
 const S = require(CUT ? `./shots_${CUT}.cjs` : './shots.cjs');
@@ -16,7 +24,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const OUT = path.resolve(__dirname, opt('out', 'frames'));
 const FROM = +opt('from', 0), TO = +opt('to', 1e9), STRIDE = +opt('stride', 1);
 const ONLY = opt('shots', '') ? new Set(opt('shots').split(',')) : null;
-const URL = opt('url', 'http://127.0.0.1:5180/?sync=1');
+const URL = opt('url', `http://127.0.0.1:${process.env.TRAILER_PORT || 5180}/?sync=1`);
 const FPS = S.FPS, DT = 1000 / FPS;
 const W = 1920, H = 1080;
 
@@ -60,6 +68,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
   const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb', '--hide-scrollbars'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));

@@ -1,5 +1,5 @@
 """Merge parts -> data/interim/people/hex_people.parquet + columns.json; print spot checks
-(national sums, city densities, crop hot-spots) and render check PNGs to the scratchpad."""
+(national sums, city densities, crop hot-spots) and render check PNGs to the scratch dir ($SCC_SCRATCH, default <tmp>/subcontinent-civ)."""
 from __future__ import annotations
 
 import json

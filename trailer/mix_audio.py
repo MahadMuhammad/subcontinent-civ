@@ -11,13 +11,20 @@ target loudness first, then the sum gets a two-pass linear loudnorm (-14 LUFS, -
 import json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MUS = os.path.join(HERE, '..', 'data', 'raw', 'incompetech')
+MUS = os.environ.get('TRAILER_MUSIC_DIR') or os.path.join(HERE, '..', 'data', 'raw', 'incompetech')
 CUT = os.environ.get('TRAILER_CUT', '') if os.environ.get('TRAILER_CUT', '') not in ('', 'main') else ''
 SUF = f'_{CUT}' if CUT else ''
-TL = json.load(open(os.path.join(HERE, 'build', f'timeline{SUF}.json')))
+_TL = os.path.join(HERE, 'build', f'timeline{SUF}.json')
+if not os.path.exists(_TL):
+    sys.exit(f'{_TL} missing: it is written by capture.cjs (run make_trailer.sh, or capture with TRAILER_CUT={CUT or "main"})')
+with open(_TL) as _f:
+    TL = json.load(_f)
 OUT = os.path.join(HERE, 'build', f'music_mix{SUF}.wav')
 VAD, DH = os.path.join(MUS, 'Vadodora.mp3'), os.path.join(MUS, 'Discovery Hit.mp3')
 T_END = TL['frames'] / TL['fps']
+for _fn in (VAD, DH):
+    if not os.path.exists(_fn):
+        sys.exit(f'music file missing: {_fn} (make_trailer.sh downloads it; or set TRAILER_MUSIC_DIR)')
 A = TL['audio']
 XF = [0.04, 0.16]   # crossfade length at join 1 (fill -> fill) and join 2 (breakdown -> build)
 
@@ -118,8 +125,6 @@ def main():
         else: f += f",afade=t=out:st={te - ts - 2 * post:.3f}:d={2 * post:.3f}:curve=qsin"
         f += f",adelay={int(round(vs * 1000))}:all=1[v{i}]"
         parts.append(f); labels.append(f'[v{i}]')
-    if segs[0]['trackStart'] == 0:
-        pass
     dh_vs = A['dh']['videoStart']; dh_len = T_END - dh_vs
     parts.append(f"[1:a]atrim=0:{dh_len:.3f},asetpts=PTS-STARTPTS,aresample=48000,volume={g_h:.2f}dB,"
                  f"afade=t=out:st={dh_len - 1.4:.3f}:d=1.4,adelay={int(round(dh_vs * 1000))}:all=1[dh]")

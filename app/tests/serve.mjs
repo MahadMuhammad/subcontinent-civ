@@ -1,8 +1,10 @@
 // Static server for the production build (out/pages) that sends the same Content-Security-Policy the
 // Cloudflare Pages site ships in _headers, so tests catch CSP violations before deploy.
+// When <root>/_headers exists (Cloudflare Pages format) its rules are applied as shipped, so the test
+// runs under the real production headers; otherwise CSP below is sent.
 // Usage: node app/tests/serve.mjs [root=out/pages] [port=4321]   (gzip when the client accepts it)
 import { createServer } from 'node:http';
-import { createReadStream, promises as fs } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, promises as fs } from 'node:fs';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
@@ -17,9 +19,35 @@ const TYPES = {
 };
 const COMPRESSIBLE = /^(text\/|application\/(json|xml)|image\/svg)/;
 
-/** start a server; resolves to { url, close(), stats } (stats = bytes sent per path) */
+/** Cloudflare Pages `_headers`: [{ pattern: RegExp, headers: [[name, value]] }] */
+export function readHeaders(file) {
+  const rules = [];
+  let cur = null;
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      const pat = line.trim();
+      cur = { pattern: new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'), headers: [] };
+      rules.push(cur);
+    } else if (cur) {
+      const k = line.indexOf(':');
+      if (k > 0) cur.headers.push([line.slice(0, k).trim().toLowerCase(), line.slice(k + 1).trim()]);
+    }
+  }
+  return rules;
+}
+
+/** start a server; resolves to { url, close(), stats, headersFile } (stats = bytes sent per path) */
 export function startServer({ root = 'out/pages', port = 0, gzip = true, csp = CSP } = {}) {
   const base = resolve(root);
+  const hf = join(base, '_headers');
+  const rules = existsSync(hf) ? readHeaders(hf) : null;
+  const extra = (p) => {
+    const h = {};
+    if (!rules) { h['content-security-policy'] = csp; return h; }
+    for (const r of rules) if (r.pattern.test(p)) for (const [k, v] of r.headers) h[k] = v;
+    return h;
+  };
   const stats = new Map();
   const server = createServer(async (req, res) => {
     try {
@@ -31,14 +59,13 @@ export function startServer({ root = 'out/pages', port = 0, gzip = true, csp = C
       let st;
       try { st = await fs.stat(file); } catch { st = null; }
       if (!st || !st.isFile()) {
-        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', 'content-security-policy': csp }).end('not found');
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', ...extra(p) }).end('not found');
         return;
       }
       const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';
-      const headers = {
-        'content-type': type, 'content-security-policy': csp, 'x-content-type-options': 'nosniff',
-        'cache-control': p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-      };
+      const headers = { 'content-type': type, 'x-content-type-options': 'nosniff', 'cache-control': 'no-cache', ...extra(p === '/index.html' && u.pathname === '/' ? '/' : p) };
+      if (p === '/index.html') Object.assign(headers, extra('/index.html'));
+      if (!headers['content-security-policy']) headers['content-security-policy'] = csp;
       const gz = gzip && COMPRESSIBLE.test(type) && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''));
       if (gz) headers['content-encoding'] = 'gzip';
       else headers['content-length'] = st.size;
@@ -56,11 +83,11 @@ export function startServer({ root = 'out/pages', port = 0, gzip = true, csp = C
   });
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => {
     const { port: pt } = server.address();
-    ok({ url: `http://127.0.0.1:${pt}/`, stats, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(() => r()); }) });
+    ok({ url: `http://127.0.0.1:${pt}/`, stats, headersFile: rules ? hf : null, close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(() => r()); }) });
   }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const s = await startServer({ root: process.argv[2] || 'out/pages', port: +(process.argv[3] || 4321) });
-  console.log(`serving ${resolve(process.argv[2] || 'out/pages')} at ${s.url} (CSP + gzip)`);
+  console.log(`serving ${resolve(process.argv[2] || 'out/pages')} at ${s.url} (${s.headersFile ? 'headers from _headers' : 'built-in CSP'}, gzip)`);
 }

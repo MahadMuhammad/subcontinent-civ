@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke": "node tests/smoke.mjs ../out/pages"
   },
   "devDependencies": {
     "@types/d3-interpolate": "^3.0.4",

@@ -300,7 +300,7 @@ def ca_bundle() -> str | None:
         v = os.environ.get(k)
         if v and os.path.exists(v):
             return v
-    v = "/root/.ccr/ca-bundle.crt"   # agent sandbox proxy CA (absent on normal machines)
+    v = "/root/.ccr/ca-bundle.crt"   # CA of an HTTPS-intercepting proxy in some sandboxes (absent on normal machines)
     return v if os.path.exists(v) else None
 
 

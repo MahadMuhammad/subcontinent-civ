@@ -453,7 +453,7 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
                 i = india[col].idxmin() if asc else india[col].idxmax()
                 word = "lowest" if asc else "highest"
                 F.add(f"In India's 2011 census, {dname(i)} had the {word} share of {txt}: {pct(D[col].iat[i])}.", "people", csrc(col, ["IND"]), dref(i))
-        # (child marriage is skipped: implausible district values, e.g. Chandigarh 64% — see docs/extras_notes.md)
+        # (child marriage is skipped: implausible district values, e.g. Chandigarh 64% — see docs/notes/extras_notes.md)
         for col, tpl, asc in [("x_nfhs_stunting", "Child stunting is highest in {d}: {v:.0f}% of children under five are too short for their age", False),
                               ("x_nfhs_stunting", "Child stunting is lowest in {d}, at {v:.0f}% of children under five", True),
                               ("x_nfhs_women_10yr_school", "{d} leads India in women's schooling: {v:.0f}% of women have 10 or more years of school", False),
@@ -808,7 +808,6 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
                 continue
             F.add(f"{c['name']} is nicknamed “{names[0]}”" + (f" and “{names[1]}”." if len(names) > 1 else "."), "cities", ["wikipedia", "wikidata"], cref(c))
     def lahore_facts():
-        ci = ctx.cache.get("_cityinfo") or {}
         lh = city_by_name.get("Lahore")
         if lh:
             g = lh.get("great_people_counts") or {}

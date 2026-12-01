@@ -1108,6 +1108,8 @@ export class App {
     const c = $('#minimap') as HTMLCanvasElement;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = c.clientWidth || 220, h = c.clientHeight || 220;
+    // size the visible canvas now, so the first frame does not see a size change and paint the base twice
+    if (c.clientWidth && c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     const base = document.createElement('canvas');
     base.width = w * dpr; base.height = h * dpr;
     const g = base.getContext('2d')!;

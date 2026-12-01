@@ -1,0 +1,18 @@
+# Lint config for the Python pipeline, scripts and trailer tools:  ruff check pipeline scripts trailer
+# Correctness rules only (pyflakes, bugbear subset, syntax errors); no formatting / style rules.
+target-version = "py311"
+line-length = 160
+extend-exclude = ["app", "trailer/build", "data", "out", "deploy"]
+
+[lint]
+select = ["F", "E9", "E722", "B"]
+ignore = [
+  "F403", "F405",   # `from cult import *` is the 50_culture domain's helper convention (names verified)
+  "B905",           # zip() without strict=: lengths are equal by construction throughout
+  "B007",           # unused loop variables (readability only)
+  "B023",           # closures in loops: every flagged one is called within the same iteration (reviewed)
+]
+
+[lint.per-file-ignores]
+"pipeline/50_culture/05_great_people.py" = ["F841"]   # mil_navy: documented heuristic kept for reference
+"pipeline/71_cityinfo/75_docs.py" = ["F841"]          # `lah` lookup doubles as an existence check for PAK-002

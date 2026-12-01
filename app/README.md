@@ -42,6 +42,13 @@ src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.js
 src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
+src/ui/sound.ts       music (exploration / History / tour, crossfades), synthesized UI effects, narration
+src/ui/onboarding.ts  first-run coach marks (spotlight + callouts, phone bottom sheet)
+src/ui/prefs.ts       guarded localStorage, prefers-reduced-motion, automation detection
+src/ui/md.ts          markdown via a lazily loaded `marked` chunk (Civilopedia only)
+src/ui/prod.css       focus rings, touch targets, reduced motion, load errors, sound menu, onboarding
+tests/serve.mjs       static server for out/pages with the production CSP (+ gzip)
+tests/smoke.mjs       Playwright smoke test (CI: .github/workflows/pages.yml)
 dev-fixtures/         synthetic data in the real schema (only loaded with ?fixtures=1)
 ```
 
@@ -63,7 +70,7 @@ This means Playwright's `page.clock.install()` + `runFor(33.3)` drives it frame 
 fake clock, call `civ.setSyncTiles(true)` (or use `?sync=1`) so that every visible tile is rendered
 in the frame it is needed. That makes captured frames deterministic.
 
-### UI (v2, after studying karpathy.ai/usaciv — see ../docs/karpathy_reference.md)
+### UI (v2, after studying karpathy.ai/usaciv — see ../docs/notes/karpathy_reference.md)
 
 - City banners: country-coloured size badge + name plate; population appears from zoom ~0.6, a yields row
   and the epithet ribbon from ~2.2. Labels are culled strictly by size (national capitals always win);
@@ -157,10 +164,59 @@ civ.setMonsoonMonth(1..12, 'rain' | 'onset')   // enters the monthly lens (key '
 civ.playMonsoon({msPerMonth: 800, loops: 1, from, mode})   // resolves at the end
 civ.showFact(i?); civ.hideFact()
 civ.compare('Kolkata', 'Mumbai' | 'd:IND-2011-572'); civ.closeCompare()
+// sound and first-run intro
+civ.setSound(on)                               // this session only (not saved)
+civ.soundState() -> {enabled, unlocked, mode, music, effects, narration, volume, playing, track, speaking}
+civ.startOnboarding()                          // resolves when the intro is finished or skipped
+civ.resetOnboarding()                          // forget the "seen" flag
+civ.onboardingState() -> {active, seen}
 ```
 
-Any other `civ.*` call (the trailer) retires the first-visit welcome card and the "Did you know?" card,
-so captured frames stay clean.
+Any other `civ.*` call (the trailer) retires the first-visit cards (onboarding, welcome card, "Did you
+know?") and turns sound off for the session, so captured frames stay clean and silent. Sound is also off
+by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSound(true)` or a click on 🔊.
+
+## Sound
+
+- **Music** (`public/audio/`, Kevin MacLeod, incompetech.com, CC BY 4.0; 96 kbps MP3): an exploration
+  playlist (“Dhaka”, “Hidden Wonders”, “Jalandhar”; shuffled, 1.5 s crossfade between tracks), “Our Story
+  Begins” while History mode is open and “Vadodora” during the guided tour. Context changes crossfade in
+  ~1.5 s. Each file loads only when first needed (`preload="none"`); a file that fails to load is skipped.
+- **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
+  the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
+- **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),
+  a chime (City View), a low whoosh (era change), a bell (tour step). All very quiet.
+- **Narration** (off by default; sound menu or 🗣 on the tour card): reads each tour stop with the Web
+  Speech API (prefers an en-IN, then en-GB voice), ducks the music to 40 %, cancels on step change / exit,
+  and holds the stop's auto-advance until it has been read. Hidden where speech synthesis is unsupported.
+- **Controls**: 🔊/🔇 in the top bar (key `M`) mutes everything; ▾ opens the sound menu (Sound, Music,
+  Effects, Narration, Volume, music credits). On phones the menu is under ☰. Preferences are stored in
+  `localStorage['scc.sound.v1']` (wrapped in try/catch; without storage they last for the page load).
+- Credits also appear in Civilopedia → About ("Music & intro", rendered from code; `about.md` is unchanged).
+
+## First-run onboarding
+
+Shown once, after the title reveal, to visitors without the `localStorage['scc.onboarded.v1']` flag (falls
+back to sessionStorage, then to the page load) and without a deep link: 1 welcome ("Every number is real";
+▶ Take the 2-minute tour / Explore on my own / Skip), 2 pan & zoom (animated pointer hint), 3 city banners
+(spotlights Lahore, else the biggest visible banner), 4 the lens dock, 5 History & Monsoon, 6 search & the
+Civilopedia with a sound tip. A spotlight cut-out and arrow callout mark each target; the map stays usable
+underneath. Esc or "Skip intro" ends it anywhere, ← → step, buttons are keyboard focusable; on phones the
+card is a bottom (or top) sheet. Returning visitors get the small welcome card instead. Replay: key `I`,
+Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`.
+
+## Production notes
+
+- Works under the production CSP (`script-src 'self'`, no inline script, no eval, no external requests;
+  `marked` is a lazily imported same-origin chunk).
+- Failure handling: `meta.json` / `hexes.json` missing or unparseable → the loader turns into a message
+  with "Try again"; any other data file → the map loads and a dismissible notice names the files. Network
+  errors and 5xx are retried once. A browser without canvas gets an explanation; with JavaScript off a
+  `<noscript>` banner; if the module script never starts (very old browser), the loader shows a hint after 10 s.
+- `prefers-reduced-motion`: no title reveal, flights jump, tweens and CSS animations are instant, the
+  "Did you know?" card does not auto-cycle.
+- Performance marks: `civ:data` (data parsed), `civ:first-frame` (all visible tiles drawn), `civ:ready`.
+- Smoke test: `bash scripts/pages/build.sh && node app/tests/smoke.mjs` (or `pnpm smoke` in `app/`).
 
 URL parameters: `?view=x,y,zoom` (kept in sync while panning), `lens=`, `worldview=`, `city=`,
 `advisor=`, `explorer=xCol,yCol`, `panel=wonders|help`, `ui=0`, `sync=1`, `fixtures=1`, `lens=monsoon_months&month=7[&onset=1]`,
@@ -168,7 +224,7 @@ URL parameters: `?view=x,y,zoom` (kept in sync while panning), `lens=`, `worldvi
 
 Keyboard: drag / wheel / pinch, `+ −`, arrows, `0` home, `L` lenses, `Y` yields, `/` search,
 `E` Explorer, `W` Wonders, `1–9` advisors, `?` help, `U` hide UI, `T` tour (then ← → space Esc), `[ ]` / space
-in History and Monsoon, `Esc` close.
+in History and Monsoon, `M` sound on / off, `I` replay the intro, `Esc` close.
 
 ## Dev fixtures
 

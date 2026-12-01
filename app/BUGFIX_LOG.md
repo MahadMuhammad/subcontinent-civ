@@ -63,7 +63,7 @@ Applied everywhere: rows/sections with null / NaN / '' / '—' / empty lists are
 | 43 | Civilopedia "Empires & rulers": a 233-pill table of contents filled the first screen | TOC for any chapter with > 3 sections | chapters with > 24 sections fold their contents into a "Contents · n sections" disclosure | hi_pedia_empires |
 | 44 | Data tables listed zero counts ("0 scholarly works", "0 World Heritage Sites" on an ocean hex) | — | zero hidden unless it is a real reading (temperature, elevation, share, index, rainfall…) | h_deep |
 
-Build: `npm run build` passes (tsc --noEmit + vite); `dist/` served under `/some/sub/path/` (Playwright route) loads with **no console errors or failed requests** (dist_thimphu, dist_era). All sweeps (40+ lenses, 30+ City Views across the 7 countries, every advisor, Explorer brush/filter/sort/swap, Wonders, History play/step/cards, every Civilopedia chapter + search + deep links, all layers, worldviews, URL params, keyboard, resize, 390×844 mobile) run without console errors.
+Build: `pnpm build` passes (tsc --noEmit + vite); `dist/` served under `/some/sub/path/` (Playwright route) loads with **no console errors or failed requests** (dist_thimphu, dist_era). All sweeps (40+ lenses, 30+ City Views across the 7 countries, every advisor, Explorer brush/filter/sort/swap, Wonders, History play/step/cards, every Civilopedia chapter + search + deep links, all layers, worldviews, URL params, keyboard, resize, 390×844 mobile) run without console errors.
 
 ## 4. Wow features (front end)
 
@@ -78,7 +78,7 @@ New, all lazy-loaded and optional (no file → no button, no error): `monsoon.js
 | Did you know? | card bottom-right (phones: above the dock, after the welcome card), random fact from a shuffled deck, cycles every 12 s (holds on hover, during the tour, under panels / Civilopedia, hidden tab), click → flies to its city / district / hex, 🎲 in the card and top bar; "Did you know?" chapter in the Civilopedia (by category, with Visit / Show-on-map buttons) | `ui/facts.ts`, `civilopedia.ts` | w_home, r2_fact, r2_pedia, kb.cjs (cycle / hover hold) |
 | Compare | **⚖ Compare** in City View and district panel → pick by search or by clicking the map → head-to-head card (population, size, GDP, GDP/person, literacy, six yields, wonders, great people, founded/age, religion; districts: census columns) with tug-of-war bars, gold leader marks, "categories led" tally, swap, change, fly-to; Esc / ✕ / backdrop closes; URL `?compare=a,b` (city id/name, `d:<district_id>`) | `ui/compare.ts` | w_cmp, r3_cmpd, r3_pickdone, m_cmp |
 
-## 5. Fresh-eyes review fixes (docs/final_review.md [FE])
+## 5. Fresh-eyes review fixes (../docs/reviews/final_review.md [FE])
 
 | # | Finding | Fix | Verified |
 |---|---|---|---|
@@ -92,4 +92,26 @@ New, all lazy-loaded and optional (no file → no button, no error): `monsoon.js
 
 Not changed (data side / P2): Colombo "★ National capital" (cities.json `capital`), epithets, country labels for BGD/BTN/LKA at national zoom. Data request: add `sitelinks` to wonders.json so `map/fame.ts`'s fallback table can go.
 
-Build: `npm run build` passes; `dist/` served under `/some/sub/path/` (Playwright route) loads, plays the tour's monsoon stop, no console errors (dist_home, dist_tour_monsoon).
+Build: `pnpm build` passes; `dist/` served under `/some/sub/path/` (Playwright route) loads, plays the tour's monsoon stop, no console errors (dist_home, dist_tour_monsoon).
+
+## 6. Production hardening
+
+Measured on the production build (`scripts/pages/build.sh` → `out/pages/`) served locally with the shipped `_headers` (CSP etc.) and gzip, headless Chromium.
+
+| Area | Finding | Fix | Verified |
+|---|---|---|---|
+| Robustness | A missing / broken `meta.json` or `hexes.json` left the loader frozen on "Failed to load map data"; a JSON file holding `null` crashed boot; one network blip lost a file | `DataLoadError` → loader becomes a message with **Try again**; other files fall back to empty defaults and a dismissible notice names them; network errors and 5xx retried once; non-object JSON → default; each file parsed once | smoke: hexes.json 503 → retry screen; broken wonders.json → map + notice |
+| Robustness | No feedback without JavaScript, without canvas or on browsers that cannot run module scripts; fonts could hold the loader | `<noscript>` banner; canvas / API check with an explanation; CSS-timed loader hint (10 s) when the script never starts; "taking longer than usual" after 25 s; font wait capped at 3 s; `document.fonts` guarded | manual |
+| Robustness | Clipboard / PNG export could throw; PNG used a multi-MB data URL | clipboard feature-checked inside try/catch; `canvas.toBlob` + blob URL, guarded | manual |
+| CSP | — | app runs under `default-src 'self'; script-src 'self' …` with zero violations, no inline script, no eval, no external requests (smoke collects `securitypolicyviolation`) | smoke |
+| Performance | Main bundle 388 kB / 137 kB gzip; `marked` (56 kB) shipped up front for the Civilopedia only; minimap base painted twice at boot | `marked` lazily imported (`ui/md.ts`); minimap sized before its first paint. Main bundle now **364 kB / 131 kB gzip** (incl. the new sound + onboarding code), `marked` chunk 56 kB / 17 kB gzip on first Civilopedia open | build output |
+| Performance | — | marks `civ:data`, `civ:first-frame`, `civ:ready`. Desktop (1440×900, local): data parsed ≈ 0.65 s, first map frame ≈ 1.0 s, ready ≈ 3.0 s (incl. the 1.9 s title reveal). Phone 390×844 with 4× CPU + Fast 4G: data 4.5 s, first frame 8.2 s. Transfer: JS 131 kB, CSS 17 kB, fonts 452 kB, data 4.2 MB (gzip). Remaining long tasks are JSON.parse of hexes/features (5 MB each) and the first tile pass | perf probe, smoke notes |
+| Accessibility | Layer toggles were `<div>`s (no keyboard); close crosses were `<span>`s; icon-only buttons (zoom, share, 🎲, collapsed top-bar and dock buttons) had no names; no visible focus ring | layer items are `button role="switch" aria-checked`, focus kept across re-render; crosses are buttons; `aria-label`s everywhere; `:focus-visible` gold ring; map canvas `role="img"` with instructions; search input labelled | smoke (focus ring), manual |
+| Accessibility | Civilopedia and Compare were not modal for keyboard / screen readers | `aria-modal="true"`, focus trapped (Tab / Shift+Tab), Esc closes, focus returns to the opener (`trapFocus` in `ui/dom.ts`) | smoke |
+| Accessibility | Motion ignored `prefers-reduced-motion` | no title reveal, `flyTo` jumps, `tween` instant, CSS animations/transitions off, fact card does not auto-cycle | smoke (flyTo 0 ms) |
+| Mobile | Top-bar buttons 32 px on phones | 40 px hit areas via `::after` on coarse pointers (layout unchanged) | smoke: no overflow and ≥ 40 px targets at 390×844 and 768×1024; panels scroll |
+| Dev code | — | fixtures only behind `?fixtures=1` / `?fx2=1`; `dev-fixtures/` is not in `public/`, so nothing ships; no `console.log` in `src/` | `ls out/pages` |
+| Sound (new) | — | `ui/sound.ts`: exploration playlist ↔ History ↔ tour music with 1.5 s crossfades (Web Audio gains; element-volume fallback), lazy `preload="none"`, starts only after the first gesture (2 s fade-in, volume 0.35), pauses on hidden tab, synthesized click / chime / whoosh / bell, Web Speech narration with music ducking, 🔊 / ▾ menu, key `M`, prefs in `localStorage` (guarded); off under `navigator.webdriver` and after any `window.civ` call; `civ.setSound()` | smoke: toggle, `M`, menu credits, `setSound`, no errors with music playing |
+| Onboarding (new) | Welcome card was the only first-run guidance | `ui/onboarding.ts`: 6-step spotlight intro (welcome → pan & zoom → city → lenses → History & Monsoon → search & Civilopedia + sound tip), once per browser (`scc.onboarded.v1`), replaces the welcome card on first visits; Esc / Skip, ← →, focusable buttons, phone sheets, reduced-motion aware; replay via `I` or Civilopedia → About; `civ.startOnboarding()` / `resetOnboarding()` | smoke: shown on a fresh context, absent on a return visit, phone + tablet sheets |
+
+Smoke test: `app/tests/smoke.mjs` (Playwright 1.63.0, Chromium) serves `out/pages` with the shipped `_headers` and fails on any console error / warning, page error, unhandled rejection, CSP violation, failed or external request. It walks the onboarding, sound toggle, keyboard focus, Lahore City View, a lens, History 1650, Civilopedia (focus trap, Esc, focus return), compare, monsoon, a tour step, a return visit, phone and tablet layouts, reduced motion and two failure cases. Runs in CI after "Build the public map" (≈ 40 s plus the Chromium install). Result: **passed**.

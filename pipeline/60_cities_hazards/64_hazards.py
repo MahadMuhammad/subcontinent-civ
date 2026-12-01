@@ -1,6 +1,7 @@
 """Hazards: USGS earthquakes, NCEI significant earthquakes & tsunami run-ups, IBTrACS North Indian
 cyclones, Dartmouth Flood Observatory archive -> per-hex hazard table + points/lines + notable list."""
 import json
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -100,8 +101,6 @@ def dfo():
     if shp:
         g = gpd.read_file(RAW / "dfo" / shp[0])
         d = pd.DataFrame(g.drop(columns="geometry"))
-        if False:
-            d["lon"] = g.geometry.x; d["lat"] = g.geometry.y
     else:
         x = [n for n in names if n.endswith((".xlsx", ".xls", ".csv"))][0]
         d = pd.read_excel(RAW / "dfo" / x) if not x.endswith(".csv") else pd.read_csv(RAW / "dfo" / x)
@@ -187,7 +186,10 @@ def main():
         d[keep].to_parquet(OUT / "points_floods.parquet", index=False)
         print("floods", len(d))
     except Exception as e:
-        print("DFO failed", e); hz["flood_n_events"] = np.nan; d = pd.DataFrame()
+        # floods feed the hazard score: fail loudly unless a partial build is explicitly allowed
+        if os.environ.get("SCC_ALLOW_PARTIAL") != "1":
+            raise RuntimeError("DFO flood archive failed (set SCC_ALLOW_PARTIAL=1 to build without floods)") from e
+        print("WARNING DFO failed, floods left unknown:", e); hz["flood_n_events"] = np.nan; d = pd.DataFrame()
 
     # ---------------- tsunami runups
     ts = ncei_tsunami()
