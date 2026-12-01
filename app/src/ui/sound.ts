@@ -47,19 +47,15 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
 /** Cinematic hits (the intro films' accents): real one-shots cut from Kevin MacLeod recordings (CC BY 4.0) by
  *  trailer/make_sfx.py, which lists each sample's source and timestamp. audio/hits/<kind>-<n>.mp3, n = 1..count;
  *  ~450 KB in all, fetched and decoded only after the audio is unlocked. */
-// Only low, percussive, cinematic hits: no chimes, gamelan, bells or crashes (they read as "coins" over the
-// groove). 'shimmer' therefore has no files and plays nothing; boom-1 (gamelan tail) and whoosh-2 (reversed
-// crash + chimes) are left out.
+// Only low, percussive hits that sit in key with the intro music: no chimes, gamelan, bells, gongs, crashes or
+// orchestral hits with metallic partials (they read as "coins"), and no tick trains. braam = the Ambush hit,
+// boom = Naraina's final drum hit (low-passed); 'tick' and 'shimmer' play nothing.
 const HIT_FILES: Record<string, string[]> = {
-  braam: ['braam-1', 'braam-2', 'braam-3'], boom: ['boom-2', 'boom-3'], tick: ['tick-1', 'tick-2', 'tick-3'],
-  riser: ['riser-1', 'riser-2', 'riser-3'], whoosh: ['whoosh-1', 'whoosh-3'], shimmer: [],
+  braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-2', 'riser-3'], whoosh: ['whoosh-1'], shimmer: [],
 };
-/** the pieces the hits are cut from (credited with the music) — braam: “Danse Macabre - Big Hit 1/2”, “Discovery Hit”;
- *  boom: “Mountain Emperor”, “Naraina”, “Gustav Sting”; tick: “Western Streets”; riser: “Redletter”, “Sneak 'n Get
- *  Caught”, “Western Streets”; whoosh: “Redletter”, “Western Streets”, “Discovery Hit”; shimmer: “Western Streets”,
- *  “Hidden Wonders”, “Mountain Emperor” */
-export const HIT_SOURCES = ['Danse Macabre - Big Hit 1', 'Danse Macabre - Big Hit 2', 'Discovery Hit', 'Mountain Emperor', 'Naraina',
-  'Gustav Sting', 'Western Streets', 'Redletter', "Sneak 'n Get Caught", 'Hidden Wonders'];
+/** the pieces the site's hits are cut from (credited with the music) — braam: “Ambush”; boom: “Naraina”;
+ *  riser: “Sneak 'n Get Caught”, “Western Streets”; whoosh: “Redletter” */
+export const HIT_SOURCES = ['Ambush', 'Naraina', "Sneak 'n Get Caught", 'Western Streets', 'Redletter'];
 
 /** HTML credit line (sound menu + Civilopedia "About") */
 export function musicCreditsHTML(): string {
