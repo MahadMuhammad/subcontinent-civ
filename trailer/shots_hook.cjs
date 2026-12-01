@@ -1,28 +1,22 @@
-// Shot list for the HOOK cut of the Subcontinent Civ trailer (TRAILER_CUT=hook), directed "like Nolan":
-// restraint, a ticking pulse, huge minimal type, hard cuts to black, BRAAMs on the reveals, and time played with.
+// Shot list for the HOOK cut of the Subcontinent Civ trailer (TRAILER_CUT=hook), ~73 s.
 //
-//   0 – 5.9 s     COLD OPEN    black; Jalandhar's own intro swelling under "YOU THINK YOU KNOW / THIS LAND?"; a hard
-//                              cut into the map exactly on the groove's first downbeat (the music never stops or switches).
-//   e0  – e6      TITLE        "WHAT IF THE SUBCONTINENT WERE A GAME OF CIVILIZATION?" over a wide tabletop map
-//   e6  – e26     BIG FACTS    one per bar, each compared with something everyone knows: DHAKA 37 million (more than
-//                              Australia) · MULTAN 5,000 years (older than Rome) · EVEREST 8,849 m (almost 9 km up) ·
-//                              the monsoon (71% of the rain in four months) · MEGHALAYA 7,283 mm (10× London)
-//   e26 – e40     BURST 1      seven quick facts, one per two beats
-//   e40 – e56     REWIND       hard cut to black; "Before the British, one empire ruled 86% of this land." then the
-//                              centrepiece: a giant year counter runs time backwards 2024 -> 100 BCE, 28 cuts accelerating
-//   e56 – e62     THE MAURYAS  250 BCE, on Jalandhar's re-entry (BRAAM)
-//   e62 – e80     BURST 2      eight facts on the full groove
-//   e80 – e96     ENDING       hard cut to black; the "What if" echo; find your city / the one you've heard the most about;
-//                              what will you find? share the most surprising thing you learn
-//   e96 + 5.5 s   END CARD     Discovery Hit: title, maps.mmahad.com, music credit
+//   0 – 8 s     DRIFT        the app draws the continental drift in the map's own style (civ.driftFrame, drift.ts at 1.375×):
+//                            "India was joined to Africa" → "It broke away and raced north" → "Volcanoes erupted as the dinosaurs
+//                            died" → "It hit Asia" → "The Himalayas rose", under a falling "million years ago" counter → TODAY
+//   8 – 11.9 s  SUSPENSE     "You think… / you know… / this land?" one per beat over Jalandhar's own pre-drop bar; 0.5 s breath
+//   e0 – e8     TITLE        on the groove's first downbeat (k16): "What if the subcontinent were a game of Civilization?",
+//                            then CITIES · EMPIRES · MONSOON · WONDERS (one beat each)
+//   e8 – e30    PROTECTED    cut to black, "Time to go back · Before the British, one empire ruled 86% of this land." over the
+//                            breakdown → the rewind (28 snapshots, cuts accelerating) → 250 BCE, THE MAURYAS on the re-entry
+//   e30 – e39   DEEPER       2600 BCE Mohenjo-daro & Harappa · 7000 BCE Mehrgarh · 30,000+ years Bhimbetka
+//   e39 – e61   FIRSTS + COUNTRIES   chess, zero, Damascus blades; one card per country (country name as the kicker)
+//   e61 – e75   1.94 billion · "Your city is on this map" (4 named cities) · "What will you discover?" · strobe · the map lights up
+//   e75 + 5.5 s END CARD     Discovery Hit; "Explore free · maps.mmahad.com"; music, imagery and sound credits
 //
-// Music: Kevin MacLeod's "Jalandhar" (81 BPM) from its intro to the end card, where "Discovery Hit" lands on top of it.
-// Real recordings only: no synthesised hits; the rewind's year changes are stabs of a real tabla/bass hit from Jalandhar.
-// Edit beats e (0.74 s) start after the cold open (Jalandhar k8–k16) and map to Jalandhar beats k: e0–e40 -> k16–k56 (the groove from its
-// first downbeat), e40 -> k96 (the breakdown: the tee-up and the rewind build over it), so e56 lands on the re-entry k112.
-// Every number is read from the built app data (trailer/build/app/data) and checked; a failed check stops the capture.
-// Comparisons with outside figures (Australia ~27 million people, Rome founded 753 BCE, London ~0.6–0.7 m of rain a
-// year) are general knowledge, not app data.
+// Music: Kevin MacLeod's "Jalandhar" as written from its first note (only a 0.5 s breath before the drop, and a one-beat crossfade
+// into its own breakdown), handing over to "Discovery Hit" on the end card. Hits only on story beats, from exact real samples
+// (braam-4, low-passed boom-2, riser-2/3 from trailer/sfx) and Jalandhar's own drum hits. Every number is read from the app data
+// and checked; a failed check stops the capture.
 const fs = require('fs');
 const path = require('path');
 
@@ -443,11 +437,10 @@ const clips = [
     rampDb: [[0, -3], [drift_t.impact - 0.05, -2], [drift_t.impact + 0.6, -1], [T_DR, -2], [T_D - 0.7, -4]] },
   // the groove's first downbeat (k16) under the title, two bars, then a one-beat equal-power crossfade into its own breakdown
   { src: 'Jalandhar.mp3', trackStart: JB[K_A], trackEnd: JB[K_A + E_B] + XF / 2, videoStart: T_D, lufs: -14, lufsRef, fadeIn: 0.006, fadeOut: XF, curve: 'qsin' },
-  // the breakdown under the tee-up and the rewind (lifted at most +3 dB as it builds), the re-entry on 250 BCE, the rest;
-  // it keeps playing, lower, under the end card
-  { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
-    fadeIn: XF, curve: 'qsin', fadeOut: 1.6,
-    rampDb: [[vb(E_B), 1], [vb(E_RW), 2], [vb(E_RE) - 0.03, 3], [vb(E_RE), 0], [vb(73), 0], [T_HIT, -4], [T_END, -12]] },
+  // the breakdown under the tee-up and the rewind (lifted at most +3 dB as it builds), the re-entry on 250 BCE, the rest
+  { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + 0.2, videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
+    fadeIn: XF, curve: 'qsin', fadeOut: 0.35,     // it hands over to Discovery Hit on the end card (the two are in different keys)
+    rampDb: [[vb(E_B), 1], [vb(E_RW), 2], [vb(E_RE) - 0.03, 3], [vb(E_RE), 0]] },
   ...stabs,
   ...storyHits,
   { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },

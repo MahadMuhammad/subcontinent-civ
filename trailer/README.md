@@ -8,7 +8,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
-| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~86 s | Jalandhar (from its first note, all the way through), Discovery Hit, with synthesised ticks, risers, booms and BRAAMs on top | the same names with a `_hook` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~73 s | Jalandhar (from its first note, all the way through), Discovery Hit; real hits on the story beats | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
@@ -20,16 +20,16 @@ roll up on 3D odometer drums, hex tiles of the last frame flip away between sect
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
 stops if the data no longer supports one. The hook cut opens on a continental-drift sequence drawn by the app itself, in the map's own style (`civ.driftFrame`,
-`app/src/ui/intro/drift.ts`): India breaks away from Africa about 140 million years ago, races north under a falling
-"million years ago" counter and hits Asia about 50 million years ago; the Himalayas rise; it ends on the map's home
-view. Then a suspense beat ("You think… you know… this land?" one line at a time over a thinned, low-passed Jalandhar,
-a breath on black), the premise on a downbeat ("What if the subcontinent were a game of Civilization?"), straight into
-"Time to go back · Before the British, one empire ruled 86% of this land." and the rewind through 28 history snapshots
-landing on the Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka), a burst of big
-history (Indus buttons, Lothal, the Rigveda, Pataliputra, chess, the wonders, the Great People), one moment for each
-country, a second burst, and an ending on the beat: "Your city is on this map" over a sweep of a city from each country,
-a montage of what the map does, "What will you discover?", "Share the most surprising thing.", a strobe through the
-map's views, the whole map lighting up, and the end card.
+`app/src/ui/intro/drift.ts`, played in 8 s): India was joined to Africa about 140 million years ago, broke away and raced
+north, volcanoes erupted as the dinosaurs died, it hit Asia about 50 million years ago, the Himalayas rose; a falling
+"million years ago" counter runs above it. Then "You think… you know… this land?" one line per beat over Jalandhar's
+own pre-drop bar, a 0.5 s breath on black, and the premise lands on the groove's first downbeat ("What if the
+subcontinent were a game of Civilization?") with a bar of what the game is (cities, empires, monsoon, wonders). Then
+"Time to go back · Before the British, one empire ruled 86% of this land.", the rewind through 28 history snapshots
+landing on the Mauryas, a deeper coda (2600 BCE Mohenjo-daro & Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka),
+three firsts (chess, zero, Damascus blades), one card per country with the country's name on it, 1.94 billion people,
+"Your city is on this map" (Lahore, Dhaka, Kathmandu, Colombo), "What will you discover?", the map lighting up, and the
+end card ("Explore free · maps.mmahad.com").
 
 All cuts end on the Discovery Hit end card with the call to action and the music credits.
 
@@ -45,16 +45,16 @@ All cuts end on the Discovery Hit end card with the call to action and the music
 | Zero as a number began here · Damascus blades were forged from steel made here · bosons are named after a scientist in Dhaka, 1924 | `facts.json` (inventions and discoveries) |
 | −32 °C to 46 °C: Ladakh winters, Balochistan summers | `facts.json` (coldest month in Leh, hottest month in Kachhi) |
 | Never climbed: Bhutan's 7,570 m Gangkhar Puensum | `facts.json` ("highest peak … with no recorded ascent"); position from `wonders.json` |
-| *Hook cut only:* about 140 million years ago India broke away from Africa, raced north, the Deccan erupted, it hit Asia about 50 million years ago, and the Himalayas rose | general geology knowledge (not app data), kept round and hedged; the counter follows `app/src/ui/intro/drift.ts` |
-| *Hook cut only:* Pataliputra, capital of four realms, more than any city | `facts.json` (history snapshots) |
-| *Hook cut only:* buttons, 2800 BCE, carved from shell at Mohenjo-daro · Lothal, 2400 BCE, often called one of the first dockyards · the Rigveda, its oldest hymns c. 1500 BCE | `facts.json`; `eras.json` timeline (hedged as it is) |
-| *Hook cut only:* chess began in India as chaturanga · 155 wonders on the map, from the Taj Mahal to Everest · 20,022 Great People born on this map | `facts.json`; `wonders.json` (the app's Wonders list) |
-| *Hook cut only:* Everest, 8,849 m, the top of the world | `facts.json` and `wonders.json` ("top of the world" is general knowledge) |
-| *Hook cut only:* 58,675 people per km² in Karachi Central (Pakistan) · 82.3 years, the longest lives (Maldives) · 98.9 % can read in Gampaha (Sri Lanka) · 73 % forest (Bhutan) · Damascus blades from South Indian and Sri Lankan steel · zero as a number began in India · bosons named after a scientist in Dhaka, 1924 | `facts.json` |
-| *Hook cut only:* the Buddha was born at Lumbini, Nepal | `encyclopedia.json`; position from `wonders.json` |
-| *Hook cut only:* 2600 BCE, Mohenjo-daro & Harappa: planned streets and drains; the script is still undeciphered | `eras.json` timeline ("Mature Harappan cities") |
-| *Hook cut only:* 7000 BCE, Mehrgarh (Pakistan): among South Asia's first farmers; wheat, barley, cattle and early dentistry | `eras.json` timeline |
-| *Hook cut only:* 30,000+ years: Bhimbetka rock shelters, a World Heritage site in India | `wonders.json` |
+| *Hook cut only:* about 140 million years ago India was joined to Africa, broke away and raced north; volcanoes erupted as the dinosaurs died; it hit Asia about 50 million years ago; the Himalayas rose | general geology knowledge (not app data), kept round and hedged; the counter follows `app/src/ui/intro/drift.ts` |
+| *Hook cut only:* 2600 BCE, Mohenjo-daro & Harappa (Pakistan): a script no one can read | `eras.json` timeline ("its script remains undeciphered") |
+| *Hook cut only:* 7000 BCE, Mehrgarh (Pakistan): among South Asia's first farmers | `eras.json` timeline |
+| *Hook cut only:* 30,000+ years: Bhimbetka rock shelters, Madhya Pradesh | `wonders.json` |
+| *Hook cut only:* chess began in India as chaturanga · zero as a number began in India · Damascus blades were forged from steel made in India and Sri Lanka | `facts.json` |
+| *Hook cut only:* Nepal: the Buddha was born at Lumbini · Everest, 8,849 m ("the top of the world" is general knowledge) | `encyclopedia.json`, `facts.json`, `wonders.json` |
+| *Hook cut only:* Bhutan: never climbed, Gangkhar Puensum, 7,570 m | `facts.json` (no recorded ascent) |
+| *Hook cut only:* Bangladesh: 37.3 million in one city, Dhaka, bigger than Delhi · the "boson" in Higgs boson is named after Bose, at Dhaka in 1924 | `cities.json`, `facts.json` ("Higgs boson" is general knowledge) |
+| *Hook cut only:* Pakistan: 58,675 people per km² in Karachi Central, twice as crowded as Manhattan | `facts.json` (Manhattan ≈ 28,000 per km² is general knowledge) |
+| *Hook cut only:* Sri Lanka: 98.9 % can read in Gampaha, the most literate on the map · Maldives: 82.3 years, the longest lives on the map | `facts.json` |
 
 `shots_challenge.cjs` and `shots_hook.cjs` check each of these against the data when they load and stop with an error if one no
 longer holds.
@@ -119,11 +119,12 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
   The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
   challenge and hook cuts Jalandhar and Discovery Hit. In the hook cut the music flows through every cut (one track
   from its first note, a one-beat equal-power crossfade into its own breakdown on a bar line, Discovery Hit layered on
-  top at the end). Its ticks, risers, whooshes, thumps, booms and BRAAMs are real recorded one-shots (`trailer/sfx/`,
-  built by `make_sfx.py`), cut from Kevin MacLeod's "Ambush", "Danse Macabre" (Big Hit 1 and 2), "Discovery Hit",
-  "Gustav Sting", "Mountain Emperor", "Naraina", "Redletter", "Sneak 'n Get Caught" and "Western Streets"; the hook
-  cut credits exactly the tracks behind the kinds of hit it uses (read from `sfx/sfx.json`) on its end card and in its
-  metadata. The rewind's year changes also get stabs of a real hit from Jalandhar.
+  top at the end, where Jalandhar hands over to it). Hits only on story beats (the impact, "What if…", "Time to go back",
+  the Mauryas, the final hit), from exact real one-shots in `trailer/sfx/` (built by `make_sfx.py`): "braam-4" from
+  Kevin MacLeod's "Ambush", a low-passed "boom-2" from "Naraina", swells "riser-2" from "Sneak 'n Get Caught" and
+  "riser-3" from "Western Streets", plus Jalandhar's own drum hits; no ticks, whooshes, shimmers, chimes or gongs (a
+  spectral audit found metallic ringing in the others). The rewind's year changes get stabs of a real hit from Jalandhar.
+  The end card and the metadata credit these source tracks.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a
