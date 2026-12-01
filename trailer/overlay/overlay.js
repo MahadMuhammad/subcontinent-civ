@@ -198,7 +198,7 @@
         el.style.opacity = Math.min(clamp(u / .1), it.cutOut ? (r > 0 ? 1 : 0) : eInOut(r / .3));
         const cur = stepAt(it.steps, t);
         const ry = el.querySelector('.qz-ry'), rn = el.querySelector('.qz-rn');
-        if (ry.dataset.cur !== cur[1]) { ry.textContent = cur[1]; ry.dataset.cur = cur[1]; rn.textContent = cur[2] || ''; }
+        if (ry.dataset.cur !== cur[1]) { ry.textContent = cur[1]; ry.dataset.cur = cur[1]; rn.textContent = cur[2] || ''; const kk = el.querySelector('.qz-rk'); if (kk && cur.length > 3) kk.textContent = cur[3]; }
         const pv = eOut((t - cur[0]) / .1);
         ry.style.transform = `perspective(1000px) rotateX(${(1 - pv) * 70}deg) scale(${1.12 - .12 * pv})`;
         rn.style.opacity = eOut((t - cur[0]) / .08);
@@ -208,7 +208,7 @@
     fact: {
       build(el, it) {
         el.className = 'trl-fact ' + (it.pos || 'bc');
-        el.innerHTML = `<div class="bd"></div><div class="qz-fw">${it.count ? '<span class="qz-odo qz-fodo"></span>' : `<div class="qz-ft trl-gold">${esc(it.text)}</div>`}</div>${it.sub ? `<div class="qz-fs">${esc(it.sub)}</div>` : ''}`;
+        el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="qz-fk">${esc(it.kick)}</div>` : ''}<div class="qz-fw">${it.count ? '<span class="qz-odo qz-fodo"></span>' : `<div class="qz-ft trl-gold">${esc(it.text)}</div>`}</div>${it.sub ? `<div class="qz-fs">${esc(it.sub)}</div>` : ''}`;
         if (it.size) el.querySelector('.qz-fw').style.fontSize = it.size + 'px';
         if (it.count) odoBuild(el.querySelector('.qz-odo'), it.count.to, it.count.dec);
       },
@@ -222,6 +222,7 @@
         if (ft) { ft.style.backgroundPosition = shine(u - .1, .7); ft.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`; }
         if (it.count) { const c = it.count, t1 = it.t0 + (c.delay || .15); odoSet(el.querySelector('.qz-odo'), countVal(c, t, t1), countVal(c, t - 1 / 30, t1)); }
         const fs = el.querySelector('.qz-fs'); if (fs) { const w = eOut((u - .14) / .25); fs.style.opacity = w; fs.style.transform = `translateY(${(1 - w) * 12}px)`; }
+        const fk = el.querySelector('.qz-fk'); if (fk) fk.style.opacity = eOut(u / .2);
       },
     },
     drift: {
@@ -332,6 +333,7 @@
         <div class="credits">${(it.credits || []).map((c) => `<div class="cl">${c}</div>`).join('')}</div>`;
       if (it.noEmblem) el.querySelector('.emb').style.display = 'none';
       if (it.noBd) el.querySelector('.bd').style.display = 'none';
+      if (it.creditsPx) el.querySelector('.credits').style.fontSize = it.creditsPx + 'px';
       if (it.bdLight) el.querySelector('.bd').style.background = 'radial-gradient(ellipse 46% 22% at 50% 50%, rgba(3,14,19,.72) 0%, rgba(3,14,19,.35) 60%, rgba(3,14,19,0) 100%)';
     } else if (QZ[it.type]) QZ[it.type].build(el, it);
     items.appendChild(el);

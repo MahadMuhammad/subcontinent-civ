@@ -193,3 +193,4 @@
 .trl-rewind.t .bd { background: linear-gradient(180deg, rgba(2,8,11,.72) 0%, rgba(2,8,11,.4) 28%, rgba(2,8,11,0) 45%); }
 .trl-rewind.t .qz-ry { font-size: 170px; }
 .trl-rewind.t .qz-rn { font-size: 46px; letter-spacing: .3em; padding-left: .3em; }
+.trl-fact .qz-fk { position: relative; font: 700 44px/1 TrlCinzel, Cinzel, serif; letter-spacing: .3em; padding-left: .3em; color: #9fd0c4; margin-bottom: 14px; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
