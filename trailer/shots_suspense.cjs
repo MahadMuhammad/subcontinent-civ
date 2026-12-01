@@ -11,7 +11,7 @@
 //  43.4 – 58.3 PAYOFF      monsoon · empires · Lahore (Great People) · 7,283 mm · worldview (all claims,
 //                          one beat each) · head-to-head · lens strobe
 //  58.3 – 60.8 TEASE       darkness: "WHAT WILL YOU FIND?"
-//  60.8 – 66.8 END         Discovery Hit: title, map.mmahad.com, credits
+//  60.8 – 66.8 END         Discovery Hit: title, maps.mmahad.com, credits
 const fs = require('fs');
 const path = require('path');
 
@@ -161,7 +161,7 @@ add('tease', T_TEASE, T_HIT, { ui: false, lens: null }, { from: [-260, 960, 1.4]
 const early = dhOn.find((x) => x > 1.0 && x < 3.0) || 1.2;
 add('end', T_HIT, T_END, { ui: false, lens: null }, { from: [-70, 300, 0.33], to: [-70, 240, 0.27], ease: 'out' }, [{
   id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: [], tw: [],
-  cta: 'EXPLORE IT <span class="url">map.mmahad.com</span>', tcta: T_HIT + (early - DH0), tc: T_HIT + 1.7,
+  cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + (early - DH0), tc: T_HIT + 1.7,
   credits: [
     '<span class="lbl">Music</span>“Dhaka”, “Vadodora”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
     '<span class="lbl">Data</span>Census of India, PBS, BBS, NSO Nepal, DCS Sri Lanka, NSB Bhutan, NBS Maldives, WorldPop, ESA, Copernicus, OpenStreetMap, Wikidata, OpenAlex, USGS, NOAA and more',

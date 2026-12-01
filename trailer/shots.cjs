@@ -263,7 +263,7 @@ shots.push({
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1,
     title: 'SUBCONTINENT CIV', tag: [], tw: [],
-    cta: 'EXPLORE IT <span class="url">map.mmahad.com</span>', tcta: T_HIT + (early - DH0),
+    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + (early - DH0),
     tc: T_HIT + 1.7,
     credits: [
       '<span class="lbl">Music</span>“Vadodora”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',

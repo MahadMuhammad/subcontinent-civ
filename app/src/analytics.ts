@@ -4,7 +4,7 @@ const preference = 'civ-analytics-opt-in';
 const selector = 'input[data-analytics-opt-in]';
 const buildID: unknown = import.meta.env.VITE_GA4_MEASUREMENT_ID;
 const measurementID = typeof buildID === 'string' ? buildID.trim() : '';
-const available = import.meta.env.PROD && location.hostname === 'map.mmahad.com' && /^G-[A-Z0-9]+$/.test(measurementID);
+const available = import.meta.env.PROD && location.hostname === 'maps.mmahad.com' && /^G-[A-Z0-9]+$/.test(measurementID);
 const disableFlag = `ga-disable-${measurementID}` as const;
 const tagWindow = window as unknown as { dataLayer?: IArguments[] } & Partial<Record<typeof disableFlag, boolean>>;
 

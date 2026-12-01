@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 
-const map = 'https://map.mmahad.com';
+const map = 'https://maps.mmahad.com';
+const legacyMap = 'https://map.mmahad.com';
 const id = 'G-TESTMAP000';
 const tag = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 const preference = 'civ-analytics-opt-in';
@@ -28,7 +29,7 @@ try {
   await context.route('**/*', async (route) => {
     const request = new URL(route.request().url());
     if (request.origin === new URL(server.url).origin) return route.continue();
-    if (request.origin === map) {
+    if (request.origin === map || request.origin === legacyMap) {
       const local = new URL(server.url);
       local.pathname = request.pathname;
       local.search = request.search;
@@ -70,12 +71,15 @@ try {
   const commands = (page) => page.evaluate(() => (window.dataLayer ?? []).map((entry) => Array.from(entry)));
   const events = async (page) => (await commands(page)).filter(([command]) => command === 'event').map(([, ...event]) => event);
 
-  const local = await context.newPage();
-  await load(local, server.url);
-  await openAbout(local);
-  assert.equal(await local.locator('[data-analytics-opt-in]').count(), 0, 'analytics control absent on localhost');
-  assert.deepEqual(await commands(local), []);
-  await local.close();
+  const offHost = await context.newPage();
+  await offHost.addInitScript((key) => localStorage.setItem(key, '1'), preference);
+  for (const url of [server.url, legacyMap]) {
+    await load(offHost, url);
+    await openAbout(offHost);
+    assert.equal(await offHost.locator('[data-analytics-opt-in]').count(), 0, `analytics control absent on ${url}`);
+    assert.deepEqual(await commands(offHost), [], `no analytics commands on ${url}`);
+  }
+  await offHost.close();
 
   const page = await context.newPage();
   const errors = [];
@@ -105,7 +109,7 @@ try {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
-    cookie_domain: 'map.mmahad.com',
+    cookie_domain: 'maps.mmahad.com',
   };
   const initialCommands = await page.evaluate(() => window.testTagCommands);
   assert.deepEqual(initialCommands.map(([command]) => command), ['set', 'js', 'config'], 'the tag starts with canonical defaults and auto page views disabled');

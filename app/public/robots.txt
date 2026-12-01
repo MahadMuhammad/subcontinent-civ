@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://map.mmahad.com/sitemap.xml
+Sitemap: https://maps.mmahad.com/sitemap.xml
