@@ -51,11 +51,11 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
 // orchestral hits with metallic partials (they read as "coins"), and no tick trains. braam = the Ambush hit,
 // boom = Naraina's final drum hit (low-passed); 'tick' and 'shimmer' play nothing.
 const HIT_FILES: Record<string, string[]> = {
-  braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-2', 'riser-3'], whoosh: ['whoosh-1'], shimmer: [],
+  braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
 };
 /** the pieces the site's hits are cut from (credited with the music) — braam: “Ambush”; boom: “Naraina”;
- *  riser: “Sneak 'n Get Caught”, “Western Streets”; whoosh: “Redletter” */
-export const HIT_SOURCES = ['Ambush', 'Naraina', "Sneak 'n Get Caught", 'Western Streets', 'Redletter'];
+ *  riser: “Western Streets” (an unpitched drum roll); whoosh: “Redletter” */
+export const HIT_SOURCES = ['Ambush', 'Naraina', 'Western Streets', 'Redletter'];
 
 /** HTML credit line (sound menu + Civilopedia "About") */
 export function musicCreditsHTML(): string {
