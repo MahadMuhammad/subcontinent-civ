@@ -114,19 +114,15 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
 /* ---- desktop: the borders badge wraps under the scale bar instead of running into the dock (lens-area starts at
    280 px); the Layers menu opens above its own button; long menus show a fade where more is below */
 .wv-badge { max-width: 100%; white-space: normal; }
+/* the Layers menu sits over the right end of the dock, above Layers / Yields (CSS anchor positioning can't reach a
+   button that comes after the menu in the DOM) */
 .menu:not(.grid) { align-self: flex-end; }
-@supports (anchor-name: --a) {
-  @media (min-width: 821px) and (min-height: 501px) {
-    #btn-layers { anchor-name: --civ-layers; }
-    .menu:not(.grid) { position: fixed; position-anchor: --civ-layers; right: anchor(right); bottom: anchor(top); margin-bottom: 10px; align-self: auto; }
-  }
-}
 .menu::after { content: ''; position: sticky; bottom: -8px; display: block; height: 26px; margin: -18px -10px -8px; pointer-events: none;
   background: linear-gradient(180deg, rgba(10, 28, 41, 0), rgba(10, 28, 41, 0.95)); }
 .menu.grid::after { margin-left: -14px; margin-right: -14px; margin-bottom: -12px; bottom: -12px; }
-/* History or Monsoon with a panel open on a laptop: icon-only dock so Layers and Yields stay on screen */
+/* a panel open on a laptop (1280: 560 px of dock room): icon-only dock so All lenses, Layers and Yields stay on screen */
 @media (max-width: 1440px) and (min-width: 821px) {
-  body.panel-open.era-on .lens-dock .ctl .lbl, body.panel-open.monsoon-on .lens-dock .ctl .lbl { display: none; }
+  body.panel-open .lens-dock .ctl .lbl { display: none; }
 }
 
 /* ---- touch (coarse pointer): 44 px controls. Real sizes where there is room, the ::after expander above where not. */
@@ -242,7 +238,9 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .era-legend { max-height: 26vh; max-height: 26dvh; }
   .era-legend h4 { font-size: 13px; }
   .realm-row .cl { font-size: 14px; }
-  /* text floor: nothing under 12 px on a phone */
+}
+/* text floor: nothing under 12 px on a phone (portrait ≤ 820 px or any landscape phone) */
+@media (max-width: 820px), (max-height: 500px) {
   .legend .ticks, .legend .cats .cn, .legend .srcs, .realm-row .cn, .small, .osm-credit, .wv-badge, .scalebar, .rk small, .kicker, .badge,
   .bar2 span, .ychip small, .cite, .mitem .cnt, .sr .k, .sr small, .lbtn .tag, .rain-months, .era-ticks, .monsoon-bar .era-ticks span,
   .legend-mini, .fc-cat, .tc-kicker, .tc-n, .cmp-kicker, .ch .kicker, .cmp-chg, .cmp-tally small, .cl, .snd-credit, .snd-row small, .attrib,
@@ -251,6 +249,7 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .chronicle h4, .legend.compact, .cmp-btn, .fc-go, .ex-stats, .ex-table table, table.src, .kv, .bars, .legend, .tooltip, .popup, .loading-label,
   .cv.a.lead::before, .cv.b.lead::after, .ch .epithet-pill, .tag, .legend .keyrow { font-size: 12px; }
   .cite { vertical-align: baseline; }
+  .map-key dt, .map-key dd, .map-key summary, .chronicle h4, .menu h4 { font-size: 12px; }
 }
 
 /* ---- portrait phones < 500 px: the dock keeps Map, History, Monsoon, Political, Population, All lenses and Layers
@@ -340,8 +339,6 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .adv-btn.tour-btn b { display: none; }
   .adv-btn[data-adv="__share"] { display: none; }
   #country-select { max-width: 170px; }
-  .legend .ticks, .legend .cats .cn, .realm-row .cn, .small, .osm-credit, .kicker, .badge, .rk small, .bar2 span, .ychip small, .mitem .cnt,
-  .sr .k, .sr small, .lbtn .tag, .era-ticks, .legend-mini, .legend.compact, .cmp-btn, .attrib, .cite, .tooltip, .legend { font-size: 12px; }
 }
 /* coarse landscape: pinch zooms, so the zoom buttons go too */
 @media (max-height: 500px) and (pointer: coarse) {
@@ -390,4 +387,36 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .era-ticks { display: none; }
   .era-rail { margin-bottom: 0; }
   .era-year { min-width: 0; }
+}
+
+/* ---- third pass */
+@media (pointer: coarse) {
+  .menu select { min-height: 44px; font-size: 16px; }
+  .ditem .gp-name.link { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 820px) { .mon-spark { display: none; } }
+/* 320 px: the disputed pill is just "▨ Disputed" so it stays over the sea, clear of Sri Lanka (its tap still explains) */
+@media (max-width: 359px) { .legend.compact .muted { display: none; } }
+@media (max-height: 500px) {
+  /* wow.css lifts the legend over the monsoon bar on narrow phones; in landscape it hangs from the top instead */
+  body.monsoon-on .bottom-left, body.era-on .bottom-left { bottom: auto; }
+  .bottom-left { max-height: calc(100dvh - var(--tbh) - 58px - 64px - var(--sab)); }
+  .lens-area { bottom: calc(4px + var(--sab)); }
+  .era-bar { padding: 2px 8px; }
+}
+@media (pointer: coarse) {
+  .gp-all.link { min-height: 44px; display: inline-flex; align-items: center; }
+}
+/* 1001–1200 px laptops / small windows: the six yield totals were cut after the fourth */
+@media (max-width: 1200px) and (min-width: 1001px) {
+  .totals { gap: 6px; }
+  .chip .ppp { display: none; }
+  .totals .ygrid { column-gap: 1px; }
+  .totals .ygrid .chip.y { padding: 0 3px 0 2px; }
+  #topbar .adv-sep { margin: 0 2px; }
+}
+@media (max-width: 1080px) and (min-width: 1001px) { .totals .ygrid { display: none; } }
+/* portrait phones with the legend in the top-right corner: the OSM credit stays bottom-left, just above the bar / dock */
+@media (max-width: 820px) and (min-height: 501px) {
+  .bottom-left:has(> .legend:not(.compact):not([hidden])) > .osm-credit { position: fixed; left: max(8px, var(--sal)); bottom: calc(110px + var(--sab)); }
 }

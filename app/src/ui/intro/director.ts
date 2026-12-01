@@ -124,6 +124,9 @@ const GRACE_MS = 600;
  *  after the tap); later, the prologue is skipped */
 const FILM_WAIT_MS = 8000;
 const PROLOGUE_MIN_WAIT_MS = 1500;
+/** the most film time (s) one frame may advance: 1/12 s keeps the film at full speed down to 12 fps and
+ *  makes a long stall cost only a frame's worth of film */
+const FILM_STEP = 1 / 12;
 const sleepMs = { title: 2200, fact: 2600, beat: 900, city: 4200, lens: 3200, monsoon: 4400, dwell: 420, fly: 1600, cta: 2600 };
 
 const words = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : 0);
@@ -614,9 +617,14 @@ export class IntroDirector {
         this.frames((now) => {
           if (done) return false;
           if (!alive()) { close(false); return false; }
-          // the film clock: capped steps, so a long frame or a background tab slows the film instead of
-          // skipping lines (and never fires several hits at once)
-          if (last !== null) t += Math.min((now - last) / 1000, 1 / 24);
+          // the film clock advances by capped steps: a long frame (jank, a background tab) costs at most
+          // FILM_STEP of film, so nothing is skipped; and a step never crosses two cues, so hits never stack.
+          // (Captions are queued below, so a slow device never loses a line either.)
+          if (last !== null) {
+            let nt = t + Math.min((now - last) / 1000, FILM_STEP);
+            if (k + 1 < cues.length && nt >= cues[k + 1].at) nt = Math.max(t, cues[k + 1].at - 1e-3);
+            t = nt;
+          }
           last = now;
           // rotation / resize: re-size the canvas (never stretch the film)
           const W2 = window.innerWidth, H2 = window.innerHeight, d2 = filmDpr();

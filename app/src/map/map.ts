@@ -18,17 +18,20 @@ const BASE = 1 / 16; // level 0 scale, device px per km
 const MAX_LEVEL = 10;
 const MAX_TILES = 110; // cache budget on a roomy desktop; it still grows to hold every visible tile (big HiDPI screens need 140+)
 
-/** How many 512² tile canvases (1 MB of pixels each) to keep. Phones get a smaller budget: about three
- *  screens' worth of tiles, and less on devices that report little memory (navigator.deviceMemory, Chrome).
+/** How many 512² tile canvases (1 MB of pixels each) to keep. Phones and tablets (and computers that
+ *  report little memory) get a smaller budget: about two screens' worth of tiles, less again on devices
+ *  that report 1–4 GB (navigator.deviceMemory, Chromium only).
  *  The cache always holds every tile visible in the current frame on top of this (see draw()). */
 export function tileBudget(screenPx: number): number {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const mem = typeof nav.deviceMemory === 'number' && nav.deviceMemory > 0 ? nav.deviceMemory : null;
   const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  // a desktop with memory to spare keeps the full cache
+  if (!coarse && (mem == null || mem > 4)) return MAX_TILES;
   // by memory: <= 1 GB 24 tiles, 2 GB 36, 3–4 GB 64; touch devices that do not say (iOS) 64
-  const byMem = mem != null ? (mem <= 1 ? 24 : mem <= 2 ? 36 : mem <= 4 ? 64 : MAX_TILES) : coarse ? 64 : MAX_TILES;
+  const byMem = mem != null ? (mem <= 1 ? 24 : mem <= 2 ? 36 : mem <= 4 ? 64 : MAX_TILES) : 64;
   // by screen: a tile shows as 230–460 device px, so one screen needs up to screenPx / (0.45 T)² tiles
-  const byScreen = Math.ceil(screenPx / (0.45 * T) ** 2) * 3;
+  const byScreen = Math.ceil(screenPx / (0.45 * T) ** 2) * 2;
   return Math.max(24, Math.min(byMem, byScreen, MAX_TILES));
 }
 
@@ -50,7 +53,7 @@ export class MapView {
   private touchDown = false;
   private tileCap = MAX_TILES;
   /** tile cache size for this device and screen (tileBudget()); tileCap = this or every visible tile + margin */
-  private tileBudget = MAX_TILES;
+  private budget = MAX_TILES;
   minS = 0.05; maxS = 14;
   painter: Painter;
   style: PaintStyle;
@@ -138,7 +141,7 @@ export class MapView {
     this.canvas.height = Math.round(this.H * this.dpr);
     this.canvas.style.width = this.W + 'px';
     this.canvas.style.height = this.H + 'px';
-    this.tileBudget = tileBudget(this.canvas.width * this.canvas.height);
+    this.budget = tileBudget(this.canvas.width * this.canvas.height);
     const b = this.d.meta.bounds;
     this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
     if (this.cam.s < this.minS) this.cam.s = this.minS;
@@ -324,7 +327,7 @@ export class MapView {
     const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
-    this.tileCap = Math.max(this.tileBudget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
+    this.tileCap = Math.max(this.budget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
     if (this.tiles.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)

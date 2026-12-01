@@ -111,7 +111,8 @@ export class Civilopedia {
    *  each chapter opened, so Back returns to the previous one) */
   private setParam(v: string | null) {
     this.param = v;
-    this.app.syncURL();
+    // at once (not on the camera's debounce): a reload or a Back right after closing must not reopen it
+    this.app.syncURL(true);
   }
 
   /** open the Civilopedia on a search (the map search's "Search the Civilopedia for …" row) */

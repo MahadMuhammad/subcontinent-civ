@@ -3,6 +3,7 @@ import type {
 } from './types';
 import { SQ3 } from './map/geom';
 import { relabel } from './relabel';
+import type { LateReply, LateRequest } from './data-worker';
 
 export const params = new URLSearchParams(location.search);
 // dev builds only: a shared ?fixtures=1 link must not load the (absent) synthetic files in production
@@ -114,9 +115,12 @@ const CORE_FILES: [string, number][] = [
 export const LATE_PARTS = ['districts', 'lines', 'features'] as const;
 export type LatePart = typeof LATE_PARTS[number];
 
+/** a deferred file as it arrives: its text, or (features.json from the worker) one JSON string per layer */
+interface Raw { text: string | null; layers?: [string, string][] }
+
 interface Late {
   part: LatePart;
-  text?: Promise<string | null>;
+  raw?: Promise<Raw>;
   /** applying waits for this: main.ts opens the gate after the first frame, ensure() opens it at once */
   go: Promise<void>;
   release: () => void;
@@ -305,9 +309,44 @@ export class Data {
     for (const L of this.late.values()) { L.release(); void this.apply(L); }
   }
 
-  private fetchLate(L: Late): Promise<string | null> {
-    return (L.text ??= fetchText(Data.url(`${L.part}.json`), () => {}));
+  private fetchLate(L: Late): Promise<Raw> {
+    if (!L.raw) {
+      const url = Data.url(`${L.part}.json`);
+      L.raw = this.viaWorker(url, `${L.part}.json`, L.part === 'features')
+        .catch(() => fetchText(url, () => {}).then((text) => ({ text })));
+    }
+    return L.raw;
   }
+
+  // the download worker (data-worker.ts): created on first use, closed once every deferred part is in
+  private worker: Worker | null = null;
+  private workerJobs = new Map<number, (r: LateReply) => void>();
+  private workerSeq = 0;
+  private viaWorker(url: string, name: string, split: boolean): Promise<Raw> {
+    return new Promise<Raw>((resolve, reject) => {
+      if (typeof Worker !== 'function') { reject(new Error('no Worker')); return; }
+      if (!this.worker) {
+        try {
+          this.worker = new Worker(new URL('./data-worker.ts', import.meta.url), { type: 'module' });
+        } catch (e) { reject(e); return; }
+        this.worker.onmessage = (e: MessageEvent<LateReply>) => { const f = this.workerJobs.get(e.data.id); this.workerJobs.delete(e.data.id); f?.(e.data); };
+        // a worker that cannot start (old browser, blocked script): every job falls back to the main thread
+        this.worker.onerror = (e) => {
+          e.preventDefault?.();
+          const jobs = [...this.workerJobs.values()];
+          this.workerJobs.clear();
+          this.worker?.terminate(); this.worker = null; this.noWorker = true;
+          for (const f of jobs) f({ id: -1, text: null, failed: true } as LateReply & { failed: boolean });
+        };
+      }
+      if (this.noWorker) { reject(new Error('worker failed')); return; }
+      const id = ++this.workerSeq;
+      this.workerJobs.set(id, (r) => ((r as { failed?: boolean }).failed ? reject(new Error('worker failed')) : resolve({ text: r.text, layers: r.layers })));
+      const msg: LateRequest = { id, url: new URL(url, location.href).href, name, split };
+      this.worker.postMessage(msg);
+    });
+  }
+  private noWorker = false;
 
   /** download the deferred parts one after another (in LATE_PARTS order), so each arrives as early as it can */
   private async pump() {
@@ -316,18 +355,33 @@ export class Data {
 
   private apply(L: Late): Promise<void> {
     return (L.done ??= (async () => {
-      const t = await this.fetchLate(L);
+      const raw = await this.fetchLate(L);
       await L.go;
       if (!L.urgent) await whenIdle(1500);
       let ok = true;
-      try { ok = this.applyPart(L.part, t); } catch (e) { ok = false; console.warn(`[data] ${L.part}.json could not be applied`, e); }
-      L.text = Promise.resolve(null); // drop the raw text
+      try { ok = raw.layers ? await this.applyLayers(raw.layers, L) : this.applyPart(L.part, raw.text); } catch (e) { ok = false; console.warn(`[data] ${L.part}.json could not be applied`, e); }
+      L.raw = Promise.resolve({ text: null }); // drop the raw text
+      if (this.complete || [...this.late.values()].every((x) => x.loaded || x === L)) { this.worker?.terminate(); this.worker = null; }
       if (!ok) this.failed.push(`${L.part}.json`);
       // what listeners rebuild (map, search…) runs in a task of its own, not on top of the parse
       if (!L.urgent) await new Promise((r) => setTimeout(r, 0));
       L.loaded = true;
       for (const cb of [...this.listeners]) { try { cb(L.part, ok); } catch (e) { console.error(e); } }
     })());
+  }
+
+  /** features.json from the worker: parse and place layer by layer, giving the browser a turn whenever a
+   *  slice has taken ~40 ms (the biggest layer, Great People, is one slice), so no task is long */
+  private async applyLayers(parts: [string, string][], L: Late): Promise<boolean> {
+    const layers: Record<string, FeatureLayer> = {};
+    let t0 = performance.now();
+    for (const [k, s] of parts) {
+      if (!L.urgent && performance.now() - t0 > 40) { await new Promise((r) => setTimeout(r, 0)); t0 = performance.now(); }
+      try { layers[k] = JSON.parse(s) as FeatureLayer; } catch (e) { console.warn(`[data] features.json layer ${k} unparseable`, e); }
+      this.normalizeFeatures(layers, k);
+    }
+    this.features = layers;
+    return Object.keys(layers).length > 0;
   }
 
   private applyPart(part: LatePart, t: string | null): boolean {
@@ -484,8 +538,9 @@ export class Data {
   }
 
   /** feature items placed by hex id only get coordinates; items that cannot be placed are dropped */
-  private normalizeFeatures(layers: Record<string, FeatureLayer>) {
+  private normalizeFeatures(layers: Record<string, FeatureLayer>, only?: string) {
     for (const [k, L] of Object.entries(layers)) {
+      if (only != null && k !== only) continue;
       if (!L || typeof L !== 'object') { delete layers[k]; continue; }
       if (!Array.isArray(L.items)) { L.items = []; continue; }
       L.items.forEach((it) => this.fromHex(it));
