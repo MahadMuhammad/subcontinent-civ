@@ -1,8 +1,8 @@
-// Shot list for the HOOK cut of the Subcontinent Civ trailer (TRAILER_CUT=hook), ~73 s.
+// Shot list for the HOOK cut of the Subcontinent Civ trailer (TRAILER_CUT=hook), ~76 s.
 //
 //   0 – 8 s     DRIFT        the app draws the continental drift in the map's own style (civ.driftFrame, drift.ts at 1.375×):
 //                            "India was joined to Africa" → "It broke away and raced north" → "Volcanoes erupted as the dinosaurs
-//                            died" → "It hit Asia" → "The Himalayas rose", under a falling "million years ago" counter → TODAY
+//                            died" → "It hit Asia" → "The Himalayas rose", under a falling "million years ago" counter that lands on 10
 //   8 – 11.9 s  SUSPENSE     "You think… / you know… / this land?" one per beat over Jalandhar's own pre-drop bar; 0.5 s breath
 //   e0 – e8     TITLE        on the groove's first downbeat (k16): "What if the subcontinent were a game of Civilization?",
 //                            then CITIES · EMPIRES · MONSOON · WONDERS (one beat each)
@@ -11,7 +11,8 @@
 //   e30 – e39   DEEPER       2600 BCE Mohenjo-daro & Harappa · 7000 BCE Mehrgarh · 30,000+ years Bhimbetka
 //   e39 – e61   FIRSTS + COUNTRIES   chess, zero, Damascus blades; one card per country (country name as the kicker)
 //   e61 – e75   1.94 billion · "Your city is on this map" (4 named cities) · "What will you discover?" · strobe · the map lights up
-//   e75 + 5.5 s END CARD     Discovery Hit; "Explore it · maps.mmahad.com"; music, imagery and sound credits
+//   e75 + 8.5 s END CARD     Discovery Hit: its C hit lands the card, its E♭ hit ~2.9 s later swells the glow, the chord rings out
+//                            and decays to silence under a 2.4 s fade to black; "Explore it · maps.mmahad.com"; credits
 //
 // Music: Kevin MacLeod's "Jalandhar" as written from its first note (only a 0.5 s breath before the drop, and a one-beat crossfade
 // into its own breakdown), handing over to "Discovery Hit" on the end card. Hits only on story beats, from exact real samples
@@ -172,8 +173,15 @@ const vA = jb(K_A + E_B) - jb(K_A);
 const vb = (e) => T_D + (e <= E_B ? jb(K_A + e) - jb(K_A) : vA + jb(K_B + (e - E_B)) - jb(K_B));
 const E_RW = 12, E_RE = 24, E_END = 75;
 const T_HIT = vb(E_END);
-const T_END = T_HIT + 5.5;
 const DH0 = music.discovery_hit_first;
+// Discovery Hit on the end card, edited on its own beat grid: its first (C) hit at DH0 lands on T_HIT; after 2.81 s of it a
+// 0.08 s equal-power splice (beat to beat) jumps to 6.55 s, the breath before its big E♭ hit (6.94 s), which then rings out as
+// written and decays to silence (~12.5 s); picture and sound fade together over the last 2.4 s.
+const DH_A = 2.81, DH_B = 6.55, DH_EB = 6.94, DH_SX = 0.08;
+const T_SPL = T_HIT - DH0 + DH_A;                       // video time of the splice
+const T_EB = T_SPL + (DH_EB - DH_B);                    // video time of the E♭ hit
+const T_END = T_HIT + 8.5;
+const T_FADE = T_END - 2.5;                             // the fade to black (and the audio fade) starts here
 const dhOn = (music.discovery_hit_onsets || []).map((o) => o[0]);
 
 // ------------------------------------------------------------------------ helpers
@@ -239,13 +247,13 @@ const maV = (tv) => DRIFT.maAt(tv * D_RATE);             // millions of years ag
 {
   const tR = dv('rift'), tB = dv('breakAway'), tDc = dv('deccan'), tI = dv('impact'), tP = dv('present'), tHo = dv('handoff');
   const tH = tI + 1.1;
-  // the counter follows the drift's own clock: every 10 million years from 140 down to 10, then TODAY (no "about")
+  // the counter follows the drift's own clock: every 10 million years from 140 down to 10, and holds there under the Himalaya
+  // line until the cut (a "TODAY" step at the very end only flashed for 0.3 s, so it is gone)
   const steps = [[0, '140', 'MILLION YEARS AGO']];
   for (let ma = 130; ma >= 10; ma -= 10) {
     let lo = 0, hi = tP; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (maV(mid) > ma) lo = mid; else hi = mid; }
     steps.push([+hi.toFixed(3), String(ma), 'MILLION YEARS AGO']);
   }
-  steps.push([tP, 'TODAY', '', '']);
   shots.push({ name: 'drift', t0: 0, t1: T_DR, setup: { ui: false, lens: null }, cam: { from: DRIFT.home, to: DRIFT.home, ease: 'linear' }, appDrift: { from: 0, rate: D_RATE },
     flash: [[tI - 0.02, 0], [tI, 0.85], [tI + 0.45, 0]],
     items: [
@@ -390,11 +398,13 @@ const FX_SOURCES = [...new Set(SFX_USED.map((n) => sfxInfo(n).source.replace(/ -
 // ---- END CARD -------------------------------------------------------------------------------------------------------------------------
 const early = dhOn.find((x) => x > 1.0 && x < 3.0) || 1.2;
 shots.push({
-  name: 'end', t0: T_HIT, t1: T_END, setup: { ui: false, lens: null }, cam: { from: [-70, 300, 0.33], to: [-70, 240, 0.27], ease: 'out' },
-  flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0]], fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]], black: [[T_END - 0.7, 0], [T_END, 1]],
+  name: 'end', t0: T_HIT, t1: T_END, setup: { ui: false, lens: null }, cam: { from: [-70, 300, 0.34], to: [-70, 225, 0.245], ease: 'linear' },   // a slow push-in all the way
+  flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0], [T_EB - 0.02, 0], [T_EB + 0.12, 0.32], [T_EB + 1.3, 0]],   // a soft glow swells on the E♭ hit
+  fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]],
+  black: [[T_FADE, 0], [T_FADE + 0.6, 0.12], [T_FADE + 1.2, 0.4], [T_FADE + 1.8, 0.78], [T_END - 0.1, 1]],   // eased fade to black
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you discover.'], tw: [T_HIT + 0.5, T_HIT + 0.9], creditsPx: 27,
-    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + 0.35, tc: T_HIT + 1.2,
+    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + 0.35, tc: T_HIT + 1.2, glint: T_EB,
     credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
       '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory',
       ...(FX_SOURCES.length ? [`<span class="lbl">Sound</span>hits cut from Kevin MacLeod: ${FX_SOURCES.map((n) => `“${n}”`).join(', ')} (incompetech.com), CC BY 4.0`] : [])],
@@ -443,15 +453,18 @@ const clips = [
     rampDb: [[vb(E_B), 1], [vb(E_RW), 2], [vb(E_RE) - 0.03, 3], [vb(E_RE), 0]] },
   ...stabs,
   ...storyHits,
-  { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },
+  // Discovery Hit (same gain as before: measured over its first 5.8 s): the C hit, a beat-to-beat splice, the E♭ hit ringing out
+  { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: DH_A + DH_SX / 2, videoStart: T_HIT - DH0, lufs: -12, lufsRef: [0, DH0 + 5.5], fadeIn: 0, fadeOut: DH_SX, curve: 'qsin' },
+  { src: 'Discovery Hit.mp3', trackStart: DH_B - DH_SX / 2, trackEnd: DH_B + (T_END - T_SPL), videoStart: T_SPL - DH_SX / 2, lufs: -12, lufsRef: [0, DH0 + 5.5],
+    fadeIn: DH_SX, curve: 'qsin', fadeOut: T_END - T_FADE },
 ];
 
 module.exports = {
   FPS, shots, T_CUT: T_D, T_HIT, T_END, DH0, vadStart: 0, appDrift: true,
   audio: { clips },
-  poster: T_HIT + 3.2,
+  poster: T_HIT + 5.0,
   facts: {
     dhaka: fmt1(DHA.pop), multan: MUL.founded_year, everest: EV_M, wet: WET_MM, monsoon: monPct, maurya: MAUR, mughal: MUGH, popB, cold: COLD, hot: HOT,
-    fxSources: FX_SOURCES, peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, civ: CIV, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
+    fxSources: FX_SOURCES, peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, civ: CIV, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2), T_EB: +T_EB.toFixed(2),
   },
 };

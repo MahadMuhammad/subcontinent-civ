@@ -8,7 +8,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
-| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~73 s | Jalandhar (from its first note, all the way through), Discovery Hit; real hits on the story beats | the same names with a `_hook` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~76 s | Jalandhar (from its first note, all the way through), Discovery Hit; real hits on the story beats | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
@@ -29,7 +29,10 @@ subcontinent were a game of Civilization?") with a bar of what the game is (citi
 landing on the Mauryas, a deeper coda (2600 BCE Mohenjo-daro & Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka),
 three firsts (chess, zero, Damascus blades), one card per country with the country's name on it, 1.94 billion people,
 "Your city is on this map" (Lahore, Dhaka, Kathmandu, Colombo), "What will you discover?", the map lighting up, and the
-end card ("Explore it · maps.mmahad.com").
+end card ("Explore it · maps.mmahad.com"). On the end card Discovery Hit is edited on its own beat grid: its first hit lands
+the card, a beat-to-beat splice jumps to the breath before its big closing hit (which swells a soft glow on the map and
+a second sheen across the title), and that chord rings out and decays to silence while the picture fades to black with it
+over the last 2.5 s, under a slow push-in.
 
 All cuts end on the Discovery Hit end card with the call to action and the music credits.
 

@@ -438,6 +438,11 @@
       title.style.paddingLeft = (0.2 - .12 * s) + 'em';
       title.style.filter = `blur(${(1 - s) * 6}px) drop-shadow(0 6px 20px rgba(0,0,0,.9))`;
       title.style.backgroundPosition = `${130 - 160 * clamp((u - .2) / 2.2)}% 0, 0 0`;
+      if (it.glint && t >= it.glint) {   // optional second sheen across the title (and a slow settle) from a later hit
+        const g = (t - it.glint) / 1.8;
+        title.style.backgroundPosition = `${130 - 160 * clamp(g)}% 0, 0 0`;
+        title.style.transform = `scale(${1 + .025 * eOut(clamp((t - it.glint) / 4))})`;
+      }
       const emb = el.querySelector('.emb'); const es = eOut((u - .15) / .8);
       emb.style.opacity = es; emb.style.transform = `translateY(${(1 - es) * 18}px) rotate(${(1 - es) * -30}deg)`;
       const w = eOut((u - .4) / 1.4) * 330;
