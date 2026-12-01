@@ -164,3 +164,7 @@ body.ob-on .now-playing.on { transform: none; }
   body.ob-on .now-playing { top: auto; bottom: 6px; left: 50%; right: auto; transform: translate(-50%, 8px); }
   body.ob-on .now-playing.on { transform: translate(-50%, 0); }
 }
+
+/* continental-drift prologue (ui/intro/drift.ts): full screen under the caption, fades into the real map */
+.ix-drift { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 64; pointer-events: none; opacity: 1; transition: opacity 0.65s ease; }
+.ix-drift.out { opacity: 0; }

@@ -99,6 +99,8 @@ export class IntroDirector {
   private entered: Promise<void> | null = null;
   private enter: (() => void) | null = null;
   private openerP: Promise<void> | null = null;
+  /** ends the continental-drift prologue at once (skip / hand-over); null when it is not playing */
+  private driftEnd: (() => void) | null = null;
   private filmStarted = false;
   private cap: HTMLElement | null = null;
   private card: HTMLElement | null = null;
@@ -210,7 +212,7 @@ export class IntroDirector {
     this.music = true;
     s.hit('braam');
     if (!this.entered) this.entered = Promise.resolve();
-    this.openerP = v.opener && this.cinematic() ? this.hooks.opener() : Promise.resolve();
+    this.openerP = this.cinematic() ? this.playDrift() : Promise.resolve();
     this.phase = 'opener';
     const g = this.gate;
     this.gate = null;
@@ -249,6 +251,11 @@ export class IntroDirector {
       if (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock|m|M| |Enter)$/.test(k)) this.go3();
       return;
     }
+    if (this.phase === 'opener' && this.driftEnd) {
+      // during the drift prologue any key or touch skips to the film
+      if (e.type === 'pointerdown' || e.type === 'touchstart' || (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock|m|M)$/.test(k))) this.driftEnd();
+      return;
+    }
     if (this.phase === 'opener') {
       // a key cuts the opener short; clicks are the opener's own (first opens, second ends)
       if (k && !/^(Tab|Shift|Control|Alt|Meta|CapsLock)$/.test(k)) this.hooks.endOpener();
@@ -274,6 +281,7 @@ export class IntroDirector {
     this.rafs.forEach((r) => cancelAnimationFrame(r));
     this.rafs.clear();
     this.hooks.endOpener();
+    this.driftEnd?.();
     this.openerP = null;
     this.entered = null;
     this.enter?.();
@@ -303,6 +311,80 @@ export class IntroDirector {
     this.done = null;
     this.doneP = null;
     d?.();
+  }
+
+  // ------------------------------------------------------------------ drift prologue
+  /** India breaks from Africa, races north and hits Asia (ui/intro/drift.ts, drawn in the map's own style);
+   *  the real map waits underneath at the home view, which is exactly where the film ends */
+  private async playDrift(): Promise<void> {
+    let film: Awaited<ReturnType<typeof import('./drift').loadDrift>>;
+    try {
+      const { loadDrift } = await import('./drift');
+      film = await loadDrift();
+    } catch { return; } // the film is optional: no file, no prologue
+    if (!this.active) return;
+    const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    film.prepare?.(W, H, dpr);
+    const a = this.app;
+    if (a.panel) a.closePanels();
+    if (state.lens) void a.setLens(null);
+    void a.home(0);
+    const c = document.createElement('canvas');
+    c.className = 'ix-drift';
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    c.setAttribute('aria-hidden', 'true');
+    $('#app').appendChild(c); // same stacking context as the caption (z 65), which sits above it
+    const ctx = c.getContext('2d')!;
+    this.buildCaption();
+    if (this.cap) this.cap.hidden = false;
+    const ev = film.events as unknown as Record<string, number>;
+    const cues: [number, string, Hit][] = [
+      [0.2, 'India sat beside Africa', 'tick'],
+      [ev.rift ?? 1.4, 'Then it broke away', 'tick'],
+      [ev.breakAway ?? 2.6, 'and raced north', 'whoosh'],
+      [ev.deccan ?? 4.6, 'Volcanoes flooded the Deccan', 'riser'],
+      [ev.impact ?? 7.0, 'It hit Asia', 'braam'],
+      [(ev.himalayaRise ?? 7.3) + 0.9, 'The Himalayas rose', 'boom'],
+      [(ev.handoff ?? 11) - 1.7, 'You think you know this land?', 'tick'],
+    ];
+    const handoff = ev.handoff ?? film.duration;
+    const kicker = (t: number) => {
+      const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
+      return ma > 0 ? `About ${ma} million years ago` : 'Today';
+    };
+    return new Promise<void>((resolve) => {
+      let t0: number | null = null;
+      let k = 0;
+      let done = false;
+      const close = (fade: boolean) => {
+        if (done) return;
+        done = true;
+        this.driftEnd = null;
+        if (fade && !reducedMotion()) {
+          c.classList.add('out');
+          window.setTimeout(() => c.remove(), 700);
+        } else c.remove();
+        this.hideCaption();
+        resolve();
+      };
+      this.driftEnd = () => close(false);
+      this.frames((now) => {
+        if (done || !this.active) { close(false); return false; }
+        if (t0 === null) t0 = now;
+        const t = (now - t0) / 1000;
+        film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+        while (k < cues.length && t >= cues[k][0]) {
+          const [, text, hit] = cues[k++];
+          this.say(k < cues.length ? kicker(t) : '', text); // the last line stands alone
+          this.hit(hit);
+        }
+        const kEl = this.cap ? $('.ob-cap-k', this.cap) as HTMLElement : null;
+        if (kEl && k > 0 && k < cues.length) kEl.textContent = kicker(t);
+        if (t >= handoff) { close(true); return false; }
+        return true;
+      });
+    });
   }
 
   // ------------------------------------------------------------------ helpers

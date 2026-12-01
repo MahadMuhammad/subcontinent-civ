@@ -70,6 +70,9 @@ export interface CivAPI {
   onboardingState(): { active: boolean; seen: boolean; intro: string | null };
   /** ids of every intro that can play */
   intros(): string[];
+  /** draw frame `t` (seconds) of the continental-drift film (ui/intro/drift.ts) on a full-screen canvas over
+   *  the page; `null` removes the canvas. Resolves once the frame is drawn (no timers: works under a fake clock). */
+  driftFrame(t: number | null): Promise<void>;
   info(): { lenses: string[]; advisors: string[]; layers: string[]; lines: string[]; worldviews: string[]; cities: number; districts: number };
 }
 
@@ -140,6 +143,22 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     startOnboarding: (id) => { const a = app(); a.closeAll(); return a.onboarding.start(id); },
     onboardingState: () => { const o = app().onboarding; return { active: o.active, seen: o.seen, intro: o.intro }; },
     intros: () => app().onboarding.intros,
+    driftFrame: async (t) => {
+      const old = document.getElementById('drift-frame') as HTMLCanvasElement | null;
+      if (t === null) { old?.remove(); return; }
+      const { loadDrift } = await import('./ui/intro/drift');
+      const film = await loadDrift();
+      const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+      let c = old;
+      if (!c) {
+        c = document.createElement('canvas');
+        c.id = 'drift-frame';
+        c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483000;pointer-events:none';
+        document.body.appendChild(c);
+      }
+      if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+      film.render(c.getContext('2d')!, W, H, dpr, t);
+    },
     info: () => {
       const d = app().d;
       return {
@@ -149,7 +168,7 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     },
   };
   // any automation call (trailer capture) retires the first-visit cards (welcome / Did you know?)
-  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact', 'setSound', 'soundState', 'resetOnboarding', 'startOnboarding', 'onboardingState', 'intros']);
+  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact', 'setSound', 'soundState', 'resetOnboarding', 'startOnboarding', 'onboardingState', 'intros', 'driftFrame']);
   for (const [k, f] of Object.entries(api)) {
     if (typeof f !== 'function' || passive.has(k)) continue;
     (api as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { getApp()?.markAutomated(); return (f as (...x: unknown[]) => unknown)(...a); };

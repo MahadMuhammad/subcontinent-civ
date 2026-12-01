@@ -37,8 +37,7 @@ import geopandas as gpd
 import numpy as np
 from PIL import Image, ImageDraw
 from pyproj import Transformer
-from scipy import ndimage
-from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import Polygon
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'app', 'public', 'intro', 'drift.json')
@@ -50,7 +49,7 @@ META = os.path.join(ROOT, 'app', 'public', 'data', 'meta.json')
 DC = 72.0  # coarse hex spacing (km): ~10 px tiles at the film's scale on a 1080p screen
 SQ3 = math.sqrt(3)
 PLATE = ['IND', 'PAK', 'BGD', 'NPL', 'BTN', 'LKA', 'MDV', 'KAS']
-WORLD_BOX = (-7600.0, 4900.0, -7400.0, 4700.0)  # x0, x1, y0, y1 (km, Albers) of the fixed world kept
+WORLD_BOX = (-7600.0, 4900.0, -9400.0, 4700.0)  # x0, x1, y0, y1 (km, Albers) of the fixed world kept
 
 ALB = Transformer.from_crs('EPSG:4326', '+proj=aea +lat_1=8 +lat_2=32 +lat_0=20 +lon_0=80 +datum=WGS84 +units=m +no_defs', always_xy=True)
 ALB_INV = Transformer.from_crs('+proj=aea +lat_1=8 +lat_2=32 +lat_0=20 +lon_0=80 +datum=WGS84 +units=m +no_defs', 'EPSG:4326', always_xy=True)
@@ -357,6 +356,8 @@ def classify(rgb, el, el_sd, lat, polar=False):
     else:
         terr = 'plains'
     rel = 0
+    if polar:  # the ice sheet is high everywhere: only rough ground (the Transantarctic range) is mountains
+        return terr, feature, 2 if el_sd > 17 else 0
     if el > 140 or el_sd > 22:
         rel = 2
     elif el > 75 or el_sd > 10:
@@ -630,6 +631,19 @@ def main():
             terr, feat, rel = classify(rgb, el, sd, float(np.mean(la)))
             w_cells.append((qq, rr))
             w_attr.append((terr, feat, rel, el))
+    # one pass of majority smoothing on the terrain class (the satellite colours speckle at this size)
+    w_pos = {c: k for k, c in enumerate(w_cells)}
+    sm = []
+    for k, c in enumerate(w_cells):
+        cnt = {}
+        for e in range(6):
+            j = w_pos.get((c[0] + DQ[e], c[1] + DR[e]))
+            if j is not None:
+                cnt[w_attr[j][0]] = cnt.get(w_attr[j][0], 0) + 1
+        best = max(cnt, key=cnt.get) if cnt else w_attr[k][0]
+        t0 = w_attr[k][0]
+        sm.append(best if cnt.get(best, 0) >= 4 and cnt.get(t0, 0) <= 1 and t0 != 'snow' else t0)
+    w_attr = [(sm[k],) + tuple(a[1:]) for k, a in enumerate(w_attr)]
     # world hillshade from the topology grey level (scaled to metres-ish)
     w_idx = {c: k for k, c in enumerate(w_cells)}
     w_nb = [[w_idx.get((c[0] + DQ[k], c[1] + DR[k]), -1) for k in range(6)] for c in w_cells]
@@ -791,7 +805,7 @@ def main():
     # Albers plane the polar region is too distorted for a rigid fit to mean anything
     away = apply_pose(ant_fit, ANT_PIV, a_xy).mean(0) - fit_ctr
     away = (away / np.linalg.norm(away) + np.array([0.0, -1.0])) / 2
-    AWAY = {140: 0, 120: 260, 88: 1500, 66: 2900, 50: 3800, 0: 5200}
+    AWAY = {140: 0, 120: 40, 100: 160, 88: 700, 66: 2400, 50: 3500, 0: 5200}
     ant = [[ma, ant_fit[0] + away[0] * dd, ant_fit[1] + away[1] * dd, ant_fit[2] + math.radians(4) * dd / 5200]
            for ma, dd in AWAY.items()]
     # Australia rides on Antarctica (it left only ~45 Ma, long after it is out of the picture): its 2D pose is
@@ -841,21 +855,25 @@ def main():
     def rises(c, k):
         tn, ft, rel, snowy, e = s_attr[k]
         cx, cy = centre(c[0], c[1], DC)
-        return rel == 2 and cy > 650 and e > 1500
+        # the whole northern mountain belt (Himalaya, Karakoram, Hindu Kush, Sulaiman) and its snow
+        return cy > 480 and (rel == 2 or (rel == 1 and cy > 1000) or tn in ('snow', 'tundra') or ft == 'glacier')
     india_set = enc_set(s_cells, [a[:4] for a in s_attr], s_shade, 0, rises)
-    # their lowland look before the rise (plains/grassland, no relief, no snow)
-    low_col = bytearray()
-    for c in runs_order(s_cells):
-        k = s_idx[c]
-        tn, ft, rel, snowy, e = s_attr[k]
-        jit = 1 + (hash01(c[0], c[1], 0) - 0.5) * 0.07
+
+    def low_of(c, tn, ft, jitkey):  # the lowland look of a cell before the Himalaya / Tibet rise
+        jit = 1 + (hash01(c[0], c[1], jitkey) - 0.5) * 0.07
         lt = 'plains' if tn in ('snow', 'tundra', 'desert') else tn
         lf = 'none' if ft == 'glacier' else ft
-        low_col += bytes([min(255, int(v)) for v in hex_color(terr_rgb, lt, lf, 0, False, 1.0, jit)])
-    india_set['low'] = b64(low_col)
+        return bytes([min(255, int(v)) for v in hex_color(terr_rgb, lt, lf, 0, False, 1.0, jit)])
+    india_set['low'] = b64(b''.join(low_of(c, s_attr[s_idx[c]][0], s_attr[s_idx[c]][1], 0)
+                                    for c in runs_order(s_cells) if rises(c, s_idx[c])))
     w_snowy = [a[0] == 'snow' or (a[2] == 2 and a[3] > 175) for a in w_attr]
-    world_set = enc_set(w_cells, [(a[0], a[1], a[2], s) for a, s in zip(w_attr, w_snowy)], w_shade, 3,
-                        lambda c, k: centre(c[0], c[1], DC)[1] > 900 and w_attr[k][2] == 2 and -1400 < centre(c[0], c[1], DC)[0] < 2600 and centre(c[0], c[1], DC)[1] < 2700)
+
+    def w_rises(c, k):
+        cx, cy = centre(c[0], c[1], DC)
+        return 900 < cy < 2700 and -1400 < cx < 2600 and w_attr[k][2] == 2
+    world_set = enc_set(w_cells, [(a[0], a[1], a[2], s) for a, s in zip(w_attr, w_snowy)], w_shade, 3, w_rises)
+    world_set['low'] = b64(b''.join(low_of(c, w_attr[w_idx[c]][0], w_attr[w_idx[c]][1], 3)
+                                    for c in runs_order(w_cells) if w_rises(c, w_idx[c])))
     ant_set = enc_set(ant_c, [(a[0], a[1], a[2], True) for a in ant_a], np.ones(len(ant_c)), 5)
     aus_set = enc_set(aus_c, [(a[0], a[1], a[2], False) for a in aus_a], np.ones(len(aus_c)), 6)
 
@@ -869,6 +887,9 @@ def main():
         'D': DC,
         'terrain': TERRAINS, 'features': FEATURES,
         'homeBox': [rnd(v) for v in home_box],
+        'bounds': meta['bounds'],
+        'palette': {k: v['color'] for k, v in meta['terrain'].items()},
+        'worldBox': list(WORLD_BOX),
         'pivots': {'india': [rnd(v) for v in PIV], 'ant': [rnd(v) for v in ANT_PIV], 'aus': [rnd(v) for v in AUS_PIV]},
         'poses': {name: [[k[0], rnd(k[1], 1), rnd(k[2], 1), rnd(k[3], 5)] for k in ks]
                   for name, ks in (('india', india), ('ant', ant), ('aus', aus))},
