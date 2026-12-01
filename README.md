@@ -120,7 +120,9 @@ Details, including GitHub Pages and nginx alternatives, are in
   terms that apply to the published data files.
 - **Music.** "Dhaka", "Jalandhar", "Hidden Wonders", "Our Story Begins", "Vadodara", "Naraina" and "Discovery Hit"
   by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The intro films and the trailer use excerpts.
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The intro films and the trailer use excerpts. Their
+  sound effects are one-shots cut from his recordings (the pieces above and "Danse Macabre - Big Hit 1" and "2",
+  "Mountain Emperor", "Gustav Sting", "Western Streets", "Redletter", "Sneak 'n Get Caught", "Ambush"), same licence.
 
 ## Contributing
 

@@ -42,7 +42,7 @@ src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.js
 src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
-src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), synthesized UI effects and intro hits, narration
+src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), intro hits (recorded samples), synthesized UI effects, narration
 src/ui/onboarding.ts  first-run coach marks (spotlight + callouts, phone bottom sheet)
 src/ui/prefs.ts       guarded localStorage, prefers-reduced-motion, automation detection
 src/ui/md.ts          markdown via a lazily loaded `marked` chunk (Civilopedia only)
@@ -186,8 +186,15 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   and `intro-discovery` (“Discovery Hit” into “Vadodara”), 40–47 s excerpts (a few seconds of suspense, then the
   groove) cut on bar lines so they loop seamlessly, levelled to −20 LUFS like the other tracks. `sound.playIntro(key)`
   crossfades to one (0.8 s) and holds it over the mode's music until `sound.stopIntro(sec)` crossfades back;
-  `sound.unlockNow()` unlocks audio inside the intro's tap. `sound.hit(kind)` adds synthesized cinematic accents
-  on the effects bus, under the music (braam, boom, tick, riser, whoosh, shimmer; off with Effects).
+  `sound.unlockNow()` unlocks audio inside the intro's tap. `sound.hit(kind)` adds a cinematic accent on the
+  effects bus, under the music (braam, boom, tick, riser, whoosh, shimmer; off with Effects).
+- **Intro hits** (`public/audio/hits/<kind>-<n>.mp3`, 3 variants per kind, ~450 KB): real recorded one-shots cut
+  from Kevin MacLeod recordings (CC BY 4.0, credited with the music) by `trailer/make_sfx.py`, which lists each
+  sample's source and timestamp: orchestral tutti hits (“Danse Macabre - Big Hit 1/2”, “Discovery Hit”), taiko
+  and drum strokes (“Mountain Emperor”, “Naraina”, “Gustav Sting”), stick clicks, a drum roll, crash and chimes
+  (“Western Streets”), cymbal / orchestral swells (“Redletter”, “Sneak 'n Get Caught”), reversed crashes and a
+  santur figure (“Hidden Wonders”). They are fetched and decoded once, after the audio is unlocked (the first
+  hit's file first); variants take turns; a hit whose file is still loading plays if it is ready within 0.35 s.
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
 - **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),

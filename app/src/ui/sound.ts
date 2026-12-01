@@ -1,6 +1,6 @@
 // Sound: background music (exploration playlist ↔ History track ↔ tour track, ~1.5 s crossfades), the
-// first-screen intro films' music (an 'intro' override over the mode playlist) and their synthesized cinematic
-// hits, quiet synthesized UI effects (Web Audio, no files) and optional tour narration (Web Speech API).
+// first-screen intro films' music (an 'intro' override over the mode playlist) and their cinematic hits (real
+// recorded one-shots, audio/hits/), quiet synthesized UI effects (Web Audio) and optional tour narration (Web Speech API).
 //
 // Browser rules: nothing plays before the first user gesture; the AudioContext is created inside that
 // gesture. Files load lazily (preload="none") from audio/, same origin (CSP media-src 'self'); a file that
@@ -44,11 +44,24 @@ const introFile = (key: string): string | null => MUSIC.intro.find((t) => t.file
 /** every piece the site can play, once each */
 const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with] : [t.title])))];
 
+/** Cinematic hits (the intro films' accents): real one-shots cut from Kevin MacLeod recordings (CC BY 4.0) by
+ *  trailer/make_sfx.py, which lists each sample's source and timestamp. audio/hits/<kind>-<n>.mp3, n = 1..count;
+ *  ~450 KB in all, fetched and decoded only after the audio is unlocked. */
+const HIT_FILES: Record<string, number> = { braam: 3, boom: 3, tick: 3, riser: 3, whoosh: 3, shimmer: 3 };
+/** the pieces the hits are cut from (credited with the music) — braam: “Danse Macabre - Big Hit 1/2”, “Discovery Hit”;
+ *  boom: “Mountain Emperor”, “Naraina”, “Gustav Sting”; tick: “Western Streets”; riser: “Redletter”, “Sneak 'n Get
+ *  Caught”, “Western Streets”; whoosh: “Redletter”, “Western Streets”, “Discovery Hit”; shimmer: “Western Streets”,
+ *  “Hidden Wonders”, “Mountain Emperor” */
+export const HIT_SOURCES = ['Danse Macabre - Big Hit 1', 'Danse Macabre - Big Hit 2', 'Discovery Hit', 'Mountain Emperor', 'Naraina',
+  'Gustav Sting', 'Western Streets', 'Redletter', "Sneak 'n Get Caught", 'Hidden Wonders'];
+
 /** HTML credit line (sound menu + Civilopedia "About") */
 export function musicCreditsHTML(): string {
+  const fx = HIT_SOURCES.filter((t) => !PIECES.includes(t));
   return `Music: Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed under
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> —
-    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}.`;
+    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}. The intro films' sound effects are cut from these and from his
+    ${fx.map((t) => `“${esc(t)}”`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
 }
 
 interface Prefs { on: boolean; music: boolean; effects: boolean; narration: boolean; volume: number }
@@ -59,9 +72,13 @@ const DUCK = 0.4;
 /** crossfade into an intro track */
 const INTRO_XFADE = 0.8;
 /** cinematic hits: level of each, under the music. At the default volume the intro music plays at about
- *  −29 LUFS (momentary median); measured offline the hits peak at (momentary max): braam −31, boom −32,
- *  riser −33, whoosh −35, shimmer −37, tick −43 LUFS. See synthHit. */
-const HIT_LEVEL: Record<string, number> = { braam: 0.045, boom: 0.035, tick: 0.032, riser: 0.03, whoosh: 0.069, shimmer: 0.0067 };
+ *  −29 LUFS (momentary median). make_sfx.py matches every variant of a kind (momentary max, decoded MP3: braam and
+ *  boom −16.5, riser −16.4, whoosh −18.4, shimmer −20.4, tick −26.4 LUFS); these levels put the hits' peaks at
+ *  (momentary max) braam −31, boom −32, riser −33, whoosh −35, shimmer −37, tick −43 LUFS, as the synthesized
+ *  hits they replace. */
+const HIT_LEVEL: Record<string, number> = { braam: 0.19, boom: 0.17, tick: 0.15, riser: 0.15, whoosh: 0.15, shimmer: 0.15 };
+/** a hit whose file is still loading plays when it is ready if it is at most this late (s), else it is skipped */
+const HIT_LATE = 0.35;
 
 interface Track { file: string; el: HTMLAudioElement; gain: GainNode | null; level: number; failed: boolean; timer: number }
 
@@ -77,6 +94,11 @@ export class Sound {
   private fxBus: GainNode | null = null;
   /** cinematic hits → a fast limiter → fxBus (keeps a hit plus the music clear of clipping at any volume) */
   private hitBus: AudioNode | null = null;
+  /** decoded hit samples by file name (null: failed to load), the pending loads and the round-robin per kind */
+  private hitBufs = new Map<string, AudioBuffer | null>();
+  private hitLoads = new Map<string, Promise<AudioBuffer | null>>();
+  private hitNext: Record<string, number> = {};
+  private hitsQueued = false;
   private noise: AudioBuffer | null = null;
   private mode: SoundMode = 'explore';
   private cur: Track | null = null;
@@ -438,29 +460,93 @@ export class Sound {
     else this.apply(Math.max(sec, 0.3));
   }
 
-  /** a synthesised cinematic accent (Hit key), on the effects bus under the music */
+  /** a cinematic accent (Hit key): a real recorded one-shot on the effects bus, under the music. Variants of a
+   *  kind take turns. The files load once, after the audio is unlocked (the first hit asks for its own file first);
+   *  a hit whose file is not ready yet plays as soon as it is, unless that is more than HIT_LATE late. */
   hit(kind: string): void {
     if (kind === 'none' || !(kind in HIT_LEVEL)) return;
-    if (!this.enabled || !this.prefs.effects || !this.unlocked || document.hidden) return;
+    if (!this.hitAllowed()) return;
     try {
       this.ensureCtx();
-      const ctx = this.ctx, bus = this.hitIn();
-      if (!ctx || !bus) return;
+      const ctx = this.ctx;
+      if (!ctx || !this.hitIn()) return;
       // a resume() requested by this gesture may still be pending: schedule anyway (it plays on resume), but
       // never queue hits up in a context that stays suspended
       if (ctx.state !== 'running' && !(ctx.state === 'suspended' && performance.now() - this.resumeAt < 1000)) return;
-      // the effects bus stops growing above the default volume while the music keeps growing: keep hits in
-      // the same proportion to the music at every volume
-      this.renderHit(ctx, bus, kind, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
+      const name = this.pickHit(kind);
+      if (!name) return;
+      this.loadHits(name);
+      const buf = this.hitBufs.get(name);
+      if (buf) { this.playHit(kind, buf); return; }
+      const asked = performance.now();
+      void this.hitLoads.get(name)?.then((b) => {
+        if (b && performance.now() - asked <= HIT_LATE * 1000 && this.hitAllowed()) this.playHit(kind, b);
+      });
     } catch { /* never let an accent break the intro */ }
   }
 
-  /** one hit at its level into `dest` (any BaseAudioContext: tests render it offline); returns its end time */
-  private renderHit(ctx: BaseAudioContext, dest: AudioNode, kind: string, t0: number, scale = 1): number {
+  private hitAllowed(): boolean {
+    return this.enabled && this.prefs.effects && this.unlocked && !document.hidden;
+  }
+
+  /** the next variant of `kind`, round-robin; a decoded one is preferred over one still loading, failed ones skipped */
+  private pickHit(kind: string): string | null {
+    const n = HIT_FILES[kind] ?? 0;
+    const names = Array.from({ length: n }, (_, i) => `${kind}-${i + 1}`).filter((f) => this.hitBufs.get(f) !== null);
+    if (!names.length) return null;
+    const i = this.hitNext[kind] ?? 0;
+    this.hitNext[kind] = i + 1;
+    const want = names[i % names.length];
+    if (this.hitBufs.get(want)) return want;
+    return names.find((f) => this.hitBufs.get(f)) ?? want;
+  }
+
+  /** start loading the hit files: `first` now, then the rest one after another (decoded once, kept) */
+  private loadHits(first: string) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const one = (name: string): Promise<AudioBuffer | null> => {
+      let p = this.hitLoads.get(name);
+      if (p) return p;
+      p = fetch(`audio/hits/${name}.mp3`)
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+        .then((ab) => new Promise<AudioBuffer>((res, rej) => {
+          // the callback form for older Safari; the promise form elsewhere (whichever settles first wins)
+          const q = ctx.decodeAudioData(ab, res, rej) as Promise<AudioBuffer> | undefined;
+          if (q && typeof q.then === 'function') q.then(res, rej);
+        }))
+        .then((b) => { this.hitBufs.set(name, b); return b; }, () => { this.hitBufs.set(name, null); return null; });
+      this.hitLoads.set(name, p);
+      return p;
+    };
+    void one(first);
+    if (this.hitsQueued) return;
+    this.hitsQueued = true;
+    const all = Object.entries(HIT_FILES).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => `${k}-${i + 1}`));
+    void all.reduce<Promise<unknown>>((prev, name) => prev.then(() => one(name)), one(first));
+  }
+
+  private playHit(kind: string, buf: AudioBuffer) {
+    const ctx = this.ctx, bus = this.hitIn();
+    if (!ctx || !bus) return;
+    try {
+      // the effects bus stops growing above the default volume while the music keeps growing: keep hits in
+      // the same proportion to the music at every volume
+      this.renderHit(ctx, bus, kind, buf, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
+    } catch { /* ignore */ }
+  }
+
+  /** one hit at its level into `dest` (any BaseAudioContext: tests can render it offline); returns its end time */
+  private renderHit(ctx: BaseAudioContext, dest: AudioNode, kind: string, buf: AudioBuffer, t0: number, scale = 1): number {
     const g = ctx.createGain();
     g.gain.value = (HIT_LEVEL[kind] ?? 0) * scale;
     g.connect(dest);
-    return synthHit(ctx, g, kind, t0, this.noiseBuf(ctx));   // the nodes are collected once their sources stop
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(g);
+    src.onended = () => { try { src.disconnect(); g.disconnect(); } catch { /* already */ } };
+    src.start(t0);
+    return t0 + buf.duration;
   }
 
   private hitIn(): AudioNode | null {
@@ -475,7 +561,7 @@ export class Sound {
     return this.hitBus;
   }
 
-  /** 2 s of white noise (shared by whooshes, hits and risers) */
+  /** 2 s of white noise (the UI whoosh) */
   private noiseBuf(ctx: BaseAudioContext): AudioBuffer {
     if (this.noise && this.noise.sampleRate === ctx.sampleRate && this.noise.length >= 2 * ctx.sampleRate) return this.noise;
     const n = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
@@ -639,137 +725,6 @@ export class Sound {
       <label class="snd-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" value="${Math.round(p.volume * 100)}" data-k="volume" aria-label="Volume"${on ? '' : ' disabled'} /></label>
       <div class="snd-credit">${musicCreditsHTML()}</div>`;
   }
-}
-
-/** Synthesised cinematic accents (Web Audio, no files): renders `kind` into `out` from time `t0` and returns
- *  its end time. Peaks are around 1 (HIT_LEVEL sets the level). Pitched hits use D and A only (no third), so
- *  they sit with every intro track (Dhaka and Vadodara centre on D, Naraina on G, Jalandhar on F/D minor).
- *  Works in any BaseAudioContext (an OfflineAudioContext renders it in tests). */
-function synthHit(ctx: BaseAudioContext, out: AudioNode, kind: string, t0: number, noise: AudioBuffer): number {
-  const gain = (dest: AudioNode, v = 0) => { const g = ctx.createGain(); g.gain.value = v; g.connect(dest); return g; };
-  const osc = (type: OscillatorType, f: number, dest: AudioNode, a: number, b: number, detune = 0) => {
-    const o = ctx.createOscillator();
-    o.type = type; o.frequency.setValueAtTime(f, a); o.detune.value = detune;
-    o.connect(dest); o.start(a); o.stop(b);
-    return o;
-  };
-  const filt = (type: BiquadFilterType, f: number, q: number, dest: AudioNode) => {
-    const x = ctx.createBiquadFilter(); x.type = type; x.frequency.setValueAtTime(f, t0); x.Q.value = q; x.connect(dest); return x;
-  };
-  const hiss = (dest: AudioNode, a: number, b: number) => {
-    const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true;
-    s.connect(dest); s.start(a, Math.random() * (noise.duration - 0.1)); s.stop(b);
-  };
-  if (kind === 'braam') {
-    // the trailer's BRAAM: detuned saws on D2/A2/D3 through a resonant low-pass that opens and closes
-    // (the brass "blat"), a little saturation, a D1 sub underneath; 0.09 s attack, ~1.8 s
-    const end = t0 + 1.95;
-    const env = gain(out);
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(1, t0 + 0.09);
-    env.gain.setTargetAtTime(0.55, t0 + 0.09, 0.35);
-    env.gain.setTargetAtTime(0, t0 + 1.15, 0.17);
-    const sat = ctx.createWaveShaper();
-    const curve = new Float32Array(1024);
-    for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1; curve[i] = Math.tanh(2.2 * x) / Math.tanh(2.2); }
-    sat.curve = curve; sat.connect(env);
-    const lp = filt('lowpass', 110, 4, sat);
-    lp.frequency.exponentialRampToValueAtTime(900, t0 + 0.16);
-    lp.frequency.setTargetAtTime(240, t0 + 0.24, 0.45);
-    const saws = gain(lp, 0.2);
-    osc('sawtooth', 73.42, saws, t0, end, -9);
-    osc('sawtooth', 73.42, saws, t0, end, 9);
-    osc('sawtooth', 110, saws, t0, end, -5);
-    osc('sawtooth', 146.83, gain(saws, 0.6), t0, end, 6);
-    osc('sine', 36.71, gain(env, 0.55), t0, end);
-    return end;
-  }
-  if (kind === 'boom') {
-    // sub drop (110 → 32 Hz) and a low-passed noise thump
-    const end = t0 + 2.1;
-    const env = gain(out);
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(1, t0 + 0.006);
-    env.gain.setTargetAtTime(0, t0 + 0.03, 0.42);
-    const o = osc('sine', 110, env, t0, end);
-    o.frequency.exponentialRampToValueAtTime(32, t0 + 0.6);
-    const th = gain(out);
-    th.gain.setValueAtTime(0.0001, t0);
-    th.gain.exponentialRampToValueAtTime(0.7, t0 + 0.004);
-    th.gain.setTargetAtTime(0, t0 + 0.01, 0.07);
-    hiss(filt('lowpass', 700, 0.7, th), t0, t0 + 0.6);
-    return end;
-  }
-  if (kind === 'tick') {
-    // clock tick: a bright click (1.85 + 3.1 kHz + noise, ~15 ms) on a short 620 Hz body
-    const end = t0 + 0.16;
-    const hp = filt('highpass', 300, 0.7, out);
-    const click = gain(hp);
-    click.gain.setValueAtTime(1, t0);
-    click.gain.setTargetAtTime(0, t0, 0.0143);
-    osc('sine', 1850, gain(click, 0.8), t0, end);
-    osc('sine', 3100, gain(click, 0.5), t0, end);
-    hiss(filt('bandpass', 3000, 0.8, gain(click, 0.9)), t0, end);
-    const body = gain(hp);
-    body.gain.setValueAtTime(0.6, t0);
-    body.gain.setTargetAtTime(0, t0, 0.025);
-    osc('sine', 620, body, t0, end);
-    return end;
-  }
-  if (kind === 'riser') {
-    // 1.5 s: noise swept up through a band-pass plus a rising tone (80 → 1200 Hz), swelling to the end,
-    // where it stops dead (land the next scene on its end)
-    const D = 1.5, end = t0 + D + 0.05;
-    const hp = filt('highpass', 120, 0.7, out);
-    const env = gain(hp);
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(1, t0 + D);
-    env.gain.linearRampToValueAtTime(0, t0 + D + 0.04);
-    const bp = filt('bandpass', 400, 1.1, gain(env, 1.6));
-    bp.frequency.exponentialRampToValueAtTime(7000, t0 + D);
-    hiss(bp, t0, end);
-    const tone = gain(env, 0.35);
-    osc('triangle', 80, tone, t0, end).frequency.exponentialRampToValueAtTime(1200, t0 + D);
-    osc('sine', 120, gain(tone, 0.6), t0, end, 7).frequency.exponentialRampToValueAtTime(1800, t0 + D);
-    return end;
-  }
-  if (kind === 'whoosh') {
-    // 0.9 s band-passed noise sweeping up and down, panned across
-    const end = t0 + 0.95;
-    let dest: AudioNode = out;
-    if (typeof (ctx as AudioContext).createStereoPanner === 'function') {
-      const p = ctx.createStereoPanner();
-      p.pan.setValueAtTime(-0.6, t0); p.pan.linearRampToValueAtTime(0.6, t0 + 0.9);
-      p.connect(out); dest = p;
-    }
-    const env = gain(dest);
-    env.gain.setValueAtTime(0.0001, t0);
-    env.gain.exponentialRampToValueAtTime(1, t0 + 0.4);
-    env.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.9);
-    const bp = filt('bandpass', 300, 1.4, gain(env, 2.2));
-    bp.frequency.exponentialRampToValueAtTime(2400, t0 + 0.45);
-    bp.frequency.exponentialRampToValueAtTime(250, t0 + 0.9);
-    hiss(bp, t0, end);
-    return end;
-  }
-  if (kind === 'shimmer') {
-    // bright bell cluster (D, A, E, open fifths), struck one after another, each with an inharmonic partial
-    const end = t0 + 2.6;
-    const notes = [1174.66, 1760, 2349.32, 2637.02, 3520];
-    notes.forEach((f, i) => {
-      const a = t0 + i * 0.045, tau = 0.45 + 0.08 * (notes.length - i);
-      const env = gain(out);
-      env.gain.setValueAtTime(0.0001, a);
-      env.gain.exponentialRampToValueAtTime(1 / (1 + i * 0.35), a + 0.004);
-      env.gain.setTargetAtTime(0, a + 0.004, tau);
-      osc('sine', f, env, a, end, (Math.random() - 0.5) * 6);
-      const p2 = gain(env, 0.22);
-      p2.gain.setTargetAtTime(0, a, tau / 3);
-      osc('sine', f * 2.76, p2, a, end);
-    });
-    return end;
-  }
-  return t0;
 }
 
 function shuffle<T>(a: T[]): T[] {

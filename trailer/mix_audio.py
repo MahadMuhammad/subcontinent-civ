@@ -35,7 +35,16 @@ def lufs(fn, ss, dur):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r.stderr)[-1])
 
 
-SYNTH = {  # mono expressions for ffmpeg aevalsrc (t in seconds, D = clip duration)
+# Accents ("synth" clips in the shot lists): played from REAL recorded one-shots in trailer/sfx/ (built by make_sfx.py
+# from Kevin MacLeod tracks: orchestral hits, taiko and drum strokes, stick clicks, cymbal / orchestral swells, chimes,
+# santur, the Dhaka drone). The shot lists keep the same API ({synth: kind, videoStart, dur, gainDb, ...}); each
+# clip is matched to the loudness its synthesised version had at the same duration, so the shot lists' gains still
+# balance. Variants rotate per kind. TRAILER_SYNTH_FX=1 (or a missing library) falls back to the synthesis below.
+SFX_DIR = os.environ.get('TRAILER_SFX_DIR') or os.path.join(HERE, 'sfx')
+REAL_FX = os.environ.get('TRAILER_SYNTH_FX', '') in ('', '0')
+WHOOSH_AT = 0.8      # a whoosh peaks at this fraction of its clip (the shot lists start it 0.8 x dur before the cut)
+
+SYNTH = {  # mono expressions for ffmpeg aevalsrc (t in seconds, D = clip duration); fallback + loudness reference
     'riser': "0.55*sin(2*PI*80*(exp(log(15)/D*t)-1)/(log(15)/D))*pow(t/D,2.5)+0.45*(random(0)*2-1)*pow(t/D,3)",
     'thump': "sin(2*PI*(45*t+90*(1-exp(-25*t))/25))*exp(-7*t)",
     'boom': "0.8*sin(2*PI*(34*t+120*(1-exp(-14*t))/14))*exp(-1.3*t)+0.5*(random(0)*2-1)*exp(-7*t)",
@@ -50,6 +59,98 @@ SYNTH_POST = {'riser': 'highpass=f=120', 'thump': 'lowpass=f=400', 'boom': 'lowp
               'tick': 'highpass=f=300', 'whoosh': 'bandpass=f=1800:width_type=o:w=2', 'braam': 'lowpass=f=650'}
 
 
+class RealFx:
+    """prepares a real sample for one "synth" clip: a WAV exactly `dur` long, at the synth's loudness"""
+
+    def __init__(self):
+        self.lib, self.rr, self.ref, self.used, self.done = {}, {}, {}, {}, {}
+        man = os.path.join(SFX_DIR, 'sfx.json')
+        if not REAL_FX or not os.path.exists(man):
+            return
+        import numpy as np, soundfile as sf
+        sys.path.insert(0, HERE)
+        from make_sfx import momentary_max
+        self.np, self.sf, self.mm = np, sf, momentary_max
+        with open(man) as f:
+            for s in json.load(f)['samples']:
+                fn = os.path.join(SFX_DIR, s['name'] + '.wav')
+                if os.path.exists(fn):
+                    self.lib.setdefault(s['kind'], []).append(dict(s, path=fn))
+        self.out = os.path.join(HERE, 'build', f'sfx_clips{SUF}')
+        os.makedirs(self.out, exist_ok=True)
+
+    def synth_lufs(self, kind, dur):
+        """momentary-max loudness of the synthesised version of this clip (what the shot lists' gains were set for)"""
+        key = (kind, round(dur, 3))
+        if kind not in SYNTH:    # no synthesised version (shimmer): a bright accent at about a boom's loudness
+            return -12.0
+        if key not in self.ref:
+            expr = SYNTH[kind].replace('D', f'{dur:.4f}')
+            r = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', f"aevalsrc='{expr}':s=48000:d={dur:.4f}",
+                                '-af', SYNTH_POST[kind] + ',aformat=channel_layouts=stereo', '-f', 'f32le', '-'],
+                               capture_output=True, check=True)
+            self.ref[key] = self.mm(self.np.frombuffer(r.stdout, self.np.float32).reshape(-1, 2).T)
+        return self.ref[key]
+
+    def pick(self, kind, dur):
+        vs = self.lib.get(kind, [])
+        if kind == 'riser':      # the shortest swells that cover the clip (the end is the landing); else the longest
+            fit = [v for v in vs if v['length'] >= dur - 0.02]
+            short = [v for v in fit if v['length'] <= max(3.0, 1.5 * dur)]
+            vs = short or fit or sorted(vs, key=lambda v: -v['length'])[:1]
+        elif kind == 'drone':
+            vs = [v for v in vs if v['length'] >= dur - 0.02]
+        if not vs:
+            return None
+        i = self.rr.get((kind, len(vs)), 0)
+        self.rr[(kind, len(vs))] = i + 1
+        return vs[i % len(vs)]
+
+    def clip(self, c):
+        kind, dur = c['synth'], c['dur']
+        v = self.pick(kind, dur) if self.lib else None
+        if not v:
+            return None
+        key = (v['name'], round(dur, 4))
+        if key in self.done:            # the same variant at the same length: one file
+            return self.done[key]
+        np = self.np
+        x, sr = self.sf.read(v['path'], dtype='float32', always_2d=True)
+        x = x.T
+        n, L = int(round(dur * sr)), x.shape[1]
+        out = np.zeros((2, n), np.float32)
+
+        def fade(a, k, out_=False):
+            k = min(a.shape[1], k)
+            if k > 1:
+                w = np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+                if out_: a[:, -k:] *= w[::-1]
+                else: a[:, :k] *= w
+            return a
+        if kind == 'riser':                 # the swell ends on the clip's end (the landing)
+            seg = x[:, max(0, L - n):].copy()
+            if L > n: seg = fade(seg, int(min(0.4, 0.3 * dur) * sr))
+            out[:, n - seg.shape[1]:] = seg
+        elif kind == 'whoosh':              # its peak (anchor) lands at WHOOSH_AT of the clip
+            a = int(v['anchor'] * sr); pre = int(WHOOSH_AT * n)
+            s0 = a - pre
+            seg = x[:, max(0, s0):min(L, s0 + n)].copy()
+            if s0 > 0: seg = fade(seg, int(0.35 * pre))
+            seg = fade(seg, max(1, n - pre) if s0 + n < L else 1, out_=True)
+            out[:, max(0, -s0):max(0, -s0) + seg.shape[1]] = seg
+        else:                               # hits start on the clip's start and keep their natural tail
+            seg = x[:, :n].copy()
+            if L > n: seg = fade(seg, int(min(0.8, 0.5 * dur) * sr), out_=True)
+            out[:, :seg.shape[1]] = seg
+        g = self.synth_lufs(kind, dur) - self.mm(out, sr)
+        out *= 10 ** (g / 20)
+        fn = os.path.join(self.out, f"{len(os.listdir(self.out)):04d}_{v['name']}_{dur:.3f}.wav")
+        self.sf.write(fn, out.T, sr, subtype='FLOAT')
+        self.used.setdefault(kind, set()).add(v['name'])
+        self.done[key] = fn
+        return fn
+
+
 def ramp_expr(points, t0):
     # piecewise-linear dB ramp -> volume expression in clip-local time
     pts = [(a - t0, b) for a, b in points]
@@ -61,6 +162,9 @@ def ramp_expr(points, t0):
 
 def mix_clips(clips):
     inputs, parts, labels = [], [], []
+    fx = RealFx()
+    if os.path.isdir(getattr(fx, 'out', '')):
+        for fn in os.listdir(fx.out): os.remove(os.path.join(fx.out, fn))
     for i, c in enumerate(clips):
         vs = c['videoStart']
         if 'src' in c:
@@ -71,6 +175,11 @@ def mix_clips(clips):
             inputs += ['-i', fn]
             f = f"[{len(inputs) // 2 - 1}:a]atrim={c['trackStart']:.4f}:{c['trackEnd']:.4f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume={g:.2f}dB"
             if c.get('af'): f += ',' + c['af']   # optional extra filter on a music clip (hook cut: a low-passed, thinned bed)
+        elif (real := fx.clip(c)):
+            dur = c['dur']
+            inputs += ['-i', real]
+            f = (f"[{len(inputs) // 2 - 1}:a]aresample=48000,aformat=channel_layouts=stereo,"
+                 f"volume={c.get('gainDb', 0):.2f}dB")
         else:
             dur = c['dur']
             expr = SYNTH[c['synth']].replace('D', f'{dur:.4f}')
@@ -83,6 +192,8 @@ def mix_clips(clips):
         if c.get('fadeOut'): f += f",afade=t=out:st={max(0, dur - c['fadeOut']):.3f}:d={c['fadeOut']:.3f}{cv}"
         f += f",adelay={int(round(vs * 1000))}:all=1[c{i}]"
         parts.append(f); labels.append(f'[c{i}]')
+    if fx.used:
+        print('sfx: real samples ' + ', '.join(f"{k} ({', '.join(sorted(v))})" for k, v in sorted(fx.used.items())))
     fc = ';'.join(parts) + ';' + ''.join(labels) + \
         f"amix=inputs={len(labels)}:normalize=0:duration=longest,atrim=0:{T_END:.3f},apad=whole_dur={T_END:.3f}[mix]"
     pre_wav = os.path.join(HERE, 'build', f'music_pre{SUF}.wav')

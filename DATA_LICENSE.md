@@ -35,3 +35,9 @@ The site's music is by Kevin MacLeod ([incompetech.com](https://incompetech.com/
 "Vadodara", "Naraina" and "Discovery Hit". The intro films use excerpts of "Dhaka", "Jalandhar", "Naraina" and
 "Vadodara", and "Discovery Hit" followed by "Vadodara" (`app/public/audio/intro-*.mp3`); the excerpts are cut and
 level-matched, not otherwise changed.
+
+The intro films' sound effects (`app/public/audio/hits/`) and the trailer's (`trailer/sfx/`) are short one-shots cut
+from Kevin MacLeod recordings, under the same licence: "Danse Macabre - Big Hit 1", "Danse Macabre - Big Hit 2",
+"Discovery Hit", "Mountain Emperor", "Naraina", "Gustav Sting", "Western Streets", "Redletter", "Sneak 'n Get
+Caught", "Hidden Wonders" and, in the trailer only, "Ambush" and "Dhaka". They are trimmed, faded, filtered (high-pass), some
+reversed, and level-matched; `trailer/make_sfx.py` lists the source and timestamp of each.

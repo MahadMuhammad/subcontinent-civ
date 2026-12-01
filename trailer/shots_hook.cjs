@@ -171,8 +171,8 @@ check(MUL.founded_year < -753, 'Multan older than Rome (753 BCE)');
 const FPS = 30;
 const JB = music.jalandhar_beats_full;
 check(JB && JB.length > 160, 'Jalandhar beat grid (run analyze_music.py --extra)');
-const T_D = JB[24];                                     // the title lands on Jalandhar's k24 downbeat (after the drift and the suspense beat)
-const K_A = 24, E_B = 4, K_B = 96;                      // e0 = k24; e4 = k96 (breakdown); e20 = k112 (re-entry)
+const T_D = JB[20];                                     // the title lands on Jalandhar's k20 downbeat (after the drift and the suspense beat)
+const K_A = 20, E_B = 4, K_B = 96;                      // e0 = k20; e4 = k96 (breakdown); e20 = k112 (re-entry)
 const jb = (k) => { const i = Math.floor(k), f = k - i; return JB[i] + (f ? (JB[i + 1] - JB[i]) * f : 0); };
 const vA = jb(K_A + E_B) - jb(K_A);
 const vb = (e) => T_D + (e <= E_B ? jb(K_A + e) - jb(K_A) : vA + jb(K_B + (e - E_B)) - jb(K_B));
@@ -218,18 +218,28 @@ const toBlack = (t, d = 0.35) => [[t - 0.001, 1], [t + d, 1], [t + d + 0.001, 0]
 // ---- DRIFT: India breaks away from Africa, races north and hits Asia (overlay/drift.js, by SCCDrift) -------------------------
 // Captions are general geology knowledge, kept round and hedged ("about"); the counter falls on the drift's own events.
 const DRIFT = (() => {
-  // read the drift's own timeline (events, duration, millions-of-years curve) straight from overlay/drift.js
-  const vm = require('vm');
-  const sb = { window: {}, Math, console }; vm.createContext(sb);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, 'overlay', 'drift.js'), 'utf8'), sb);
-  const D = sb.window.SCCDrift;
-  let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'overlay', 'drift.json'), 'utf8')); } catch (e) { /* home view fallback below */ }
-  const home = j.home ? [j.home.x, j.home.y, j.home.s] : [-70, 250, 0.29];   // the app's home view, where the drift hands over
-  check(D && D.duration > 8 && ['rift', 'breakAway', 'deccan', 'impact', 'himalayaRise', 'present', 'handoff'].every((k) => typeof D.events[k] === 'number'), 'drift.js timeline');
-  return { duration: D.duration, events: D.events, maAt: D.maAt, home };
+  // the drift is drawn by the app itself (civ.driftFrame, app/src/ui/intro/drift.ts); read its timeline from that file
+  const src = fs.readFileSync(path.join(__dirname, '..', 'app', 'src', 'ui', 'intro', 'drift.ts'), 'utf8');
+  const num = (re) => { const m = src.match(re); check(m, 'drift.ts: ' + re); return m[1]; };
+  const duration = +num(/const DURATION = ([\d.]+);/);
+  const events = Function('return (' + num(/const EV: DriftEvents = (\{[^}]*\});/) + ')')();
+  const keys = Function('return (' + num(/const MA_KEYS: \[number, number\]\[\] = (\[[^;]*\]);/) + ')')();
+  const monotone = (ks) => { // the same monotone cubic as drift.ts
+    const n = ks.length, xs = ks.map((k) => k[0]), ys = ks.map((k) => k[1]), d = [], m = new Array(n);
+    for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2;
+    for (let i = 0; i < n - 1; i++) { if (d[i] === 0) { m[i] = m[i + 1] = 0; continue; } const a = m[i] / d[i], b = m[i + 1] / d[i], q = a * a + b * b; if (q > 9) { const t = 3 / Math.sqrt(q); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; } }
+    return (x) => { if (x <= xs[0]) return ys[0]; if (x >= xs[n - 1]) return ys[n - 1]; let i = 0; while (x > xs[i + 1]) i++; const h = xs[i + 1] - xs[i], u = (x - xs[i]) / h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * ys[i] + (u3 - 2 * u2 + u) * h * m[i] + (-2 * u3 + 3 * u2) * ys[i + 1] + (u3 - u2) * h * m[i + 1]; };
+  };
+  check(duration > 8 && ['rift', 'breakAway', 'deccan', 'impact', 'himalayaRise', 'handoff'].every((k) => typeof events[k] === 'number'), 'drift.ts timeline');
+  const maAt = monotone(keys);
+  let present = events.handoff; for (let t = 0; t <= events.handoff; t += 0.01) if (maAt(t) < 0.5) { present = t; break; }
+  events.present = present;
+  return { duration, events, maAt, home: [-70, 175.64890063424943, 0.2701753283658391] };   // ends on the app's home view
 })();
 const D_RATE = 1;                                       // the drift plays at its own speed
-const T_DR = DRIFT.duration / D_RATE;                   // video time where the drift has handed over to the map
+const T_DR = DRIFT.events.handoff / D_RATE;             // video time where the drift has handed over to the map
 const dv = (k) => DRIFT.events[k] / D_RATE;              // video time of a drift event
 const maV = (tv) => DRIFT.maAt(tv * D_RATE);             // millions of years ago shown by the drift at video time tv
 {
@@ -242,11 +252,10 @@ const maV = (tv) => DRIFT.maAt(tv * D_RATE);             // millions of years ag
     steps.push([+hi.toFixed(3), String(ma), 'MILLION YEARS AGO']);
   }
   steps.push([tP, 'TODAY', '']);
-  shots.push({ name: 'drift', t0: 0, t1: T_DR, setup: { ui: false, lens: null }, cam: { from: DRIFT.home, to: DRIFT.home, ease: 'linear' },
+  shots.push({ name: 'drift', t0: 0, t1: T_DR, setup: { ui: false, lens: null }, cam: { from: DRIFT.home, to: DRIFT.home, ease: 'linear' }, appDrift: { from: 0, rate: D_RATE },
     flash: [[tI - 0.02, 0], [tI, 0.85], [tI + 0.45, 0]],
     items: [
-      { id: 'drift', type: 'drift', t0: 0, t1: T_DR + 0.04, from: 0, rate: D_RATE, fade: [[0, 1], [tHo, 1], [T_DR, 0]] },
-      { id: 'mya', type: 'rewind', pos: 't', t0: 0.3, t1: tYou - 0.05, cutOut: true, kick: 'ABOUT', steps },
+      { id: 'mya', type: 'rewind', pos: 't', t0: 0.3, t1: T_DR + 0.3, cutOut: true, kick: 'ABOUT', steps },
       { id: 'dc1', type: 'fact', t0: tR, t1: tB, text: 'INDIA BROKE AWAY', sub: 'FROM AFRICA', size: 140 },
       { id: 'dc2', type: 'fact', t0: tB, t1: tDc, text: 'AND RACED NORTH', size: 140 },
       { id: 'dc3', type: 'fact', t0: tDc, t1: tI, text: 'THE DECCAN ERUPTED', size: 124 },
@@ -258,15 +267,15 @@ const maV = (tv) => DRIFT.maAt(tv * D_RATE);             // millions of years ag
   // the impact: a huge BRAAM and a boom exactly on it; a softer BRAAM as the Himalayas rise; a whoosh into the push-in
   sfx.push({ synth: 'braam', videoStart: tI, dur: 4.0, gainDb: -4 }, { synth: 'boom', videoStart: tI, dur: 3.0, gainDb: -6 });
   sfx.push({ synth: 'braam', videoStart: tH, dur: 3.0, gainDb: -12 });
-  sfx.push({ synth: 'whoosh', videoStart: dv('handoffStart') - 0.1, dur: 1.4, gainDb: -18 });
+  sfx.push({ synth: 'whoosh', videoStart: tHo - 1.6, dur: 1.4, gainDb: -18 });
   // the suspense beat: the map near-still and dimmed, the words landing one at a time over a thinned, muffled bed and a slow
   // tick, a breath of near-silence on black, then the full track and a hit on k24 as the title lands
-  const w0 = T_DR + 0.35, wStep = 1.15, tBreath = T_D - 0.5;
+  const w0 = T_DR + 0.3, wStep = 1.0, tBreath = T_D - 0.5;
   shots.push({ name: 'you', t0: T_DR, t1: T_D, setup: { ui: false, lens: null }, cam: { from: DRIFT.home, to: [DRIFT.home[0], DRIFT.home[1], DRIFT.home[2] * 1.03], ease: 'linear' },
     dim: [[T_DR, 0], [T_DR + 0.4, 0.62]], fog: [[T_DR, 0.25], [T_D, 0.45]], black: [[tBreath - 0.01, 0], [tBreath, 1], [T_D, 1]],
     items: [{ id: 'you', type: 'line', t0: w0, t1: tBreath, lines: ['YOU THINK…', 'YOU KNOW…', 'THIS LAND?'], goldLine: 2, fin: 0.6, stagger: wStep, cutOut: true, size: 104 }] });
   [0, 1, 2].forEach((i) => sfx.push({ synth: 'tick', videoStart: w0 + i * wStep, dur: 0.16, gainDb: -10 }));
-  drift_t = { rift: tR, breakAway: tB, deccan: tDc, impact: tI, himalayas: tH, present: tP, handoff: tHo, you: T_DR + 0.35, breath: T_D - 0.5, rate: +D_RATE.toFixed(4) };
+  drift_t = { rift: tR, breakAway: tB, deccan: tDc, impact: tI, himalayas: tH, present: tP, handoff: tHo, you: T_DR + 0.3, breath: T_D - 0.5, rate: +D_RATE.toFixed(4) };
 }
 
 // ---- TITLE on the groove's first downbeat: the premise over the real map --------------------------------------------------------
@@ -401,19 +410,30 @@ Q('f_peak', 71, 73, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30,
     [{ id: 'mw3', type: 'fact', t0: vb(79), t1: vb(80), text: 'MONSOON', size: 180 }], { changes: [{ at: vb(79.5), monsoon: { m: 8, mode: 'onset' } }], flash: [[vb(79), 0.4], [vb(79) + 0.2, 0]] });
   add('m_wonders', 80, 81, { ui: false, lens: null }, { from: aim(AGR.x - 4, AGR.y - 3, 8.0, 0, 140), to: aim(AGR.x, AGR.y, 9.5, 0, 140), ease: 'linear' },
     [{ id: 'mw4', type: 'fact', t0: vb(80), t1: vb(81), text: 'WONDERS', size: 180 }], { flash: [[vb(80), 0.4], [vb(80) + 0.2, 0]] });
-  [77, 86, 87, 88].forEach((e) => { thump(e, -10); whoosh(e, -20, 0.3); });
-  // the invitation, two bold lines on hits
-  add('discover', 81, 84, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-60, 760, 1.15], ease: 'linear' }, [
-    { id: 'dsc', type: 'quiz', t0: vb(81), t1: vb(84), lines: ['WHAT WILL YOU', 'DISCOVER?'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 180] },
-  ], { dim: [[vb(81), 0.4]], flash: [[vb(81), 0.5], [vb(81) + 0.3, 0]], tilt: [[vb(81), 46], [vb(84), 52]], tiltZ: [[vb(81), -10], [vb(84), 6]] });
-  braam(81, -9, 3.0);
-  add('share', 84, 87, { ui: false, lens: null }, { from: aim(DEL.x - 120, DEL.y + 60, 1.0), to: aim(DEL.x - 60, DEL.y + 30, 1.3), ease: 'linear' }, [
-    { id: 'shr', type: 'quiz', t0: vb(84), t1: vb(87), lines: ['SHARE THE MOST', 'SURPRISING THING.'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 140] },
-  ], { dim: [[vb(84), 0.45]], flash: [[vb(84), 0.4], [vb(84) + 0.25, 0]] });
-  thump(84, -9); riser(85, 95, -14);
-  // the final hit: the whole map lights up
+  [77, 78, 79, 80].forEach((e) => { thump(e, -10); whoosh(e, -20, 0.3); });
+  // the invitation: two bold lines, two beats each, with a cut on every beat (the groove never stops)
+  const KOL2 = city('Kolkata'), BLR = city('Bengaluru');
+  add('discover_a', 81, 82, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-140, 800, 1.05], ease: 'linear' }, [
+    { id: 'dsc', type: 'quiz', t0: vb(81), t1: vb(83), lines: ['WHAT WILL YOU', 'DISCOVER?'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 180] },
+  ], { dim: [[vb(81), 0.4]], flash: [[vb(81), 0.5], [vb(81) + 0.3, 0]], tilt: [[vb(81), 46], [vb(82), 50]], tiltZ: [[vb(81), -10], [vb(82), -4]] });
+  add('discover_b', 82, 83, { ui: false, lens: null, yields: true }, { from: aim(KOL2.x - 80, KOL2.y + 40, 1.1), to: aim(KOL2.x - 40, KOL2.y + 20, 1.25), ease: 'linear' }, [],
+    { dim: [[vb(82), 0.4]], tilt: [[vb(82), 44], [vb(83), 48]], tiltZ: [[vb(82), 6], [vb(83), 10]] });
+  braam(81, -9, 3.0); thump(82, -10);
+  add('share_a', 83, 84, { ui: false, lens: null }, { from: aim(DEL.x - 120, DEL.y + 60, 1.0), to: aim(DEL.x - 80, DEL.y + 40, 1.15), ease: 'linear' }, [
+    { id: 'shr', type: 'quiz', t0: vb(83), t1: vb(85), lines: ['SHARE THE MOST', 'SURPRISING THING.'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 140] },
+  ], { dim: [[vb(83), 0.45]], flash: [[vb(83), 0.4], [vb(83) + 0.25, 0]] });
+  add('share_b', 84, 85, { ui: false, lens: null }, { from: aim(BLR.x - 80, BLR.y + 40, 1.0), to: aim(BLR.x - 40, BLR.y + 20, 1.15), ease: 'linear' }, [], { dim: [[vb(84), 0.45]] });
+  thump(83, -9); thump(84, -10);
+  // the build: the whole map flips through its views on half beats, then lights up on the final hit
+  ['political', 'religion', 'density', 'language'].forEach((lens, i) => {
+    const e = 85 + i * 0.5;
+    add('strobe_' + i, e, e + 0.5, { ui: false, lens }, { from: [-70, 300, 0.36 - i * 0.012], to: [-70, 290, 0.35 - i * 0.012], ease: 'linear' }, [], {});
+    whoosh(e, -21, 0.25); thump(e, -13 + i);
+  });
+  riser(85, 87, -13);
   add('lightup', 87, E_END, { ui: false, lens: 'lights' }, { from: [-70, 300, 0.5], to: [-70, 250, 0.3], ease: 'out' },
     [burst('b7', 87, 960, 540, { n: 48, power: 900 })], { flash: [[vb(87), 1], [vb(87) + 0.5, 0]] });
+  thump(88, -11);
   braam(87, -6, 3.2); boom(87, -7, 2.5);
 }
 
@@ -460,7 +480,7 @@ const clips = [
 ];
 
 module.exports = {
-  FPS, shots, T_CUT: T_D, T_HIT, T_END, DH0, vadStart: 0, drift: true,
+  FPS, shots, T_CUT: T_D, T_HIT, T_END, DH0, vadStart: 0, appDrift: true,
   audio: { clips },
   poster: T_HIT + 3.2,
   facts: {
