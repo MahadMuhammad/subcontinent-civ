@@ -62,10 +62,14 @@ export interface CivAPI {
   /** sound on/off for this session (not saved). Automation starts with sound off. */
   setSound(on: boolean): Promise<void>;
   soundState(): ReturnType<App['sound']['state']>;
-  /** first-run intro: forget that it was seen / run it now (resolves when it is finished or skipped) */
+  /** first-screen intro: forget that any was seen / run one now (`id` forces it; resolves when it is
+   *  finished, skipped or handed over) */
   resetOnboarding(): Promise<void>;
-  startOnboarding(): Promise<void>;
-  onboardingState(): { active: boolean; seen: boolean };
+  startOnboarding(id?: string): Promise<void>;
+  /** seen: at least one intro was seen; intro: the one playing now, else the last one played (this page) */
+  onboardingState(): { active: boolean; seen: boolean; intro: string | null };
+  /** ids of every intro that can play */
+  intros(): string[];
   info(): { lenses: string[]; advisors: string[]; layers: string[]; lines: string[]; worldviews: string[]; cities: number; districts: number };
 }
 
@@ -133,8 +137,9 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     setSound: (on) => { app().sound.setSession(!!on); return Promise.resolve(); },
     soundState: () => app().sound.state(),
     resetOnboarding: () => { app().onboarding.reset(); return Promise.resolve(); },
-    startOnboarding: () => { const a = app(); a.closeAll(); return a.onboarding.start(); },
-    onboardingState: () => { const o = app().onboarding; return { active: o.active, seen: o.seen }; },
+    startOnboarding: (id) => { const a = app(); a.closeAll(); return a.onboarding.start(id); },
+    onboardingState: () => { const o = app().onboarding; return { active: o.active, seen: o.seen, intro: o.intro }; },
+    intros: () => app().onboarding.intros,
     info: () => {
       const d = app().d;
       return {
@@ -144,7 +149,7 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     },
   };
   // any automation call (trailer capture) retires the first-visit cards (welcome / Did you know?)
-  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact', 'setSound', 'soundState', 'resetOnboarding', 'startOnboarding', 'onboardingState']);
+  const passive = new Set(['ready', 'info', 'getView', 'idle', 'eraYears', 'tourState', 'showFact', 'setSound', 'soundState', 'resetOnboarding', 'startOnboarding', 'onboardingState', 'intros']);
   for (const [k, f] of Object.entries(api)) {
     if (typeof f !== 'function' || passive.has(k)) continue;
     (api as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { getApp()?.markAutomated(); return (f as (...x: unknown[]) => unknown)(...a); };

@@ -98,6 +98,7 @@
         el.className = 'trl-quiz';
         el.innerHTML = `<div class="bd"></div><div class="qz-hb"></div><div class="qz-qb">${it.kick ? `<div class="qz-qk">${esc(it.kick)}</div>` : ''}${lineHtml(it.lines, it.goldLine, 'qz-ql')}</div>`;
         if (it.size) el.querySelectorAll('.qz-ql').forEach((q) => (q.style.fontSize = it.size + 'px'));
+        if (it.sizes) el.querySelectorAll('.qz-ql').forEach((q, i) => { if (it.sizes[i]) q.style.fontSize = it.sizes[i] + 'px'; });
       },
       update(el, it, t) {
         const u = t - it.t0, r = it.t1 - t;
@@ -159,6 +160,7 @@
         el.innerHTML = `<div class="bd"></div><div class="qz-ab"><div class="qz-ak">${esc(it.kick || 'ANSWER')}</div><div class="qz-at trl-gold">${esc(it.title)}</div>` +
           `${it.l1 != null || it.count ? `<div class="qz-a1${it.count && it.count.odo ? ' odo' : ''}"></div>` : ''}${it.l2 ? `<div class="qz-a2">${it.l2}</div>` : ''}</div>`;
         if (it.size) el.querySelector('.qz-at').style.fontSize = it.size + 'px';
+        if (it.kickSize) { const k = el.querySelector('.qz-ak'); k.style.fontSize = it.kickSize + 'px'; k.style.color = '#cfe9e2'; }
         const c = it.count, a1 = el.querySelector('.qz-a1');
         if (c && c.odo) { a1.innerHTML = `${c.prefix ? `<span>${esc(c.prefix)}</span>` : ''}<span class="qz-odo"></span>${c.big ? `<span class="qz-big">${esc(c.big.trim())}</span>` : ''}<span class="qz-unit">${esc(c.suffix || '')}</span>`; odoBuild(a1.querySelector('.qz-odo'), c.to, c.dec); }
       },
@@ -170,7 +172,7 @@
         at.style.filter = `blur(${(1 - clamp(u / .25)) * 8}px) drop-shadow(0 6px 22px rgba(0,0,0,.9))`;
         at.style.opacity = clamp(u / .08);
         at.style.backgroundPosition = shine(u - .3, 1.0);
-        const k = el.querySelector('.qz-ak'); const kv = eOut(u / .3); k.style.opacity = kv; k.style.letterSpacing = (.7 - .25 * kv) + 'em';
+        const k = el.querySelector('.qz-ak'); const kv = eOut(u / .3); k.style.opacity = kv; k.style.letterSpacing = (it.kickSize ? .3 - .18 * kv : .7 - .25 * kv) + 'em';
         const a1 = el.querySelector('.qz-a1');
         if (a1) {
           const t1 = it.t1a ?? it.t0 + .45, v = eBack((t - t1) / .4, 1.3);

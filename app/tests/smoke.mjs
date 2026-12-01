@@ -5,7 +5,9 @@
 //   node app/tests/smoke.mjs [root=out/pages]        (from the repository root, after scripts/pages/build.sh)
 //   SMOKE_VERBOSE=1 for per-step timings.
 //
-// Covers: load → civ.ready, first-run onboarding (fresh visitor) and its absence on a return visit,
+// Covers: load → civ.ready, the first-screen intro (first visit, a different one on a return visit, a forced
+// ?intro=<id>, the "Tap to enter" gate in cinematic mode, hand-over on any key, Skip / Esc, the calm version
+// under reduced motion),
 // sound toggle (button + M) and menu, City View (Lahore), a lens, History (setEra 1650), Civilopedia
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
 // (390×844) and tablet (768×1024) layouts, and graceful failure when data files are missing.
@@ -79,19 +81,30 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   const marks = await page.evaluate(() => Object.fromEntries(['civ:data', 'civ:first-frame', 'civ:ready'].map((n) => [n, Math.round(performance.getEntriesByName(n)[0]?.startTime ?? -1)])));
   notes.push(`desktop load: data ${marks['civ:data']} ms, first map frame ${marks['civ:first-frame']} ms, ready (after title reveal) ${marks['civ:ready']} ms; wall ${readyMs} ms`);
 
-  await step('onboarding demo plays for a first-time visitor and hands over on the first input', async () => {
-    // the cinematic opener is skipped in automated browsers; the self-running demo starts straight away
+  let firstIntro = null;
+  let intros = [];
+  await step('an intro plays for a first-time visitor and hands over on the first input', async () => {
+    // automated browser: no "Tap to enter" gate and no 3D opener; the film starts straight away
     await page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
-    check(await page.evaluate(() => window.civ.onboardingState().active), 'onboarding active');
-    check(!(await visible(page, '#welcome')), 'welcome card not shown together with the onboarding');
-    await page.locator('#panel:not([hidden])').waitFor({ state: 'visible', timeout: 8000 });
-    check(await page.evaluate(() => /story/i.test(document.querySelector('.ob-cap-k')?.textContent || '')), 'demo opens a city first');
+    check(!(await visible(page, '.ix-gate')), 'no gate in an automated browser');
+    const st = await page.evaluate(() => window.civ.onboardingState());
+    intros = await page.evaluate(() => window.civ.intros());
+    check(st.active, 'intro active');
+    check(intros.includes(st.intro), `intro "${st.intro}" is one of ${intros.length}`);
+    firstIntro = st.intro;
+    check(!(await visible(page, '#welcome')), 'welcome card not shown together with the intro');
+    check((await page.locator('.ob-cap').getAttribute('role')) === 'status', 'captions are a status region');
+    check(await page.getByRole('button', { name: 'Skip intro' }).isVisible(), 'Skip intro button');
+    await page.waitForTimeout(2500); // let a scene or two drive the map
     await page.keyboard.press('Shift');
     await page.waitForTimeout(300);
     check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'any key hands the map over');
-    check(!(await visible(page, '.ob-cap')), 'demo caption removed');
-    check(await page.evaluate(() => window.civ.onboardingState().seen), 'onboarding remembered');
-    await page.keyboard.press('Escape'); // close the city the demo opened (no civ.* call: that would mark the session automated)
+    check(!(await visible(page, '.ob-cap')), 'intro caption removed');
+    check(!(await page.locator('.ix-title, .ix-year, .ix-gate').count()), 'no title card / year counter left');
+    check(await page.evaluate(() => window.civ.onboardingState().seen), 'intro remembered');
+    // tidy up whatever the film left on screen, as a visitor would (a civ.* call would mark the session automated)
+    await page.keyboard.press('Escape');
+    if (await page.evaluate(() => document.body.classList.contains('era-on') || document.body.classList.contains('monsoon-on'))) await page.locator('#lens-quick [data-lens="political"]').click({ timeout: 3000 }).catch(() => {});
   });
 
   await step('sound toggle', async () => {
@@ -184,14 +197,35 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   const lt = s.longtasks;
   notes.push(`long tasks during load + walkthrough: ${lt.length} (max ${lt.length ? Math.max(...lt) : 0} ms, ≥ 200 ms: ${lt.filter((x) => x >= 200).length})`);
 
-  // second visit with the flag stored: no onboarding
-  await step('returning visitor: no onboarding', async () => {
+  // every visit opens with an intro, a different one each time
+  await step('returning visitor: a different intro, Esc ends it on a clean map', async () => {
     const p2 = await open(ctx);
     await ready(p2.page);
-    await p2.page.waitForTimeout(5000);
-    check(!(await visible(p2.page, '.ob-cap')), 'no onboarding on a return visit');
+    await p2.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    const st = await p2.page.evaluate(() => window.civ.onboardingState());
+    check(st.active && st.seen, 'an intro plays on a return visit too');
+    check(intros.length < 2 || (st.intro && st.intro !== firstIntro), `return visit shows another intro (${firstIntro} → ${st.intro})`);
+    await p2.page.waitForTimeout(1500);
+    await p2.page.keyboard.press('Escape');
+    await p2.page.waitForTimeout(400);
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'Esc ends the intro');
+    const clean = await p2.page.evaluate(() => ({ panel: !document.getElementById('panel').hidden, era: document.body.classList.contains('era-on'), monsoon: document.body.classList.contains('monsoon-on'), lens: new URL(location.href).searchParams.get('lens') }));
+    check(!clean.panel && !clean.era && !clean.monsoon && !clean.lens, `Esc leaves a clean map (${JSON.stringify(clean)})`);
     await collect(p2.page, p2.problems, 'return visit');
     await p2.page.close();
+  });
+
+  await step('?intro=<id> forces an intro; Skip ends it', async () => {
+    const id = intros[intros.length - 1];
+    const p3 = await open(ctx, `?intro=${encodeURIComponent(id)}`);
+    await ready(p3.page);
+    await p3.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    check((await p3.page.evaluate(() => window.civ.onboardingState().intro)) === id, `?intro=${id} plays that intro`);
+    await p3.page.getByRole('button', { name: 'Skip intro' }).click();
+    await p3.page.waitForTimeout(300);
+    check(!(await p3.page.evaluate(() => window.civ.onboardingState().active)), 'Skip ends the intro');
+    await collect(p3.page, p3.problems, 'forced intro');
+    await p3.page.close();
   });
 
   const sent = [...srv.stats.entries()];
@@ -200,19 +234,44 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- 1b. cinematic mode: the "Tap to enter" gate
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => { window.__sccCine = true; });
+  const { page, problems } = await open(ctx);
+  await step('gate: "Tap to enter" starts the film, Esc ends it', async () => {
+    const gate = page.getByRole('button', { name: /Tap to enter/ });
+    await gate.waitFor({ state: 'visible', timeout: 60000 });
+    await ready(page);
+    check(await page.evaluate(() => window.civ.onboardingState().active), 'intro active behind the gate');
+    check((await page.getByRole('button', { name: 'Skip intro' }).count()) === 1, 'one Skip intro button at the gate');
+    check(await page.evaluate(() => document.activeElement?.classList.contains('ix-gate-go')), 'the gate button has focus');
+    await gate.click();
+    await page.locator('.ob-cine, .ob-cap:not([hidden]), .ix-title').first().waitFor({ state: 'visible', timeout: 10000 });
+    check(!(await visible(page, '.ix-gate:not(.out)')), 'gate leaves after the tap');
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'Esc ends the intro');
+    check(!(await page.locator('.ob-cine, .ix-gate, .ix-title, .ob-cap').count()), 'no intro overlay left');
+  });
+  await collect(page, problems, 'gate');
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- 2. phone + tablet
 for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { name: 'tablet', width: 768, height: 1024, mobile: true }]) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.mobile, hasTouch: true, deviceScaleFactor: 2 });
   const { page, problems } = await open(ctx);
   await step(`${vp.name}: load`, () => ready(page));
-  await step(`${vp.name}: onboarding demo`, async () => {
+  await step(`${vp.name}: intro`, async () => {
     await page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
     const box = await page.locator('.ob-cap').boundingBox();
-    check(box && box.x >= -1 && box.x + box.width <= vp.width + 1, `${vp.name}: demo caption fits the screen`);
+    check(box && box.x >= -1 && box.x + box.width <= vp.width + 1, `${vp.name}: intro caption fits the screen`);
     await page.locator('.ob-cap-skip').tap();
     await page.waitForTimeout(300);
-    check(!(await visible(page, '.ob-cap')), `${vp.name}: Skip ends the onboarding`);
-    check(!(await page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: onboarding inactive after Skip`);
+    check(!(await visible(page, '.ob-cap')), `${vp.name}: Skip ends the intro`);
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: intro inactive after Skip`);
   });
   const overflow = async (what) => {
     const o = await page.evaluate((W) => {
@@ -269,6 +328,16 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(v.ms < 200 && Math.abs(v.v.x - 1500) < 1, `flyTo jumps instantly under reduced motion (${Math.round(v.ms)} ms)`);
   });
   await collect(page, problems, 'reduced motion');
+  const calm = await open(ctx);
+  await step('reduced motion: a calm intro (no gate, no 3D, captions only)', async () => {
+    await ready(calm.page);
+    await calm.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    check(!(await calm.page.locator('.ix-gate, .ob-cine').count()), 'no gate or 3D opener under reduced motion');
+    check(await calm.page.evaluate(() => window.civ.onboardingState().active), 'calm intro active');
+    await calm.page.waitForFunction(() => !window.civ.onboardingState().active, null, { timeout: 30000 });
+    check(!(await visible(calm.page, '.ob-cap')), 'calm intro ends by itself');
+  });
+  await collect(calm.page, calm.problems, 'reduced motion intro');
   await ctx.close();
 }
 

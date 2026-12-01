@@ -1,37 +1,44 @@
-// First-run intro: no tasks, no buttons to press. A cinematic opener (3D title, rolling counters, hex
-// tiles flipping away as the tilted map swoops flat), then the map shows itself off on its own: it
-// spotlights a city, repaints the land, lets the monsoon sweep in and runs four centuries of history,
-// with one short caption per scene. The visitor's first touch, click, scroll or key hands the map over
-// at once (the demo just stops where it is). Esc or "Skip" end it and return to a clean map.
-// Seen-flag: localStorage 'scc.onboarded.v1' (falls back to sessionStorage, then to this page load).
-// "Replay intro": Civilopedia → About, key I, civ.startOnboarding().
+// First-screen intro on every visit ("onboarding"): one of several self-running films (ui/intro/), played by
+// the IntroDirector — a "Tap to enter" gate, suspense music and hits, the shared cinematic 3D opener (below:
+// 3D title, rolling counters, hex tiles flipping away as the tilted map swoops flat), then scenes that drive
+// the real map with one caption each. The visitor's first touch, click, scroll or key hands the map over at
+// once; Esc or "Skip" end it and return to a clean map. Which intro: see ui/intro/director.ts.
+// Seen-flag (has seen at least one): localStorage 'scc.onboarded.v1' (falls back to sessionStorage, then to
+// this page load). "Replay intro": Civilopedia → About, key I, civ.startOnboarding(id?).
 import type { App } from './app';
-import { analyticsControl } from '../analytics';
-import type { City } from '../types';
 import { esc } from '../format';
-import { $ } from './dom';
-import { automatedBrowser, reducedMotion, storeGet, storeSet } from './prefs';
-import { state } from '../state';
-import { MONSOON_LENS_KEY } from './monsoon';
+import { storeGet, storeSet } from './prefs';
+import { IntroDirector, forgetIntros } from './intro/director';
+import { allIntros } from './intro/registry';
 import './onboarding.css';
 
 const KEY = 'scc.onboarded.v1';
 let sessionSeen = false;
 
 export class Onboarding {
-  active = false;
-  private done: (() => void) | null = null;
+  private director: IntroDirector;
   private cine: HTMLElement | null = null;
   private cineEnd: (() => void) | null = null;
-  private openerP: Promise<void> | null = null;
-  private cap: HTMLElement | null = null;
-  private token = 0;
-  private timers: number[] = [];
-  private onInput = (e: Event) => this.interrupt(e);
 
-  constructor(private app: App) {}
+  constructor(private app: App) {
+    this.director = new IntroDirector(app, {
+      opener: () => this.opener(),
+      endOpener: () => this.cineEnd?.(),
+      burst: (x, y) => this.burst(x, y),
+      markSeen: () => this.markSeen(),
+    });
+  }
 
-  /** this browser has finished (or skipped) the intro */
+  /** an intro is on screen (gate, opener or film) */
+  get active(): boolean { return this.director.active; }
+
+  /** id of the intro playing now, else the one played last in this page (null: none yet) */
+  get intro(): string | null { return this.director.variant?.id ?? null; }
+
+  /** every intro id that can play */
+  get intros(): string[] { return allIntros().map((v) => v.id); }
+
+  /** this browser has finished (or skipped) at least one intro */
   get seen(): boolean {
     if (sessionSeen || storeGet(KEY) === '1') return true;
     try { return window.sessionStorage.getItem(KEY) === '1'; } catch { return false; }
@@ -42,156 +49,29 @@ export class Onboarding {
     if (!storeSet(KEY, '1')) { try { window.sessionStorage.setItem(KEY, '1'); } catch { /* page-load only */ } }
   }
 
+  /** forget that any intro was seen (and which ones) */
   reset() {
     sessionSeen = false;
     storeSet(KEY, null);
     try { window.sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+    forgetIntros();
   }
 
-  /** start the cinematic opener early (from the loading screen); start() then continues from it.
-   *  Returns false when there is no opener (reduced motion, automation). */
-  prelude(): boolean {
-    if (!this.cinematic()) return false;
-    this.openerP = this.opener();
-    return true;
+  /** put the "Tap to enter" gate up straight from the loading screen; start() then continues from it.
+   *  Returns false when there is no gate (reduced motion, automation). `id` forces an intro. */
+  prelude(id?: string | null): boolean {
+    return this.director.prelude(id);
   }
 
-  private cinematic(): boolean {
-    return !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
-  }
-
-  /** run the intro; resolves when it is finished or handed over */
-  start(): Promise<void> {
-    if (this.active) return Promise.resolve();
-    this.app.hideWelcome();
-    this.app.facts.hide(false);
+  /** run an intro (`id` forces one); resolves when it is finished, skipped or handed over */
+  start(id?: string | null): Promise<void> {
     if (this.app.tour.active) return Promise.resolve();
-    this.active = true;
-    const tok = ++this.token;
-    document.body.classList.add('ob-on');
-    const cap = document.createElement('div');
-    cap.className = 'ob-cap ui';
-    cap.setAttribute('role', 'status');
-    cap.innerHTML = `<div class="ob-cap-in"><span class="ob-cap-k"></span><b class="ob-cap-t"></b></div>
-      <div class="ob-cap-side"><button type="button" class="ob-cap-skip" aria-label="Skip intro">Skip ›</button>${analyticsControl()}</div>`;
-    cap.hidden = true;
-    $('#app').appendChild(cap);
-    this.cap = cap;
-    ($('.ob-cap-skip', cap) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(true, true); };
-    const p = new Promise<void>((r) => { this.done = r; });
-    const op = this.openerP || this.opener();
-    this.openerP = null;
-    void op.then(() => {
-      if (!this.active || tok !== this.token) return;
-      // from here on, the visitor's first move takes over
-      for (const t of ['pointerdown', 'wheel', 'keydown', 'touchstart']) window.addEventListener(t, this.onInput, { capture: true, passive: true });
-      void this.demo(tok);
-    });
-    return p;
+    return this.director.start(id);
   }
 
-  /** end the intro. `clean`: also put the map back to a plain overview (Skip / Esc / the demo's own end) */
+  /** end the intro. `clean`: also put the map back to a plain overview (Skip / Esc) */
   finish(remember = true, clean = false) {
-    if (!this.active) return;
-    this.active = false;
-    this.token++;
-    if (remember) this.markSeen();
-    for (const t of ['pointerdown', 'wheel', 'keydown', 'touchstart']) window.removeEventListener(t, this.onInput, true);
-    this.timers.forEach((t) => window.clearTimeout(t));
-    this.timers = [];
-    this.cineEnd?.();
-    const a = this.app;
-    if (a.eras.active) a.eras.stop();
-    if (a.monsoon.active) a.monsoon.stop();
-    if (!clean) a.map.cancelAnim(); // hand over exactly where the camera is
-    if (clean) {
-      if (a.panel) a.closePanels();
-      if (state.lens) void a.setLens(null);
-      void a.home(900);
-    }
-    document.body.classList.remove('ob-on');
-    this.cap?.remove();
-    this.cap = null;
-    const d = this.done;
-    this.done = null;
-    d?.();
-  }
-
-  /** the visitor moved: hand the map over right where it is (Esc = skip and tidy up) */
-  private interrupt(e: Event) {
-    if (!this.active) return;
-    // the Skip button and the analytics opt-in belong to the intro itself
-    if ((e.target as HTMLElement | null)?.closest?.('.ob-cap-skip, .analytics-control')) return;
-    const esc = e.type === 'keydown' && (e as KeyboardEvent).key === 'Escape';
-    this.finish(true, esc);
-  }
-
-  private wait(ms: number): Promise<void> {
-    return new Promise((r) => { this.timers.push(window.setTimeout(r, ms)); });
-  }
-
-  /** caption for the current scene; flips in in 3D */
-  private say(kicker: string, title: string) {
-    const cap = this.cap;
-    if (!cap) return;
-    cap.hidden = false;
-    ($('.ob-cap-k', cap) as HTMLElement).textContent = kicker;
-    ($('.ob-cap-t', cap) as HTMLElement).textContent = title;
-    const inner = $('.ob-cap-in', cap) as HTMLElement;
-    inner.classList.remove('in');
-    void inner.offsetWidth;
-    if (!reducedMotion()) inner.classList.add('in');
-    this.app.sound.fx('whoosh');
-  }
-
-  /** the self-running demo: ~20 s, every step checks it is still wanted */
-  private async demo(tok: number) {
-    const a = this.app;
-    const alive = () => this.active && tok === this.token;
-    const pick = (): City | undefined => a.findCity('Lahore') || [...a.d.cities].sort((p, q) => (q.size || 0) - (p.size || 0))[0];
-    // 1. a city steps into the spotlight
-    const c = pick();
-    if (c) {
-      this.say('Every city has a story', c.name + (c.epithet ? ` · ${c.epithet}` : ''));
-      void a.spotlightCity(c, 1600);
-      await this.wait(500); if (!alive()) return;
-      await a.openCity(c.id);
-      await this.wait(4200); if (!alive()) return;
-      a.closePanels();
-    }
-    // 2. the land repainted
-    if (a.d.lenses.some((l) => l.key === 'religion')) {
-      void a.home(1100);
-      await this.wait(500); if (!alive()) return;
-      this.say('Repaint the whole land', 'Who prays where');
-      await a.setLens('religion');
-      await this.wait(3000); if (!alive()) return;
-    }
-    // 3. the monsoon sweeps in
-    if (a.d.lenses.some((l) => l.key === MONSOON_LENS_KEY) || document.querySelector(`[data-lens="${MONSOON_LENS_KEY}"]`)) {
-      this.say('Watch a year of rain', 'The monsoon sweeps in');
-      await a.setLens(MONSOON_LENS_KEY);
-      if (!alive()) return;
-      if (a.monsoon.active) void a.monsoon.play({ msPerMonth: 420, loops: 1, from: 4 });
-      await this.wait(4400); if (!alive()) return;
-      if (a.monsoon.active) a.monsoon.stop();
-    }
-    // 4. centuries of history in seconds
-    if (a.historyAvailable) {
-      this.say(`${this.yearsText()} of empires`, 'Watch them rise and fall');
-      const run = a.eras.play({ from: 1500, dwell: 420 });
-      await Promise.race([run, this.wait(8000)]);
-      if (!alive()) return;
-      await this.wait(900); if (!alive()) return;
-    }
-    // 5. over to the visitor
-    if (state.lens) await a.setLens(null);
-    if (!alive()) return;
-    void a.home(1100);
-    this.say('Your turn', 'Click anything. Explore.');
-    if (!reducedMotion()) this.burst(window.innerWidth / 2, window.innerHeight * 0.5);
-    await this.wait(2600); if (!alive()) return;
-    this.finish(true);
+    this.director.finish(remember, clean);
   }
 
   private yearsText(): string {
@@ -205,7 +85,7 @@ export class Onboarding {
    *  the title drops in letter by letter in 3D, three counters roll up, then the tiles flip away from the
    *  centre while the map swoops flat. Skipped under reduced motion and in automated browsers. */
   private opener(): Promise<void> {
-    if (!this.cinematic()) return Promise.resolve();
+    if (!this.director.cinematic()) return Promise.resolve();
     const a = this.app;
     const W = window.innerWidth, H = window.innerHeight;
     const tw = W <= 600 ? 58 : 86, th = tw * 1.1547;

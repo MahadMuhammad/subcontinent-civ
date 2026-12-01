@@ -141,8 +141,12 @@ async function boot() {
   ld.classList.add('done');
   const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
   const hideUI = params.get('ui') === '0';
-  // first visit: the cinematic onboarding opener takes over straight from the loading screen (one title, not two)
-  if (!deep && !hideUI && !app.onboarding.seen && app.onboarding.prelude()) ld.style.opacity = '0';
+  // every visit (not deep links, not ?ui=0) opens with an intro — a different one each time (ui/intro/);
+  // ?intro=<id> forces one. Its "Tap to enter" gate takes over straight from the loading screen.
+  const intro = !deep && !hideUI;
+  const forced = params.get('intro');
+  const gated = intro && app.onboarding.prelude(forced);
+  if (gated) ld.style.opacity = '0';
   else if (!deep && !hideUI && !reducedMotion()) await reveal(app, ld);
   else await tween(350, (t) => { ld.style.opacity = String(1 - t); });
   ld.remove();
@@ -160,24 +164,16 @@ async function boot() {
     A.tour.start(stop, stop === 0);
     return;
   }
-  const narrow = window.innerWidth <= 820;
-  // first visit: the onboarding intro (it offers the tour itself); returning visitors: the small welcome card
-  if (!deep && !A.onboarding.seen) {
+  if (intro) {
     await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
-    if (A.automated || A.tour.active) return;
-    await A.onboarding.start();
+    if (A.automated || A.tour.active) { A.onboarding.finish(false); return; }
+    // skipped at the gate already: nothing left to play
+    if (gated && !A.onboarding.active) return;
+    await A.onboarding.start(forced);
     if (A.facts.available && !A.automated && !A.tour.active) setTimeout(() => { if (!A.automated && !A.tour.active && !A.onboarding.active) A.facts.show(); }, 1200);
     return;
   }
-  if (!deep && A.tour.available) A.showWelcome();
-  if (A.facts.available) {
-    // phones: the fact card waits until the welcome card is gone (both sit above the dock)
-    if (narrow && !deep && A.tour.available) {
-      const w = $('#welcome');
-      const mo = new MutationObserver(() => { if (w.hidden) { mo.disconnect(); if (!A.automated && !A.tour.active) setTimeout(() => A.facts.show(), 400); } });
-      mo.observe(w, { attributes: true, attributeFilter: ['hidden'] });
-    } else setTimeout(() => { if (!A.automated && !A.tour.active) A.facts.show(); }, deep ? 1500 : 900);
-  }
+  if (A.facts.available) setTimeout(() => { if (!A.automated && !A.tour.active) A.facts.show(); }, 1500);
 }
 
 /** loading screen -> title reveal -> map: the dark cover opens from the centre while the camera

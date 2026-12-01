@@ -42,7 +42,7 @@ src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.js
 src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
-src/ui/sound.ts       music (exploration / History / tour, crossfades), synthesized UI effects, narration
+src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), synthesized UI effects and intro hits, narration
 src/ui/onboarding.ts  first-run coach marks (spotlight + callouts, phone bottom sheet)
 src/ui/prefs.ts       guarded localStorage, prefers-reduced-motion, automation detection
 src/ui/md.ts          markdown via a lazily loaded `marked` chunk (Civilopedia only)
@@ -166,7 +166,7 @@ civ.showFact(i?); civ.hideFact()
 civ.compare('Kolkata', 'Mumbai' | 'd:IND-2011-572'); civ.closeCompare()
 // sound and first-run intro
 civ.setSound(on)                               // this session only (not saved)
-civ.soundState() -> {enabled, unlocked, mode, music, effects, narration, volume, playing, track, speaking}
+civ.soundState() -> {enabled, unlocked, mode, intro, music, effects, narration, volume, playing, track, speaking}
 civ.startOnboarding()                          // resolves when the intro is finished or skipped
 civ.resetOnboarding()                          // forget the "seen" flag
 civ.onboardingState() -> {active, seen}
@@ -182,6 +182,12 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   playlist (“Dhaka”, “Hidden Wonders”, “Jalandhar”; shuffled, 1.5 s crossfade between tracks), “Our Story
   Begins” while History mode is open and “Vadodara” during the guided tour. Context changes crossfade in
   ~1.5 s. Each file loads only when first needed (`preload="none"`); a file that fails to load is skipped.
+- **Intro music** (the first-screen films): `intro-dhaka`, `intro-jalandhar`, `intro-naraina`, `intro-vadodara`
+  and `intro-discovery` (“Discovery Hit” into “Vadodara”), 40–47 s excerpts (a few seconds of suspense, then the
+  groove) cut on bar lines so they loop seamlessly, levelled to −20 LUFS like the other tracks. `sound.playIntro(key)`
+  crossfades to one (0.8 s) and holds it over the mode's music until `sound.stopIntro(sec)` crossfades back;
+  `sound.unlockNow()` unlocks audio inside the intro's tap. `sound.hit(kind)` adds synthesized cinematic accents
+  on the effects bus, under the music (braam, boom, tick, riser, whoosh, shimmer; off with Effects).
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
 - **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),

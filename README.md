@@ -118,9 +118,9 @@ Details, including GitHub Pages and nginx alternatives, are in
   in the Worldview menu. The project takes no side.
 - **Data licence notice.** [`DATA_LICENSE.md`](DATA_LICENSE.md) lists the share-alike, attribution and non-commercial
   terms that apply to the published data files.
-- **Music.** "Dhaka", "Jalandhar", "Hidden Wonders", "Our Story Begins" and "Vadodara" by Kevin MacLeod
-  ([incompetech.com](https://incompetech.com)), licensed under
-  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The trailer also uses "Discovery Hit".
+- **Music.** "Dhaka", "Jalandhar", "Hidden Wonders", "Our Story Begins", "Vadodara", "Naraina" and "Discovery Hit"
+  by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The intro films and the trailer use excerpts.
 
 ## Contributing
 

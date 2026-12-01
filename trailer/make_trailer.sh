@@ -9,6 +9,7 @@
 #   TRAILER_CUT=suspense ./make_trailer.sh   the suspense cut (shots_suspense.cjs)
 #                        -> out/subcontinent_civ_trailer_suspense.mp4 (+ _web, poster, contact sheet)
 #   TRAILER_CUT=challenge ./make_trailer.sh  the quiz cut (shots_challenge.cjs) -> ..._challenge.mp4
+#   TRAILER_CUT=hook ./make_trailer.sh       the hook cut (shots_hook.cjs) -> ..._hook.mp4
 #   TRAILER_PORT=5180    local port for the static server (default 5180)
 #   TRAILER_OUT=out      output directory for mp4 / poster / contact sheet (relative to trailer/ or absolute)
 #   TRAILER_MUSIC_DIR    folder with the incompetech mp3s (default data/raw/incompetech; fetched if missing)
@@ -17,7 +18,7 @@ cd "$(dirname "$0")"
 TR=$(pwd); ROOT=$(cd .. && pwd)
 PORT=${TRAILER_PORT:-5180}
 CUT=${TRAILER_CUT:-main}; export TRAILER_CUT=$CUT
-case "$CUT" in main|suspense|challenge) ;; *) echo "TRAILER_CUT must be 'main' (default), 'suspense' or 'challenge', got '$CUT'" >&2; exit 2;; esac
+case "$CUT" in main|suspense|challenge|hook) ;; *) echo "TRAILER_CUT must be 'main' (default), 'suspense', 'challenge' or 'hook', got '$CUT'" >&2; exit 2;; esac
 SUF=""; [[ "$CUT" != "main" ]] && SUF="_$CUT"
 FRAMES=frames$SUF
 OUT=${TRAILER_OUT:-out}
@@ -31,7 +32,7 @@ done
 python3 -c "import librosa, numpy" 2>/dev/null || { echo "missing Python packages: pip install -r trailer/requirements.txt" >&2; exit 1; }
 mkdir -p "$TRAILER_MUSIC_DIR"
 TRACKS=("Vadodora" "Discovery Hit" "Dhaka")
-[[ "$CUT" == challenge ]] && TRACKS+=("Jalandhar")
+[[ "$CUT" == challenge || "$CUT" == hook ]] && TRACKS+=("Jalandhar")
 for track in "${TRACKS[@]}"; do
   f="$TRAILER_MUSIC_DIR/$track.mp3"
   if [[ ! -s "$f" ]]; then
@@ -62,7 +63,7 @@ if [[ ! -s build/music.json || -n "${REANALYSE:-}" ]]; then
   echo "== analyse music"
   PYTHONWARNINGS=ignore python3 analyze_music.py   # librosa deprecation warnings are noise; errors still stop the run
 fi
-if [[ "$CUT" == challenge ]] && ! grep -q jalandhar_beats_full build/music.json; then
+if [[ "$CUT" == challenge || "$CUT" == hook ]] && ! grep -q jalandhar_beats_full build/music.json; then
   echo "== analyse music (Jalandhar)"
   PYTHONWARNINGS=ignore python3 analyze_music.py --extra
 fi
@@ -99,7 +100,7 @@ python3 mix_audio.py
 echo "== encode"
 OUTMP4=$OUT/subcontinent_civ_trailer$SUF.mp4
 META=(-metadata title="Subcontinent Civ — trailer"
-      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: maps.mmahad.com")
+      -metadata comment="Music: $(case $CUT in suspense) echo 'Dhaka, Vadodora';; challenge) echo 'Jalandhar';; hook) echo 'Dhaka, Jalandhar';; *) echo 'Vadodora';; esac), Discovery Hit — Kevin MacLeod (incompetech.com), CC BY 4.0. Explore: maps.mmahad.com")
 ffmpeg -v error -y -framerate 30 -i $FRAMES/f%05d.jpg -i build/music_mix$SUF.wav \
   -map 0:v -map 1:a -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -profile:v high -level 4.2 \
   -c:a aac -b:a 256k -ar 48000 -movflags +faststart -shortest "${META[@]}" "$OUTMP4"

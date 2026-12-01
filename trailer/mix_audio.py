@@ -43,9 +43,11 @@ SYNTH = {  # mono expressions for ffmpeg aevalsrc (t in seconds, D = clip durati
     # challenge cut: clock tick (countdowns, the rewind) and an airy whoosh into a reveal
     'tick': "(0.8*sin(2*PI*1850*t)+0.5*sin(2*PI*3100*t)+0.6*(random(0)*2-1))*exp(-70*t)+0.6*sin(2*PI*620*t)*exp(-40*t)",
     'whoosh': "(random(0)*2-1)*pow(sin(PI*t/D),2)*(0.3+0.7*t/D)",
+    # hook cut: a low brass-like BRAAM (detuned saws + sub) for the big reveals
+    'braam': "(0.45*(2*mod(55*t,1)-1)+0.4*(2*mod(55.35*t,1)-1)+0.35*(2*mod(82.6*t,1)-1)+0.3*(2*mod(110.3*t,1)-1)+0.7*sin(2*PI*41.2*t))*min(1,t/0.04)*exp(-0.75*t)",
 }
 SYNTH_POST = {'riser': 'highpass=f=120', 'thump': 'lowpass=f=400', 'boom': 'lowpass=f=1400', 'drone': 'lowpass=f=900',
-              'tick': 'highpass=f=300', 'whoosh': 'bandpass=f=1800:width_type=o:w=2'}
+              'tick': 'highpass=f=300', 'whoosh': 'bandpass=f=1800:width_type=o:w=2', 'braam': 'lowpass=f=650'}
 
 
 def ramp_expr(points, t0):

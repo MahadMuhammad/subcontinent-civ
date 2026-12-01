@@ -1,6 +1,6 @@
 # Trailer tooling
 
-Three cuts of the Subcontinent Civ trailer are rendered from the real app. Playwright drives the app frame by frame
+Four cuts of the Subcontinent Civ trailer are rendered from the real app. Playwright drives the app frame by frame
 under a fake clock, so every render is deterministic. The soundtrack is edited on the music's beats.
 
 | Cut | Command | Shot list | Length | Music | Output (`trailer/out/`) |
@@ -8,6 +8,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~87 s | Dhaka (cold open), Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms, BRAAMs underneath) | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
@@ -18,10 +19,18 @@ words on screen. It adds 3D motion on the beat: cards flip and slam in, answers 
 roll up on 3D odometer drums, hex tiles of the last frame flip away between sections, and the map tilts into a
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
-stops if the data no longer supports one. All cuts end on the Discovery Hit end card with the call to action and
-the music credits.
+stops if the data no longer supports one. The hook cut is directed like a Nolan trailer: a cold open in black with a ticking pulse ("You think you know this
+land?"), a BRAAM and a hard cut into the map on Jalandhar's groove, the premise as the title ("What if the
+subcontinent were a game of Civilization?"), big facts one per bar (each set against something everyone knows),
+a burst of quick facts, a hard cut to black, then the rewind as the centrepiece (a year counter runs time backwards
+through 28 history snapshots, the cuts speeding up) landing on the Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE
+Mehrgarh, 30,000+ years Bhimbetka), a harder second burst, and the premise
+again before the call to action: find your city, and the one you have heard the most about, and share the most
+surprising thing you learn.
 
-### What the challenge cut claims, and where each claim comes from
+All cuts end on the Discovery Hit end card with the call to action and the music credits.
+
+### What the challenge and hook cuts claim, and where each claim comes from
 
 | On screen | App data (`app/public/data`) |
 |---|---|
@@ -33,8 +42,17 @@ the music credits.
 | Zero as a number began here · Damascus blades were forged from steel made here · bosons are named after a scientist in Dhaka, 1924 | `facts.json` (inventions and discoveries) |
 | −32 °C to 46 °C: Ladakh winters, Balochistan summers | `facts.json` (coldest month in Leh, hottest month in Kachhi) |
 | Never climbed: Bhutan's 7,570 m Gangkhar Puensum | `facts.json` ("highest peak … with no recorded ascent"); position from `wonders.json` |
+| *Hook cut only:* Dhaka has more people than all of Australia; Multan is older than Rome; Everest is almost 9 km up; Meghalaya gets ten times London's rain | the app figures above, compared with general knowledge (Australia ~27 million people, Rome founded 753 BCE, London ~0.6–0.7 m of rain a year) |
+| *Hook cut only:* Everest, 8,849 m | `facts.json`; position from `wonders.json` |
+| *Hook cut only:* 71 % of a year's rain falls in just four months | `facts.json` (average land hex, June to September); the sweep from `monsoon.json` |
+| *Hook cut only:* chess began in India as chaturanga · 58,675 people per km² in Karachi Central (Pakistan) · 82.3 years, the longest lives (Maldives) · 98.9 % can read in Gampaha (Sri Lanka) · 73 % forest (Bhutan) · Kerala had a series for pi before Newton · 13 Nobel prizes · Damascus blades from South Indian and Sri Lankan steel · 66 World Heritage Sites | `facts.json` |
+| *Hook cut only:* the Buddha was born at Lumbini, Nepal | `encyclopedia.json`; position from `wonders.json` |
+| *Hook cut only:* 2600 BCE, Mohenjo-daro & Harappa: planned streets and drains; the script is still undeciphered | `eras.json` timeline ("Mature Harappan cities") |
+| *Hook cut only:* 7000 BCE, Mehrgarh (Pakistan): among South Asia's first farmers; wheat, barley, cattle and early dentistry | `eras.json` timeline |
+| *Hook cut only:* 30,000+ years: Bhimbetka rock shelters, a World Heritage site in India | `wonders.json` |
 
-`shots_challenge.cjs` checks each of these against the data when it loads and stops with an error if one no longer holds.
+`shots_challenge.cjs` and `shots_hook.cjs` check each of these against the data when they load and stop with an error if one no
+longer holds.
 
 ## Requirements
 
@@ -55,7 +73,7 @@ the music credits.
    Cinzel and Cormorant fonts into it.
 2. **Music.** Downloads any missing tracks from incompetech.com into `data/raw/incompetech/`. `analyze_music.py`
    then finds the beat grid and the hits with librosa and writes them to `build/music.json`. This step runs once;
-   set `REANALYSE=1` to run it again. The challenge cut also downloads Jalandhar and adds its beat grid to `music.json`
+   set `REANALYSE=1` to run it again. The challenge and hook cuts also download Jalandhar and adds its beat grid to `music.json`
    (`analyze_music.py --extra`) the first time it runs.
 3. **Serve.** Serves `build/app` on `127.0.0.1:$TRAILER_PORT`, or reuses a server already running there.
 4. **Capture.** `capture.cjs` loads the app in headless Chromium at 1920×1080 with a fake clock. For every frame at
@@ -72,16 +90,16 @@ the music credits.
 
 | Variable | Default | Effect |
 |---|---|---|
-| `TRAILER_CUT` | `main` | `suspense` renders the suspense cut, `challenge` the quiz cut |
+| `TRAILER_CUT` | `main` | `suspense` renders the suspense cut, `challenge` the quiz cut, `hook` the hook cut |
 | `TRAILER_PORT` | `5180` | port of the local static server |
 | `TRAILER_OUT` | `out` | output folder for the mp4 files, poster and contact sheet (relative to `trailer/`, or absolute) |
-| `TRAILER_MUSIC_DIR` | `data/raw/incompetech` | folder with `Vadodora.mp3`, `Discovery Hit.mp3`, `Dhaka.mp3` (and `Jalandhar.mp3` for the challenge cut) |
+| `TRAILER_MUSIC_DIR` | `data/raw/incompetech` | folder with `Vadodora.mp3`, `Discovery Hit.mp3`, `Dhaka.mp3` (and `Jalandhar.mp3` for the challenge and hook cuts) |
 | `PREVIEW=N` | – | captures every Nth frame only and writes contact sheets to `build/preview*/` for a quick review (no encode) |
 | `SKIP_BUILD=1` | – | reuses the existing `build/app` |
 | `SKIP_CAPTURE=1` | – | reuses the existing frames (for example, to re-mix the audio only) |
 | `REANALYSE=1` | – | runs the beat detection again |
 
-Shot options used only by the challenge cut: `tilt` / `tiltZ` (keyframes in degrees for the map's 3D tilt) and
+Shot options used only by the challenge and hook cuts: `tilt` / `tiltZ` (keyframes in degrees for the map's 3D tilt) and
 `xfadeMode: 'hex'` (with `xfade`: a hex-tile flip over the previous shot's last captured frame; it falls back to
 the normal cross-dissolve when that frame is missing, for example in a `PREVIEW` or `--shots` capture).
 
@@ -94,7 +112,7 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
 
 - "Vadodara", "Dhaka", "Jalandhar" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
   The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
-  challenge cut Jalandhar and Discovery Hit.
+  challenge cut Jalandhar and Discovery Hit, and the hook cut Dhaka, Jalandhar and Discovery Hit.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a
