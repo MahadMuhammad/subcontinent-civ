@@ -185,3 +185,11 @@
   backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .trl-ans .qz-a1.odo .qz-unit { font-size: .6em; font-weight: 700; color: #fbf5e6; letter-spacing: .04em; text-shadow: 0 3px 16px rgba(0,0,0,.95); }
 .trl-ans .qz-a1.odo .qz-big { color: #f6dc92; text-shadow: 0 3px 0 #9c6a26, 0 6px 18px rgba(0,0,0,.9); margin-left: -.15em; }
+
+/* hook cut: the continental-drift sequence (SCCDrift) and a counter that sits above it */
+.trl-drift { left: 0; top: 0; width: 1920px; height: 1080px; }
+.trl-drift canvas { width: 1920px; height: 1080px; display: block; }
+.trl-rewind.t { justify-content: flex-start; padding-top: 60px; }
+.trl-rewind.t .bd { background: linear-gradient(180deg, rgba(2,8,11,.72) 0%, rgba(2,8,11,.4) 28%, rgba(2,8,11,0) 45%); }
+.trl-rewind.t .qz-ry { font-size: 170px; }
+.trl-rewind.t .qz-rn { font-size: 46px; letter-spacing: .3em; padding-left: .3em; }

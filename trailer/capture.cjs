@@ -79,6 +79,13 @@ const allItems = S.shots.flatMap((s) => s.items || []);
   for (let i = 0; i < 3000 && !(await page.evaluate(() => window.__rdy === true)); i++) await page.clock.runFor(100);
   await page.addStyleTag({ url: 'trailer/overlay.css' });
   await page.addScriptTag({ url: 'trailer/overlay.js' });
+  if (S.drift) { // hook cut: the continental-drift sequence (overlay/drift.js + drift.json, drawn by the 'drift' item)
+    try {
+      await page.addScriptTag({ url: 'trailer/drift.js' });
+      await page.evaluate(async () => { await window.SCCDrift.load('trailer/drift.json'); });
+      console.log('drift loaded', await page.evaluate(() => JSON.stringify({ duration: window.SCCDrift.duration, events: window.SCCDrift.events })));
+    } catch (e) { console.log('[warn] drift.js / drift.json not available, the drift sequence renders empty:', e.message.slice(0, 120)); }
+  }
   await page.evaluate(async () => {
     const specs = ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
     await Promise.all(specs.map((s) => document.fonts.load(s)));

@@ -91,6 +91,7 @@
       c.style.opacity = v + 1e-9 >= Math.pow(10, k) || k === 0 ? 1 : 0.32;  // leading zeros dimmed
     });
   }
+  const stepLerp = (pts, t) => { if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, va] = pts[i - 1], [b, vb] = pts[i]; return va + (vb - va) * (t - a) / (b - a); } return pts[pts.length - 1][1]; };
   const countVal = (c, t, t1) => c.from + (c.to - c.from) * eOut(clamp((t - t1) / (c.tc || 1.2)));
   const QZ = {
     quiz: {
@@ -189,7 +190,7 @@
     },
     rewind: {
       build(el, it) {
-        el.className = 'trl-rewind';
+        el.className = 'trl-rewind' + (it.pos ? ' ' + it.pos : '');
         el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="qz-rk">${esc(it.kick)}</div>` : ''}<div class="qz-ry trl-gold"></div><div class="qz-rn"></div>`;
       },
       update(el, it, t) {
@@ -221,6 +222,20 @@
         if (ft) { ft.style.backgroundPosition = shine(u - .1, .7); ft.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`; }
         if (it.count) { const c = it.count, t1 = it.t0 + (c.delay || .15); odoSet(el.querySelector('.qz-odo'), countVal(c, t, t1), countVal(c, t - 1 / 30, t1)); }
         const fs = el.querySelector('.qz-fs'); if (fs) { const w = eOut((u - .14) / .25); fs.style.opacity = w; fs.style.transform = `translateY(${(1 - w) * 12}px)`; }
+      },
+    },
+    drift: {
+      build(el, it) {
+        el.className = 'trl-drift';
+        el.innerHTML = '<canvas width="1920" height="1080"></canvas>';
+      },
+      update(el, it, t) {
+        const fade = it.fade ? stepLerp(it.fade, t) : 1;
+        el.style.opacity = fade;
+        const D = window.SCCDrift;
+        if (!D || fade <= 0) return;
+        const td = it.from + (t - it.t0) * (it.rate || 1);        // drift-time = video-time mapped through the shot's rate
+        return D.render(el.firstChild, Math.max(0, td), it.opts || {});
       },
     },
     burst: {
@@ -436,7 +451,7 @@
       const cta = el.querySelector('.cta'); if (cta) { const v = eOut((t - it.tcta) / .45); cta.style.opacity = v; cta.style.transform = `translateY(${(1 - v) * 16}px) scale(${1.08 - .08 * v})`; }
       const cr = el.querySelector('.credits'); const c = eOut((t - it.tc) / 1.0);
       cr.style.opacity = c; cr.style.transform = `translateY(${(1 - c) * 12}px)`;
-    } else if (QZ[it.type]) QZ[it.type].update(el, it, t);
+    } else if (QZ[it.type]) return QZ[it.type].update(el, it, t);
   }
 
   async function set(t, st) {
@@ -447,7 +462,8 @@
       want.add(it.id);
       let el = live.get(it.id);
       if (!el) { el = build(it); live.set(it.id, el); }
-      update(it, el, t);
+      const pr = update(it, el, t);
+      if (pr && pr.then) await pr;
     }
     for (const [id, el] of live) if (!want.has(id)) { el.remove(); live.delete(id); }
     drawFog(st.fog || 0, t);
