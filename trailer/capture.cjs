@@ -122,6 +122,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
   }
   async function setupShot(shot) {
     const s = shot.setup;
+    if (S.appDrift) await page.evaluate(() => window.civ.driftFrame && window.civ.driftFrame(null)); // hook cut: clear the app's drift layer
     // panels / tour / compare can change the lens or worldview behind our back: re-apply everything
     applied = { ...applied, lens: undefined, worldview: undefined, yields: undefined };
     const p = s.panel;
@@ -173,6 +174,10 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     };
     if (shot.tilt) { ov.tilt = keyed(shot.tilt, t, 0); ov.tiltZ = keyed(shot.tiltZ, t, 0); } // challenge cut: 3D tabletop tilt of the map
     const sc = scrollAt(shot, t);
+    if (shot.appDrift && !opts.bare) { // hook cut: the app draws the continental-drift frame itself (civ.driftFrame)
+      const td = Math.max(0, shot.appDrift.from + (t - shot.t0) * shot.appDrift.rate);
+      await page.evaluate((td) => window.civ.driftFrame(td), td);
+    }
     await page.evaluate(async ({ cam, t, ov, sc }) => {
       civ.flyTo(cam[0], cam[1], cam[2], 0);
       if (sc != null) { const b = document.querySelector('#panel-body') || document.querySelector('#panel'); if (b) b.scrollTop = sc; }

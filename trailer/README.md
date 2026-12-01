@@ -44,7 +44,8 @@ All cuts end on the Discovery Hit end card with the call to action and the music
 | −32 °C to 46 °C: Ladakh winters, Balochistan summers | `facts.json` (coldest month in Leh, hottest month in Kachhi) |
 | Never climbed: Bhutan's 7,570 m Gangkhar Puensum | `facts.json` ("highest peak … with no recorded ascent"); position from `wonders.json` |
 | *Hook cut only:* about 140 million years ago India broke away from Africa, raced north, hit Asia about 50 million years ago, and the Himalayas rose | general geology knowledge (not app data), kept round and hedged |
-| *Hook cut only:* 37.3 million people in one city, Dhaka · Everest, 8,849 m, the top of the world | `cities.json`; `facts.json` and `wonders.json` ("top of the world" is general knowledge) |
+| *Hook cut only:* the game in numbers: 577 cities · 26,890 food, 11,429 production and 20,514 gold a turn · Dhaka, size 43, the biggest city · 155 wonders, from the Taj Mahal to Everest · 20,022 Great People born on the map | `cities.json` (count, size), `meta.json` totals (yields summed over the map), `wonders.json` (count), `facts.json` (notable people born on the map) |
+| *Hook cut only:* Everest, 8,849 m, the top of the world | `facts.json` and `wonders.json` ("top of the world" is general knowledge) |
 | *Hook cut only:* chess began in India as chaturanga · 58,675 people per km² in Karachi Central (Pakistan) · 82.3 years, the longest lives (Maldives) · 98.9 % can read in Gampaha (Sri Lanka) · 73 % forest (Bhutan) · Kerala had a series for pi before Newton · 13 Nobel prizes · Damascus blades from South Indian and Sri Lankan steel · 66 World Heritage Sites | `facts.json` |
 | *Hook cut only:* the Buddha was born at Lumbini, Nepal | `encyclopedia.json`; position from `wonders.json` |
 | *Hook cut only:* 2600 BCE, Mohenjo-daro & Harappa: planned streets and drains; the script is still undeciphered | `eras.json` timeline ("Mature Harappan cities") |

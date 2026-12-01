@@ -117,6 +117,17 @@ const KOL = city('Kolkata'), TSR = city('Thrissur'), LKO = city('Lucknow');
 
 const whM = fact(/The seven countries hold (\d+) UNESCO World Heritage Sites/); check(whM, 'World Heritage Sites'); const WHS = whM[1];
 const AGR = city('Agra');
+// the game, in numbers (meta.json totals, cities.json, wonders.json, facts.json)
+const CIV = (() => {
+  const T = (meta.totals && meta.totals.ALL) || {};
+  const bySize = cities.slice().sort((a, b) => (b.size || 0) - (a.size || 0));
+  const gpM = fact(/Wikidata records ([\d,]+) notable people born on this map/);
+  const c = { cities: cities.length, food: T.food, prod: T.prod, gold: T.gold, size: bySize[0].size, sizeCity: bySize[0].name, wonders: wonders.length,
+    people: gpM ? +gpM[1].replace(/,/g, '') : 0 };
+  check(c.cities > 500 && c.food > 1000 && c.prod > 1000 && c.gold > 1000 && c.size > 30 && c.wonders > 100 && c.people > 10000, 'game numbers');
+  check(wonders.some((w) => /^Taj Mahal/.test(w.name)) && wonders.some((w) => /^Mount Everest/.test(w.name)), 'Taj Mahal and Everest among the wonders');
+  return c;
+})();
 // one moment for every country (facts.json / encyclopedia.json; positions from cities.json / wonders.json)
 const kdM = fact(/Karachi Central \(Sindh, Pakistan\) is the densest district: ([\d,]+) people per km²/); check(kdM, 'Karachi Central density'); const KDEN = kdM[1];
 // the deeper coda (eras.json timeline; Bhimbetka from wonders.json)
@@ -148,11 +159,11 @@ const FPS = 30;
 const JB = music.jalandhar_beats_full;
 check(JB && JB.length > 160, 'Jalandhar beat grid (run analyze_music.py --extra)');
 const T_D = JB[16];                                     // the drift plays over Jalandhar's intro (track 0 -> k16); the map arrives on k16
-const K_A = 16, E_B = 24, K_B = 96;                     // e0 = k16; e24 = k96 (breakdown); e40 = k112 (re-entry)
+const K_A = 16, E_B = 32, K_B = 96;                     // e0 = k16; e32 = k96 (breakdown); e48 = k112 (re-entry)
 const jb = (k) => { const i = Math.floor(k), f = k - i; return JB[i] + (f ? (JB[i + 1] - JB[i]) * f : 0); };
 const vA = jb(K_A + E_B) - jb(K_A);
 const vb = (e) => T_D + (e <= E_B ? jb(K_A + e) - jb(K_A) : vA + jb(K_B + (e - E_B)) - jb(K_B));
-const E_RW = 28, E_RE = 40, E_END = 89;
+const E_RW = 36, E_RE = 48, E_END = 97;
 const T_HIT = vb(E_END);
 const T_END = T_HIT + 5.5;
 const DH0 = music.discovery_hit_first;
@@ -244,25 +255,35 @@ add('title', 0, 6, { ui: false, lens: null, yields: true }, { from: DRIFT.home, 
 ], { flash: [[vb(0), 0.6], [vb(0) + 0.4, 0]], dim: [[vb(0), 0.12]], tilt: [[vb(0), 0], [vb(1.5), 40], [vb(6), 50]], tiltZ: [[vb(0), 0], [vb(6), 8]] });
 braam(0, -8, 3.2); boom(0, -9, 2.5);
 
-// ---- BURST 1: quick facts, one per two beats ---------------------------------------------------------------------------------
-Q('q_dhaka', 6, 8, { ui: false, lens: null }, { from: aim(DHA.x - 30, DHA.y - 10, 2.4, 0, 140), to: aim(DHA.x, DHA.y, 3.0, 0, 140), ease: 'linear' },
-  `${fmt1(DHA.pop)} MILLION`, 'PEOPLE IN ONE CITY: DHAKA', {}, 150);                                                              // Bangladesh
-Q('q_everest', 8, 10, { ui: false, lens: null }, { from: aim(EV.x - 40, EV.y - 40, 3.4, 0, 140), to: aim(EV.x, EV.y - 20, 4.4, 0, 140), ease: 'linear' },
-  `${EV_M.toLocaleString('en-US')} M`, 'EVEREST, THE TOP OF THE WORLD', { tilt: [[vb(8), 40], [vb(10), 30]] }, 150);           // Nepal
-Q('q_chess', 10, 12, { ui: false, lens: 'political' }, { from: [-70, 330, 0.5], to: [-70, 300, 0.58], ease: 'linear' },
-  'CHESS', 'BEGAN IN INDIA AS CHATURANGA', { tilt: [[vb(10), 44], [vb(12), 40]], tiltZ: [[vb(10), -8], [vb(12), 8]] });                  // India
-Q('q_karachi', 12, 14, { ui: false, lens: 'density' }, { from: aim(KHI.x - 30, KHI.y - 10, 2.4, 0, 140), to: aim(KHI.x, KHI.y, 3.1, 0, 140), ease: 'linear' },
-  `${KDEN} PER KM²`, 'KARACHI CENTRAL: THE DENSEST DISTRICT', {}, 134);                                                                       // Pakistan
-Q('q_life', 14, 16, { ui: false, lens: null }, { from: aim(MLE.x - 20, MLE.y + 80, 1.3, 0, 140), to: aim(MLE.x - 10, MLE.y + 40, 1.7, 0, 140), ease: 'linear' },
-  `${LIFE} YEARS`, 'THE LONGEST LIVES: THE MALDIVES', {}, 140);                                                                           // Maldives
-Q('q_read', 16, 18, { ui: false, lens: null }, { from: aim(CMB.x - 30, CMB.y + 60, 2.0, 0, 140), to: aim(CMB.x, CMB.y + 40, 2.6, 0, 140), ease: 'linear' },
-  `${LIT}% CAN READ`, 'GAMPAHA, SRI LANKA: TOP OF THE MAP', {}, 130);                                                                     // Sri Lanka
-Q('q_forest', 18, 20, { ui: false, lens: 'forest' }, { from: aim(THI.x - 40, THI.y - 10, 1.8, 0, 140), to: aim(THI.x, THI.y, 2.3, 0, 140), ease: 'linear' },
-  `${TREE}% FOREST`, 'BHUTAN, THE MOST WOODED OF THE SEVEN', {}, 140);                                                                    // Bhutan
-Q('q_pi', 20, 22, { ui: false, lens: null }, { from: aim(TSR.x - 20, TSR.y - 20, 2.2, 0, 140), to: aim(TSR.x, TSR.y, 2.8, 0, 140), ease: 'linear' },
-  '3.14159…', 'KERALA HAD A SERIES FOR PI BEFORE NEWTON', {}, 140);                                                                       // India
-Q('q_nobel', 22, 24, { ui: false, lens: null }, { from: [-70, 300, 0.42], to: [-70, 280, 0.36], ease: 'linear' },
-  `${NOBEL} NOBEL PRIZES`, 'WON BY PEOPLE BORN HERE', {}, 124);                                                                            // all seven
+// ---- THE GAME, IN NUMBERS: what the premise means on this map (app data, in game terms) ----------------------------------------
+Q('g_cities', 6, 8, { ui: false, lens: null, yields: true }, { from: [-70, 330, 0.42], to: [-70, 300, 0.5], ease: 'linear' },
+  `${CIV.cities} CITIES`, 'TO FOUND, GROW AND RULE', { flash: [[vb(6), 0.5], [vb(6) + 0.3, 0]] }, 150);
+Q('g_food', 8, 10, { ui: false, lens: 'y_food' }, { from: [-70, 280, 0.36], to: [-70, 260, 0.42], ease: 'linear' },
+  '', 'FOOD A TURN', {}, 150, { count: { from: 0, to: CIV.food, dec: 0, tc: 1.0 } });
+Q('g_prod', 10, 12, { ui: false, lens: 'y_prod' }, { from: [-70, 280, 0.42], to: [-70, 260, 0.36], ease: 'linear' },
+  '', 'PRODUCTION A TURN', {}, 150, { count: { from: 0, to: CIV.prod, dec: 0, tc: 1.0 } });
+Q('g_gold', 12, 14, { ui: false, lens: 'y_gold' }, { from: [-70, 280, 0.36], to: [-70, 260, 0.42], ease: 'linear' },
+  '', 'GOLD A TURN', {}, 150, { count: { from: 0, to: CIV.gold, dec: 0, tc: 1.0 } });
+Q('g_size', 14, 16, { ui: false, lens: null, yields: true }, { from: aim(DHA.x - 8, DHA.y - 4, 5.0, 0, 140), to: aim(DHA.x, DHA.y, 6.2, 0, 140), ease: 'linear' },
+  `SIZE ${CIV.size}`, `${CIV.sizeCity.toUpperCase()}, THE BIGGEST CITY ON THE MAP`, {}, 160);
+Q('g_wonders', 16, 18, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y - 4, 7.0, 0, 140), to: aim(AGR.x, AGR.y, 9.0, 0, 140), ease: 'linear' },
+  `${CIV.wonders} WONDERS`, 'FROM THE TAJ MAHAL TO EVEREST', {}, 140);
+Q('g_people', 18, 20, { ui: false, lens: 'great_people' }, { from: [-70, 300, 0.4], to: [-70, 270, 0.34], ease: 'linear' },
+  '', 'GREAT PEOPLE BORN ON THIS MAP', {}, 150, { count: { from: 0, to: CIV.people, dec: 0, tc: 1.0 } });
+
+// ---- BURST 1: one moment for each country, one per two beats --------------------------------------------------------------------
+Q('q_everest', 20, 22, { ui: false, lens: null }, { from: aim(EV.x - 40, EV.y - 40, 3.4, 0, 140), to: aim(EV.x, EV.y - 20, 4.4, 0, 140), ease: 'linear' },
+  `${EV_M.toLocaleString('en-US')} M`, 'EVEREST, THE TOP OF THE WORLD', { tilt: [[vb(20), 40], [vb(22), 30]] }, 150);          // Nepal
+Q('q_karachi', 22, 24, { ui: false, lens: 'density' }, { from: aim(KHI.x - 30, KHI.y - 10, 2.4, 0, 140), to: aim(KHI.x, KHI.y, 3.1, 0, 140), ease: 'linear' },
+  `${KDEN} PER KM²`, 'KARACHI CENTRAL: THE DENSEST DISTRICT', {}, 134);                                                          // Pakistan
+Q('q_life', 24, 26, { ui: false, lens: null }, { from: aim(MLE.x - 20, MLE.y + 80, 1.3, 0, 140), to: aim(MLE.x - 10, MLE.y + 40, 1.7, 0, 140), ease: 'linear' },
+  `${LIFE} YEARS`, 'THE LONGEST LIVES: THE MALDIVES', {}, 140);                                                                  // Maldives
+Q('q_read', 26, 28, { ui: false, lens: null }, { from: aim(CMB.x - 30, CMB.y + 60, 2.0, 0, 140), to: aim(CMB.x, CMB.y + 40, 2.6, 0, 140), ease: 'linear' },
+  `${LIT}% CAN READ`, 'GAMPAHA, SRI LANKA: TOP OF THE MAP', {}, 130);                                                            // Sri Lanka
+Q('q_forest', 28, 30, { ui: false, lens: 'forest' }, { from: aim(THI.x - 40, THI.y - 10, 1.8, 0, 140), to: aim(THI.x, THI.y, 2.3, 0, 140), ease: 'linear' },
+  `${TREE}% FOREST`, 'BHUTAN, THE MOST WOODED OF THE SEVEN', {}, 140);                                                           // Bhutan
+Q('q_pi', 30, 32, { ui: false, lens: null }, { from: aim(TSR.x - 20, TSR.y - 20, 2.2, 0, 140), to: aim(TSR.x, TSR.y, 2.8, 0, 140), ease: 'linear' },
+  '3.14159…', 'KERALA HAD A SERIES FOR PI BEFORE NEWTON', {}, 140);                                                              // India
 
 // ---- REWIND: hard cut to black, the tee-up in the quiet, then time runs backwards -----------------------------------------
 add('h_teeup', E_B, E_RW, { ui: false, lens: null }, { from: [-60, 300, 0.4], to: [-60, 280, 0.44], ease: 'linear' }, [
@@ -291,7 +312,7 @@ const rewind = { cuts: 0, years: [], steps: [] };
     const [cx, cy, cz] = i < 4 ? centers[0] : centers[1 + (i % (centers.length - 1))];
     const z = i < 4 ? cz + i * 0.03 : cz;
     add('rw_' + i, s, s1, { ui: false, era: years[i] }, { from: [cx, cy, z * 1.06], to: [cx + 15, cy - 8, z], ease: 'linear' }, [],
-      { tilt: [[vb(E_RW), 0], [vb(E_RW) + 0.45, 34], [vb(E_RE - 0.4), 42], [vb(E_RE), 0]], tiltZ: [[vb(E_RW), 0], [vb(34), -6], [vb(E_RE - 0.4), 4], [vb(E_RE), 0]] });
+      { tilt: [[vb(E_RW), 0], [vb(E_RW) + 0.45, 34], [vb(E_RE - 0.4), 42], [vb(E_RE), 0]], tiltZ: [[vb(E_RW), 0], [vb(42), -6], [vb(E_RE - 0.4), 4], [vb(E_RE), 0]] });
     tick(s, -14 + Math.min(7, i * 0.28));
     if (i >= 12) whoosh(s, -26 + Math.min(7, (i - 12) * 0.45), 0.18);
   });
@@ -299,8 +320,8 @@ const rewind = { cuts: 0, years: [], steps: [] };
     steps: steps.map((s, i) => [vb(s), yr(years[i]), ruler(years[i])]) }];
   riser(E_RW, E_RE, -13);
   rewind.cuts = steps.length; rewind.years = years; rewind.steps = steps;
-  add('maurya', E_RE, 46, { ui: false, era: -MAUR.year }, { from: [-60, 300, 0.36], to: [-60, 280, 0.31], ease: 'out' }, [
-    { id: 'a4', type: 'ans', pos: 'c', kick: `${MAUR.year} BCE`, kickSize: 56, t0: vb(E_RE), t1: vb(46), cutOut: true, title: 'THE MAURYAS', size: 150, t1a: vb(E_RE) + 0.5,
+  add('maurya', E_RE, 54, { ui: false, era: -MAUR.year }, { from: [-60, 300, 0.36], to: [-60, 280, 0.31], ease: 'out' }, [
+    { id: 'a4', type: 'ans', pos: 'c', kick: `${MAUR.year} BCE`, kickSize: 56, t0: vb(E_RE), t1: vb(54), cutOut: true, title: 'THE MAURYAS', size: 150, t1a: vb(E_RE) + 0.5,
       count: { from: 0, to: MAUR.pct, dec: 0, big: '%', suffix: 'OF THIS LAND', tc: 1.3, odo: true },
       l2: `Bigger than the Mughals at their peak (${MUGH.pct}%).`, t2: vb(E_RE + 3) },
     burst('b4', E_RE, 960, 470, { n: 48, power: 860 }),
@@ -311,9 +332,9 @@ const rewind = { cuts: 0, years: [], steps: [] };
 // ---- DEEPER: the counter keeps falling past the Mauryas (hedged exactly as the data is) ------------------------------------
 {
   const deep = [
-    { e: 46, era: -2200, hx: HARAPPAN, z: 1.5, kick: 'MOHENJO-DARO & HARAPPA', title: `${-TL_HAR.year} BCE`, l1: 'PLANNED STREETS AND DRAINS', l2: 'Their script is still undeciphered.' },
-    { e: 49, era: null, hx: MEHRGARH, z: 2.2, kick: 'MEHRGARH, PAKISTAN', title: `${-TL_MEH.year} BCE`, l1: "AMONG SOUTH ASIA'S FIRST FARMERS", l2: 'Wheat, barley, cattle and even early dentistry.' },
-    { e: 52, era: null, hx: [BHIM.x, BHIM.y], z: 3.2, kick: 'BHIMBETKA ROCK SHELTERS', title: '30,000+ YEARS', l1: 'ROCK SHELTERS IN MADHYA PRADESH', l2: 'A World Heritage site in India.', size: 150 },
+    { e: 54, era: -2200, hx: HARAPPAN, z: 1.5, kick: 'MOHENJO-DARO & HARAPPA', title: `${-TL_HAR.year} BCE`, l1: 'PLANNED STREETS AND DRAINS', l2: 'Their script is still undeciphered.' },
+    { e: 57, era: null, hx: MEHRGARH, z: 2.2, kick: 'MEHRGARH, PAKISTAN', title: `${-TL_MEH.year} BCE`, l1: "AMONG SOUTH ASIA'S FIRST FARMERS", l2: 'Wheat, barley, cattle and even early dentistry.' },
+    { e: 60, era: null, hx: [BHIM.x, BHIM.y], z: 3.2, kick: 'BHIMBETKA ROCK SHELTERS', title: '30,000+ YEARS', l1: 'ROCK SHELTERS IN MADHYA PRADESH', l2: 'A World Heritage site in India.', size: 150 },
   ];
   deep.forEach((d, i) => {
     add('deep_' + i, d.e, d.e + 3, d.era != null ? { ui: false, era: d.era } : { ui: false, lens: null },
@@ -323,42 +344,42 @@ const rewind = { cuts: 0, years: [], steps: [] };
       ], { flash: [[vb(d.e), 0.55], [vb(d.e) + 0.3, 0]], tilt: [[vb(d.e), 30], [vb(d.e) + 0.6, 0]] });
     tick(d.e, -10); whoosh(d.e, -17, 0.4); thump(d.e, -9);
   });
-  braam(52, -10, 3);
+  braam(60, -10, 3);
 }
 
 // ---- BURST 2: harder — eight facts on the full groove ---------------------------------------------------------------------------
-Q('f_people', 55, 59, { ui: false, lens: 'density' }, { from: aim(DEL.x, DEL.y, 1.6), to: [-70, 300, 0.33], ease: 'inOut' },
-  `${popB} BILLION`, 'NEARLY 1 IN 4 PEOPLE ON EARTH', { flash: [[vb(55), 0.7], [vb(55) + 0.35, 0]], items: [burst('b5', 55, 960, 860, { n: 32, power: 720 })],
-    tilt: [[vb(55), 52], [vb(56.6), 30], [vb(57), 0]], tiltZ: [[vb(55), -12], [vb(57), 0]] }, 116, { count: { from: 0, to: Math.round(popAll), dec: 0, tc: 1.6 } });
-braam(57, -13, 2.5);
-Q('f_zero', 59, 61, { ui: false, lens: 'lights' }, { from: [-70, 300, 0.4], to: [-70, 280, 0.34], ease: 'linear' }, 'ZERO', 'AS A NUMBER, IT BEGAN IN INDIA', {}, 160);
-Q('f_steel', 61, 63, { ui: false, lens: null }, { from: aim(MDU2.x - 60, MDU2.y + 260, 1.3, 0, 150), to: aim(MDU2.x - 30, MDU2.y + 220, 1.6, 0, 150), ease: 'linear' },
+Q('f_people', 63, 67, { ui: false, lens: 'density' }, { from: aim(DEL.x, DEL.y, 1.6), to: [-70, 300, 0.33], ease: 'inOut' },
+  `${popB} BILLION`, 'NEARLY 1 IN 4 PEOPLE ON EARTH', { flash: [[vb(63), 0.7], [vb(63) + 0.35, 0]], items: [burst('b5', 63, 960, 860, { n: 32, power: 720 })],
+    tilt: [[vb(63), 52], [vb(64.6), 30], [vb(65), 0]], tiltZ: [[vb(63), -12], [vb(65), 0]] }, 116, { count: { from: 0, to: Math.round(popAll), dec: 0, tc: 1.6 } });
+braam(65, -13, 2.5);
+Q('f_zero', 67, 69, { ui: false, lens: 'lights' }, { from: [-70, 300, 0.4], to: [-70, 280, 0.34], ease: 'linear' }, 'ZERO', 'AS A NUMBER, IT BEGAN IN INDIA', {}, 160);
+Q('f_steel', 69, 71, { ui: false, lens: null }, { from: aim(MDU2.x - 60, MDU2.y + 260, 1.3, 0, 150), to: aim(MDU2.x - 30, MDU2.y + 220, 1.6, 0, 150), ease: 'linear' },
   'DAMASCUS BLADES', 'STEEL FROM SOUTH INDIA & SRI LANKA', {}, 118);
-Q('f_lumbini', 63, 65, { ui: false, lens: null }, { from: aim(LUM.x - 20, LUM.y - 10, 3.6, 0, 150), to: aim(LUM.x, LUM.y, 4.6, 0, 150), ease: 'linear' },
+Q('f_lumbini', 71, 73, { ui: false, lens: null }, { from: aim(LUM.x - 20, LUM.y - 10, 3.6, 0, 150), to: aim(LUM.x, LUM.y, 4.6, 0, 150), ease: 'linear' },
   'THE BUDDHA', 'WAS BORN AT LUMBINI, NEPAL', {}, 150);
-Q('f_extremes', 65, 67, { ui: false, lens: null }, { from: aim(LEH.x - 40, LEH.y + 20, 2.2, 0, 150), to: aim(LEH.x, LEH.y, 2.8, 0, 150), ease: 'linear' },
+Q('f_extremes', 73, 75, { ui: false, lens: null }, { from: aim(LEH.x - 40, LEH.y + 20, 2.2, 0, 150), to: aim(LEH.x, LEH.y, 2.8, 0, 150), ease: 'linear' },
   `${COLD} °C TO ${HOT} °C`.replace('-', '−'), 'LADAKH WINTERS · BALOCHISTAN SUMMERS', {}, 130);
-Q('f_boson', 67, 69, { ui: false, lens: null }, { from: aim(DHA.x - 15, DHA.y - 10, 3.0, 0, 150), to: aim(DHA.x + 5, DHA.y, 3.8, 0, 150), ease: 'linear' },
+Q('f_boson', 75, 77, { ui: false, lens: null }, { from: aim(DHA.x - 15, DHA.y - 10, 3.0, 0, 150), to: aim(DHA.x + 5, DHA.y, 3.8, 0, 150), ease: 'linear' },
   'BOSONS', 'NAMED AFTER A SCIENTIST IN DHAKA, 1924', {}, 150);
-Q('f_heritage', 69, 71, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y - 4, 7.0, 0, 150), to: aim(AGR.x, AGR.y, 9.0, 0, 150), ease: 'linear' },
+Q('f_heritage', 77, 79, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y - 4, 7.0, 0, 150), to: aim(AGR.x, AGR.y, 9.0, 0, 150), ease: 'linear' },
   `${WHS} HERITAGE SITES`, "ON UNESCO'S WORLD LIST", {}, 124);
-Q('f_peak', 71, 73, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30, 4.6, 0, 150), to: aim(GK.x, GK.y - 18, 6.0, 0, 150), ease: 'linear' },
+Q('f_peak', 79, 81, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30, 4.6, 0, 150), to: aim(GK.x, GK.y - 18, 6.0, 0, 150), ease: 'linear' },
   'NEVER CLIMBED', `BHUTAN'S ${gkM[2]} M ${gkM[1].toUpperCase()}`, {}, 140);
 
 // ---- ENDING: hard cut to black, the premise again, the call to action --------------------------------------------------------------
-add('premise', 73, 79, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-60, 760, 1.15], ease: 'linear' }, [
-  { id: 'pm', type: 'quiz', t0: vb(73) + 0.3, t1: vb(79), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160] },
-], { black: toBlack(vb(73), 0.3), dim: [[vb(73), 0.15]], tilt: [[vb(73), 46], [vb(79), 52]], tiltZ: [[vb(73), -10], [vb(79), 6]] });
-braam(73 + 0.4, -11, 3.2);
-add('cta_city', 79, 84, { ui: false, lens: null }, { from: aim(LHR.x + 120, LHR.y - 150, 2.4), to: aim(DEL.x - 40, DEL.y + 40, 2.4), ease: 'inOut' }, [
-  { id: 'c1', type: 'quiz', t0: vb(79), t1: vb(84), kick: 'EXPLORE THE MAP', lines: ['FIND YOUR OWN CITY.', "AND THE ONE YOU'VE", 'HEARD THE MOST ABOUT.'], goldLine: 0, cutOut: true, size: 92, sizes: [112, 88, 88] },
-], { flash: [[vb(79), 0.35], [vb(79) + 0.25, 0]], dim: [[vb(79), 0.2]] });
-whoosh(79, -17);
-add('cta_share', 84, E_END, { ui: false, lens: null }, { from: [-70, 300, 0.36], to: [-70, 260, 0.31], ease: 'linear' }, [
-  { id: 'c2', type: 'quiz', t0: vb(84), t1: T_HIT - 0.02, lines: ['WHAT WILL YOU FIND?', 'SHARE THE MOST SURPRISING', 'THING YOU LEARN.'], goldLine: 0, cutOut: true, size: 86, sizes: [120, 86, 86] },
-], { fog: [[vb(84), 0.6], [T_HIT, 0.85]], dim: [[vb(84), 0.3]], flash: [[vb(84), 0.35], [vb(84) + 0.25, 0]] });
-whoosh(84, -17);
-riser(86.5, E_END, -13);
+add('premise', 81, 87, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-60, 760, 1.15], ease: 'linear' }, [
+  { id: 'pm', type: 'quiz', t0: vb(81) + 0.3, t1: vb(87), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160] },
+], { black: toBlack(vb(81), 0.3), dim: [[vb(81), 0.15]], tilt: [[vb(81), 46], [vb(87), 52]], tiltZ: [[vb(81), -10], [vb(87), 6]] });
+braam(81 + 0.4, -11, 3.2);
+add('cta_city', 87, 92, { ui: false, lens: null }, { from: aim(LHR.x + 120, LHR.y - 150, 2.4), to: aim(DEL.x - 40, DEL.y + 40, 2.4), ease: 'inOut' }, [
+  { id: 'c1', type: 'quiz', t0: vb(87), t1: vb(92), kick: 'EXPLORE THE MAP', lines: ['FIND YOUR OWN CITY.', "AND THE ONE YOU'VE", 'HEARD THE MOST ABOUT.'], goldLine: 0, cutOut: true, size: 92, sizes: [112, 88, 88] },
+], { flash: [[vb(87), 0.35], [vb(87) + 0.25, 0]], dim: [[vb(87), 0.2]] });
+whoosh(87, -17);
+add('cta_share', 92, E_END, { ui: false, lens: null }, { from: [-70, 300, 0.36], to: [-70, 260, 0.31], ease: 'linear' }, [
+  { id: 'c2', type: 'quiz', t0: vb(92), t1: T_HIT - 0.02, lines: ['WHAT WILL YOU FIND?', 'SHARE THE MOST SURPRISING', 'THING YOU LEARN.'], goldLine: 0, cutOut: true, size: 86, sizes: [120, 86, 86] },
+], { fog: [[vb(92), 0.6], [T_HIT, 0.85]], dim: [[vb(92), 0.3]], flash: [[vb(92), 0.35], [vb(92) + 0.25, 0]] });
+whoosh(92, -17);
+riser(94.5, E_END, -13);
 
 // ---- END CARD -------------------------------------------------------------------------------------------------------------------------
 const early = dhOn.find((x) => x > 1.0 && x < 3.0) || 1.2;
@@ -391,7 +412,7 @@ const clips = [
   // ending; it keeps playing, lower, under the end card
   { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
     fadeIn: XF, curve: 'qsin', fadeOut: 1.6,
-    rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(84), 0], [vb(84) + 0.4, -4], [T_HIT, -6], [T_END, -12]] },
+    rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(92), 0], [vb(92) + 0.4, -4], [T_HIT, -6], [T_END, -12]] },
   ...stabs,
   ...(SYNTH_FX ? sfx : []),
   { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },
@@ -403,6 +424,6 @@ module.exports = {
   poster: T_HIT + 3.2,
   facts: {
     dhaka: fmt1(DHA.pop), multan: MUL.founded_year, everest: EV_M, wet: WET_MM, monsoon: monPct, maurya: MAUR, mughal: MUGH, popB, cold: COLD, hot: HOT,
-    peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
+    peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, civ: CIV, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
   },
 };
