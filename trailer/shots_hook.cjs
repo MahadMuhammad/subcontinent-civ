@@ -379,20 +379,42 @@ Q('f_heritage', 77, 79, { ui: false, lens: null }, { from: aim(AGR.x - 6, AGR.y 
 Q('f_peak', 79, 81, { ui: false, lens: null }, { from: aim(GK.x - 10, GK.y - 30, 4.6, 0, 150), to: aim(GK.x, GK.y - 18, 6.0, 0, 150), ease: 'linear' },
   'NEVER CLIMBED', `BHUTAN'S ${gkM[2]} M ${gkM[1].toUpperCase()}`, {}, 140);
 
-// ---- ENDING: hard cut to black, the premise again, the call to action --------------------------------------------------------------
-add('premise', 81, 87, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-60, 760, 1.15], ease: 'linear' }, [
-  { id: 'pm', type: 'quiz', t0: vb(81) + 0.3, t1: vb(87), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160] },
-], { black: toBlack(vb(81), 0.3), dim: [[vb(81), 0.15]], tilt: [[vb(81), 46], [vb(87), 52]], tiltZ: [[vb(81), -10], [vb(87), 6]] });
-braam(81 + 0.4, -11, 3.2);
-add('cta_city', 87, 92, { ui: false, lens: null }, { from: aim(LHR.x + 120, LHR.y - 150, 2.4), to: aim(DEL.x - 40, DEL.y + 40, 2.4), ease: 'inOut' }, [
-  { id: 'c1', type: 'quiz', t0: vb(87), t1: vb(92), kick: 'EXPLORE THE MAP', lines: ['FIND YOUR OWN CITY.', "AND THE ONE YOU'VE", 'HEARD THE MOST ABOUT.'], goldLine: 0, cutOut: true, size: 92, sizes: [112, 88, 88] },
-], { flash: [[vb(87), 0.35], [vb(87) + 0.25, 0]], dim: [[vb(87), 0.2]] });
-whoosh(87, -17);
-add('cta_share', 92, E_END, { ui: false, lens: null }, { from: [-70, 300, 0.36], to: [-70, 260, 0.31], ease: 'linear' }, [
-  { id: 'c2', type: 'quiz', t0: vb(92), t1: T_HIT - 0.02, lines: ['WHAT WILL YOU FIND?', 'SHARE THE MOST SURPRISING', 'THING YOU LEARN.'], goldLine: 0, cutOut: true, size: 86, sizes: [120, 86, 86] },
-], { fog: [[vb(92), 0.6], [T_HIT, 0.85]], dim: [[vb(92), 0.3]], flash: [[vb(92), 0.35], [vb(92) + 0.25, 0]] });
-whoosh(92, -17);
-riser(94.5, E_END, -13);
+// ---- ENDING: personal and on the beat — your city, what the map can do, discover, share, the map lights up ----------------------------
+{
+  // a beat of near-darkness, then a fast sweep across a city from each of the seven countries (one per half beat)
+  const sweep = [city('Islamabad'), city('Delhi'), city('Kathmandu'), city('Thimphu'), city('Dhaka'), city('Colombo'), city('Malé'), city('Lahore')];
+  sweep.forEach((c, i) => {
+    const e = 81 + i * 0.5;
+    add('sweep_' + i, e, e + 0.5, { ui: false, lens: null }, { from: aim(c.x - 25, c.y - 12, 2.6, 0, 140), to: aim(c.x + 8, c.y, 3.2, 0, 140), ease: 'linear' },
+      i === 0 ? [{ id: 'yc', type: 'fact', t0: vb(81) + 0.25, t1: vb(85), text: 'YOUR CITY', sub: 'IS ON THIS MAP', size: 170 }] : [],
+      i === 0 ? { black: toBlack(vb(81), 0.25) } : {});
+    if (i) thump(e, -14);
+  });
+  braam(81 + 0.34, -11, 2.6);
+  // what the map can do, one beat each
+  add('m_city', 85, 86, { ui: true, lens: null, panel: { type: 'city', name: 'Lahore' } }, { from: [LHR.x, LHR.y - 4, 2.8], to: [LHR.x, LHR.y + 2, 3.1], ease: 'linear', panelPx: 225 },
+    [{ id: 'mw1', type: 'fact', t0: vb(85), t1: vb(86), text: 'CITIES', size: 180 }], { flash: [[vb(85), 0.4], [vb(85) + 0.2, 0]] });
+  add('m_empires', 86, 87, { ui: false, era: 1700 }, { from: [-60, 300, 0.36], to: [-60, 300, 0.33], ease: 'linear' },
+    [{ id: 'mw2', type: 'fact', t0: vb(86), t1: vb(87), text: 'EMPIRES', size: 180 }], { changes: [{ at: vb(86.5), era: -250 }], flash: [[vb(86), 0.4], [vb(86) + 0.2, 0]] });
+  add('m_monsoon', 87, 88, { ui: false, monsoon: { m: 6, mode: 'onset' } }, { from: [-70, 200, 0.34], to: [-70, 260, 0.32], ease: 'linear' },
+    [{ id: 'mw3', type: 'fact', t0: vb(87), t1: vb(88), text: 'MONSOON', size: 180 }], { changes: [{ at: vb(87.5), monsoon: { m: 8, mode: 'onset' } }], flash: [[vb(87), 0.4], [vb(87) + 0.2, 0]] });
+  add('m_wonders', 88, 89, { ui: false, lens: null }, { from: aim(AGR.x - 4, AGR.y - 3, 8.0, 0, 140), to: aim(AGR.x, AGR.y, 9.5, 0, 140), ease: 'linear' },
+    [{ id: 'mw4', type: 'fact', t0: vb(88), t1: vb(89), text: 'WONDERS', size: 180 }], { flash: [[vb(88), 0.4], [vb(88) + 0.2, 0]] });
+  [85, 86, 87, 88].forEach((e) => { thump(e, -10); whoosh(e, -20, 0.3); });
+  // the invitation, two bold lines on hits
+  add('discover', 89, 92, { ui: false, lens: null, yields: true }, { from: [-200, 820, 0.95], to: [-60, 760, 1.15], ease: 'linear' }, [
+    { id: 'dsc', type: 'quiz', t0: vb(89), t1: vb(92), lines: ['WHAT WILL YOU', 'DISCOVER?'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 180] },
+  ], { dim: [[vb(89), 0.15]], flash: [[vb(89), 0.5], [vb(89) + 0.3, 0]], tilt: [[vb(89), 46], [vb(92), 52]], tiltZ: [[vb(89), -10], [vb(92), 6]] });
+  braam(89, -9, 3.0);
+  add('share', 92, 95, { ui: false, lens: null }, { from: aim(DEL.x - 120, DEL.y + 60, 1.0), to: aim(DEL.x - 60, DEL.y + 30, 1.3), ease: 'linear' }, [
+    { id: 'shr', type: 'quiz', t0: vb(92), t1: vb(95), lines: ['SHARE THE MOST', 'SURPRISING THING.'], goldLine: 1, cutOut: true, size: 110, sizes: [110, 140] },
+  ], { dim: [[vb(92), 0.2]], flash: [[vb(92), 0.4], [vb(92) + 0.25, 0]] });
+  thump(92, -9); riser(93, 95, -14);
+  // the final hit: the whole map lights up
+  add('lightup', 95, E_END, { ui: false, lens: 'lights' }, { from: [-70, 300, 0.5], to: [-70, 250, 0.3], ease: 'out' },
+    [burst('b7', 95, 960, 540, { n: 48, power: 900 })], { flash: [[vb(95), 1], [vb(95) + 0.5, 0]] });
+  braam(95, -6, 3.2); boom(95, -7, 2.5);
+}
 
 // ---- END CARD -------------------------------------------------------------------------------------------------------------------------
 const early = dhOn.find((x) => x > 1.0 && x < 3.0) || 1.2;
@@ -400,7 +422,7 @@ shots.push({
   name: 'end', t0: T_HIT, t1: T_END, setup: { ui: false, lens: null }, cam: { from: [-70, 300, 0.33], to: [-70, 240, 0.27], ease: 'out' },
   flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0]], fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]], black: [[T_END - 0.7, 0], [T_END, 1]],
   items: [{
-    id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you find.'], tw: [T_HIT + 0.5, T_HIT + 0.9],
+    id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['What if this land were a game?'], tw: [T_HIT + 0.5],
     cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + Math.max(1.3, early - DH0), tc: T_HIT + 1.9,
     credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
       '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory'],
@@ -425,7 +447,7 @@ const clips = [
   // ending; it keeps playing, lower, under the end card
   { src: 'Jalandhar.mp3', trackStart: JB[K_B] - XF / 2, trackEnd: JB[K_B + (E_END - E_B)] + (T_END - T_HIT), videoStart: vb(E_B) - XF / 2, lufs: -14, lufsRef,
     fadeIn: XF, curve: 'qsin', fadeOut: 1.6,
-    rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(92), 0], [vb(92) + 0.4, -4], [T_HIT, -6], [T_END, -12]] },
+    rampDb: [[vb(E_B), 1], [vb(E_RW), 3], [vb(E_RE) - 0.03, 7], [vb(E_RE), 0], [vb(95), 0], [T_HIT, -4], [T_END, -12]] },
   ...stabs,
   ...(SYNTH_FX ? sfx : []),
   { src: 'Discovery Hit.mp3', trackStart: 0, trackEnd: T_END - (T_HIT - DH0), videoStart: T_HIT - DH0, lufs: -12, fadeIn: 0, fadeOut: 1.4 },

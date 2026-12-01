@@ -19,15 +19,16 @@ words on screen. It adds 3D motion on the beat: cards flip and slam in, answers 
 roll up on 3D odometer drums, hex tiles of the last frame flip away between sections, and the map tilts into a
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
-stops if the data no longer supports one. The hook cut opens on a continental-drift sequence (`overlay/drift.js` + `drift.json`, drawn by the overlay's `drift`
-item): India breaks away from Africa about 140 million years ago, races north under a falling "million years ago"
-counter and hits Asia about 50 million years ago; the Himalayas rise; "You think you know this land?"; the globe
-resolves into the real map on Jalandhar's first downbeat and the premise lands as the title ("What if the
-subcontinent were a game of Civilization?"). Then a burst of quick facts, a hard cut to black, the rewind as the
-centrepiece (a year counter runs time backwards through 28 history snapshots, the cuts speeding up) landing on the
-Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka), a harder second burst, and the
-premise again before the call to action: find your city, and the one you have heard the most about, and share the
-most surprising thing you learn.
+stops if the data no longer supports one. The hook cut opens on a continental-drift sequence: India breaks away from Africa about 140 million years ago, races
+north under a falling "million years ago" counter and hits Asia about 50 million years ago; the Himalayas rise; "You
+think you know this land?"; it resolves into the real map on Jalandhar's first downbeat and the premise lands as the
+title ("What if the subcontinent were a game of Civilization?"). Then a burst of big history (174 kingdoms, Indus
+buttons, Lothal, the Rigveda, Pataliputra, chess, the wonders, the Great People), one moment for each country, a hard
+cut to black and "Before the British, one empire ruled 86% of this land.", the rewind as the centrepiece (a year counter
+runs time backwards through 28 history snapshots, the cuts speeding up) landing on the Mauryas, a deeper coda (2600 BCE
+Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka), a harder second burst, and an ending on the beat: "Your city is
+on this map" over a sweep of a city from each country, a montage of what the map does (cities, empires, monsoon,
+wonders), "What will you discover?", "Share the most surprising thing.", the whole map lighting up, and the end card.
 
 All cuts end on the Discovery Hit end card with the call to action and the music credits.
 
