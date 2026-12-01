@@ -33,7 +33,7 @@ fleets of parallel agents for data, front end, QA and the trailer.
 ## Quick start
 ```bash
 # front end only (app/public/data is committed)
-cd app && npm install && npm run dev          # http://localhost:5173
+cd app && pnpm install --frozen-lockfile && pnpm dev          # http://localhost:5173
 
 # rebuild everything from public data (hours, mostly downloads)
 bash pipeline/run_all.sh
@@ -47,17 +47,17 @@ bash trailer/make_trailer.sh
 
 ## Cloudflare Pages deployment
 
-GitHub Actions builds the public map on pull requests to `main` and uploads it on pushes to `main`.
-You can retry a deployment from **Actions → Cloudflare Pages → Run workflow** on `main`.
+Cloudflare builds the Git-connected Pages project `subcontinent-civ-git` on pushes to `main` and
+serves it at `map.mmahad.com`. Pull requests also run the public build in GitHub Actions.
 
-1. In the Cloudflare account for `mmahad.com`, create or select the Pages Direct Upload project
-   `subcontinent-civ` with production branch `main`. Add `map.mmahad.com` under **Custom domains**.
-2. In GitHub, open **Settings → Secrets and variables → Actions**. Add `CLOUDFLARE_ACCOUNT_ID` and
-   `CLOUDFLARE_API_TOKEN` as repository secrets. Give the token **Account → Cloudflare Pages → Edit**
-   for the account that owns the project. [Cloudflare’s CI setup guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+From the repository root, use the following build command with Node 24 and pnpm 11.25.0.
+The Pages build output directory is `out/pages`.
 
-To reproduce the deployed files locally, run `npm ci --prefix app` and then `bash scripts/pages/build.sh`.
-The script stages a copy of the app, applies the public release’s data selections, and builds `out/pages/`.
+```bash
+bash scripts/pages/build.sh
+```
+
+The script installs dependencies with pnpm in a staged copy of the app, applies the public release’s data selections, and builds `out/pages/`.
 This release omits precise military sites and Protected Planet records. The coverage selections use row
 indexes from a specific data snapshot. If the input data changes, the build identifies the changed file
 so the selections can be updated before upload.

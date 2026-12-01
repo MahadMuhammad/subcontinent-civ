@@ -20,7 +20,7 @@ mkdir -p build out
 # 1. build a private copy of the app (data is copied from app/public/data at build time)
 if [[ -z "${SKIP_BUILD:-}" ]]; then
   echo "== build app"
-  (cd "$ROOT/app" && npx vite build --outDir "$TR/build/app" --emptyOutDir --logLevel warn)
+  (cd "$ROOT/app" && pnpm exec vite build --outDir "$TR/build/app" --emptyOutDir --logLevel warn)
 fi
 # overlay + fonts used by the title cards
 mkdir -p build/app/trailer/fonts

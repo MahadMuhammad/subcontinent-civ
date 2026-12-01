@@ -227,58 +227,34 @@ CC BY 4.0. The attribution is in the credits.
 git clone <your repo> subcontinent-civ && cd subcontinent-civ
 python3 -m pip install geopandas rasterio pyproj shapely pyarrow duckdb overturemaps scipy librosa requests openpyxl pdfplumber
 bash pipeline/run_all.sh          # ~1–3 h on a laptop, mostly downloads; cached afterwards
-cd app && npm install && npm run build   # → app/dist (static site)
+(cd app && pnpm install --frozen-lockfile && pnpm build)   # → app/dist (static site)
 bash trailer/make_trailer.sh      # optional, ~10 min
 ```
 
 ## 12. Deploying to `map.mmahad.com`
 
-The build output (`app/dist/`) is a **static site**: an `index.html`, an `assets/` folder (JS, CSS, fonts)
-and a `data/` folder (JSON, about 15–25 MB in all). It needs no server code, so any static host works.
-All paths are relative, so it also works from a sub-path.
+The Git-connected Cloudflare Pages project `subcontinent-civ-git` deploys the public map from `main`.
+Use the repository root, the **None** framework preset, `NODE_VERSION=24`, and `PNPM_VERSION=11.25.0`.
+The build command is `bash scripts/pages/build.sh` and the
+output directory is `out/pages`. Pages manages the HTTPS certificate for the custom domain.
 
-### One command
-```bash
-bash scripts/package_site.sh map.mmahad.com
-```
-This builds `app/dist/` and writes `CNAME` (your domain), `.nojekyll` and the social-preview image `og.jpg`. It also rewrites
-`og:image`/`og:url` to absolute `https://map.mmahad.com/…` URLs, because Facebook, LinkedIn and X don't resolve relative
-preview URLs reliably. It zips everything into `out/subcontinent-civ-site.zip`, ready to upload to any static host.
-
-### Recommended: Cloudflare Pages (mmahad.com's DNS is already on Cloudflare)
-`www.mmahad.com` resolves to Cloudflare, so the domain's DNS lives in your Cloudflare account. Cloudflare Pages
-can then add `map.mmahad.com` with one click.
-1. Run `bash scripts/package_site.sh map.mmahad.com`, or unzip `out/subcontinent-civ-site.zip` into a folder.
-2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Pages → Upload assets**. Name the project
-   `subcontinent-civ` and drag in the *contents* of the site folder (`index.html`, `assets/`, `data/`, `og.jpg` …).
-   Then press **Deploy**. You get a URL such as `subcontinent-civ.pages.dev`; open it to check.
-3. In the project, open **Custom domains → Set up a custom domain**, enter `map.mmahad.com` and confirm.
-   Cloudflare creates the `CNAME map → subcontinent-civ.pages.dev` record and the HTTPS certificate itself, usually
-   within a few minutes.
-4. Updates: upload a new version (**Create deployment**) or use the CLI:
-   ```bash
-   npx wrangler login
-   npx wrangler pages deploy app/dist --project-name subcontinent-civ
-   ```
-   Limits: each file must be under 25 MiB (the largest, `hexes.json`, is under 10 MB) and a deployment can have
-   up to 20,000 files (the site has about 60). JSON is served compressed automatically.
-5. Optional: connect a GitHub repository instead of uploading by hand. Use build command
-   `cd app && npm ci && npm run build` and output directory `app/dist`, and every push redeploys.
+To package the same public map for another static host, run `bash scripts/package_site.sh <domain>`.
+It writes `out/subcontinent-civ-site.zip` with the site, the custom domain, and social preview metadata.
 
 ### Option A: GitHub Pages (free; fits if mmahad.com is already on GitHub Pages)
 1. Create a repository, for example `subcontinent-civ`, and push the project. You can also push only the
-   contents of `app/dist/` to a `gh-pages` branch.
+   contents of `out/pages/` to a `gh-pages` branch.
 2. In the repository, open **Settings → Pages**. Set the source to the `gh-pages` branch (root), or to a
-   GitHub Actions workflow that runs `npm ci && npm run build` in `app/` and uploads `app/dist`.
+   GitHub Actions workflow that runs the public build command above and uploads `out/pages`.
 3. Make sure the published root has a file named `CNAME` containing `map.mmahad.com`.
-   `scripts/package_site.sh` writes it into `app/dist/` and the zip for you.
+   `scripts/package_site.sh` writes it into `out/pages/` and the zip for you.
 4. At your DNS provider, create a **CNAME record**: host `map` → `<your-github-username>.github.io`. In Cloudflare, set it to **DNS only** (grey cloud) until GitHub has issued the certificate. Afterwards you can turn the proxy on with SSL mode **Full**.
 5. Back in **Settings → Pages**, enter the custom domain and tick **Enforce HTTPS** once the certificate
    is issued (minutes to an hour).
 
 ### Option B: Cloudflare Pages or Netlify (free, with automatic builds and compression)
-1. Connect the repository. Set the build command to `cd app && npm ci && npm run build` and the output
-   directory to `app/dist`.
+1. Connect the repository. Set the build command to the public build command above and the output
+   directory to `out/pages`.
 2. Add the custom domain `map.mmahad.com`. The dashboard tells you which CNAME to create.
 3. Both serve the JSON with gzip or brotli automatically. `hexes.json` compresses about 8×.
 
@@ -286,7 +262,7 @@ can then add `map.mmahad.com` with one click.
 ```nginx
 server {
   server_name map.mmahad.com;
-  root /var/www/subcontinent-civ;          # contents of app/dist
+  root /var/www/subcontinent-civ;          # contents of out/pages
   gzip on; gzip_types application/json text/css application/javascript text/markdown;
   location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
   location /data/   { add_header Cache-Control "public, max-age=3600"; }

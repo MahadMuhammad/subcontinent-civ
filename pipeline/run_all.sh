@@ -37,5 +37,5 @@ done
 py 90_build_app.py
 
 # Front end
-(cd app && npm install && npm run build)
+(cd app && pnpm install --frozen-lockfile && pnpm build)
 python3 scripts/make_artifact_page.py app/dist

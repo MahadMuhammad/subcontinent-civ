@@ -6,11 +6,11 @@ Garamond, Inter) come from `@fontsource` packages and are bundled into the build
 
 ```bash
 cd app
-npm install
-npm run dev                 # http://127.0.0.1:5173/            (real data in public/data)
+pnpm install --frozen-lockfile
+pnpm dev                 # http://127.0.0.1:5173/            (real data in public/data)
                             # http://127.0.0.1:5173/?fixtures=1 (dev fixtures, see below)
-npm run build               # tsc --noEmit && vite build  ->  dist/  (base './')
-npx vite preview            # or serve dist/ from any static server / sub-path
+pnpm build               # tsc --noEmit && vite build  ->  dist/  (base './')
+pnpm preview            # or serve dist/ from any static server / sub-path
 ```
 
 `dist/` is a static multi-file site. All data is fetched with relative URLs (`data/*.json`), so the

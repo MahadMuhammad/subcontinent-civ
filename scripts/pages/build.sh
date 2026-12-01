@@ -8,13 +8,13 @@ trap 'rm -rf -- "$stage"' EXIT
 
 # Vite copies public/ verbatim. Prepare its inputs in a separate directory
 # so local development and the committed source data retain their full contents.
-rsync -a --exclude=/node_modules --exclude=/dist app/ "$stage/"
-ln -s "$root/app/node_modules" "$stage/node_modules"
+tar -C app --exclude='./node_modules' --exclude='./dist' -cf - . | tar -C "$stage" -xf -
 node scripts/pages/prepare-coverage.mjs --prepare-source "$stage/src"
 node scripts/pages/prepare-coverage.mjs "$stage/public/data"
 node scripts/pages/prepare-features.mjs "$stage/public/data"
 
 cd "$stage"
-npm run build -- --outDir "$root/out/pages" --emptyOutDir
+pnpm install --frozen-lockfile
+pnpm run build --outDir "$root/out/pages" --emptyOutDir
 test -s "$root/out/pages/index.html"
 diff -qr public/data "$root/out/pages/data"
