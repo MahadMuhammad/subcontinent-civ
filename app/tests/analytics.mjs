@@ -29,13 +29,19 @@ try {
     const request = new URL(route.request().url());
     if (request.origin === new URL(server.url).origin) return route.continue();
     if (request.origin === map) {
-      const response = await route.fetch({ url: new URL(request.pathname + request.search, server.url).href });
+      const local = new URL(server.url);
+      local.pathname = request.pathname;
+      local.search = request.search;
+      const response = await route.fetch({ url: local.href, maxRedirects: 0 });
       return route.fulfill({ response });
     }
     if (request.href === tag) {
       tagLoads++;
       assert.equal(route.request().headers().referer, undefined, 'tag request does not include the referrer');
-      return route.fulfill({ contentType: 'application/javascript', body: '// Google tag stub' });
+      return route.fulfill({
+        contentType: 'application/javascript',
+        body: 'window.testTagCommands = (window.dataLayer ?? []).map((entry) => Array.from(entry));',
+      });
     }
     unexpected.push(request.href);
     return route.abort();
@@ -87,19 +93,25 @@ try {
 
   await openAbout(page);
   await optIn.check();
-  await page.waitForFunction(() => window.dataLayer?.length >= 3);
+  await page.waitForFunction(() => window.dataLayer?.some((entry) => entry[1] === 'page_view'));
   assert.equal(await page.evaluate((key) => localStorage.getItem(key), preference), '1');
   assert.equal(tagLoads, 1);
-  const [, config] = await commands(page);
-  assert.deepEqual(config, ['config', id, {
+  const pageFields = {
     page_location: `${map}/`,
     page_referrer: `${referrer}/`,
+  };
+  const defaults = {
+    ...pageFields,
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: 'map.mmahad.com',
-  }]);
-  const expected = [['page_view', { page_location: `${map}/`, page_referrer: `${referrer}/` }]];
+  };
+  const initialCommands = await page.evaluate(() => window.testTagCommands);
+  assert.deepEqual(initialCommands.map(([command]) => command), ['set', 'js', 'config'], 'the tag starts with canonical defaults and auto page views disabled');
+  assert.deepEqual(initialCommands[0], ['set', defaults]);
+  assert.deepEqual(initialCommands[2], ['config', id, defaults]);
+  const expected = [['page_view', pageFields]];
   assert.deepEqual(await events(page), expected);
   await page.keyboard.press('Escape');
   await optIn.waitFor({ state: 'hidden' });
@@ -109,7 +121,7 @@ try {
   await lens(page, 'history').click();
   await page.waitForFunction(() => window.dataLayer?.some((entry) => entry[1] === 'history_open'));
   await lens(page, 'history').click();
-  expected.push(['lens_change', { lens_key: 'density' }], ['lens_change', { lens_key: 'history' }], ['history_open']);
+  expected.push(['lens_change', { ...pageFields, lens_key: 'density' }], ['lens_change', { ...pageFields, lens_key: 'history' }], ['history_open', pageFields]);
   assert.deepEqual(await events(page), expected, 'only changed lenses and a History entry count');
 
   // Internal map state, tour stops, and restoration must not look like user choices.
@@ -133,7 +145,7 @@ try {
   await startTour.click();
   await tour.getByRole('button', { name: 'End the tour' }).click();
   await tour.waitFor({ state: 'hidden' });
-  expected.push(['tour_start']);
+  expected.push(['tour_start', pageFields]);
   assert.deepEqual(await events(page), expected, 'abandoning a tour only counts as a start');
 
   await startTour.click();
@@ -141,7 +153,7 @@ try {
   await waitForArrival();
   await next.click();
   await tour.waitFor({ state: 'hidden' });
-  expected.push(['tour_start']);
+  expected.push(['tour_start', pageFields]);
   assert.deepEqual(await events(page), expected, 'jumping to the final stop does not complete a tour');
 
   await startTour.click();
@@ -154,7 +166,7 @@ try {
     await next.click();
   }
   await tour.waitFor({ state: 'hidden' });
-  expected.push(['tour_start'], ['tour_complete']);
+  expected.push(['tour_start', pageFields], ['tour_complete', pageFields]);
   assert.deepEqual(await events(page), expected, 'finishing successive stops counts exactly once');
 
   await openAbout(page);
@@ -175,8 +187,9 @@ try {
     await load(linked, `${map}/?tour=${stop}`);
     await linked.locator('#tour-card').waitFor();
     await linked.waitForFunction(() => window.dataLayer?.some((entry) => entry[1] === 'page_view'));
-    const linkedEvents = [['page_view', { page_location: `${map}/`, page_referrer: '' }]];
-    if (stop === 1) linkedEvents.push(['tour_start']);
+    const linkedFields = { page_location: `${map}/`, page_referrer: '' };
+    const linkedEvents = [['page_view', linkedFields]];
+    if (stop === 1) linkedEvents.push(['tour_start', linkedFields]);
     assert.deepEqual(await events(linked), linkedEvents, `tour link to stop ${stop}`);
     await linked.close();
   }
