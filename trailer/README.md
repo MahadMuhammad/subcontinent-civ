@@ -29,7 +29,7 @@ subcontinent were a game of Civilization?") with a bar of what the game is (citi
 landing on the Mauryas, a deeper coda (2600 BCE Mohenjo-daro & Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka),
 three firsts (chess, zero, Damascus blades), one card per country with the country's name on it, 1.94 billion people,
 "Your city is on this map" (Lahore, Dhaka, Kathmandu, Colombo), "What will you discover?", the map lighting up, and the
-end card ("Explore free · maps.mmahad.com").
+end card ("Explore it · maps.mmahad.com").
 
 All cuts end on the Discovery Hit end card with the call to action and the music credits.
 
@@ -122,8 +122,8 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
   top at the end, where Jalandhar hands over to it). Hits only on story beats (the impact, "What if…", "Time to go back",
   the Mauryas, the final hit), from exact real one-shots in `trailer/sfx/` (built by `make_sfx.py`): "braam-4" from
   Kevin MacLeod's "Ambush", a low-passed "boom-2" from "Naraina", swells "riser-2" from "Sneak 'n Get Caught" and
-  "riser-3" from "Western Streets", plus Jalandhar's own drum hits; no ticks, whooshes, shimmers, chimes or gongs (a
-  spectral audit found metallic ringing in the others). The rewind's year changes get stabs of a real hit from Jalandhar.
+  "riser-3" from "Western Streets"; no ticks, whooshes, shimmers, chimes or gongs (a spectral audit found metallic
+  ringing in the others), and no other section of Jalandhar layered over the playing music. The rewind's year changes get stabs of a real hit from Jalandhar.
   The end card and the metadata credit these source tracks.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 

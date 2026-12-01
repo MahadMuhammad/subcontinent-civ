@@ -11,7 +11,7 @@
 //   e30 – e39   DEEPER       2600 BCE Mohenjo-daro & Harappa · 7000 BCE Mehrgarh · 30,000+ years Bhimbetka
 //   e39 – e61   FIRSTS + COUNTRIES   chess, zero, Damascus blades; one card per country (country name as the kicker)
 //   e61 – e75   1.94 billion · "Your city is on this map" (4 named cities) · "What will you discover?" · strobe · the map lights up
-//   e75 + 5.5 s END CARD     Discovery Hit; "Explore free · maps.mmahad.com"; music, imagery and sound credits
+//   e75 + 5.5 s END CARD     Discovery Hit; "Explore it · maps.mmahad.com"; music, imagery and sound credits
 //
 // Music: Kevin MacLeod's "Jalandhar" as written from its first note (only a 0.5 s breath before the drop, and a one-beat crossfade
 // into its own breakdown), handing over to "Discovery Hit" on the end card. Hits only on story beats, from exact real samples
@@ -382,7 +382,7 @@ add('lightup', 73, E_END, { ui: false, lens: 'lights' }, { from: [-70, 300, 0.5]
   [burst('b7', 73, 960, 540, { n: 48, power: 900 })], { flash: [[vb(73), 1], [vb(73) + 0.5, 0]] });
 
 // the real hit samples this cut places (trailer/sfx/, cut from Kevin MacLeod tracks; see sfx.json) and their source tracks
-const SFX_USED = ['braam-4', 'boom-2', 'riser-2', 'riser-3'];
+const SFX_USED = ['braam-4', 'boom-2', 'riser-2', 'riser-3'];   // riser-2 only into the Mauryas
 const SFX_LIB = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'sfx', 'sfx.json'), 'utf8')).samples || []; } catch (e) { return []; } })();
 const sfxInfo = (name) => { const v = SFX_LIB.find((x) => x.name === name); check(v, 'sfx sample ' + name); return v; };
 const FX_SOURCES = [...new Set(SFX_USED.map((n) => sfxInfo(n).source.replace(/ - Big Hit \d$/, '')))].filter((n) => n !== 'Discovery Hit').sort();
@@ -394,7 +394,7 @@ shots.push({
   flash: [[T_HIT, 0.8], [T_HIT + 0.6, 0]], fog: [[T_HIT, 0.6], [T_HIT + 1.2, 0]], black: [[T_END - 0.7, 0], [T_END, 1]],
   items: [{
     id: 'end', type: 'end', t0: T_HIT, t1: T_END + 1, title: 'SUBCONTINENT CIV', tag: ['Find your city.', 'Share what you discover.'], tw: [T_HIT + 0.5, T_HIT + 0.9], creditsPx: 27,
-    cta: 'EXPLORE FREE <span class="url">maps.mmahad.com</span>', tcta: T_HIT + 0.35, tc: T_HIT + 1.2,
+    cta: 'EXPLORE IT <span class="url">maps.mmahad.com</span>', tcta: T_HIT + 0.35, tc: T_HIT + 1.2,
     credits: ['<span class="lbl">Music</span>“Jalandhar”, “Discovery Hit” — Kevin MacLeod (incompetech.com), licensed CC BY 4.0',
       '<span class="lbl">Imagery</span>Blue Marble imagery: NASA Earth Observatory',
       ...(FX_SOURCES.length ? [`<span class="lbl">Sound</span>hits cut from Kevin MacLeod: ${FX_SOURCES.map((n) => `“${n}”`).join(', ')} (incompetech.com), CC BY 4.0`] : [])],
@@ -410,9 +410,8 @@ const STAB = 22.235;
 const stabs = rewind.steps.map((e, i) => ({ src: 'Jalandhar.mp3', trackStart: STAB, trackEnd: STAB + (i < 12 ? 0.24 : 0.17), videoStart: vb(e) - 0.004,
   lufs: -21 + Math.min(6, i * 0.25), lufsRef, fadeIn: 0.004, fadeOut: i < 12 ? 0.12 : 0.08 }));
 // hits only on the story beats, from exact real samples placed as clips (no round robin): braam-4 (Ambush: dark, in key),
-// boom-2 low-passed (Naraina, its cymbal splash removed), riser-2 / riser-3 swells that resolve on the downbeat, and
-// Jalandhar's own drum hits (track 83.00 s, the re-entry downbeat; 23.74 s, a clean low hit). No ticks, whooshes, shimmers or
-// thumps anywhere: the groove carries the cuts.
+// boom-2 low-passed (Naraina, its cymbal splash removed), riser-3 (an unpitched snare/timpani roll) and riser-2 (only into
+// the Mauryas). No other section of Jalandhar is layered over the music. No ticks, whooshes, shimmers or thumps anywhere.
 const SFXP = (n) => path.join(__dirname, 'sfx', n + '.wav');
 const sample = (n, t, lufs, extra = {}) => ({ src: SFXP(n), trackStart: 0, trackEnd: sfxInfo(n).length, videoStart: t, lufs, fadeIn: 0.004, fadeOut: 0.4, ...extra });
 const swell = (n, tEnd, dur, lufs) => { const L = sfxInfo(n).length, d = Math.min(dur, L);   // the swell's end lands on tEnd
@@ -420,21 +419,22 @@ const swell = (n, tEnd, dur, lufs) => { const L = sfxInfo(n).length, d = Math.mi
 const jhit = (at, t, lufs, len = 1.4) => ({ src: 'Jalandhar.mp3', trackStart: at - 0.02, trackEnd: at - 0.02 + len, videoStart: t - 0.02, lufs, lufsRef: [at, at + 0.6], fadeIn: 0.004, fadeOut: 0.6 });
 const BOOM_LP = { af: 'lowpass=f=2500' };
 const storyHits = [
-  // the impact (drift): a riser into it, then Jalandhar's re-entry hit + the dark braam
-  swell('riser-2', drift_t.impact, 2.2, -24), jhit(83.0, drift_t.impact, -16), sample('braam-4', drift_t.impact, -17),
+  // the impact (drift): an unpitched snare/timpani roll into it, then the dark braam + the low boom, over a brief dip of the
+  // intro (no other musical material stacked on it)
+  swell('riser-3', drift_t.impact, 1.9, -22), sample('braam-4', drift_t.impact, -17), sample('boom-2', drift_t.impact, -20, BOOM_LP),
   // "What if…": the groove's own first downbeat is the hit; a low boom under it
   sample('boom-2', vb(0), -22, BOOM_LP),
   // the cut into "Time to go back"
   sample('braam-4', vb(E_B) + 0.3, -22),
   // the Mauryas: the re-entry downbeat (the music) + braam + low boom, a short swell into it
   swell('riser-2', vb(E_RE), 2.4, -25), sample('braam-4', vb(E_RE), -19), sample('boom-2', vb(E_RE), -21, BOOM_LP),
-  // the final hit: a snare/timpani roll into it, Jalandhar's low hit + the low boom
-  swell('riser-3', vb(73), vb(73) - vb(71), -22), jhit(23.74, vb(73), -16), sample('boom-2', vb(73), -20, BOOM_LP),
+  // the final hit: a snare/timpani roll into it, the dark braam + the low boom (nothing else layered over the groove)
+  swell('riser-3', vb(73), vb(73) - vb(71), -22), sample('braam-4', vb(73), -18), sample('boom-2', vb(73), -20, BOOM_LP),
 ];
 const clips = [
   // Jalandhar as written from its first note (k0) to the pre-drop bar under the words; a 0.5 s breath; then the groove
   { src: 'Jalandhar.mp3', trackStart: 0, trackEnd: T_D - 0.5, videoStart: 0, lufs: -14, lufsRef, fadeIn: 0.03, fadeOut: 0.15, curve: 'qsin',
-    rampDb: [[0, -3], [drift_t.impact - 0.05, -2], [drift_t.impact + 0.6, -1], [T_DR, -2], [T_D - 0.7, -4]] },
+    rampDb: [[0, -3], [drift_t.impact - 0.08, -2], [drift_t.impact + 0.02, -8], [drift_t.impact + 0.9, -2], [T_DR, -2], [T_D - 0.7, -4]] },
   // the groove's first downbeat (k16) under the title, two bars, then a one-beat equal-power crossfade into its own breakdown
   { src: 'Jalandhar.mp3', trackStart: JB[K_A], trackEnd: JB[K_A + E_B] + XF / 2, videoStart: T_D, lufs: -14, lufsRef, fadeIn: 0.006, fadeOut: XF, curve: 'qsin' },
   // the breakdown under the tee-up and the rewind (lifted at most +3 dB as it builds), the re-entry on 250 BCE, the rest
