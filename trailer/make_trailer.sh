@@ -53,7 +53,7 @@ fi
 # overlay + fonts used by the title cards
 mkdir -p build/app/trailer/fonts
 cp overlay/overlay.js overlay/overlay.css build/app/trailer/
-for f in drift.js drift.json; do if [[ -f overlay/$f ]]; then cp overlay/$f build/app/trailer/; fi; done   # hook cut: continental drift
+for f in overlay/drift*; do if [[ -f $f ]]; then cp "$f" build/app/trailer/; fi; done   # hook cut: continental drift
 F="$ROOT/app/node_modules/@fontsource"
 cp "$F"/cinzel/files/cinzel-latin-{400,600,700,900}-normal.woff2 \
    "$F"/cormorant-garamond/files/cormorant-garamond-latin-500-{normal,italic}.woff2 \

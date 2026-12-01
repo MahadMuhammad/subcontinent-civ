@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drift Preview</title>
+<style>
+  :root { --bg: #05070b; --fg: #dfe6ee; --mut: #8a96a6; --acc: #e2b45a; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 system-ui, sans-serif; }
+  #wrap { position: relative; width: 100vw; max-width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 64px); margin: 0 auto; }
+  canvas { width: 100%; height: 100%; display: block; background: #000; }
+  #bar { display: flex; gap: 12px; align-items: center; padding: 10px 16px; flex-wrap: wrap; }
+  #t { flex: 1; min-width: 200px; accent-color: var(--acc); }
+  button { background: #1a2230; color: var(--fg); border: 1px solid #2c3850; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  #lbl { font-variant-numeric: tabular-nums; min-width: 190px; color: var(--mut); }
+  #ev { color: var(--mut); font-size: 12px; }
+  body.still #bar { display: none; }
+  body.still #wrap { width: 1920px; height: 1080px; max-height: none; aspect-ratio: auto; margin: 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="1920" height="1080"></canvas></div>
+<div id="bar">
+  <button id="play">Play</button>
+  <input id="t" type="range" min="0" max="13.5" step="0.0333" value="0">
+  <span id="lbl">t = 0.00 s</span>
+  <span id="ev"></span>
+</div>
+<script src="../overlay/drift.js"></script>
+<script>
+// Preview of trailer/overlay/drift.js. Serve the repo root (e.g. `python3 -m http.server` from the repository)
+// and open /trailer/drift/preview.html. ?t=SEC renders one still; ?still=1 renders at exactly 1920x1080 for
+// screenshots (render_stills.cjs uses it). Play uses the wall clock only to pick t: frames stay deterministic.
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('still')) document.body.classList.add('still');
+  const c = document.getElementById('c');
+  const dpr = +(q.get('dpr') || 1);
+  c.width = 1920 * dpr; c.height = 1080 * dpr;
+  await SCCDrift.load('../overlay/drift.json');
+  const slider = document.getElementById('t'), lbl = document.getElementById('lbl');
+  slider.max = SCCDrift.duration;
+  document.getElementById('ev').textContent = Object.entries(SCCDrift.events).map(([k, v]) => `${k} ${v}s`).join(' · ');
+  window.drawAt = (t) => {
+    const t0 = performance.now();
+    SCCDrift.render(c, t);
+    const ms = performance.now() - t0;
+    lbl.textContent = `t = ${t.toFixed(2)} s · ${SCCDrift.maAt(t).toFixed(0)} Ma · ${ms.toFixed(0)} ms`;
+    return ms;
+  };
+  slider.oninput = () => drawAt(+slider.value);
+  let playing = false, start = 0, from = 0;
+  const loop = (now) => {
+    if (!playing) return;
+    const t = from + (now - start) / 1000;
+    if (t >= SCCDrift.duration) { playing = false; document.getElementById('play').textContent = 'Play'; return; }
+    slider.value = t; drawAt(t);
+    requestAnimationFrame(loop);
+  };
+  document.getElementById('play').onclick = (e) => {
+    playing = !playing; e.target.textContent = playing ? 'Pause' : 'Play';
+    if (playing) { from = +slider.value >= SCCDrift.duration - 0.05 ? 0 : +slider.value; start = performance.now(); requestAnimationFrame(loop); }
+  };
+  const t = +(q.get('t') || 0);
+  slider.value = t; drawAt(t);
+  window.__driftReady = true;
+})();
+</script>
+</body>
+</html>

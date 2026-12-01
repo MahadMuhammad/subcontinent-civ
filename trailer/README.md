@@ -8,7 +8,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Main** (default) | `bash trailer/make_trailer.sh` | `shots.cjs` | ~70 s | Vadodara, Discovery Hit | `subcontinent_civ_trailer.mp4`, `_web.mp4`, `subcontinent_civ_poster.png`, `contact_sheet.png` |
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodara, Discovery Hit (+ synthesised riser, thumps, boom) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ synthesised ticks, whooshes, risers, booms) | the same names with a `_challenge` suffix |
-| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~89 s | Jalandhar (from its intro, all the way through), Discovery Hit; real recordings only | the same names with a `_hook` suffix |
+| **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~83 s | Jalandhar (from its first note, all the way through), Discovery Hit, with synthesised ticks, risers, booms and BRAAMs on top | the same names with a `_hook` suffix |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodara's drop. The challenge
@@ -19,14 +19,15 @@ words on screen. It adds 3D motion on the beat: cards flip and slam in, answers 
 roll up on 3D odometer drums, hex tiles of the last frame flip away between sections, and the map tilts into a
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
-stops if the data no longer supports one. The hook cut is directed like a Nolan trailer: a cold open in black over Jalandhar's own intro ("You think you know
-this land?"), a hard cut into the map exactly on the groove's first downbeat, the premise as the title ("What if the
-subcontinent were a game of Civilization?"), big facts one per bar (each set against something everyone knows),
-a burst of quick facts, a hard cut to black, then the rewind as the centrepiece (a year counter runs time backwards
-through 28 history snapshots, the cuts speeding up) landing on the Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE
-Mehrgarh, 30,000+ years Bhimbetka), a harder second burst, and the premise
-again before the call to action: find your city, and the one you have heard the most about, and share the most
-surprising thing you learn.
+stops if the data no longer supports one. The hook cut opens on a continental-drift sequence (`overlay/drift.js` + `drift.json`, drawn by the overlay's `drift`
+item): India breaks away from Africa about 140 million years ago, races north under a falling "million years ago"
+counter and hits Asia about 50 million years ago; the Himalayas rise; "You think you know this land?"; the globe
+resolves into the real map on Jalandhar's first downbeat and the premise lands as the title ("What if the
+subcontinent were a game of Civilization?"). Then a burst of quick facts, a hard cut to black, the rewind as the
+centrepiece (a year counter runs time backwards through 28 history snapshots, the cuts speeding up) landing on the
+Mauryas, a deeper coda (2600 BCE Harappa, 7000 BCE Mehrgarh, 30,000+ years Bhimbetka), a harder second burst, and the
+premise again before the call to action: find your city, and the one you have heard the most about, and share the
+most surprising thing you learn.
 
 All cuts end on the Discovery Hit end card with the call to action and the music credits.
 
@@ -42,9 +43,8 @@ All cuts end on the Discovery Hit end card with the call to action and the music
 | Zero as a number began here · Damascus blades were forged from steel made here · bosons are named after a scientist in Dhaka, 1924 | `facts.json` (inventions and discoveries) |
 | −32 °C to 46 °C: Ladakh winters, Balochistan summers | `facts.json` (coldest month in Leh, hottest month in Kachhi) |
 | Never climbed: Bhutan's 7,570 m Gangkhar Puensum | `facts.json` ("highest peak … with no recorded ascent"); position from `wonders.json` |
-| *Hook cut only:* Dhaka has more people than all of Australia; Multan is older than Rome; Everest is almost 9 km up; Meghalaya gets ten times London's rain | the app figures above, compared with general knowledge (Australia ~27 million people, Rome founded 753 BCE, London ~0.6–0.7 m of rain a year) |
-| *Hook cut only:* Everest, 8,849 m | `facts.json`; position from `wonders.json` |
-| *Hook cut only:* 71 % of a year's rain falls in just four months | `facts.json` (average land hex, June to September); the sweep from `monsoon.json` |
+| *Hook cut only:* about 140 million years ago India broke away from Africa, raced north, hit Asia about 50 million years ago, and the Himalayas rose | general geology knowledge (not app data), kept round and hedged |
+| *Hook cut only:* 37.3 million people in one city, Dhaka · Everest, 8,849 m, the top of the world | `cities.json`; `facts.json` and `wonders.json` ("top of the world" is general knowledge) |
 | *Hook cut only:* chess began in India as chaturanga · 58,675 people per km² in Karachi Central (Pakistan) · 82.3 years, the longest lives (Maldives) · 98.9 % can read in Gampaha (Sri Lanka) · 73 % forest (Bhutan) · Kerala had a series for pi before Newton · 13 Nobel prizes · Damascus blades from South Indian and Sri Lankan steel · 66 World Heritage Sites | `facts.json` |
 | *Hook cut only:* the Buddha was born at Lumbini, Nepal | `encyclopedia.json`; position from `wonders.json` |
 | *Hook cut only:* 2600 BCE, Mohenjo-daro & Harappa: planned streets and drains; the script is still undeciphered | `eras.json` timeline ("Mature Harappan cities") |
@@ -112,10 +112,16 @@ A full render of one cut takes about 10 minutes on a laptop, and the frame captu
 
 - "Vadodara", "Dhaka", "Jalandhar" and "Discovery Hit" by **Kevin MacLeod** ([incompetech.com](https://incompetech.com)).
   The main cut uses Vadodara and Discovery Hit, the suspense cut Dhaka, Vadodara and Discovery Hit, and the
-  challenge and hook cuts Jalandhar and Discovery Hit. The hook cut uses no synthesised sounds: the music flows
-  through every cut (one track from its intro on, a one-beat equal-power crossfade into its own breakdown on a bar
-  line, Discovery Hit layered on top at the end), and the rewind's year changes are stabs of a real hit from Jalandhar.
+  challenge and hook cuts Jalandhar and Discovery Hit. In the hook cut the music flows through every cut (one track
+  from its first note, a one-beat equal-power crossfade into its own breakdown on a bar line, Discovery Hit layered on
+  top at the end); synthesised ticks, risers, booms and BRAAMs sit on top of it, and the rewind's year changes also
+  get stabs of a real hit from Jalandhar.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a
 trailer, put the same credit in the video description.
+
+## Imagery credits
+
+- Continental-drift opener (`overlay/drift.js`): **Blue Marble imagery: NASA Earth Observatory** (NASA Visible Earth,
+  public domain; see `data/raw/bluemarble/NOTES.md`). Outlines from Natural Earth (public domain).

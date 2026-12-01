@@ -194,43 +194,52 @@ const toBlack = (t, d = 0.35) => [[t - 0.001, 1], [t + d, 1], [t + d + 0.001, 0]
 // ---- DRIFT: India breaks away from Africa, races north and hits Asia (overlay/drift.js, by SCCDrift) -------------------------
 // Captions are general geology knowledge, kept round and hedged ("about"); the counter falls on the drift's own events.
 const DRIFT = (() => {
-  let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'overlay', 'drift.json'), 'utf8')); } catch (e) { /* not there yet: defaults */ }
-  const evRaw = j.events || {};
-  const ev = Array.isArray(evRaw) ? Object.fromEntries(evRaw.map((x) => [x.name || x.id, x.t ?? x.time])) : evRaw;
-  const def = { breakAway: 1.6, deccan: 5.0, impact: 8.4, himalayaRise: 9.8, handoff: 11.6 };
-  const duration = j.duration || 13.0;
-  for (const k of Object.keys(def)) if (typeof ev[k] !== 'number') ev[k] = def[k] * duration / 13.0;
-  return { duration, events: ev };
+  // read the drift's own timeline (events, duration, millions-of-years curve) straight from overlay/drift.js
+  const vm = require('vm');
+  const sb = { window: {}, Math, console }; vm.createContext(sb);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'overlay', 'drift.js'), 'utf8'), sb);
+  const D = sb.window.SCCDrift;
+  let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(__dirname, 'overlay', 'drift.json'), 'utf8')); } catch (e) { /* home view fallback below */ }
+  const home = j.home ? [j.home.x, j.home.y, j.home.s] : [-70, 250, 0.29];   // the app's home view, where the drift hands over
+  check(D && D.duration > 8 && ['rift', 'breakAway', 'deccan', 'impact', 'himalayaRise', 'present', 'handoff'].every((k) => typeof D.events[k] === 'number'), 'drift.js timeline');
+  return { duration: D.duration, events: D.events, maAt: D.maAt, home };
 })();
 const D_RATE = DRIFT.duration / T_D;                     // drift seconds per video second (its whole run fits Jalandhar's intro)
 const dv = (k) => DRIFT.events[k] / D_RATE;              // video time of a drift event
+const maV = (tv) => DRIFT.maAt(tv * D_RATE);             // millions of years ago shown by the drift at video time tv
 {
-  const tB = dv('breakAway'), tDc = dv('deccan'), tI = dv('impact'), tH = dv('himalayaRise'), tHo = Math.min(dv('handoff'), T_D - 1.0);
-  const tYou = Math.min(tH + 1.9, T_D - 1.9);
-  // the counter: about 140 million years ago -> about 50, falling faster as India races north, landing on the impact
-  const vals = [140, 130, 120, 110, 100, 90, 80, 70, 60, 50];
-  const steps = vals.map((v, i) => { const u = i / (vals.length - 1); return [i === 0 ? 0.35 : tB + (tI - tB) * (1 - Math.pow(1 - u, 1.6)), String(v)]; });
-  shots.push({ name: 'drift', t0: 0, t1: T_D, setup: { ui: false, lens: null }, cam: { from: [-70, 250, 0.29], to: [-70, 250, 0.29], ease: 'linear' },
+  const tR = dv('rift'), tB = dv('breakAway'), tDc = dv('deccan'), tI = dv('impact'), tP = dv('present'), tHo = dv('handoff');
+  const tH = tI + 1.55, tYou = Math.min(tP, T_D - 2.0);
+  // the counter follows the drift's own clock: every 10 million years from 140 down to 10, then TODAY at the present
+  const steps = [[0.3, '140', 'MILLION YEARS AGO']];
+  for (let ma = 130; ma >= 10; ma -= 10) {
+    let lo = 0, hi = tP; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (maV(mid) > ma) lo = mid; else hi = mid; }
+    steps.push([+hi.toFixed(3), String(ma), 'MILLION YEARS AGO']);
+  }
+  steps.push([tP, 'TODAY', '']);
+  shots.push({ name: 'drift', t0: 0, t1: T_D, setup: { ui: false, lens: null }, cam: { from: DRIFT.home, to: DRIFT.home, ease: 'linear' },
     flash: [[tI - 0.02, 0], [tI, 0.85], [tI + 0.45, 0]],
     items: [
       { id: 'drift', type: 'drift', t0: 0, t1: T_D + 0.04, from: 0, rate: D_RATE, fade: [[0, 1], [tHo, 1], [T_D, 0]] },
-      { id: 'mya', type: 'rewind', pos: 't', t0: 0.35, t1: tYou - 0.05, cutOut: true, kick: 'ABOUT', steps: steps.map(([t, v]) => [t, v, 'MILLION YEARS AGO']) },
-      { id: 'dc1', type: 'fact', t0: tB, t1: tDc, text: 'INDIA BROKE AWAY', sub: 'FROM AFRICA', size: 140 },
-      { id: 'dc2', type: 'fact', t0: tDc, t1: tI, text: 'AND RACED NORTH', size: 140 },
-      { id: 'dc3', type: 'fact', t0: tI, t1: tH, text: 'IT HIT ASIA', size: 170 },
-      { id: 'dc4', type: 'fact', t0: tH, t1: tYou, text: 'THE HIMALAYAS ROSE', size: 140 },
+      { id: 'mya', type: 'rewind', pos: 't', t0: 0.3, t1: tYou - 0.05, cutOut: true, kick: 'ABOUT', steps },
+      { id: 'dc1', type: 'fact', t0: tR, t1: tB, text: 'INDIA BROKE AWAY', sub: 'FROM AFRICA', size: 140 },
+      { id: 'dc2', type: 'fact', t0: tB, t1: tDc, text: 'AND RACED NORTH', size: 140 },
+      { id: 'dc3', type: 'fact', t0: tDc, t1: tI, text: 'THE DECCAN ERUPTED', size: 124 },
+      { id: 'dc4', type: 'fact', t0: tI, t1: tH, text: 'IT HIT ASIA', size: 170 },
+      { id: 'dc5', type: 'fact', t0: tH, t1: tYou, text: 'THE HIMALAYAS ROSE', size: 118 },
       { id: 'you', type: 'line', t0: tYou, t1: T_D - 0.03, lines: ['YOU THINK YOU KNOW', 'THIS LAND?'], goldLine: 1, fin: 0.45, stagger: 0.55, cutOut: true, size: 100 },
     ] });
-  steps.forEach(([t], i) => sfx.push({ synth: 'tick', videoStart: t, dur: 0.16, gainDb: -13 + Math.min(5, i * 0.6) }));
+  steps.forEach(([t], i) => { if (i < steps.length - 1) sfx.push({ synth: 'tick', videoStart: t, dur: 0.16, gainDb: -13 + Math.min(5, i * 0.45) }); });
   sfx.push({ synth: 'riser', videoStart: tI - 2.2, dur: 2.2, gainDb: -15 });
-  // the impact: a huge BRAAM and a boom exactly on it; a softer BRAAM as the Himalayas rise
+  // the impact: a huge BRAAM and a boom exactly on it; a softer BRAAM as the Himalayas rise; a whoosh into the push-in
   sfx.push({ synth: 'braam', videoStart: tI, dur: 4.0, gainDb: -4 }, { synth: 'boom', videoStart: tI, dur: 3.0, gainDb: -6 });
   sfx.push({ synth: 'braam', videoStart: tH, dur: 3.0, gainDb: -12 });
-  drift_t = { breakAway: tB, deccan: tDc, impact: tI, himalayaRise: tH, handoff: tHo, you: tYou };
+  sfx.push({ synth: 'whoosh', videoStart: dv('handoffStart') - 0.1, dur: 1.4, gainDb: -18 });
+  drift_t = { rift: tR, breakAway: tB, deccan: tDc, impact: tI, himalayas: tH, present: tP, handoff: tHo, you: tYou, rate: +D_RATE.toFixed(4) };
 }
 
 // ---- TITLE on the groove's first downbeat: the premise over the real map --------------------------------------------------------
-add('title', 0, 6, { ui: false, lens: null, yields: true }, { from: [-70, 250, 0.29], to: [-60, 700, 0.9], ease: 'inOut' }, [
+add('title', 0, 6, { ui: false, lens: null, yields: true }, { from: DRIFT.home, to: [-60, 700, 0.9], ease: 'inOut' }, [
   { id: 'ti', type: 'quiz', t0: vb(0), t1: vb(6), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160] },
 ], { flash: [[vb(0), 0.6], [vb(0) + 0.4, 0]], dim: [[vb(0), 0.12]], tilt: [[vb(0), 0], [vb(1.5), 40], [vb(6), 50]], tiltZ: [[vb(0), 0], [vb(6), 8]] });
 braam(0, -8, 3.2); boom(0, -9, 2.5);
@@ -393,6 +402,6 @@ module.exports = {
   poster: T_HIT + 3.2,
   facts: {
     dhaka: fmt1(DHA.pop), multan: MUL.founded_year, everest: EV_M, wet: WET_MM, monsoon: monPct, maurya: MAUR, mughal: MUGH, popB, cold: COLD, hot: HOT,
-    peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
+    peak: gkM[1] + ' ' + gkM[2], heritage: WHS, rewindCuts: rewind.cuts, drift: drift_t, T_HIT: +T_HIT.toFixed(2), T_END: +T_END.toFixed(2),
   },
 };
