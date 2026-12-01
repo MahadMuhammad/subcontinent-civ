@@ -124,6 +124,7 @@ async function boot() {
   if (params.get('advisor')) app.openAdvisor(params.get('advisor')!);
   if (params.get('explorer')) { const [x, y] = params.get('explorer')!.split(','); app.openExplorer(x, y); }
   if (params.get('panel') === 'wonders') app.openWonders();
+  if (params.get('panel') === 'cities') void app.openCities();
   if (params.get('panel') === 'help') app.openHelp();
   // ?era=abc / 1e999 would otherwise jump silently to the first snapshot
   if (params.get('era')) { const y = Number(params.get('era')); if (Number.isFinite(y)) app.eras.setYear(y); }

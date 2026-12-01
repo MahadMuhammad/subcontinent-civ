@@ -8,14 +8,14 @@ import type { City, Lens, Ref, Wonder } from '../types';
 import { $, $$, tween } from './dom';
 import { Explorer } from './explorer';
 import {
-  advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView,
+  advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
 } from './panels';
 import { clamp } from '../map/geom';
 import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
 import { Civilopedia, goV2 } from './civilopedia';
-import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug, v2Failed } from './v2data';
+import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug, v2Failed, normName } from './v2data';
 import { chronicleHTML } from './panels';
 import { mapKeyHTML } from '../map/legend';
 // wow features: monsoon lens, guided tour, "Did you know?", compare
@@ -28,7 +28,7 @@ import './prod.css';
 import { Sound } from './sound';
 import { Onboarding } from './onboarding';
 
-type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'help' | 'explorer' | 'polity' | null;
+type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
 
 export class App {
   map: MapView;
@@ -400,6 +400,29 @@ export class App {
 
   openWonders() { this.leaveExplorer(); return this.showPanel('wonders', null, wondersView(this.d)); }
 
+  /** all cities (🏙️ counter): sortable, filterable, each row flies to its city */
+  async openCities(sort: CitySort = 'pop') {
+    this.leaveExplorer();
+    const keep = this.panel === 'cities' ? (($('#city-filter') as HTMLInputElement | null)?.value || '') : '';
+    await this.showPanel('cities', sort, citiesView(this.d, state.country, sort));
+    const body = $('#panel-body');
+    const input = $('#city-filter') as HTMLInputElement | null;
+    if (!input) return;
+    const filter = () => {
+      const q = normName(input.value.trim());
+      let k = 0;
+      for (const li of $$('.city-row', body)) {
+        const show = !q || (' ' + (li.dataset.name || '')).includes(' ' + q); // matches the start of any word
+        li.hidden = !show;
+        if (show) ($('.cr-rank', li) as HTMLElement).textContent = String(++k);
+      }
+    };
+    input.value = keep;
+    if (keep) filter();
+    input.oninput = filter;
+    for (const b of $$('[data-csort]', body)) b.onclick = () => { void this.openCities(b.dataset.csort as CitySort); };
+  }
+
   openCouncil() { this.leaveExplorer(); return this.showPanel('council', null, councilView(this.d)); }
 
   private toggleShare(anchor: HTMLElement) {
@@ -462,7 +485,7 @@ export class App {
     set('advisor', this.panel === 'advisor' && this.panelKey != null ? String(this.panelKey) : null);
     // panels opened from the URL must not stick in it after they are closed (a shared link would reopen them)
     set('explorer', this.panel === 'explorer' ? `${this.explorer.x},${this.explorer.y}` : null);
-    set('panel', this.panel === 'wonders' ? 'wonders' : null);
+    set('panel', this.panel === 'wonders' || this.panel === 'cities' ? this.panel : null);
     set('ui', state.uiVisible ? null : '0');
     set('month', state.lens === MONSOON_LENS_KEY ? String(this.monsoon.month) : null);
     set('onset', state.lens === MONSOON_LENS_KEY && this.monsoon.mode === 'onset' ? '1' : null);
@@ -874,7 +897,14 @@ export class App {
       if (b.classList.contains('active')) { this.closePanels(); return; }
       if (k === '__explorer') this.openExplorer(); else if (k === '__wonders') this.openWonders(); else if (k === '__help') this.openHelp(); else if (k === '__council') this.openCouncil(); else this.openAdvisor(k);
     };
+    $('#totals').onkeydown = (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && (e.target as HTMLElement).matches?.('[data-act="cities"]')) { e.preventDefault(); (e.target as HTMLElement).click(); }
+    };
     $('#totals').onclick = (e) => {
+      if ((e.target as HTMLElement).closest('[data-act="cities"]')) {
+        if (this.panel === 'cities') this.closePanels(); else void this.openCities();
+        return;
+      }
       const ch = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
       if (!ch) return;
       const k = ch.dataset.lens!;
@@ -940,7 +970,7 @@ export class App {
     const t = this.totalsFor(state.country);
     const ys = d.meta.yields || [];
     $('#totals').innerHTML = `${t.pop ? `<span class="chip" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
-      <span class="chip" title="${t.cities} cities on the map (GHSL urban centres)"><span class="ic">🏙️</span>${compact(t.cities)}</span>
+      <span class="chip" role="button" tabindex="0" data-act="cities" title="${t.cities} cities: every city of 100,000+ people (census), each metro counted once, plus all capitals. Click for the full list."><span class="ic">🏙️</span>${compact(t.cities)}</span>
       ${t.gdp_usd != null ? `<span class="chip" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
       <span class="ygrid" title="Civ yields summed over every hex — hover one for its name, click to map it">${ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
@@ -953,6 +983,7 @@ export class App {
     state.country = c;
     ($('#country-select') as HTMLSelectElement).value = c || '';
     this.renderTotals();
+    if (this.panel === 'cities') void this.openCities((this.panelKey as CitySort) || 'pop');
     if (!c) return this.home();
     const d = this.d;
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;

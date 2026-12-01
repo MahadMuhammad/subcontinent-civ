@@ -50,6 +50,15 @@ export class Eras {
   }
 
   get years(): number[] { return this.data?.years || []; }
+  /** the newest snapshot is today's map (its source year is only when the snapshot was drawn) */
+  private isNow(y: number | null | undefined): boolean {
+    const ys = this.years;
+    return y != null && ys.length > 0 && y === ys[ys.length - 1] && y >= new Date().getFullYear() - 10;
+  }
+  /** year label: "Today" for the present-day snapshot */
+  private yl(y: number | null | undefined, opts: { era?: boolean } = {}): string { return this.isNow(y) ? 'Today' : fmtYear(y, opts); }
+  /** "in 1650" / "today" for sentences */
+  private yIn(y: number | null | undefined, opts: { era?: boolean } = {}): string { return this.isNow(y) ? 'today' : `in ${fmtYear(y, opts)}`; }
   get year(): number | null { return this.years[this.idx] ?? null; }
 
   private async ensure(): Promise<ErasData> {
@@ -290,7 +299,7 @@ export class Eras {
     const pol = this.data!.polities;
     const year = this.years[k];
     // column 'terrain' makes the painter colour context (out-of-scope) hexes too: empires crossed today's borders
-    const lens: Lens = { key: '__history', name: `History · ${fmtYear(year)}`, icon: '⏳', column: 'terrain', table: 'hex', scale: 'cat' };
+    const lens: Lens = { key: '__history', name: `History · ${this.yl(year)}`, icon: '⏳', column: 'terrain', table: 'hex', scale: 'cat' };
     const colorOf = (i: number): RGB | null => {
       if (D.water[i]) return null;
       const t: RGB = [base[i * 3], base[i * 3 + 1], base[i * 3 + 2]];
@@ -507,7 +516,9 @@ export class Eras {
     el.classList.remove('empty');
     const ys = this.years, k = this.idx, y = ys[k];
     const n = Math.max(1, ys.length - 1);
-    ($('.era-year', el) as HTMLElement).innerHTML = `<span class="y">${esc(Math.abs(y))}</span><small>${y < 0 ? 'BCE' : 'CE'}</small>`;
+    ($('.era-year', el) as HTMLElement).innerHTML = this.isNow(y)
+      ? `<span class="y">Today</span>`
+      : `<span class="y">${esc(Math.abs(y))}</span><small>${y < 0 ? 'BCE' : 'CE'}</small>`;
     const cnt = this.countsFor(k);
     const top = [...cnt.keys()].filter((p) => cnt[p] > 0).sort((a, b) => cnt[b] - cnt[a]).slice(0, 2).map((p) => this.data!.polities[p].name);
     ($('.era-realm', el) as HTMLElement).textContent = top.length ? `${top[0]}${top[1] ? ` · ${top[1]}` : ''}` : 'No recorded realms';
@@ -516,7 +527,7 @@ export class Eras {
     const tk = $('.era-ticks', el), stops = $('.era-stops', el);
     if (tk.dataset.n !== String(ys.length)) {
       tk.dataset.n = String(ys.length);
-      tk.innerHTML = ys.map((v, j) => `<span data-k="${j}" style="left:${(j / n) * 100}%">${esc(fmtYear(v).replace(' CE', ''))}</span>`).join('');
+      tk.innerHTML = ys.map((v, j) => `<span data-k="${j}" style="left:${(j / n) * 100}%">${esc(this.yl(v).replace(' CE', ''))}</span>`).join('');
       stops.innerHTML = ys.map((_, j) => `<i data-k="${j}" style="left:${(j / n) * 100}%"></i>`).join('');
       $('.era-events', el).innerHTML = this.events.map((e, j) => `<button class="ev k-${esc(e.kind || 'event')}" data-ev="${j}" style="left:${(this.posOfYear(e.year) * 100).toFixed(2)}%" title="${esc(fmtYear(e.year))} — ${esc(e.title)}">${KIND_ICON[e.kind || 'event'] || '◆'}</button>`).join('');
     }
@@ -571,7 +582,7 @@ export class Eras {
     for (let i = 0; i < D.n; i++) if (!D.water[i]) land++;
     const ps = [...cnt.keys()].filter((p) => cnt[p] > 0).sort((a, b) => cnt[b] - cnt[a]);
     const shown = ps.slice(0, 12);
-    this.legend.innerHTML = `<span class="x" title="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms in ${esc(fmtYear(this.years[k], { era: true }))}</h4>
+    this.legend.innerHTML = `<span class="x" title="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
       <div class="desc">Each hex is coloured by the state that ruled it. Click a realm or a hex for its story.</div>
       <div class="realms">${shown.map((p) => {
         const P = this.data!.polities[p];
@@ -585,7 +596,7 @@ export class Eras {
     if (!this.active || !this.data) return '';
     const p = this.polityAt(i);
     const y = this.year;
-    return `<div class="lv era-tip">⏳ ${p ? `<b style="color:${esc(p.color || '#fff')}">●</b> <b>${esc(p.name)}</b>` : '<i>no recorded realm</i>'} <span class="muted">in ${esc(fmtYear(y))}</span></div>`;
+    return `<div class="lv era-tip">⏳ ${p ? `<b style="color:${esc(p.color || '#fff')}">●</b> <b>${esc(p.name)}</b>` : '<i>no recorded realm</i>'} <span class="muted">${esc(this.yIn(y))}</span></div>`;
   }
 
   /** polity card for the hex (history mode) — true when handled */
@@ -595,7 +606,7 @@ export class Eras {
     if (!g) return false;
     const v = g[i];
     if (v < 0) {
-      this.app.showPanel('polity', `-1@${i}`, `<div class="ph"><div class="kicker">${esc(fmtYear(this.year))}</div><h2>No recorded realm</h2><div class="sub">The historical sources used here assign this hex to no state in ${esc(fmtYear(this.year))}.</div></div>${this.othersHTML()}`);
+      this.app.showPanel('polity', `-1@${i}`, `<div class="ph"><div class="kicker">${esc(this.yl(this.year))}</div><h2>No recorded realm</h2><div class="sub">The historical sources used here assign this hex to no state ${esc(this.yIn(this.year))}.</div></div>${this.othersHTML()}`);
       return true;
     }
     this.openPolity(v);
@@ -635,8 +646,8 @@ export class Eras {
       <div class="polity-crest" style="--pc:${esc(p.color || '#888')}"><span>${esc((p.name.replace(/^(The|Kingdom of|Empire of)\s+/i, '')[0] || '?').toUpperCase())}</span></div>
       <div class="ph-main"><div class="kicker">${esc(TYPE_LABEL[String(p.type || '').toLowerCase()] || p.type || 'Realm')} · ${esc(fmtRange(p.start ?? null, p.end ?? null))}</div>
       <h2>${esc(p.name)}</h2>${p.capital ? `<div class="sub">Capital: ${capGo ? `<span class="link"${capGo}>${esc(p.capital)}</span>` : esc(p.capital)}</div>` : ''}</div></div>
-      <div class="sec"><div class="era-now">${cnt ? `In <b>${esc(fmtYear(this.year))}</b> it held <b>${fmt(cnt, 'int')}</b> hexes on this map (≈ ${esc(compact(area))} km²).` : `Not on the map in ${esc(fmtYear(this.year))}.`}</div>
-      ${present.length ? `<div class="era-chips">${present.map(([y, j]) => `<button class="era-chip${j === this.idx ? ' on' : ''}" data-go="era:${y}">${esc(fmtYear(y))}</button>`).join('')}</div>` : ''}</div>
+      <div class="sec"><div class="era-now">${cnt ? `${this.isNow(this.year) ? '<b>Today</b>' : `In <b>${esc(fmtYear(this.year))}</b>`} it held <b>${fmt(cnt, 'int')}</b> hexes on this map (≈ ${esc(compact(area))} km²).` : `Not on the map ${esc(this.yIn(this.year))}.`}</div>
+      ${present.length ? `<div class="era-chips">${present.map(([y, j]) => `<button class="era-chip${j === this.idx ? ' on' : ''}" data-go="era:${y}">${esc(this.yl(y))}</button>`).join('')}</div>` : ''}</div>
       ${p.summary ? `<div class="sec"><p class="lede">${esc(p.summary)}</p></div>` : ''}
       ${p.impact ? `<div class="sec"><h3>World impact</h3><div class="quote impact">${esc(p.impact)}</div></div>` : ''}
       ${rulers.length ? `<div class="sec"><h3>Rulers</h3><ol class="rulers">${rulers.map((r) => `<li><span class="rn">${wikidataUrl(r.qid) ? `<a href="${esc(wikidataUrl(r.qid))}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>` : esc(r.name)}</span>${r.reign ? `<span class="rr">${esc(r.reign)}</span>` : ''}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
@@ -659,7 +670,7 @@ export class Eras {
     const cnt = this.countsFor(this.idx);
     const ps = [...cnt.keys()].filter((p) => cnt[p] > 0 && p !== skip).sort((a, b) => cnt[b] - cnt[a]);
     if (!ps.length) return '';
-    return `<div class="sec"><h3>Other realms in ${esc(fmtYear(this.year))}</h3><div class="realms two">${ps.map((p) => {
+    return `<div class="sec"><h3>Other realms ${esc(this.yIn(this.year))}</h3><div class="realms two">${ps.map((p) => {
       const P = this.data!.polities[p];
       return `<div class="realm-row" data-go="polity:${p}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span></div>`;
     }).join('')}</div></div>`;
