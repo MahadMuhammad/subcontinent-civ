@@ -345,7 +345,7 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .mini-wrap { display: none; }
 }
 
-/* ---- second pass: Sri Lanka stays visible with History / Monsoon on, tall legends never leave the screen */
+/* ---- Sri Lanka stays visible with History / Monsoon on; tall legends never leave the screen */
 /* desktop: the bottom-left stack (legend, minimap, scale, credit) is capped below the search box; the legend scrolls */
 .bottom-left { max-height: calc(100dvh - var(--tbh) - 66px - var(--sab)); }
 .bottom-left > .legend { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold-dim) transparent; }
@@ -389,7 +389,7 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
   .era-year { min-width: 0; }
 }
 
-/* ---- third pass */
+/* ---- remaining touch sizes, laptop top bar, landscape bar fit */
 @media (pointer: coarse) {
   .menu select { min-height: 44px; font-size: 16px; }
   .ditem .gp-name.link { min-height: 44px; display: inline-flex; align-items: center; }
