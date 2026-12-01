@@ -45,8 +45,22 @@ bash scripts/package_site.sh map.mmahad.com   # -> out/subcontinent-civ-site.zip
 bash trailer/make_trailer.sh
 ```
 
-**Deploy:** Cloudflare Pages with build command `cd app && npm ci && npm run build` and output directory
-`app/dist`, or upload the zip. See section 12 of the guide.
+## Cloudflare Pages deployment
+
+GitHub Actions builds the public map on pull requests to `main` and uploads it on pushes to `main`.
+You can retry a deployment from **Actions → Cloudflare Pages → Run workflow** on `main`.
+
+1. In the Cloudflare account for `mmahad.com`, create or select the Pages Direct Upload project
+   `subcontinent-civ` with production branch `main`. Add `map.mmahad.com` under **Custom domains**.
+2. In GitHub, open **Settings → Secrets and variables → Actions**. Add `CLOUDFLARE_ACCOUNT_ID` and
+   `CLOUDFLARE_API_TOKEN` as repository secrets. Give the token **Account → Cloudflare Pages → Edit**
+   for the account that owns the project. [Cloudflare’s CI setup guide](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)
+
+To reproduce the deployed files locally, run `npm ci --prefix app` and then `bash scripts/pages/build.sh`.
+The script stages a copy of the app, applies the public release’s data selections, and builds `out/pages/`.
+This release omits precise military sites and Protected Planet records. The coverage selections use row
+indexes from a specific data snapshot. If the input data changes, the build identifies the changed file
+so the selections can be updated before upload.
 
 ## Credits & licences
 - **Data:** © OpenStreetMap contributors (ODbL), Wikipedia (CC BY-SA 4.0), Wikidata (CC0), and the publishers
