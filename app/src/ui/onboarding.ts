@@ -5,6 +5,7 @@
 // Seen-flag: localStorage 'scc.onboarded.v1' (falls back to sessionStorage, then to this page load).
 // "Replay intro": Civilopedia → About, key I, civ.startOnboarding().
 import type { App } from './app';
+import { analyticsControl } from '../analytics';
 import type { City } from '../types';
 import { esc } from '../format';
 import { $ } from './dom';
@@ -97,7 +98,7 @@ export class Onboarding {
       if (k === 'skip') this.finish(true);
       else if (k === 'next') this.go(this.i + 1);
       else if (k === 'back') this.go(this.i - 1);
-      else if (k === 'tour') { this.finish(true); this.app.tour.start(); }
+      else if (k === 'tour') { this.finish(true); this.app.tour.start(0, true); }
     });
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('resize', this.onResize);
@@ -186,7 +187,7 @@ export class Onboarding {
     const steps: Step[] = [
       {
         id: 'welcome', title: 'Welcome, explorer',
-        html: () => `<p class="ob-big">Two billion people. Seven nations. ${esc(this.yearsText())} of empires. One map.</p><p class="ob-q">Can you find the oldest city? The wettest place on Earth? The empire that ruled the most land?</p>`,
+        html: () => `<p class="ob-big">Two billion people. Seven nations. ${esc(this.yearsText())} of empires. One map.</p><p class="ob-q">Can you find the oldest city? The wettest place on Earth? The empire that ruled the most land?</p>${analyticsControl()}`,
       },
       {
         id: 'pan', title: 'Move around the map', round: true, pointer: true,

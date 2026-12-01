@@ -22,6 +22,7 @@ import './style.css';
 
 import { Data, DataLoadError, params } from './data';
 import { installAPI } from './api';
+import { initAnalytics } from './analytics';
 import { App } from './ui/app';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
@@ -100,6 +101,7 @@ async function boot() {
   ].map((f) => (fontSet && typeof fontSet.load === 'function' ? fontSet.load(f) : Promise.resolve(null)).catch(() => null)));
   const d = new Data();
   await d.load((f, l) => { bar.style.width = (f * 100).toFixed(1) + '%'; label.textContent = l; });
+  initAnalytics([...d.lenses.map((lens) => lens.key), 'history', MONSOON_LENS_KEY]);
   mark('civ:data');
   // fonts never block the map for long (a blocked font request must not freeze the loader)
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
@@ -152,7 +154,12 @@ async function boot() {
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
   await Promise.all([A.tour.ensure(), A.facts.ensure()]);
   if (A.automated) return;
-  if (params.get('tour') != null && A.tour.available) { A.tour.start(Math.max(0, (+params.get('tour')! || 1) - 1)); return; }
+  const tourParam = params.get('tour');
+  if (tourParam != null && A.tour.available) {
+    const stop = Math.max(0, (+tourParam || 1) - 1);
+    A.tour.start(stop, stop === 0);
+    return;
+  }
   const narrow = window.innerWidth <= 820;
   // first visit: the onboarding intro (it offers the tour itself); returning visitors: the small welcome card
   if (!deep && !A.onboarding.seen) {

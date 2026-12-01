@@ -27,6 +27,7 @@ import './wow.css';
 import './prod.css';
 import { Sound } from './sound';
 import { Onboarding } from './onboarding';
+import { trackEvent, trackLens } from '../analytics';
 
 type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
 
@@ -37,6 +38,8 @@ export class App {
   helpTab = 'about';
   explorer: Explorer;
   lensScale: LensScale | null = null;
+  /** Identifies the active request while History or Monsoon loads. */
+  private lensTransition = 0;
   private explorerLensScale: LensScale | null = null;
   private miniBase: HTMLCanvasElement | null = null;
   private menuKind: 'lens' | 'layers' | null = null;
@@ -80,9 +83,9 @@ export class App {
     this.buildMinimap();
     this.updateLegend();
     this.renderDock();
-    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.fx('click'); this.setLens(b.dataset.lens || null); } };
+    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.fx('click'); void this.selectLens(b.dataset.lens || null); } };
     if (d.fixtures) $('#fixture-ribbon').hidden = false;
-    $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(); };
+    $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(0, true); };
     $('#welcome-skip').onclick = () => { this.hideWelcome(); };
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
     // a transient failure (offline, 5xx) is retried when the connection returns or after a pause
@@ -221,11 +224,11 @@ export class App {
     e.preventDefault();
     const s = el.dataset.go!;
     const k = s.indexOf(':');
-    this.go({ type: s.slice(0, k), id: s.slice(k + 1) });
+    this.go({ type: s.slice(0, k), id: s.slice(k + 1) }, true);
   }
 
   /** Navigate to a reference (city/district/hex/wonder/source). */
-  go(ref: Ref | null | undefined) {
+  go(ref: Ref | null | undefined, fromUser = false) {
     if (!ref) return;
     const id = ref.id;
     switch (ref.type) {
@@ -236,7 +239,7 @@ export class App {
       case 'source': this.openHelp('sources', String(id)); break;
       case 'advisor': this.openAdvisor(String(id)); break;
       case 'council': this.openCouncil(); break;
-      default: goV2(this, ref);
+      default: goV2(this, ref, fromUser);
     }
   }
 
@@ -568,7 +571,24 @@ export class App {
   }
 
   // ------------------------------------------------------------------ lenses
+  private get selectedLens() {
+    return this.monsoon.active ? MONSOON_LENS_KEY : state.lens;
+  }
+
+  /** Apply a choice from the UI and track it once the requested lens is active. */
+  async selectLens(key: string | null): Promise<void> {
+    const previous = this.selectedLens;
+    const switching = this.setLens(key);
+    const transition = this.lensTransition;
+    if (switching) await switching;
+    if (!key || key === previous || transition !== this.lensTransition || state.lens !== key) return;
+    trackLens(key);
+    if (key === 'history') trackEvent('history_open');
+  }
+
   setLens(key: string | null): Promise<void> | void {
+    const requested = key === 'eras' ? 'history' : key;
+    if (requested !== this.selectedLens) this.lensTransition++;
     if (key === 'history' || key === 'eras') {
       if (this.monsoon.active) this.monsoon.exit();
       this.closeMenu();
@@ -732,7 +752,7 @@ export class App {
       el.onclick = (e) => {
         if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
         const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
-        if (it) { this.sound.fx('click'); this.setLens(it.dataset.lens || null); this.closeMenu(); }
+        if (it) { this.sound.fx('click'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
       };
     } else {
       el.classList.remove('grid');
@@ -890,7 +910,7 @@ export class App {
       if (k === '__share') { this.toggleShare(b); return; }
       if (k === '__sound') { this.sound.toggle(); return; }
       if (k === '__soundmenu') { this.sound.toggleMenu(b); return; }
-      if (k === '__tour') { if (this.tour.active) this.tour.stop(); else this.tour.start(); return; }
+      if (k === '__tour') { if (this.tour.active) this.tour.stop(); else this.tour.start(0, true); return; }
       if (k === '__fact') { this.facts.show(); return; }
       if (k === '__more') { this.toggleMoreMenu(b); return; }
       if (k === '__pedia' || k === '__help') { if (this.pedia.isOpen) this.pedia.close(); else this.pedia.open(k === '__help' ? 'about' : null); return; }
@@ -908,7 +928,7 @@ export class App {
       const ch = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
       if (!ch) return;
       const k = ch.dataset.lens!;
-      this.setLens(state.lens === k ? null : k);
+      void this.selectLens(state.lens === k ? null : k);
     };
     const wv = d.meta.worldviews.find((w) => w.key === state.worldview);
     $('#worldview-badge').textContent = `Borders: ${wv?.name || 'de facto'}`;
@@ -1057,7 +1077,7 @@ export class App {
       res.hidden = true; inp.value = it.name; inp.blur();
       if (it.ref.type === 'advisor') this.openAdvisor(String(it.ref.id));
       else if (it.ref.type === 'admin1' || it.ref.type === 'dispute') this.flyToArea(it.ref.type, it.ref.id);
-      else this.go(it.ref);
+      else this.go(it.ref, true);
     };
     inp.oninput = () => { loadPediaItems(); render(); };
     inp.addEventListener('focus', loadPediaItems);
@@ -1276,7 +1296,7 @@ export class App {
       case 'w': case 'W': this.openWonders(); break;
       case '?': case 'h': case 'H': this.openHelp(); break;
       case 'u': case 'U': this.setUI(!state.uiVisible); break;
-      case 't': case 'T': if (this.tour.available) this.tour.start(); else return; break;
+      case 't': case 'T': if (this.tour.available) this.tour.start(0, true); else return; break;
       case 'i': case 'I': this.closePanels(); this.onboarding.start(); break;
       case '/': e.preventDefault(); ($('#search-input') as HTMLInputElement).focus(); break;
       default:
