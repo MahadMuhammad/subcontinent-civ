@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Subcontinent Civ — a Civilization-style map of the Indian subcontinent</title>
   <meta name="description" content="Seven nations, two billion people, one map: a Civilization-style hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka built from 110+ real public data sources." />
   <link rel="canonical" href="https://maps.mmahad.com/" />
@@ -24,8 +24,10 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
+  <!-- the two big files the first map frame is drawn from; the rest (districts, lines, features) is
+       fetched after them (src/data.ts), so it never competes with these for a slow phone connection -->
   <link rel="preload" href="data/hexes.json" as="fetch" crossorigin="anonymous" />
-  <link rel="preload" href="data/features.json" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="data/cities.json" as="fetch" crossorigin="anonymous" />
 </head>
 <body>
   <div id="app">
@@ -89,7 +91,7 @@
 
     <div id="welcome" class="welcome card ui" hidden role="dialog" aria-label="Welcome">
       <div class="wl-k">Seven nations · one Civ map</div>
-      <div class="wl-tips">Click any city · ⏳ History · 🌧️ Monsoon · 📜 Civilopedia</div>
+      <div class="wl-tips">Open any city · ⏳ History · 🌧️ Monsoon · 📜 Civilopedia</div>
       <div class="wl-row"><button class="wl-go" id="welcome-go">▶ Take the tour</button><button class="wl-skip" id="welcome-skip">Explore on my own</button></div>
     </div>
 

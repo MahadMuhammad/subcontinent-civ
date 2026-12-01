@@ -12,7 +12,6 @@ export const DEFAULT_INTRO: IntroVariant = {
   id: 'classic',
   name: 'Classic demo',
   music: 'intro-discovery',
-  opener: true,
   scenes: [
     { kind: 'city', city: 'Lahore', kicker: 'Every city has a story', hit: 'whoosh' },
     { kind: 'lens', lens: 'religion', kicker: 'Repaint the whole land', text: 'Who prays where', at: { home: true }, hit: 'boom' },

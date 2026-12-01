@@ -113,8 +113,9 @@
 
 /* ---------------------------------------------------------------- history mode */
 body.era-on #legend { display: none !important; }
-@media (min-width: 821px) { body.era-on .lens-area { left: 440px; } }
-.era-bar { width: min(900px, 100%); padding: 8px 14px 6px; border-radius: 6px; border-color: var(--gold); position: relative; }
+/* same left edge as the monsoon bar (wow.css): 440 px left too little room for the dock at 1280–1440 */
+@media (min-width: 821px) { body.era-on .lens-area { left: 320px; } }
+.era-bar { width: min(900px, 100%); padding: 8px 14px 6px; border-radius: 6px; border-color: var(--gold); position: relative; background: linear-gradient(180deg, #16394c, #0a1c29); } /* opaque: map labels must not bleed through */
 .era-head { display: flex; align-items: center; gap: 12px; }
 .era-play { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle at 35% 30%, #6a5420, #2a1f08); color: var(--gold2); font-size: 14px; cursor: pointer; flex: 0 0 auto; box-shadow: 0 2px 6px rgba(0,0,0,0.5); }
 .era-play:hover, .era-play.on { border-color: var(--gold2); box-shadow: 0 0 12px rgba(240,214,138,0.55); }
@@ -242,7 +243,7 @@ ul.known li::marker { color: var(--gold); }
   .era-title b { font-size: 15px; }
   .era-ticks span:not(.on) { opacity: 0; }
   body.era-on .lens-dock { display: none; }
-  .era-legend { width: min(260px, calc(100vw - 16px)); max-height: 30vh; overflow: auto; }
+  .era-legend { width: min(260px, calc(100vw - 16px)); max-height: 30vh; max-height: 30dvh; overflow: auto; overscroll-behavior: contain; }
   .era-legend .desc { display: none; }
   .chron-pills { grid-template-columns: 1fr; }
 }

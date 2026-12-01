@@ -109,9 +109,9 @@ const CORE_FILES: [string, number][] = [
 
 /** data the first map frame does not need: fetched right after the core files, in this order (unless a
  *  feature asks for one first via ensure()), and applied once the map is on screen.
- *  lines: rivers, roads, rail, cyclone tracks · districts: district table (names, district lenses, search,
- *  Explorer, Compare) · features: point layers, improvements, Great People, mountain-range labels */
-export const LATE_PARTS = ['lines', 'districts', 'features'] as const;
+ *  districts: district table (names, district lenses, search, Explorer, Compare) · lines: rivers, roads,
+ *  rail, cyclone tracks · features: point layers, improvements, Great People, mountain-range labels */
+export const LATE_PARTS = ['districts', 'lines', 'features'] as const;
 export type LatePart = typeof LATE_PARTS[number];
 
 interface Late {
@@ -168,6 +168,8 @@ export class Data {
   /** optional files that failed to load or parse (the map still works; main.ts tells the user) */
   failed: string[] = [];
 
+  /** resolves once every deferred part has been applied (or has failed); does not hurry them */
+  readonly whenComplete: Promise<void>;
   private rawColumns: Record<string, unknown> = {};
   private late = new Map<LatePart, Late>();
   private listeners = new Set<(part: LatePart, ok: boolean) => void>();
@@ -179,6 +181,9 @@ export class Data {
       const go = new Promise<void>((r) => { release = r; });
       this.late.set(part, { part, go, release, urgent: false, loaded: false });
     }
+    this.whenComplete = new Promise((res) => {
+      const off = this.onLoad(() => { if (this.complete) { off(); res(); } });
+    });
   }
 
   private static url(name: string) {
@@ -214,6 +219,9 @@ export class Data {
     const texts = await Promise.all(files.map(([f]) => get(f)));
     const T: Record<string, string | null> = {};
     files.forEach(([f], i) => (T[f] = texts[i]));
+    texts.length = 0; // each raw text is dropped as soon as it is parsed (T[name] = null)
+    // the first map can be drawn: fetch the rest now, while it is being prepared
+    if (T['meta.json'] != null && T['hexes.json'] != null) void this.pump();
     progress(0.9, 'Drawing the land…');
     await breathe();
 
@@ -224,8 +232,6 @@ export class Data {
     T['hexes.json'] = null;
     const bad = [!this.meta || typeof this.meta !== 'object' || !this.meta.bounds ? 'meta.json' : '', !hx || !hx.cols || !Array.isArray(hx.cols.q) || !hx.cols.q.length ? 'hexes.json' : ''].filter(Boolean);
     if (bad.length) throw new DataLoadError(bad, `Could not load ${bad.join(' and ')}`);
-    // the map can be drawn: start fetching the rest now, while the first map is being prepared
-    this.pump();
     const failed = this.failed;
     const opt = <X>(name: string, fb: X): X => { const t = T[name]; T[name] = null; const v = parseJSON<X>(t, fb, name); if (t == null || v === fb) failed.push(name); return v; };
     if (FIXTURES && T['hexes_overlay.json']) {
@@ -315,9 +321,11 @@ export class Data {
       if (!L.urgent) await whenIdle(1500);
       let ok = true;
       try { ok = this.applyPart(L.part, t); } catch (e) { ok = false; console.warn(`[data] ${L.part}.json could not be applied`, e); }
-      L.loaded = true;
       L.text = Promise.resolve(null); // drop the raw text
       if (!ok) this.failed.push(`${L.part}.json`);
+      // what listeners rebuild (map, search…) runs in a task of its own, not on top of the parse
+      if (!L.urgent) await new Promise((r) => setTimeout(r, 0));
+      L.loaded = true;
       for (const cb of [...this.listeners]) { try { cb(L.part, ok); } catch (e) { console.error(e); } }
     })());
   }

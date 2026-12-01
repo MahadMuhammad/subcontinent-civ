@@ -224,11 +224,11 @@ export class App {
     const adv = p.get('advisor');
     if (adv != null && !(this.d.advisors.find((a) => a.key === adv) || this.d.advisors[+adv])) bad.push(`there is no advisor “${q(adv)}”`);
     const cmp = p.get('compare');
-    if (cmp != null) { const [a, b] = cmp.split(','); if (!this.compare.parse(a) || !this.compare.parse(b)) bad.push(`“${q(cmp)}” does not name two places to compare`); }
+    if (cmp != null && (this.d.districts.n > 0 || !/(^|,)\s*(d|district):/i.test(cmp))) { const [a, b] = cmp.split(','); if (!this.compare.parse(a) || !this.compare.parse(b)) bad.push(`“${q(cmp)}” does not name two places to compare`); }
     const panel = p.get('panel');
     if (panel != null && !['wonders', 'cities', 'help', 'council'].includes(panel)) bad.push(`there is no “${q(panel)}” panel`);
     const di = p.get('district');
-    if (di != null && !this.compare.parse('d:' + di)) bad.push(`there is no district “${q(di)}”`);
+    if (di != null && this.d.districts.n > 0 && !this.compare.parse('d:' + di)) bad.push(`there is no district “${q(di)}”`);
     const hx = p.get('hex');
     if (hx != null && this.d.indexById(hx) < 0) bad.push(`there is no hex “${q(hx)}”`);
     if (!bad.length) return;
@@ -240,6 +240,9 @@ export class App {
   private bootExtras() {
     const p = params;
     if (this.panel || !['district', 'hex', 'polity'].some((k) => p.has(k)) && p.get('panel') !== 'council') return;
+    // district names arrive after the first map (data.ts loads them late)
+    const all = (this.d as unknown as { ensureAll?: () => Promise<unknown> }).ensureAll;
+    if (p.has('district') && !this.d.districts.n && all) { void all.call(this.d).then(() => { if (!this.panel) void this.openPanelFrom(p); }); return; }
     void this.openPanelFrom(p);
   }
 
@@ -1324,80 +1327,154 @@ export class App {
     const inp = $('#search-input') as HTMLInputElement;
     const res = $('#search-results');
     const d = this.d;
-    type Item = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number };
-    const items: Item[] = [];
-    for (const c of d.cities) items.push({ kind: 'city', name: c.name, sub: `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+    // ARIA 1.2 combobox: the input owns a listbox of options; the highlighted one is its active descendant
+    inp.placeholder = 'Search places, people, empires, maps…';
+    inp.setAttribute('aria-label', 'Search cities, districts, states, wonders, people, empires and map lenses');
+    inp.setAttribute('role', 'combobox');
+    inp.setAttribute('aria-autocomplete', 'list');
+    inp.setAttribute('aria-controls', 'search-results');
+    inp.setAttribute('aria-expanded', 'false');
+    inp.setAttribute('enterkeyhint', 'search');
+    res.setAttribute('role', 'listbox');
+    res.setAttribute('aria-label', 'Search results');
+    const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const items: SearchItem[] = [];
+    const add = (it: SearchItem) => { it.n = norm(it.name); if (it.alt) it.alt = it.alt.map(norm); items.push(it); };
+    for (const c of d.cities) add({ kind: 'city', name: c.name, sub: `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     for (let i = 0; i < d.districts.n; i++) {
       const n = d.districtValue('name', i);
-      if (n != null) items.push({ kind: 'district', name: String(n), sub: `${d.districtValue('admin1', i) ?? ''}${d.districtValue('country', i) ? ', ' + d.countryName(String(d.districtValue('country', i))) : ''}`, icon: '🗺', ref: { type: 'district', id: i }, rank: 1 });
+      if (n != null) add({ kind: 'district', name: String(n), sub: `${d.districtValue('admin1', i) ?? ''}${d.districtValue('country', i) ? ', ' + d.countryName(String(d.districtValue('country', i))) : ''}`, icon: '🗺', ref: { type: 'district', id: i }, rank: 1 });
     }
-    for (const w of d.wonders) items.push({ kind: 'wonder', name: w.name, sub: w.category || '', icon: w.icon || '★', ref: { type: 'wonder', id: w.id }, rank: 20 });
-    for (const a of d.advisors) items.push({ kind: 'advisor', name: a.name, sub: a.title || '', icon: a.icon || '👤', ref: { type: 'advisor', id: a.key }, rank: 0 });
+    for (const w of d.wonders) add({ kind: 'wonder', name: w.name, sub: w.category || '', icon: w.icon || '★', ref: { type: 'wonder', id: w.id }, rank: 20 });
+    for (const a of d.advisors) add({ kind: 'advisor', name: a.name, sub: a.title || '', icon: a.icon || '👤', ref: { type: 'advisor', id: a.key }, rank: 0 });
     // old / colonial / alternate names -> today's city names
     for (const [alias, target] of Object.entries(CITY_ALIASES)) {
       const c = d.cities.find((x) => x.name.toLowerCase() === target.toLowerCase()) || d.cities.find((x) => x.name.toLowerCase().startsWith(target.toLowerCase()));
-      if (c && c.name.toLowerCase() !== alias.toLowerCase()) items.push({ kind: 'city', name: alias, sub: `now ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+      if (c && c.name.toLowerCase() !== alias.toLowerCase()) add({ kind: 'city', name: alias, sub: `now ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     }
     // towns merged into a metro (Gurgaon -> Delhi) and their Wikidata alternate names
     const cityNames = new Set(d.cities.map((c) => c.name.toLowerCase()));
     for (const c of d.cities) {
       const alts = [...(Array.isArray(c.includes) ? c.includes as string[] : []), ...(Array.isArray(c.alt_names) ? c.alt_names as string[] : [])];
-      for (const n of alts) if (n && !cityNames.has(String(n).toLowerCase())) items.push({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
+      for (const n of alts) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
     }
     // states / provinces and disputed areas (Kashmir)
     const states = new Map<string, string>();
     for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i); if (a != null && !states.has(String(a))) states.set(String(a), String(d.districtValue('country', i) ?? '')); }
-    for (const [a, cc] of states) items.push({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
-    (d.meta.disputes || []).forEach((z, k) => items.push({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
-    // Civilopedia items (great people, dishes, festivals, empires…) join the index on first use
-    let pediaLoaded = false;
-    const loadPediaItems = () => {
-      if (pediaLoaded) return;
-      pediaLoaded = true;
+    for (const [a, cc] of states) add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+    (d.meta.disputes || []).forEach((z, k) => add({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
+    // map lenses by name and by what they answer ("rain", "wettest", "rich", "height"…)
+    for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `Map lens · ${l.group || 'Lenses'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
+    add({ kind: 'lens', name: 'History', sub: 'Map lens · who ruled each hex, with a time slider', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
+    add({ kind: 'lens', name: 'Monsoon', sub: 'Map lens · a year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
+    // Civilopedia items (great people, dishes, festivals…) and the realms of the history map join on first use
+    let extraLoaded = false;
+    const loadExtra = () => {
+      if (extraLoaded) return;
+      extraLoaded = true;
+      const refresh = () => { if (inp.value.trim() && document.activeElement === inp && !res.hidden) render(); };
       loadPedia().then((topics) => {
         for (const t of topics) {
           if (t.key === 'wonders') continue;
           for (const sec of t.sections) for (const it of sec.items || []) {
             if (!it || !it.name) continue;
-            items.push({ kind: t.key === 'great_people' ? 'person' : 'pedia', name: it.name, sub: [it.sub, t.title].filter(Boolean).join(' · ').slice(0, 90), icon: t.icon || DEFAULT_PEDIA_ICON[t.key] || '📜', ref: { type: 'pedia', id: `${t.key}/${slug(it.name)}` }, rank: -1 });
+            add({ kind: t.key === 'great_people' ? 'person' : 'pedia', name: it.name, sub: [it.sub, t.title].filter(Boolean).join(' · ').slice(0, 90), icon: t.icon || DEFAULT_PEDIA_ICON[t.key] || '📜', ref: { type: 'pedia', id: `${t.key}/${slug(it.name)}` }, rank: -1 });
           }
         }
-        if (inp.value.trim()) render();
+        refresh();
+      }).catch(() => {});
+      loadEras().then((e) => {
+        e.polities.forEach((pl, k) => add({ kind: 'empire', name: pl.name, sub: `${fmtRange(pl.start ?? null, pl.end ?? null)} · on the History map`, icon: '👑', ref: { type: 'polity', id: k }, rank: 5 }));
+        refresh();
       }).catch(() => {});
     };
+    const FUZZY = new Set(['city', 'district', 'state', 'disputed', 'wonder', 'empire', 'lens', 'person', 'advisor']);
     let active = 0;
-    let shown: Item[] = [];
-    const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    let shown: SearchItem[] = [];
+    const close = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+    const mark = () => {
+      $$('[data-k]', res).forEach((el) => { const on = +el.dataset.k! === active; el.classList.toggle('active', on); el.setAttribute('aria-selected', String(on)); if (on) el.scrollIntoView({ block: 'nearest' }); });
+      if (shown.length && !res.hidden) inp.setAttribute('aria-activedescendant', `sr-opt-${active}`); else inp.removeAttribute('aria-activedescendant');
+    };
+    const row = (it: SearchItem, k: number) => `<div class="sr${k === active ? ' active' : ''}" id="sr-opt-${k}" role="option" aria-selected="${k === active}" data-k="${k}"><span class="ic" aria-hidden="true">${esc(it.icon)}</span><div>${esc(it.name)}<br><small>${esc(it.sub)}</small></div><span class="k">${esc(it.kind)}</span></div>`;
     const render = () => {
-      const q = norm(inp.value.trim());
-      if (!q) { res.hidden = true; return; }
-      shown = items.map((it) => { const n = norm(it.name); const p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0; return { it, p }; })
-        .filter((x) => x.p > 0).sort((a, b) => b.p - a.p || b.it.rank - a.it.rank).slice(0, 12).map((x) => x.it);
+      const raw = inp.value.trim();
+      const q = norm(raw);
+      if (!q) { close(); return; }
+      shown = items.map((it) => {
+        const n = it.n!;
+        let p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0;
+        if (!p && it.alt) for (const a of it.alt) { if (a === q) { p = 3; break; } if (q.length >= 3 && (a.startsWith(q) || a.includes(' ' + q))) p = Math.max(p, 1.5); }
+        return { it, p };
+      }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || b.it.rank - a.it.rank).slice(0, 12).map((x) => x.it);
+      let head = '';
+      if (!shown.length) {
+        // typo-tolerant fallback: "Mumbay" -> Did you mean Mumbai?
+        const near: { it: SearchItem; dd: number }[] = [];
+        if (q.length >= 4) {
+          const max = q.length <= 6 ? 1 : 2;
+          const seen = new Set<string>();
+          for (const it of items) {
+            if (!FUZZY.has(it.kind)) continue;
+            const dd = nearMiss(q, it.n!, max);
+            if (dd > max) continue;
+            const key = `${it.ref.type}:${it.ref.id}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            near.push({ it, dd });
+          }
+          near.sort((a, b) => a.dd - b.dd || b.it.rank - a.it.rank);
+        }
+        shown = near.slice(0, 6).map((x) => x.it);
+        head = shown.length ? `<div class="sr-hint" role="presentation">No exact match for “${esc(raw)}”. Did you mean…</div>`
+          : `<div class="sr-hint" role="presentation">Nothing on the map is called “${esc(raw)}”. Check the spelling, or try:</div>`;
+        // never a dead end: the Civilopedia's full-text search, and the list of every lens
+        shown.push({ kind: 'search', name: `Search the Civilopedia for “${raw}”`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
+        if (!near.length) shown.push({ kind: 'lenses', name: 'Browse all map lenses', sub: 'Rainfall, literacy, religion, wealth and 40 more', icon: '◈', ref: { type: 'lens-menu', id: '' }, rank: 0 });
+      }
       active = 0;
       res.hidden = false;
-      res.innerHTML = shown.length ? shown.map((it, k) => `<div class="sr${k === 0 ? ' active' : ''}" data-k="${k}"><span class="ic">${esc(it.icon)}</span><div>${esc(it.name)}<br><small>${esc(it.sub)}</small></div><span class="k">${it.kind}</span></div>`).join('') : '<div class="sr muted">No matches</div>';
+      inp.setAttribute('aria-expanded', 'true');
+      res.innerHTML = head + shown.map(row).join('');
+      // phones: the list ends above the on-screen keyboard
+      const vv = window.visualViewport;
+      if (vv) res.style.maxHeight = `${Math.max(150, Math.min(360, vv.height + vv.offsetTop - res.getBoundingClientRect().top - 10))}px`;
+      mark();
     };
     const pick = (k: number) => {
       const it = shown[k];
       if (!it) return;
-      res.hidden = true; inp.value = it.name; inp.blur();
-      if (it.ref.type === 'advisor') this.openAdvisor(String(it.ref.id));
-      else if (it.ref.type === 'admin1' || it.ref.type === 'dispute') this.flyToArea(it.ref.type, it.ref.id);
+      close();
+      const t = it.ref.type;
+      if (t === 'pedia-search') { inp.value = ''; void this.pedia.openSearch(String(it.ref.id)); return; }
+      if (t === 'lens-menu') { inp.blur(); this.toggleMenu('lens'); window.setTimeout(() => ($('#menu [data-lens]') as HTMLElement | null)?.focus({ preventScroll: true }), 0); return; }
+      inp.value = it.name;
+      // a lens or an area changes the map but opens nothing: the cursor stays in the search box
+      if (t === 'lens') { void this.selectLens(String(it.ref.id) || null); inp.select(); return; }
+      if (t === 'admin1' || t === 'dispute') { void this.flyToArea(t, it.ref.id); inp.select(); return; }
+      // a panel opens: it takes focus, and Esc / ✕ bring focus back to the search box
+      this.focusPanelUntil = performance.now() + 4000;
+      const opener = inp;
+      inp.blur();
+      if (t === 'advisor') void this.openAdvisor(String(it.ref.id));
       else this.go(it.ref, true);
+      if (!$('#panel').hidden) this.panelOpener = opener;
+      else window.setTimeout(() => { if (!$('#panel').hidden) this.panelOpener = opener; }, 600);
+      if (t === 'wonder') window.setTimeout(() => { const pop = $('#popup'); if (!pop.hidden) { pop.tabIndex = -1; pop.focus({ preventScroll: true }); } }, 50);
     };
-    inp.oninput = () => { loadPediaItems(); render(); };
-    inp.addEventListener('focus', loadPediaItems);
+    inp.oninput = () => { loadExtra(); render(); };
+    inp.onfocus = () => { loadExtra(); if (inp.value) inp.select(); };
     inp.onkeydown = (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        active = clamp(active + (e.key === 'ArrowDown' ? 1 : -1), 0, shown.length - 1);
-        $$('.sr', res).forEach((el, k) => el.classList.toggle('active', k === active));
-      } else if (e.key === 'Enter') pick(active);
-      else if (e.key === 'Escape') { res.hidden = true; inp.blur(); }
+        if (res.hidden) { render(); }
+        else { active = clamp(active + (e.key === 'ArrowDown' ? 1 : -1), 0, Math.max(0, shown.length - 1)); mark(); }
+      } else if (e.key === 'Enter') { e.preventDefault(); if (!res.hidden) pick(active); else render(); }
+      else if (e.key === 'Escape') { if (!res.hidden) close(); else if (inp.value) inp.value = ''; else inp.blur(); }
       e.stopPropagation();
     };
-    res.onmousedown = (e) => { const el = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (el) { e.preventDefault(); pick(+el.dataset.k!); } };
-    inp.onblur = () => setTimeout(() => (res.hidden = true), 150);
+    res.onmousedown = (e) => { const el = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (el) { e.preventDefault(); pick(+el.dataset.k!); } else e.preventDefault(); };
+    inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) close(); }, 150);
   }
 
   // ------------------------------------------------------------------ tooltip
@@ -1635,8 +1712,51 @@ const CITY_ALIASES: Record<string, string> = {
   Belgaum: 'Belagavi', Cawnpore: 'Kanpur', Lyallpur: 'Faisalabad', Jessore: 'Jashore', Comilla: 'Cumilla', Barisal: 'Barishal', Bogra: 'Bogura',
   Tanjore: 'Thanjavur', Hubli: 'Hubballi', Gulbarga: 'Kalaburagi', Bijapur: 'Vijayapura', Vizag: 'Visakhapatnam', Waltair: 'Visakhapatnam',
   Patliputra: 'Patna', Pataliputra: 'Patna', Indraprastha: 'Delhi', 'New Delhi': 'Delhi',
-  Kantipur: 'Kathmandu', Ceylon: 'Colombo',
+  Kantipur: 'Kathmandu', Ceylon: 'Colombo', Amdavad: 'Ahmedabad', Trichy: 'Tiruchirappalli', Tiruchi: 'Tiruchirappalli', Pondy: 'Puducherry',
 };
+/** what a lens answers, for the search ("wettest" finds Rainfall) */
+const LENS_WORDS: Record<string, string[]> = {
+  rainfall: ['rain', 'precipitation', 'wettest', 'driest', 'wet', 'dry', 'mawsynram', 'cherrapunji'], monsoon: ['monsoon rain', 'rainy season'],
+  elevation: ['height', 'altitude', 'mountains', 'highest', 'relief', 'himalaya'], heat: ['hottest', 'temperature', 'hot', 'summer'],
+  density: ['population', 'people', 'crowded', 'densest'], literacy: ['education', 'reading', 'schooling', 'literate'], religion: ['faith', 'hindu', 'muslim', 'buddhist', 'christian', 'sikh'],
+  gdp_pc: ['wealth', 'rich', 'richest', 'income', 'poverty', 'poorest'], gdp: ['economy', 'output'], lights: ['night', 'electricity at night'], forest: ['trees', 'forests', 'jungle', 'woods'],
+  language: ['languages', 'tongue', 'spoken'], hazard: ['danger', 'risk', 'floods', 'disasters'], quakes: ['earthquake', 'seismic'], cyclones: ['storms', 'hurricanes'],
+  urban: ['cities', 'urbanisation', 'urban'], lifeexp: ['life expectancy', 'health', 'longevity'], hdi: ['development', 'human development index'], sex_ratio: ['women', 'gender'],
+  women_lit_gap: ['women', 'gender', 'girls'], great_people: ['famous people', 'notable people'], city_age: ['oldest', 'ancient', 'founded'], protected: ['national parks', 'reserves'],
+  crops: ['agriculture', 'farming', 'rice', 'wheat'], power: ['energy', 'power plants'], research: ['science', 'universities'], wildlife: ['animals', 'tigers'], wild_flagship: ['animals', 'tigers', 'elephants'],
+};
+
+/** edit distance (Damerau–Levenshtein, adjacent swaps) of a query against a name, also against each of the
+ *  name's words and against its first letters (typing "Kathmandoo" or half-typed "Banglo"); capped at max + 1 */
+function nearMiss(q: string, n: string, max: number): number {
+  let best = osa(q, n, max);
+  if (best <= max) return best;
+  if (n.includes(' ')) for (const w of n.split(/[^a-z0-9]+/)) if (w.length >= 4 && Math.abs(w.length - q.length) <= max) best = Math.min(best, osa(q, w, max));
+  if (n.length > q.length + 1) for (const L of [q.length, q.length + 1]) best = Math.min(best, osa(q, n.slice(0, L), max));
+  return best;
+}
+
+function osa(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  if (a === b) return 0;
+  const m = a.length, n = b.length;
+  let pp = new Array<number>(n + 1), p = new Array<number>(n + 1), c = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) p[j] = j;
+  for (let i = 1; i <= m; i++) {
+    c[0] = i;
+    let lo = c[0];
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      c[j] = v;
+      if (v < lo) lo = v;
+    }
+    if (lo > max) return max + 1;
+    [pp, p, c] = [p, c, pp];
+  }
+  return p[n];
+}
 const DEFAULT_PEDIA_ICON: Record<string, string> = { great_people: '⭐', cuisine: '🍛', arts: '🎭', crafts: '🧵', sports: '🏏', famous: '🏷️', architecture: '🕌', empires: '👑', history: '📜', mountains: '🏔️', wildlife: '🐅', languages: '🗣️', impact: '🌍', cities: '🏙️' };
 
 function titleCase(k: string) {

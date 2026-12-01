@@ -128,9 +128,11 @@ const sleepMs = { title: 2200, fact: 2600, beat: 900, city: 4200, lens: 3200, mo
 
 const words = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : 0);
 /** time to read a caption: max(1100, 500 + 320 ms per word) (≈ 3 words/s, the subtitle norm) */
-export const readMs = (...parts: (string | undefined)[]) => Math.max(1100, 500 + 320 * parts.reduce((n, p) => n + words(p), 0));
-/** a burst keeps its tempo but each headline stays readable (≈ 4 words/s; the place under it is a glance) */
-const burstMs = (beat: number, text: string, sub?: string) => Math.max(beat, Math.min(2600, 300 + 260 * words(text) + 100 * words(sub)));
+const readMs = (...parts: (string | undefined)[]) => Math.max(1100, 500 + 320 * parts.reduce((n, p) => n + words(p), 0));
+/** a fact card: the headline at reading pace, the line under it skimmed (≈ 6 words/s) */
+const factMs = (text: string, sub?: string) => Math.max(1100, 500 + 320 * words(text) + 160 * words(sub));
+/** a burst keeps its tempo, but each headline stays up long enough to read (≈ 4 words/s; the place under it is a glance) */
+const burstMs = (beat: number, text: string) => Math.max(beat, 900, Math.min(2200, 250 + 230 * words(text)));
 
 const finePointer = () => { try { return window.matchMedia('(pointer: fine)').matches; } catch { return true; } };
 /** canvas resolution for the drift film (phones: 1.5x is sharp enough and halves its memory) */
@@ -432,7 +434,7 @@ export class IntroDirector {
       a.syncURL();
     }
     this.uiBack();
-    document.body.classList.remove('ob-on', 'ix-film', 'ix-title-on');
+    document.body.classList.remove('ob-on', 'ix-film', 'ix-title-on', 'ix-cta');
     const cap = this.cap;
     this.cap = null;
     if (cap && fade && !reducedMotion()) { cap.classList.add('out'); window.setTimeout(() => cap.remove(), 360); } else cap?.remove();
@@ -467,8 +469,10 @@ export class IntroDirector {
     b.classList.remove('ix-film');
     if (reducedMotion()) return;
     b.classList.add('ix-back');
+    // after the last caption the top bar and search are already back: only the rest fades in
+    b.classList.toggle('ix-back-rest', b.classList.contains('ix-cta'));
     window.clearTimeout(this.backTimer);
-    this.backTimer = window.setTimeout(() => b.classList.remove('ix-back'), 1200);
+    this.backTimer = window.setTimeout(() => b.classList.remove('ix-back', 'ix-back-rest'), 1200);
   }
 
   // ------------------------------------------------------------------ the door (hand-over)
@@ -873,7 +877,7 @@ export class IntroDirector {
       case 'fact': {
         // facts and bursts keep the map as the previous scene left it (a lens, a year, a month)
         if (a.panel) a.closePanels();
-        const ms = Math.max(sc.ms ?? sleepMs.fact, readMs(sc.text, sc.sub) + (sc.count ? 600 : 0));
+        const ms = Math.max(sc.ms ?? sleepMs.fact, factMs(sc.text, sc.sub) + (sc.count ? 400 : 0));
         const fly = sc.at ? this.goTo(sc.at, Math.max(700, Math.min(1800, ms * 0.55))) : Promise.resolve();
         if (sc.count) {
           const c = sc.count;
@@ -901,7 +905,7 @@ export class IntroDirector {
         const beat = sc.beatMs ?? sleepMs.beat;
         for (let k = 0; k < sc.facts.length; k++) {
           const f = sc.facts[k];
-          const ms = burstMs(beat, f.text, f.sub);
+          const ms = burstMs(beat, f.text);
           this.say(undefined, f.text, f.sub);
           this.hit(k === 0 ? sc.hit : 'tick');
           if (f.at) void this.goTo(f.at, Math.max(300, Math.min(1200, ms * 0.8)));
@@ -1015,8 +1019,9 @@ export class IntroDirector {
         void a.home(1100);
         this.say(sc.kicker ?? 'Your turn', sc.text);
         this.stopMusic(2.5);
-        // the controls come back and the search box lights up: the film ends on a door, not a wall
-        this.uiBack();
+        // the top bar and the search box come back and the search box lights up: the film ends on a door,
+        // not a wall (the rest of the controls follow at the hand-over)
+        document.body.classList.add('ix-cta');
         const r = this.door(finePointer());
         if (!reducedMotion()) this.hooks.burst(r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + r.height / 2 : window.innerHeight * 0.5);
         await this.wait(Math.max(sc.ms ?? sleepMs.cta, readMs(sc.kicker, sc.text))); if (!alive()) return;

@@ -122,7 +122,9 @@ export class Compare {
     el.hidden = false;
     el.style.opacity = '0';
     tween(200, (t) => { el.style.opacity = String(t); el.style.transform = `translate(-50%, ${(1 - t) * -10}px)`; }).then(() => { el.style.transform = 'translate(-50%, 0)'; });
-    if (window.innerWidth > 820) setTimeout(() => inp.focus(), 50);
+    // phones keep the on-screen keyboard down (a banner tap is the easier pick), unless the pick was
+    // started from a keyboard
+    if (window.innerWidth > 820 || this.opener?.matches(':focus-visible')) setTimeout(() => inp.focus(), 50);
   }
 
   cancelPick() {

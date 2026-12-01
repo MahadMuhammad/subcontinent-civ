@@ -45,13 +45,18 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
 .data-notice button { padding: 4px 12px; min-height: 32px; font-size: 12.5px; }
 .data-notice .dn-x { background: none; color: var(--parch); border-color: transparent; }
 
-/* ---- touch: every control gets at least a 40 px hit area without changing the layout */
+/* ---- touch: every control gets at least a 44 px hit area (WCAG 2.5.5); see "Mobile, touch and responsive" below.
+   An invisible ::after grows small controls without changing the layout. .panel-close and .cmp-x are already
+   absolutely positioned, so they are left out of the position: relative list (it used to drop the panel's ✕ into the flow). */
 @media (pointer: coarse) {
-  .adv-btn, .zoom-ctl button, .lens-dock .ctl, .panel-close, .fc-x, .fc-dice, .tc-x, .cmp-x, .cp-x, .pedia-close, .legend button.x, .lp-head button.x { position: relative; }
-  .adv-btn::after, .zoom-ctl button::after, .lens-dock .ctl::after, .panel-close::after, .fc-x::after, .fc-dice::after, .tc-x::after, .cmp-x::after, .cp-x::after, .pedia-close::after, .legend button.x::after, .lp-head button.x::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%);
+  .adv-btn, .zoom-ctl button, .fc-x, .fc-dice, .tc-x, .cp-x, .pedia-close, .legend button.x, .lp-head button.x,
+  .era-nav button, .era-x, .cmp-btn, .fc-go, .cmp-chg, .osm-credit, .legend.compact, .adv-mini, .totals .chip[data-lens], .totals .chip[data-act] { position: relative; }
+  .adv-btn::after, .zoom-ctl button::after, .panel-close::after, .fc-x::after, .fc-dice::after, .tc-x::after, .cmp-x::after, .cp-x::after, .pedia-close::after,
+  .legend button.x::after, .lp-head button.x::after, .era-nav button::after, .era-x::after, .cmp-btn::after, .fc-go::after, .cmp-chg::after,
+  .osm-credit::after, .legend.compact::after, .adv-mini::after, .totals .chip[data-lens]::after, .totals .chip[data-act]::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
   }
-  button.mitem { min-height: 40px; }
+  button.mitem { min-height: 44px; }
 }
 
 /* ---- first-run onboarding: see ui/onboarding.css */
@@ -78,3 +83,311 @@ html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--
 .cr-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-cap { color: var(--gold2); font-weight: 400; }
 .cr-val { font-variant-numeric: tabular-nums; color: var(--parch); }
+
+/* ======================================================================================================
+   Mobile, touch and responsive layout: 320×568 → 2560×1440, portrait and landscape.
+   Order: safe areas → desktop dock/bars → touch sizes → phones (≤820) → narrow phones → landscape phones
+   (max-height: 500px). No animation is added here; prefers-reduced-motion above still applies to all of it.
+   ====================================================================================================== */
+
+/* ---- safe areas (index.html sets viewport-fit=cover) and the top-bar height every top offset hangs from */
+:root {
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
+  --tb: 52px; --tbh: calc(var(--tb) + var(--sat));
+}
+#topbar { height: var(--tbh); padding-top: var(--sat); padding-left: max(12px, var(--sal)); padding-right: max(12px, var(--sar)); }
+.search { top: calc(var(--tbh) + 10px); left: max(12px, var(--sal)); }
+.panel { top: calc(var(--tbh) + 8px); right: max(10px, var(--sar)); bottom: calc(10px + var(--sab)); }
+.bottom-left { left: max(10px, var(--sal)); bottom: calc(10px + var(--sab)); }
+.lens-area { bottom: calc(10px + var(--sab)); right: max(10px, var(--sar)); }
+.tour-card { top: calc(var(--tbh) + 12px); }
+.cmp-pick, .data-notice { top: calc(var(--tbh) + 10px); }
+.adv-menu { top: calc(var(--tbh) + 6px); right: max(8px, var(--sar)); max-height: calc(100dvh - var(--tbh) - 16px); overflow-y: auto; }
+.toast { top: calc(var(--tbh) + 18px); }
+.pedia { padding-top: calc(var(--tbh) + 10px); padding-bottom: calc(18px + var(--sab)); }
+.cmp-wrap { padding-top: calc(var(--tbh) + 12px); padding-bottom: calc(12px + var(--sab)); }
+.fact-card { right: max(12px, var(--sar)); }
+.now-playing { bottom: calc(84px + var(--sab)); }
+.fixture-ribbon { bottom: calc(10px + var(--sab)); }
+
+/* ---- desktop: the borders badge wraps under the scale bar instead of running into the dock (lens-area starts at
+   280 px); the Layers menu opens above its own button; long menus show a fade where more is below */
+.wv-badge { max-width: 100%; white-space: normal; }
+.menu:not(.grid) { align-self: flex-end; }
+@supports (anchor-name: --a) {
+  @media (min-width: 821px) and (min-height: 501px) {
+    #btn-layers { anchor-name: --civ-layers; }
+    .menu:not(.grid) { position: fixed; position-anchor: --civ-layers; right: anchor(right); bottom: anchor(top); margin-bottom: 10px; align-self: auto; }
+  }
+}
+.menu::after { content: ''; position: sticky; bottom: -8px; display: block; height: 26px; margin: -18px -10px -8px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 28, 41, 0), rgba(10, 28, 41, 0.95)); }
+.menu.grid::after { margin-left: -14px; margin-right: -14px; margin-bottom: -12px; bottom: -12px; }
+/* History or Monsoon with a panel open on a laptop: icon-only dock so Layers and Yields stay on screen */
+@media (max-width: 1440px) and (min-width: 821px) {
+  body.panel-open.era-on .lens-dock .ctl .lbl, body.panel-open.monsoon-on .lens-dock .ctl .lbl { display: none; }
+}
+
+/* ---- touch (coarse pointer): 44 px controls. Real sizes where there is room, the ::after expander above where not. */
+@media (pointer: coarse) {
+  /* top bar: 40 px buttons 4 px apart, so each 44 px hit area meets its neighbour's without overlapping */
+  .advisor-bar { gap: 4px; }
+  .adv-btn { width: 40px; height: 40px; }
+  .adv-btn.wide { width: auto; min-width: 40px; height: 40px; }
+  .adv-btn.snd-more { width: 36px; margin-left: 0; border-radius: 18px; }
+  .adv-sep { margin: 0 2px; }
+  #country-select { min-height: 44px; font-size: 16px; font-family: var(--ui); font-weight: 600; } /* < 16 px zooms the page on iOS */
+  .totals .ygrid { display: none; } /* 19 px rows cannot be tapped; the yield lenses are in All lenses */
+  /* search: 16 px stops iOS zooming on focus */
+  .search input { min-height: 44px; font-size: 16px; }
+  .sr { min-height: 44px; }
+  .filter, .combo-pop input, .pedia-search input, .cp-row input { min-height: 44px; font-size: 16px; }
+  .combo-btn, .combo-list .o { min-height: 44px; display: flex; align-items: center; }
+  /* lens dock: real 44 px buttons (2 px apart: an expander would overlap the neighbours) */
+  .lens-dock { gap: 2px; padding: 3px; }
+  .lens-quick { gap: 2px; }
+  .lens-dock .ctl { min-width: 44px; min-height: 44px; justify-content: center; padding: 6px 8px 10px; }
+  .lbtn { min-height: 44px; }
+  .zoom-ctl { gap: 8px; right: -44px; }
+  .zoom-ctl button { width: 36px; height: 36px; }
+  /* bottom-left: pill, credit and their 44 px hit areas don't overlap */
+  .bottom-left { gap: 14px; }
+  .legend.compact { min-height: 36px; }
+  .osm-credit { padding: 6px 0; margin-top: 0; }
+  .realm-row { min-height: 44px; }
+  .legend .cats div { min-height: 24px; }
+  /* panels */
+  .panel-close { width: 36px; height: 36px; top: 10px; right: 10px; font-size: 15px; }
+  .ph, .adv-head { padding-right: 58px; }
+  .adv-strip { padding-right: 58px; gap: 4px; }
+  .adv-mini { width: 40px; height: 40px; font-size: 17px; }
+  .tabs { padding: 0 8px; }
+  .tab { min-height: 44px; }
+  .ctl { min-height: 44px; }
+  .city-row { min-height: 44px; }
+  .cmp-btn { min-height: 32px; padding: 4px 12px; font-size: 13px; }
+  .pill.link-pill { min-height: 36px; padding: 4px 10px; }
+  .era-chip { min-height: 40px; padding: 4px 12px; font-size: 12px; display: inline-flex; align-items: center; }
+  .insight.clickable, table.rank tr.clickable td { min-height: 44px; }
+  table.rank tr.clickable td { height: 44px; }
+  .pi-btn { min-height: 44px; padding: 6px 14px; }
+  .pn-item { min-height: 44px; }
+  .pedia-close { width: 40px; height: 40px; }
+  .cmp-x { width: 36px; height: 36px; }
+  .cp-x { width: 36px; height: 36px; }
+  .cmp-swap { width: 44px; height: 44px; }
+  .tc-x, .fc-x, .fc-dice { width: 32px; height: 32px; font-size: 13px; }
+  .fc-head { gap: 12px; }
+  .tc-top { gap: 12px; }
+  .fc-go { min-height: 32px; padding: 4px 12px; }
+  .tc-ctl button { min-height: 44px; }
+  .tc-dots { display: none; } /* 8 px dots: the progress bar and "3 / 17" carry the same information */
+  .wl-go, .wl-skip, .le-retry, .data-notice button { min-height: 44px; }
+  .snd-row, .snd-vol { min-height: 44px; }
+  .adv-menu button { min-height: 44px; }
+  /* History / Monsoon bars */
+  .era-head { gap: 8px; }
+  .era-play { width: 44px; height: 44px; }
+  .era-nav { gap: 8px; }
+  .era-nav button, .era-x { width: 36px; height: 36px; }
+  .mon-mode { border-radius: 22px; }
+  .mon-mode button { min-height: 44px; padding: 0 12px; }
+  /* the rail is a 44 px tall touch band with the 4 px track centred in it; the tick labels under it are read-only */
+  .era-rail { height: 44px; margin-bottom: -14px; }
+  .era-rail::before, .era-fill { top: 20px; }
+  .era-stops i { top: 18px; }
+  .era-thumb { top: 13px; }
+  .era-ticks span { pointer-events: none; }
+  .era-events { height: 32px; }
+  .era-events .ev { width: 28px; height: 28px; line-height: 26px; font-size: 13px; top: 2px; }
+}
+/* no hover on touch screens: the disputed-areas pill says "tap" (the text comes from app.ts) */
+@media (hover: none) {
+  .legend.compact .muted { font-size: 0; }
+  .legend.compact .muted::before { content: '· tap for claims'; font-size: 12px; }
+}
+
+/* ---- phones and small tablets (≤ 820 px) */
+@media (max-width: 820px) {
+  #topbar { padding-left: max(8px, var(--sal)); padding-right: max(8px, var(--sar)); }
+  .search { left: max(12px, var(--sal)); width: calc(100vw - 24px - var(--sal) - var(--sar)); }
+  /* the advisor bar never scrolls sideways (a hidden scrollbar hid buttons): the country selector gives way instead */
+  .advisor-bar { overflow: visible; max-width: none; }
+  .realm { flex: 1 1 84px; min-width: 84px; max-width: 200px; }
+  #country-select { width: 100%; max-width: none; min-width: 0; }
+  .lens-area { left: max(8px, var(--sal)); right: max(8px, var(--sar)); bottom: calc(8px + var(--sab)); }
+  .bottom-left { left: max(8px, var(--sal)); bottom: calc(66px + var(--sab)); }
+  /* bottom sheet: full-bleed, grab-handle look, scrolls inside, clear of the home indicator */
+  .panel, .panel.wide { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none; height: 64vh; height: 64dvh; max-height: calc(100dvh - var(--tbh) - 8px);
+    border-radius: 14px 14px 0 0; border-width: 1px 0 0; padding-bottom: var(--sab); box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.5); }
+  .panel::before { border-radius: 12px 12px 0 0; border-bottom: 0; }
+  .panel::after { content: ''; position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: rgba(240, 214, 138, 0.55); pointer-events: none; z-index: 4; }
+  .panel-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-top: 8px; }
+  .fact-card { left: max(8px, var(--sal)); right: max(8px, var(--sar)); bottom: calc(62px + var(--sab)); max-height: 40dvh; overflow-y: auto; }
+  .welcome { bottom: calc(66px + var(--sab)); }
+  .tour-card { top: calc(var(--tbh) + 6px); max-height: calc(100dvh - var(--tbh) - 80px); overflow-y: auto; }
+  .pedia { padding-top: calc(var(--tbh) + 4px); padding-bottom: var(--sab); }
+  .cmp-wrap { padding-top: calc(var(--tbh) + 4px); padding-bottom: calc(6px + var(--sab)); }
+  .ch h3 { hyphens: auto; overflow-wrap: anywhere; word-break: normal; }
+  /* search results stay above the on-screen keyboard (it covers ~45 % of a portrait phone) */
+  .search-results { max-height: min(360px, calc(100vh - 200px)); max-height: max(150px, calc(53svh - var(--tbh) - 62px)); overscroll-behavior: contain; }
+  /* lens list: two-line labels instead of "Production yi…" */
+  .lbtn .nm { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+  .lp-head { flex-wrap: wrap; align-items: center; }
+  .lp-head .muted { order: 3; flex-basis: 100%; }
+  /* History / Monsoon on phones: one header row, no event row (36 markers cannot share 300 px), a short legend */
+  .era-events { display: none; }
+  .era-title b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; font-size: 14px; }
+  .era-legend { max-height: 26vh; max-height: 26dvh; }
+  .era-legend h4 { font-size: 13px; }
+  .realm-row .cl { font-size: 14px; }
+  /* text floor: nothing under 12 px on a phone */
+  .legend .ticks, .legend .cats .cn, .legend .srcs, .realm-row .cn, .small, .osm-credit, .wv-badge, .scalebar, .rk small, .kicker, .badge,
+  .bar2 span, .ychip small, .cite, .mitem .cnt, .sr .k, .sr small, .lbtn .tag, .rain-months, .era-ticks, .monsoon-bar .era-ticks span,
+  .legend-mini, .fc-cat, .tc-kicker, .tc-n, .cmp-kicker, .ch .kicker, .cmp-chg, .cmp-tally small, .cl, .snd-credit, .snd-row small, .attrib,
+  .pi-row span, .pi-sub, .pi-btn, .era-chip, ol.rulers .rr, .pn-item .soon, .gp-badge, .epithet-pill, .w-chip, kbd, .cmember kbd, .map-key,
+  .ex-controls label, .combo-list .g, .cbtn, .ex-table th, table.src th, .nodata small, .pt-src, .menu h4, .tooltip .ep b, .insight .go,
+  .chronicle h4, .legend.compact, .cmp-btn, .fc-go, .ex-stats, .ex-table table, table.src, .kv, .bars, .legend, .tooltip, .popup, .loading-label,
+  .cv.a.lead::before, .cv.b.lead::after, .ch .epithet-pill, .tag, .legend .keyrow { font-size: 12px; }
+  .cite { vertical-align: baseline; }
+}
+
+/* ---- portrait phones < 500 px: the dock keeps Map, History, Monsoon, Political, Population, All lenses and Layers
+   (Religion, Wealth and Literacy are in All lenses; the Yield-icons toggle is in Layers) */
+@media (max-width: 499px) {
+  .lens-dock .lq[data-lens="religion"], .lens-dock .lq[data-lens="gdp_pc"], .lens-dock .lq[data-lens="literacy"], #btn-yields { display: none; }
+}
+@media (max-width: 340px) {
+  .lens-dock .lq[data-lens="density"] { display: none; }
+}
+/* top bar < 400 px: the brand hex goes, the country selector keeps a readable width */
+@media (max-width: 399px) {
+  #topbar .brand { display: none !important; }
+  #topbar { gap: 6px; }
+}
+/* < 360 px (iPhone SE 1st gen, Galaxy S9+ class): Tour becomes ▶ only and sound moves to ☰ → Sound settings */
+@media (max-width: 359px) {
+  .adv-btn.tour-btn b { display: none !important; }
+  .adv-btn.tour-btn { padding: 0; width: 40px; justify-content: center; }
+  .advisor-bar .adv-btn.snd-btn { display: none; }
+  .era-bar .era-title { display: none; }
+  .era-head { gap: 6px; }
+  .era-year .y { font-size: 20px; }
+  .era-year { min-width: 52px; }
+  .mon-mode button { padding: 0 9px; }
+}
+
+/* ---- landscape phones (and any window under 500 px tall): compact top bar, no minimap, legend and search
+   on the left, panels as a right-hand side sheet, one-row History / Monsoon bars, nothing off-screen */
+@media (max-height: 500px) {
+  :root { --tb: 48px; --panel-w: min(50vw, 420px); }
+  #topbar { gap: 8px; }
+  #topbar .brand-text { display: none !important; }
+  #topbar .brand-hex { width: 20px; height: 24px; }
+  .adv-sep { display: none; }
+  .advisor-bar { overflow: visible; max-width: none; }
+  .search { top: calc(var(--tbh) + 6px); width: min(300px, 44vw); }
+  .search input { padding-top: 6px; padding-bottom: 6px; }
+  .search-results { max-height: max(96px, calc(48svh - var(--tbh) - 50px)); overscroll-behavior: contain; }
+  #minimap, .scalebar { display: none; }
+  /* the legend sits under the search box, over the Arabian Sea, clear of the bars at the bottom */
+  .bottom-left { top: calc(var(--tbh) + 58px); bottom: auto; left: max(8px, var(--sal)); max-height: calc(100dvh - var(--tbh) - 58px - 70px - var(--sab)); gap: 6px; }
+  .bottom-left .legend, .era-legend { width: min(250px, 36vw); max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; flex: 0 1 auto; }
+  .bottom-left .legend.compact { width: auto; overflow: visible; flex: 0 0 auto; }
+  .legend .desc, .legend .rule, .legend .srcs, .legend .hist, .era-legend .desc { display: none; }
+  .map-controls { flex: 0 0 auto; }
+  .lens-area { left: max(8px, var(--sal)); right: max(8px, var(--sar)); bottom: calc(6px + var(--sab)); gap: 6px; }
+  body.panel-open .lens-area { right: calc(var(--panel-w) + 16px + var(--sar)); }
+  .lens-dock .ctl .lbl, .lens-dock .ctl.more .lbl { display: none; }
+  /* panel = side sheet on the right */
+  .panel, .panel.wide { --panel-w: min(50vw, 420px); top: calc(var(--tbh) + 6px); bottom: calc(6px + var(--sab)); right: max(8px, var(--sar)); left: auto;
+    width: var(--panel-w); max-width: calc(100vw - 16px); height: auto; max-height: none; border-radius: 6px; border-width: 1px; padding-bottom: 0; }
+  .panel.wide { --panel-w: min(70vw, 720px); }
+  .panel::after { display: none; }
+  .panel::before { border-radius: 2px; border-bottom: 1px solid rgba(201, 166, 74, 0.25); }
+  body.panel-open .search { width: min(300px, calc(100vw - var(--panel-w) - 32px)); }
+  .city-ph .size-hex { flex-basis: 48px; height: 54px; }
+  .ph-main h2 { font-size: 22px; }
+  /* History / Monsoon: one header row + rail; the dock steps aside while a bar is open (its ✕ leaves the mode) */
+  .era-bar { width: min(640px, 100%); padding: 4px 10px 2px; }
+  .era-events, .mon-spark, .era-title .kicker, .monsoon-bar .era-title { display: none; }
+  .era-year .y { font-size: 22px; }
+  .era-year { min-width: 64px; }
+  .era-title b { font-size: 14px; white-space: nowrap; display: block; }
+  body.era-on .lens-dock, body.monsoon-on .lens-dock { display: none; }
+  .era-track { margin-top: 0; }
+  /* cards */
+  .fact-card { width: min(320px, 46vw); left: auto; right: max(8px, var(--sar)); bottom: calc(64px + var(--sab)); max-height: calc(100dvh - var(--tbh) - 80px); overflow-y: auto; }
+  body.monsoon-on .fact-card, body.era-on .fact-card { display: none; }
+  .welcome { bottom: calc(64px + var(--sab)); padding: 10px 14px; }
+  .wl-tips { margin: 2px 0 8px; font-size: 14.5px; }
+  .tour-card { top: calc(var(--tbh) + 6px); width: min(400px, 56vw); left: auto; right: max(8px, var(--sar)); max-height: calc(100dvh - var(--tbh) - 16px - var(--sab)); overflow-y: auto; padding: 8px 12px; }
+  .tc-title { font-size: 18px; }
+  .tc-text { max-height: 30dvh; font-size: 15px; }
+  .menu, .menu.grid { max-height: calc(100dvh - var(--tbh) - 76px - var(--sab)); min-height: 0; }
+  .lp-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .adv-menu { max-height: calc(100dvh - var(--tbh) - 12px); }
+  .pedia { padding-top: calc(var(--tbh) + 4px); padding-left: max(0px, var(--sal)); padding-right: max(0px, var(--sar)); padding-bottom: var(--sab); }
+  .cmp-wrap { padding-top: calc(var(--tbh) + 4px); }
+  .now-playing { bottom: calc(60px + var(--sab)); }
+}
+/* landscape phones wider than 820 px (iPhone Pro Max 932×430, Pixel 7 915×412) also get the phone text floor and dock */
+@media (max-height: 500px) and (min-width: 821px) {
+  .realm .totals { display: none; }
+  .advisor-bar .adv-btn.wide b { display: none; }
+  .adv-btn.wide { padding: 0 9px; }
+  .adv-btn.tour-btn b { display: none; }
+  .adv-btn[data-adv="__share"] { display: none; }
+  #country-select { max-width: 170px; }
+  .legend .ticks, .legend .cats .cn, .realm-row .cn, .small, .osm-credit, .kicker, .badge, .rk small, .bar2 span, .ychip small, .mitem .cnt,
+  .sr .k, .sr small, .lbtn .tag, .era-ticks, .legend-mini, .legend.compact, .cmp-btn, .attrib, .cite, .tooltip, .legend { font-size: 12px; }
+}
+/* coarse landscape: pinch zooms, so the zoom buttons go too */
+@media (max-height: 500px) and (pointer: coarse) {
+  .mini-wrap { display: none; }
+}
+
+/* ---- second pass: Sri Lanka stays visible with History / Monsoon on, tall legends never leave the screen */
+/* desktop: the bottom-left stack (legend, minimap, scale, credit) is capped below the search box; the legend scrolls */
+.bottom-left { max-height: calc(100dvh - var(--tbh) - 66px - var(--sab)); }
+.bottom-left > .legend { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold-dim) transparent; }
+.bottom-left > .legend.compact { flex: 0 0 auto; overflow: visible; }
+.bottom-left > .map-controls, .bottom-left > .osm-credit { flex: 0 0 auto; }
+/* yield totals were cut at 1280: the wordmark gives way first */
+@media (max-width: 1340px) and (min-width: 1201px) { .brand-text { display: none !important; } }
+/* the era legend's ✕ (a span from eras.ts) */
+.legend .x { display: inline-grid; place-items: center; }
+@media (pointer: coarse) {
+  .legend .x { position: relative; min-width: 32px; min-height: 32px; margin: -6px -6px 0 4px; }
+  .legend .x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
+}
+
+/* portrait phones / small tablets: compact two-row bar (the year in the header replaces the tick label), the dock steps
+   aside in Monsoon as it already does in History, and any full legend moves to the top-right corner (Tibet / fog at the
+   home view) instead of sitting over the south */
+@media (max-width: 820px) and (min-height: 501px) {
+  .era-ticks { display: none; }
+  .era-rail { margin-bottom: 0; }
+  .era-track { margin-top: 2px; }
+  body.monsoon-on .lens-dock { display: none; }
+  .bottom-left:has(> .legend:not(.compact):not([hidden])) { top: calc(var(--tbh) + 62px); bottom: auto; left: auto; right: max(8px, var(--sar));
+    align-items: flex-end; max-height: calc(100dvh - var(--tbh) - 62px - 200px - var(--sab)); }
+  .bottom-left:has(> .legend:not(.compact):not([hidden])) > .legend { width: min(230px, 50vw); max-height: min(210px, 30dvh); }
+  .bottom-left > .legend .keyrow { flex-wrap: wrap; gap: 2px 10px; }
+}
+@media (max-width: 820px) and (min-height: 501px) and (max-height: 799px) {
+  .mon-spark { display: none; }
+}
+/* landscape: History / Monsoon fit in one 44 px row: play, year, rail, ‹ › (or Rainfall / Onset), ✕ */
+@media (max-height: 500px) {
+  .era-bar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+  .era-head { display: contents; }
+  .era-bar .era-title { display: none; }
+  .era-track { order: 3; flex: 1 1 auto; min-width: 120px; margin: 0 6px; }
+  .era-nav, .mon-mode { order: 4; }
+  .era-x { order: 5; flex: 0 0 auto; }
+  .era-ticks { display: none; }
+  .era-rail { margin-bottom: 0; }
+  .era-year { min-width: 0; }
+}

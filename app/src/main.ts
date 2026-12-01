@@ -20,7 +20,6 @@ import { App } from './ui/app';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
-import { makeLensScale } from './lens';
 import { reducedMotion } from './ui/prefs';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
@@ -30,7 +29,10 @@ let resolveReady!: () => void;
 let rejectReady!: (e: unknown) => void;
 const ready = new Promise<void>((res, rej) => { resolveReady = res; rejectReady = rej; });
 ready.catch(() => {});
-installAPI(() => app, ready);
+// automation (trailer capture, tests) starts once the data applied after first paint is in place too
+const apiReady = ready.then(() => app?.d.whenComplete);
+apiReady.catch(() => {});
+installAPI(() => app, apiReady);
 
 // the script runs: the no-JS / old-browser hint in the loader (CSS-timed) stays hidden
 document.documentElement.classList.add('js-boot');
@@ -65,16 +67,95 @@ function fatal(title: string, detail: string, retry = true) {
   if (b) { b.onclick = () => location.reload(); b.focus(); }
 }
 
-/** some optional files failed: the map works, but say so (dismissible, with reload) */
+/** some optional files failed: the map works, but say so (dismissible, with reload). Files that fail
+ *  later (data applied after the first frame) join the same notice. */
+const noticeFiles = new Set<string>();
 function partialNotice(files: string[]) {
+  for (const f of files) noticeFiles.add(f);
+  const all = [...noticeFiles];
+  document.querySelector('.data-notice')?.remove();
   const el = document.createElement('div');
   el.className = 'data-notice card ui';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<span>⚠ Some map data could not be loaded (${esc(files.slice(0, 4).join(', '))}${files.length > 4 ? ` +${files.length - 4}` : ''}). Parts of the map may be empty.</span>
+  el.innerHTML = `<span>⚠ Some map data could not be loaded (${esc(all.slice(0, 4).join(', '))}${all.length > 4 ? ` +${all.length - 4}` : ''}). Parts of the map may be empty.</span>
     <button type="button" class="dn-retry">Reload</button><button type="button" class="dn-x" aria-label="Dismiss">✕</button>`;
   $('#app').appendChild(el);
   ($('.dn-retry', el) as HTMLElement).onclick = () => location.reload();
   ($('.dn-x', el) as HTMLElement).onclick = () => el.remove();
+}
+
+/** deferred data a deep link needs before it can be shown as shared */
+function deepLinkNeeds(d: Data): LatePart[] {
+  const need = new Set<LatePart>();
+  const key = params.get('lens');
+  const lens = key ? d.lenses.find((l) => l.key === key) : null;
+  if (lens && (lens.table === 'district' || !(lens.column in d.cols))) need.add('districts');
+  if (params.has('explorer') || params.has('compare')) need.add('districts');
+  // tour stops switch feature and line layers on
+  if (params.has('tour')) { need.add('features'); need.add('lines'); }
+  return [...need];
+}
+
+/** The first map is drawn before districts.json, lines.json and features.json have arrived (see
+ *  Data.LATE_PARTS). When they land, bring up to date what was built without them: the map (line
+ *  index, improvements, labels), default line layers, search, totals, an open menu, panel, Explorer or
+ *  comparison, a district lens, the tour's current stop. Parts landing close together are handled at once. */
+function watchLateData(a: App) {
+  const d = a.d;
+  const A = a as unknown as { buildSearch(): void; renderTotals(): void; renderMenu(): void; menuKind: string | null };
+  const tour = a.tour as unknown as {
+    active: boolean; idx: number; saved: { features: string[]; lines: string[] } | null;
+    data?: { stops: { layers?: Record<string, boolean> | string[] | null }[] } | null;
+  };
+  const pending = new Set<LatePart>();
+  const failed: string[] = [];
+  let timer = 0;
+  const flush = () => {
+    window.clearTimeout(timer); timer = 0;
+    if (!pending.size) return;
+    const parts = new Set(pending);
+    pending.clear();
+    // default layers, as App sets them at start-up (railways, roads and lines of control are on)
+    const added: string[] = [];
+    if (parts.has('lines')) for (const k of Object.keys(d.lines)) if ((/(^|_)(loc|line_of_control)/i.test(k) || k === 'rail' || k === 'roads') && !state.lineLayers.has(k)) { state.lineLayers.add(k); added.push(k); }
+    if (parts.has('features')) for (const [k, L] of Object.entries(d.features)) if (L.default) state.featureLayers.add(k);
+    // a tour that started earlier: its saved view keeps the default layers, and its stop gets its layers
+    if (tour.active) {
+      if (tour.saved) for (const k of added) if (!tour.saved.lines.includes(k)) tour.saved.lines.push(k);
+      const st = tour.data?.stops[tour.idx];
+      const want = Array.isArray(st?.layers) ? Object.fromEntries(st!.layers.map((k) => [k, true])) : st?.layers;
+      if (want) for (const [k, on] of Object.entries(want)) if ((parts.has('features') && k in d.features) || (parts.has('lines') && k in d.lines)) a.setLayer(k, !!on);
+    }
+    a.map.refreshData();
+    if (parts.has('districts')) {
+      A.buildSearch();
+      A.renderTotals();
+      // a district lens chosen before the table arrived (intro scene, lens menu): rebuild its colours
+      const lens = state.lens ? d.lenses.find((l) => l.key === state.lens) : null;
+      if (lens && !a.eras.active && !a.monsoon.active && (lens.table === 'district' || !(lens.column in d.cols))) void a.setLens(lens.key);
+      // panels that show district names or numbers: render again, keeping the scroll position
+      const body = document.getElementById('panel-body');
+      const top = body?.scrollTop ?? 0;
+      const key = a.panelKey;
+      if (a.panel === 'hex' && typeof key === 'number') void a.openHex(key);
+      else if (a.panel === 'district' && typeof key === 'number') void a.openDistrict(key);
+      else if (a.panel === 'city' && key != null) void a.openCity(key);
+      else if (a.panel === 'explorer') a.openExplorer(a.explorer.x, a.explorer.y);
+      if (body) body.scrollTop = top;
+      if (a.compare.a && a.compare.b && document.querySelector('.cmp-card')) void a.compare.open(a.compare.a, a.compare.b);
+    }
+    if (A.menuKind === 'layers') A.renderMenu();
+  };
+  d.onLoad((part, ok) => {
+    pending.add(part);
+    if (!ok) failed.push(`${part}.json`);
+    if (d.complete) {
+      flush();
+      mark('civ:data-full');
+      if (failed.length) { console.warn('[data] optional files missing or unreadable:', failed.join(', ')); partialNotice(failed); }
+    } else if (!timer) timer = window.setTimeout(flush, 250);
+  });
+  if (d.complete) mark('civ:data-full'); // a deep link already needed all of it
 }
 
 async function boot() {

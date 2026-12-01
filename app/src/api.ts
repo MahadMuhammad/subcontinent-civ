@@ -4,6 +4,7 @@ import type { App } from './ui/app';
 import { state } from './state';
 
 export interface CivAPI {
+  /** the map is up and every data file is in place (including those applied after first paint) */
   ready: Promise<void>;
   flyTo(x: number, y: number, zoom?: number, ms?: number): Promise<void>;
   flyToCity(nameOrId: string | number, zoom?: number, ms?: number): Promise<void>;
@@ -120,7 +121,8 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
       return Promise.resolve();
     },
     getView: () => { const c = app().map.cam; return { x: c.x, y: c.y, zoom: c.s }; },
-    idle: () => app().map.idle(),
+    // automation sees the whole map: wait for the data that arrives after first paint, then for its tiles
+    idle: () => { const a = app(); return a.d.complete ? a.map.idle() : a.d.whenComplete.then(() => a.map.idle()); },
     setSyncTiles: (on) => { app().map.syncTiles = on; },
     startTour: (from) => app().tour.start(from ?? 0),
     tourStep: (i) => app().tour.go(i),
