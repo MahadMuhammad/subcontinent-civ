@@ -23,6 +23,8 @@ export class Compare {
   private el: HTMLElement | null = null;
   private pickEl: HTMLElement | null = null;
   private release: (() => void) | null = null;
+  /** bumped by every open() and close(): a slow cityinfo.json load must not reopen a closed card */
+  private token = 0;
 
   constructor(private app: App) {}
 
@@ -49,6 +51,11 @@ export class Compare {
     }
     const c = this.app.findCity(s.replace(/^city:/i, ''));
     return c ? { kind: 'city', c } : null;
+  }
+
+  /** two different places of the same kind (a city against itself, or a city against a district, has nothing to compare) */
+  comparable(a: Side, b: Side): boolean {
+    return a.kind === b.kind && this.key(a) !== this.key(b);
   }
 
   name(s: Side) { return s.kind === 'city' ? s.c.name : this.app.d.districtName(s.di); }
@@ -130,8 +137,18 @@ export class Compare {
   // ------------------------------------------------------------------ card
   async open(a: Side, b: Side): Promise<void> {
     this.cancelPick();
+    if (!this.comparable(a, b)) return;
+    const tok = ++this.token;
     this.a = a; this.b = b;
-    if (a.kind === 'city' || b.kind === 'city') await loadCityInfo().catch(() => null);
+    // founding dates come from cityinfo.json (large): show the card at once and fill them in when it arrives
+    const pending = a.kind === 'city' && b.kind === 'city' && (cityInfoFor(a.c) === undefined || cityInfoFor(b.c) === undefined);
+    if (pending) loadCityInfo().catch(() => null).then(() => {
+      if (tok !== this.token || !this.el) return;
+      const cardEl = $('.cmp-card', this.el) as HTMLElement;
+      const hadFocus = cardEl.contains(document.activeElement);
+      cardEl.innerHTML = this.html(a, b);
+      if (hadFocus) ($('.cmp-x', cardEl) as HTMLElement | null)?.focus({ preventScroll: true });
+    });
     const fresh = !this.el;
     if (!this.el) {
       const el = document.createElement('div');
@@ -144,7 +161,7 @@ export class Compare {
     }
     const cardEl = $('.cmp-card', this.el) as HTMLElement;
     const hadFocus = cardEl.contains(document.activeElement);
-    cardEl.innerHTML = this.html(a, b);
+    cardEl.innerHTML = this.html(a, b, pending);
     if (fresh) { this.release?.(); this.release = trapFocus(cardEl, $('.cmp-x', cardEl)); }
     else if (hadFocus) ($('.cmp-x', cardEl) as HTMLElement | null)?.focus({ preventScroll: true });
     document.body.classList.add('cmp-open');
@@ -155,14 +172,16 @@ export class Compare {
       await tween(240, (t) => { el.style.opacity = String(t); card.style.transform = `translateY(${(1 - t) * 18}px) scale(${0.97 + 0.03 * t})`; });
       card.style.transform = '';
     }
+    if (tok !== this.token || !this.el) return;
     // bars grow in
-    const bars = $$('.cb i', this.el!);
+    const bars = $$('.cb i', this.el);
     for (const b of bars) b.style.transform = 'scaleX(0)';
     await tween(520, (t) => { for (const b of bars) b.style.transform = `scaleX(${t})`; });
     for (const b of bars) b.style.transform = '';
   }
 
   close() {
+    this.token++;
     if (this.pickEl && !this.pickEl.hidden) this.cancelPick();
     if (!this.el) return;
     this.el.remove();
@@ -269,7 +288,7 @@ export class Compare {
       <div class="cn"><div class="kicker">${esc(D.countryName(cc))}${D.districtValue('admin1', s.di) ? ' · ' + esc(D.districtValue('admin1', s.di)) : ''}</div><h3 data-cgo="${side}" title="Fly to ${esc(this.name(s))}">${esc(this.name(s))}</h3><button class="cmp-chg" data-change="${side}">change</button></div></div>`;
   }
 
-  private html(a: Side, b: Side): string {
+  private html(a: Side, b: Side, loading = false): string {
     const rows = this.rows(a, b);
     let wa = 0, wb = 0;
     const body = rows.map((r) => {
@@ -296,6 +315,6 @@ export class Compare {
       <div class="cmp-head">${this.head(a, 'a')}<button class="cmp-swap" title="Swap sides">⇄</button>${this.head(b, 'b')}</div>
       ${tally}
       <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">No comparable statistics</div>'}</div>
-      <div class="cmp-foot small muted">Bars scale to the larger value · gold marks the leader · click a name to fly there</div>`;
+      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}Bars scale to the larger value · gold marks the leader · click a name to fly there</div>`;
   }
 }

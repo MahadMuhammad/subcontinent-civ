@@ -32,6 +32,8 @@ export class Tour {
   private arrived = false;
   private lastTs: number | null = null;
   private loop = false;
+  /** a stop() still fading the card / restoring the user's view */
+  private stopping: Promise<void> | null = null;
 
   private unsub: (() => void) | null = null;
 
@@ -68,6 +70,11 @@ export class Tour {
   async start(from = 0): Promise<void> {
     const t = await this.ensure();
     if (!t) { this.app.toast('The tour is not available yet'); return; }
+    // the tour replaces the first-run intro (it would otherwise sit on top of the tour card)
+    this.app.onboarding?.finish(true);
+    // a tour that is still restoring the user's view (Esc then T): let it land before snapshotting,
+    // or the tour's own camera and lens would be saved as the user's view
+    while (!this.active && this.stopping) await this.stopping.catch(() => {});
     if (!this.active) {
       this.saved = this.snapshot();
       this.active = true;
@@ -109,8 +116,16 @@ export class Tour {
   togglePause(p = !this.paused) { this.paused = p; this.renderCard(false); }
 
   /** end the tour and restore the user's view; resolves when the camera is back */
-  async stop(): Promise<void> {
-    if (!this.active) return;
+  stop(): Promise<void> {
+    if (!this.active) return this.stopping || Promise.resolve();
+    const p = this.doStop();
+    this.stopping = p;
+    const clear = () => { if (this.stopping === p) this.stopping = null; };
+    p.then(clear, clear);
+    return p;
+  }
+
+  private async doStop(): Promise<void> {
     this.active = false;
     this.token++;
     this.loop = false;

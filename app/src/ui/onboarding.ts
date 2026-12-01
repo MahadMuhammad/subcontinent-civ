@@ -184,7 +184,7 @@ export class Onboarding {
         id: 'time', title: 'History & Monsoon',
         html: () => {
           const h = !!el('[data-lens="history"]'), mo = !!el('[data-lens="monsoon_months"]');
-          return `<p>${h ? '<b>⏳ History</b> shows who ruled each hex from 500 BCE to today, with a time slider. ' : ''}${mo ? '<b>🌧️ Monsoon</b> plays a year of rain, month by month.' : ''}</p>`;
+          return `<p>${h ? `<b>⏳ History</b> shows who ruled each hex ${esc(a.historySpan)}, with a time slider. ` : ''}${mo ? '<b>🌧️ Monsoon</b> plays a year of rain, month by month.' : ''}</p>`;
         },
         target: () => rectOf(el('[data-lens="history"]'), el('[data-lens="monsoon_months"]')),
       },

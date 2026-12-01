@@ -125,7 +125,8 @@ async function boot() {
   if (params.get('explorer')) { const [x, y] = params.get('explorer')!.split(','); app.openExplorer(x, y); }
   if (params.get('panel') === 'wonders') app.openWonders();
   if (params.get('panel') === 'help') app.openHelp();
-  if (params.get('era')) app.eras.setYear(+params.get('era')!);
+  // ?era=abc / 1e999 would otherwise jump silently to the first snapshot
+  if (params.get('era')) { const y = Number(params.get('era')); if (Number.isFinite(y)) app.eras.setYear(y); }
   if (params.get('pedia')) app.pedia.open(params.get('pedia'));
   // wow: monsoon month / onset, comparison, tour deep links
   if (params.get('lens') === MONSOON_LENS_KEY && (params.get('month') || params.get('onset'))) await app.monsoon.enter(params.get('month') ? +params.get('month')! : null, params.get('onset') === '1' ? 'onset' : 'rain');

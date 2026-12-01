@@ -41,6 +41,8 @@ export class Eras {
   private loading: Promise<ErasData> | null = null;
   private valToIdx: (v: number) => number = (v) => v;
   private playToken = 0;
+  /** bumped by exit(): async work started in an earlier visit to History checks it after each await */
+  private enterToken = 0;
   private saved: { wonders: boolean; layers: string[] } | null = null;
 
   constructor(private app: App) {
@@ -130,6 +132,7 @@ export class Eras {
   async enter(year?: number | null): Promise<void> {
     const wasActive = this.active;
     this.active = true;
+    const tok = this.enterToken;
     state.lens = 'history';
     if (!wasActive) {
       // declutter: wonders and point layers are modern; restore them on exit
@@ -142,7 +145,7 @@ export class Eras {
     this.app.syncSoundMode();
     this.buildBar();
     await this.ensure();
-    if (!this.active) return;
+    if (!this.active || tok !== this.enterToken) return;
     // no historical snapshots (eras.json empty): leave history mode again; the dock hides the button
     if (!this.years.length) { this.app.setLens(null); return; }
     let k = this.idx;
@@ -154,6 +157,7 @@ export class Eras {
   exit() {
     if (!this.active) return;
     this.active = false;
+    this.enterToken++;
     this.playing = false;
     this.playToken++;
     document.body.classList.remove('era-on', 'era-playing');
@@ -183,7 +187,7 @@ export class Eras {
   }
 
   setIndex(k: number, force = false) {
-    if (!this.data || !this.years.length) return;
+    if (!this.active || !this.data || !this.years.length) return;
     k = clamp(Math.round(k), 0, this.years.length - 1);
     if (k === this.idx && !force && this.app.eraLens) return;
     if (k !== this.idx && this.app.eraLens) this.app.sound.fx('whoosh');
@@ -199,8 +203,12 @@ export class Eras {
 
   async setYear(year: number | null): Promise<void> {
     if (year == null) { this.exit(); return; }
+    const tok = this.enterToken;
     if (!this.active) await this.app.setLens('history');
+    if (!this.active || tok !== this.enterToken) return;
     await this.ensure();
+    // the user may have left History while the data loaded: do not repaint the map in history colours
+    if (!this.active || tok !== this.enterToken) return;
     this.stop();
     this.setIndex(this.nearest(year));
     await this.app.map.idle();
@@ -212,8 +220,11 @@ export class Eras {
 
   /** animate through the snapshots; resolves when finished (or stopped) */
   async play(opts: { from?: number; to?: number; dwell?: number } = {}): Promise<void> {
+    const tok = this.enterToken;
     if (!this.active) await this.app.setLens('history');
+    if (!this.active || tok !== this.enterToken) return;
     await this.ensure();
+    if (!this.active || tok !== this.enterToken) return;
     const ys = this.years;
     if (!ys.length) return;
     const from = opts.from != null ? this.nearest(opts.from) : this.idx >= ys.length - 1 ? 0 : this.idx;
@@ -591,12 +602,15 @@ export class Eras {
   }
 
   async openPolityByRef(id: string | number) {
+    const tok = this.enterToken;
     await this.ensure();
+    if (tok !== this.enterToken) return;
     const d = this.data!;
     let k = d.polities.findIndex((p) => String(p.id) === String(id) || p.key === id || p.name.toLowerCase() === String(id).toLowerCase());
     if (k < 0 && /^\d+$/.test(String(id))) k = +id;
     if (k < 0 || !d.polities[k]) return;
     if (!this.active) await this.app.setLens('history');
+    if (!this.active || tok !== this.enterToken) return;
     const p = d.polities[k];
     // jump to the snapshot where it was largest
     let best = -1, bn = 0;

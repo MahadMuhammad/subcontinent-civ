@@ -15,7 +15,7 @@ import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
 import { Civilopedia, goV2 } from './civilopedia';
-import { cityInfoFor, loadCityInfo, loadEras, loadPedia, slug } from './v2data';
+import { cityInfoFor, fmtYear, loadCityInfo, loadEras, loadPedia, slug } from './v2data';
 import { chronicleHTML } from './panels';
 import { mapKeyHTML } from '../map/legend';
 // wow features: monsoon lens, guided tour, "Did you know?", compare
@@ -85,7 +85,7 @@ export class App {
     $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(); };
     $('#welcome-skip').onclick = () => { this.hideWelcome(); };
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
-    const eras = this.map.idle().then(() => loadEras()).then((e) => { this.historyAvailable = e.years.length > 0 && e.polities.length > 0; this.renderDock(); }).catch(() => { this.historyAvailable = false; });
+    const eras = this.map.idle().then(() => loadEras()).then((e) => { this.historyAvailable = e.years.length > 0 && e.polities.length > 0; this.historyFrom = e.years[0] ?? null; this.renderDock(); }).catch(() => { this.historyAvailable = false; });
     // wow files are optional: their buttons appear once each file is known to exist
     this.tour.ensure().then(() => this.renderWowButtons()).catch(() => {});
     this.facts.ensure().then(() => this.renderWowButtons()).catch(() => {});
@@ -140,6 +140,12 @@ export class App {
 
   /** null until eras.json has been checked */
   historyAvailable: boolean | null = null;
+  /** first year in eras.json (null until it is loaded) */
+  historyFrom: number | null = null;
+  /** "from 2200 BCE to today" (derived from eras.json, so the copy cannot drift from the data) */
+  get historySpan(): string {
+    return this.historyFrom != null ? `from ${fmtYear(this.historyFrom, { era: true })} to today` : 'through the ages';
+  }
 
   // ------------------------------------------------------------------ wiring
   private wire() {
@@ -450,6 +456,8 @@ export class App {
     set('month', state.lens === MONSOON_LENS_KEY ? String(this.monsoon.month) : null);
     set('onset', state.lens === MONSOON_LENS_KEY && this.monsoon.mode === 'onset' ? '1' : null);
     set('compare', this.compare.a && this.compare.b ? `${this.compare.key(this.compare.a)},${this.compare.key(this.compare.b)}` : null);
+    // ?tour= only starts the tour on load: a Share link taken later must open the shared view
+    set('tour', null);
     try { history.replaceState(null, '', u.toString()); } catch { /* sandboxed */ }
   }
 
@@ -527,7 +535,16 @@ export class App {
 
   // ------------------------------------------------------------------ lenses
   setLens(key: string | null): Promise<void> | void {
-    if (key === 'history' || key === 'eras') { if (this.monsoon.active) this.monsoon.exit(); this.closeMenu(); const p = this.eras.enter(); this.renderDock(); this.syncURL(); return p; }
+    if (key === 'history' || key === 'eras') {
+      if (this.monsoon.active) this.monsoon.exit();
+      this.closeMenu();
+      // the previous lens (or the Explorer's) must not leak into History tooltips, legend and totals
+      if (this.panel === 'explorer') this.closePanels();
+      this.lensScale = null; this.explorerLensScale = null;
+      const p = this.eras.enter();
+      this.applyLens(); this.updateLegend(); this.renderTotals(); this.renderDock(); this.syncURL();
+      return p;
+    }
     if (key === MONSOON_LENS_KEY) { if (this.eras.active) this.eras.exit(); this.closeMenu(); return this.monsoon.active ? Promise.resolve() : this.monsoon.enter(); }
     if (this.eras.active) this.eras.exit();
     if (this.monsoon.active) this.monsoon.exit();
@@ -651,7 +668,7 @@ export class App {
     const ls = want.map((k) => d.lenses.find((l) => l.key === k)).filter(Boolean) as Lens[];
     const short: Record<string, string> = { political: 'Political', density: 'Population', religion: 'Religion', literacy: 'Literacy', gdp_pc: 'Wealth' };
     $('#lens-quick').innerHTML = `<button class="ctl lq${!state.lens && !this.explorerLensScale ? ' on' : ''}" data-lens="" aria-label="Map (no lens)" aria-pressed="${!state.lens && !this.explorerLensScale}" title="The Civ map: terrain, features, yields"><span class="ic">⛰️</span><span class="lbl">Map</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button>` +
-      (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" aria-label="History" aria-pressed="${state.lens === 'history'}" title="History: who ruled each hex, from 500 BCE to today — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
+      (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" aria-label="History" aria-pressed="${state.lens === 'history'}" title="History: who ruled each hex, ${esc(this.historySpan)} — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
       (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" aria-label="Monsoon" aria-pressed="${state.lens === MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press ▶ to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Monsoon</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
       ls.map((l) => `<button class="ctl lq${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" aria-label="${esc(short[l.key] || l.name)}" aria-pressed="${state.lens === l.key}" title="${esc(l.name)} — ${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="lbl">${esc(short[l.key] || l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`).join('');
     const other = state.lens && state.lens !== 'history' && state.lens !== MONSOON_LENS_KEY && !want.includes(state.lens) ? d.lenses.find((l) => l.key === state.lens) : null;
@@ -1061,7 +1078,7 @@ export class App {
     if (ys.length) parts.push(`<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${y[t.key]}</span>`).join('')}</div>`);
     const dz = disputeText(d, i);
     if (dz) parts.push(`<div class="dz">⚠ ${esc(dz)}</div>`);
-    const sc = this.explorerLensScale || this.lensScale;
+    const sc = this.eras.active ? null : this.explorerLensScale || this.lensScale;
     if (sc && sc.lens.column !== 'admin' && sc.lens.column !== 'terrain') {
       const info = (sc.table === 'district' ? d.columns.district[sc.lens.column] : d.columns.hex[sc.lens.column]) || {};
       const v = sc.valueOf(i);
@@ -1185,6 +1202,8 @@ export class App {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'm' || e.key === 'M') { this.sound.toggle(); e.preventDefault(); return; }
     if (e.key === 'Escape' && this.sound.menuOpen) { this.sound.closeMenu(true); e.preventDefault(); return; }
+    // the first-run intro handles Esc and ← → itself; nothing else may open behind it
+    if (this.onboarding.active) return;
     if (this.tour.key(e)) return;
     if (e.key === 'Escape' && (this.compare.isOpen || this.compare.picking)) { this.compare.close(); e.preventDefault(); return; }
     if (this.pedia.isOpen) { if (e.key === 'Escape') { this.pedia.close(); e.preventDefault(); } return; }
