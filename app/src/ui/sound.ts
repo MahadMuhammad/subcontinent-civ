@@ -41,6 +41,9 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     // breakdown-then-drop excerpts: the track's quiet passage carries a film's held silence, the band's return its reveal
     { file: 'intro-monsoon.mp3', title: 'Jalandhar' },
     { file: 'intro-coasts.mp3', title: 'Dhaka' },
+    // ~59 s cues that hold their breath for two bars where a film cuts to black (trailer/make_intro_cues_b.py)
+    { file: 'intro-megacities.mp3', title: 'Jalandhar' },
+    { file: 'intro-faiths.mp3', title: 'Vadodora' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];

@@ -22,33 +22,43 @@ export const VARIANTS_B: IntroVariant[] = [
   // (the drift prologue ends on "You think you know this land?", so this film opens on its own line)
   {
     id: 'megacities',
-    name: 'Megacities: the biggest crowds on Earth',
-    music: 'intro-jalandhar',
+    name: 'Megacities: one in four humans, and your city',
+    music: 'intro-megacities',
     scenes: [
-      { kind: 'title', text: 'First, count the people.', hit: 'tick', ms: 2400 },
-      // meta.json totals.ALL.pop = 1,939,369,368 (facts.json #44 "1.94 billion");
-      // https://en.wikipedia.org/wiki/World_population — "approximately 8.3 billion" (2026) → 23 %
-      { kind: 'lens', lens: 'lights', kicker: 'After dark', text: 'Nearly one in four humans live here.', at: { home: true, tilt: true }, hit: 'braam', ms: 4000 },
-      // cities.json Dhaka pop = 37,307,160 (GHSL urban centre incl. Gazipur, Narayanganj…: "urban area", rounded to 37 million);
-      // https://en.wikipedia.org/wiki/Australia — "population of almost 29 million"
-      { kind: 'fact', kicker: 'Dhaka', count: { to: 37, suffix: ' million' }, text: 'people in one urban area', sub: 'More than all of Australia.', at: { city: 'Dhaka' }, hit: 'boom', ms: 5300 },
+      // HOOK. lenses.json "density" (people per km² of every place), the whole land tilted like a tabletop
+      { kind: 'lens', lens: 'density', kicker: 'Seen from above', text: 'Now count the people.', at: { home: true, tilt: true }, hit: 'braam', ms: 1900 },
+      // DISBELIEF. meta.json totals.ALL.pop = 1,939,369,368; https://en.wikipedia.org/wiki/World_population —
+      // "approximately 8.3 billion" (2026) → 23 %, "nearly one in four"
+      { kind: 'fact', kicker: 'Seven nations', count: { to: 1939369368 }, text: 'people live here', sub: 'Nearly one in four humans on Earth.', at: { home: true, tilt: true }, hit: 'boom', ms: 3700 },
+      // SPOTLIGHT. cities.json Dhaka pop 37,307,160; cityinfo.json Dhaka summary (Wikipedia lead, UN estimate):
+      // "Dhaka is the second largest city by population in the world"
+      { kind: 'city', city: 'Dhaka', kicker: 'Dhaka · 37 million', text: 'The second-largest city on Earth.', hit: 'whoosh', ms: 3800 },
+      // RUSH: one city per two beats, all seven nations
       {
-        kind: 'burst', beatMs: 2200, hit: 'tick',
+        kind: 'burst', beatMs: 1482, hit: 'whoosh',
         facts: [
-          { text: 'Delhi · 31.4 million', at: { city: 'Delhi' } }, // cities.json Delhi pop 31,422,508
-          { text: 'Kolkata · 23.3 million', at: { city: 'Kolkata' } }, // cities.json Kolkata pop 23,314,585
-          { text: 'Karachi · 21.0 million', at: { city: 'Karachi' } }, // cities.json Karachi pop 21,031,703
+          { text: 'Delhi · 31.4 million', at: { city: 'Delhi', zoom: 1.8 } }, // cities.json Delhi pop 31,422,508
+          { text: 'Mumbai · 25.9 million', at: { city: 'Mumbai', zoom: 1.8 } }, // cities.json Mumbai pop 25,910,532
+          { text: 'Kolkata · 23.3 million', at: { city: 'Kolkata', zoom: 1.8 } }, // cities.json Kolkata pop 23,314,585
+          { text: 'Lahore · 14.3 million', at: { city: 'Lahore', zoom: 1.8 } }, // cities.json Lahore pop 14,305,060
+          { text: 'Kathmandu · 3.9 million', at: { city: 'Kathmandu', zoom: 1.8 } }, // cities.json Kathmandu pop 3,862,697
+          // cityinfo.json Colombo known_for "Lotus Tower, the tallest self-supported structure in South Asia";
+          // https://en.wikipedia.org/wiki/Lotus_Tower — "As of 2019, the tower is the tallest self-supported structure in South Asia"
+          { text: "Colombo: South Asia's tallest tower", at: { city: 'Colombo', zoom: 1.8 } },
+          // https://en.wikipedia.org/wiki/Thimphu — "one of the two national capitals in the world that does not have traffic lights"
+          { text: 'Thimphu: no traffic lights', at: { city: 'Thimphu', zoom: 1.8 } },
+          // cityinfo.json Malé summary: "a population of 211,908 in 2022 within its administrative area and coterminous
+          // geographical area of 1.9 square kilometres"
+          { text: 'Malé: 211,908 people, 1.9 km²', at: { city: 'Malé', zoom: 1.8 } },
         ],
       },
-      // facts.json #45 Bangladesh about 1,200 people per km² of land; https://en.wikipedia.org/wiki/Bangladesh — "the most
-      // densely populated large country in the world" (the Maldives is denser, so "large" stays on screen)
-      { kind: 'lens', lens: 'density', kicker: 'Most crowded large country', text: 'Bangladesh: about 1,200 people per km².', at: { country: 'BGD' }, hit: 'whoosh', ms: 4300 },
-      // districts.json Karachi Central density 58,674.7 (facts.json #51, 2023): the highest district density
-      { kind: 'fact', kicker: 'Karachi Central', count: { to: 58675 }, text: 'people per km²', sub: 'The most crowded district on the map.', at: { city: 'Karachi' }, hit: 'boom', ms: 5300 },
-      // https://en.wikipedia.org/wiki/Thimphu — "one of the two national capitals in the world that does not have traffic lights"
-      { kind: 'fact', kicker: 'Thimphu, Bhutan', text: 'A capital with no traffic lights.', at: { city: 'Thimphu' }, hit: 'shimmer', ms: 3700 },
-      // cities.json has 577 entries (facts.json #148); 39 of them are under 100,000 people, so no size is claimed
-      { kind: 'cta', kicker: '577 cities are waiting', text: 'Find yours.', ms: 3100 },
+      // REWIND (black, near silence): cityinfo.json Karachi founded_text "1729 (fortified village of Kolachi-jo-Goth)";
+      // https://en.wikipedia.org/wiki/Karachi — "formally founded as the fortified village of Kolachi only in 1729"
+      { kind: 'title', kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', ms: 4400 },
+      // PEAK: cities.json Karachi pop 21,031,703 (2025); 2025 − 1729 = 296 years
+      { kind: 'fact', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.', at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300 },
+      // HAND-OVER. cities.json has 577 cities; meta.json totals.ALL.pop 1.94 billion
+      { kind: 'cta', kicker: '577 cities. 1.9 billion people.', text: 'One of them is yours.', ms: 3400 },
     ],
   },
 
@@ -99,37 +109,47 @@ export const VARIANTS_B: IntroVariant[] = [
   // ───────────────────────────── 3. FAITHS & FESTIVALS ─────────────────────────────
   {
     id: 'faiths-and-festivals',
-    name: 'Faiths and festivals: where great traditions began',
-    music: 'intro-vadodara',
+    name: 'Faiths and festivals: one lamp, then a land of lights',
+    music: 'intro-faiths',
     scenes: [
-      { kind: 'title', text: 'Where faiths are born.', hit: 'braam', ms: 2400 },
-      // encyclopedia.json history 563 BCE "Siddhartha Gautama is born at Lumbini (now in Nepal)"; wonders.json Lumbini (NPL);
-      // https://en.wikipedia.org/wiki/Gautama_Buddha — "According to Buddhist legends, he was born in Lumbini, in what is now
-      // Nepal, to royal parents of the Shakya clan" (hence "by tradition")
-      { kind: 'fact', kicker: 'Lumbini, Nepal', text: 'A prince was born here.', sub: 'By tradition. Later called the Buddha.', at: { lonlat: LUMBINI, zoom: 2 }, hit: 'boom', ms: 5300 },
+      // HOOK: black, one line, near silence
+      { kind: 'title', text: 'First, one lamp.', ms: 4700 },
+      // AWE. lenses.json "lights" (night lights seen from space); encyclopedia.json arts "Diwali / Deepavali"
+      // (festival of lights of Hindus, Jains and Sikhs) and "Tihar" (Nepal's five-day festival of lights)
+      { kind: 'lens', lens: 'lights', kicker: 'Diwali · Deepavali · Tihar', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400 },
+      // DISBELIEF. https://en.wikipedia.org/wiki/2025_Prayag_Maha_Kumbh_Mela — 13 Jan–26 Feb 2025, "spanning 45 days",
+      // "more than 660 million (66 crores) people had taken a dip", at the Triveni Sangam (Ganges, Yamuna, Saraswati);
+      // encyclopedia.json arts "Kumbh Mela": "among the largest peaceful gatherings on Earth" (the count is the official one)
+      { kind: 'fact', kicker: 'Kumbh Mela · Prayagraj, 2025', count: { to: 660, prefix: 'Over ', suffix: ' million' }, text: 'came to bathe where rivers meet', sub: 'In 45 days, by official count.', at: { lonlat: [81.885, 25.424], zoom: 0.6, tilt: true }, hit: 'boom', ms: 4400 },
+      // WARMTH. https://en.wikipedia.org/wiki/Golden_Temple — "Over 100,000 vegetarian meals are served at the langar every
+      // day"; "The meal is served by volunteers"; "Everyone sits on the floor in rows"; "regardless of faith"
+      { kind: 'fact', kicker: 'Golden Temple · Amritsar', count: { to: 100000, prefix: 'Over ' }, text: 'free meals, every day', sub: 'Served by volunteers. Everyone sits together.', at: { city: 'Amritsar', zoom: 0.6, tilt: true }, hit: 'boom', ms: 4200 },
+      // SCALE. encyclopedia.json arts "Eid al-Fitr": "the subcontinent is home to roughly a third of the world's Muslims"
+      { kind: 'fact', kicker: 'Eid', text: "Roughly a third of the world's Muslims", sub: 'celebrate it here, from Lahore to Dhaka to Malé.', at: { home: true, tilt: true }, hit: 'whoosh', ms: 4200 },
+      // RUSH across six nations, one holy place per two beats
       {
-        kind: 'burst', beatMs: 3700, hit: 'tick',
+        kind: 'burst', beatMs: 1237, hit: 'whoosh',
         facts: [
+          // https://en.wikipedia.org/wiki/Gautama_Buddha — "According to Buddhist legends, he was born in Lumbini" (hence "by tradition")
+          { text: "Lumbini: the Buddha's birthplace", sub: 'Nepal · by tradition', at: { lonlat: LUMBINI, zoom: 0.7 } },
           // encyclopedia.json history: "Vardhamana Mahavira, the 24th Tirthankara of Jainism, is born near Vaishali"
-          { text: 'Mahavira, near Vaishali', sub: '24th Tirthankara of Jainism', at: { lonlat: VAISHALI, zoom: 2 } },
-          // encyclopedia.json arts "Guru Nanak Gurpurab" (Nankana Sahib, Pakistan); features worship "Gurdwara Janam Asthan"
-          { text: 'Guru Nanak, Nankana Sahib', sub: 'Founder of Sikhism · Pakistan', at: { lonlat: NANKANA, zoom: 2 } },
+          { text: 'Mahavira, born near Vaishali', sub: "Jainism's 24th Tirthankara · India", at: { lonlat: VAISHALI, zoom: 0.7 } },
+          // https://en.wikipedia.org/wiki/Nankana_Sahib — Guru Nanak "was born and based here"; encyclopedia arts "Guru Nanak Gurpurab"
+          { text: "Nankana Sahib: Guru Nanak's birthplace", sub: 'Pakistan', at: { lonlat: NANKANA, zoom: 0.7 } },
+          // encyclopedia.json arts "Holi": "Spring festival of colours", sub "North India and Nepal"
+          { text: 'Holi: a festival of colours', sub: 'India and Nepal', at: { lonlat: [81.5, 27.2], zoom: 0.5 } },
+          // https://en.wikipedia.org/wiki/Mal%C3%A9_Friday_Mosque — "Completed in 1658", built of coral stone; cityinfo.json Malé
+          { text: 'A mosque of coral, 1658', sub: 'Malé, Maldives', at: { city: 'Malé', zoom: 0.6 } },
+          // https://en.wikipedia.org/wiki/Gangkhar_Puensum — "since 2003, all mountaineering has been banned in Bhutan",
+          // "out of respect for local spiritual beliefs"
+          { text: 'Peaks unclimbed, out of respect', sub: 'Bhutan', at: { lonlat: [90.4, 27.4], zoom: 0.8 } },
         ],
       },
-      // lenses.json "religion": largest religion of each district
-      { kind: 'lens', lens: 'religion', kicker: 'Seen from above', text: 'Every colour is a faith.', at: { home: true, tilt: true }, hit: 'riser', ms: 3700 },
-      // https://en.wikipedia.org/wiki/Mal%C3%A9_Friday_Mosque — "Completed in 1658… coral boulders… the basic materials";
-      // cityinfo.json Malé known_for "Hukuru Miskiy (Old Friday Mosque), a 17th-century coral-stone mosque"
-      { kind: 'city', city: 'Malé', kicker: 'Malé, Maldives', text: 'A mosque built of coral, 1658.', hit: 'shimmer', ms: 3700 },
-      {
-        kind: 'burst', beatMs: 3050, hit: 'tick',
-        facts: [
-          { text: 'Tshechu: masked dances, Bhutan', at: { city: 'Paro' } }, // encyclopedia.json arts "Tshechu" (Paro, Thimphu)
-          { text: 'Esala Perahera: elephants, Kandy', at: { city: 'Kandy' } }, // arts "Kandy Esala Perahera"
-          { text: 'Bengali New Year: dawn parade, Dhaka', at: { city: 'Dhaka' } }, // arts "Pohela Boishakh" / "Mangal Shobhajatra" (at dawn)
-        ],
-      },
-      { kind: 'cta', kicker: 'Every city has its festival', text: 'Find yours.', ms: 3350 },
+      // PEAK: unity. https://en.wikipedia.org/wiki/Adam%27s_Peak — "revered as a holy site by Buddhists, Sri Lankan Hindus, and
+      // some Muslims and Christians"; the footprint is "identified differently by adherents of several religious traditions";
+      // wonders.json "Adam's Peak". Summit 6.8096 N, 80.4997 E
+      { kind: 'fact', kicker: "Adam's Peak · Sri Lanka", text: 'One footprint. Four faiths.', sub: 'Holy to Buddhists, Hindus, and some Muslims and Christians.', at: { lonlat: [80.4997, 6.8096], zoom: 1.1, tilt: true }, hit: 'boom', ms: 4200 },
+      { kind: 'cta', kicker: 'Every city has holy days', text: 'What does yours celebrate?', ms: 3400 },
     ],
   },
 
