@@ -1,0 +1,6 @@
+{
+  "_doc": "Wikidata English labels that are wrong, fixed by QID wherever a point table (wikidata column) or a city chronicle list (qid) carries them. Applied by rules.apply_corrections and encyclopedia.build_cityinfo.",
+  "labels": [
+    {"qid": "Q916943", "name": "Brihadisvara Temple", "why": "Wikidata's English label 'Prahadisvarar Temple' is a transliteration error; the temple is known as the Brihadisvara (Peruvudaiyar) Temple.", "source": "https://en.wikipedia.org/wiki/Brihadisvara_Temple,_Thanjavur"}
+  ]
+}

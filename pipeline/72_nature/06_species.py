@@ -15,12 +15,12 @@ from common import CACHE, OUT, sparql, write_json  # noqa: E402
 from species_list import SPECIES  # noqa: E402
 
 DESC = {
-    "bengal_tiger": "The tiger of the Indian subcontinent and the most numerous tiger population; India's 2022 census counted about 3,700 wild tigers, roughly three-quarters of the world total. It hunts deer, wild pigs and gaur from the Himalayan foothills to the Sundarbans mangroves.",
+    "bengal_tiger": "The tiger of the Indian subcontinent and the most numerous tiger population. India's 2022 tiger estimation put its wild tigers at about 3,682, roughly two-thirds to three-quarters of the world's wild tigers depending on the global estimate used. It hunts deer, wild pigs and gaur from the Himalayan foothills to the Sundarbans mangroves.",
     "asian_elephant": "The mainland Asian elephant of India, Nepal, Bhutan and Bangladesh, the largest land animal in Asia. It needs long migration corridors between forests and is central to Hindu iconography as Ganesha's form.",
     "sri_lankan_elephant": "The largest and darkest subspecies of Asian elephant, native to Sri Lanka; few males carry tusks. Herds gather in hundreds around the Minneriya reservoir in the dry season.",
-    "indian_rhinoceros": "The greater one-horned rhinoceros of the Brahmaputra and Terai floodplain grasslands. Hunted to about 200 animals by 1900, it has recovered to over 4,000, mostly in Kaziranga and Chitwan.",
+    "indian_rhinoceros": "The greater one-horned rhinoceros of the Brahmaputra and Terai floodplain grasslands. Hunted to about 200 animals by 1900, it has recovered to about 4,075 (March 2025 estimate): 3,323 in India, where Kaziranga holds over 2,600, and 752 in Nepal, most of them in Chitwan.",
     "snow_leopard": "Elusive big cat of the high Himalaya, Karakoram, Hindu Kush and Pamir, living above the tree line where it hunts blue sheep and ibex. Its smoky-grey coat and long tail suit cliffs up to about 5,500 m.",
-    "asiatic_lion": "The only wild lions outside Africa survive in and around Gir forest in Gujarat. Numbers have grown from perhaps 20 around 1900 to 674 in the 2020 count.",
+    "asiatic_lion": "The only wild lions outside Africa live in Gujarat, in and around Gir forest. Numbers have grown from perhaps 20 around 1900 to 891 in the May 2025 count (674 in 2020), and more than half now live outside Gir in satellite populations.",
     "indian_leopard": "The leopard of the Indian subcontinent, the most adaptable big cat of the region, living from deserts and forests to the edge of Mumbai (Sanjay Gandhi National Park).",
     "sri_lankan_leopard": "Sri Lanka's endemic leopard subspecies and the island's top predator; Yala National Park has one of the highest leopard densities recorded anywhere.",
     "clouded_leopard": "Medium-sized forest cat of the eastern Himalaya and northeast India with cloud-shaped blotches and the longest canine teeth relative to body size of any living cat; an expert climber.",

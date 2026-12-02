@@ -1,0 +1,19 @@
+{
+  "_doc": "Updated population figures in the flagship-species descriptions (data/interim/nature/species.json is not edited; pipeline/72_nature/06_species.py carries the same text for the next stage run). Applied by rules.correct_species; the source becomes the Civilopedia entry's link. as_of = date the figures were checked.",
+  "species": [
+    {"key": "asiatic_lion", "as_of": "2026-12-02",
+     "description": "The only wild lions outside Africa live in Gujarat, in and around Gir forest. Numbers have grown from perhaps 20 around 1900 to 891 in the May 2025 count (674 in 2020), and more than half now live outside Gir in satellite populations.",
+     "source": "https://www.downtoearth.org.in/wildlife-biodiversity/asiatic-lion-population-in-gujarat-rises-from-674-to-891-in-5-years-spreading-beyond-traditional-habitats",
+     "also": ["https://india.mongabay.com/short-article/2025/06/asiatic-lion-population-has-grown-172-in-25-years/"]},
+    {"key": "bengal_tiger", "as_of": "2026-12-02",
+     "description": "The tiger of the Indian subcontinent and the most numerous tiger population. India's 2022 tiger estimation put its wild tigers at about 3,682, roughly two-thirds to three-quarters of the world's wild tigers depending on the global estimate used. It hunts deer, wild pigs and gaur from the Himalayan foothills to the Sundarbans mangroves.",
+     "source": "https://www.tribuneindia.com/news/chhattisgarh/india-has-3682-tigers-home-to-75-per-cent-of-global-numbers-tiger-census-data-530136/",
+     "also": ["https://en.wikipedia.org/wiki/Tiger_reserves_of_India"],
+     "note": "Global estimates range from about 3,700 to 5,574 (Global Tiger Forum 2023); 75% is the Indian government's figure. The 2026 cycle of the All India Tiger Estimation had not reported when checked."},
+    {"key": "indian_rhinoceros", "as_of": "2026-12-02",
+     "description": "The greater one-horned rhinoceros of the Brahmaputra and Terai floodplain grasslands. Hunted to about 200 animals by 1900, it has recovered to about 4,075 (March 2025 estimate): 3,323 in India, where Kaziranga holds over 2,600, and 752 in Nepal, most of them in Chitwan.",
+     "source": "https://www.downtoearth.org.in/wildlife-biodiversity/iucn-traffic-report-praises-strengthened-monitoring-and-surveillance-for-protecting-india-and-nepals-rhinos-from-poaching",
+     "also": ["https://www.worldwildlife.org/stories/nepal-s-rhino-population-increases-by-16-a-sign-of-hope-for-the-species"],
+     "note": "Nepal's 752 is its 2021 count; Kaziranga's 2,613 is its 2022 count."}
+  ]
+}

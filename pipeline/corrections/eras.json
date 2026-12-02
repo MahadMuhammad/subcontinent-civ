@@ -17,5 +17,31 @@
      "why": "Same overlap artefact as 1946.", "source": "https://en.wikipedia.org/wiki/Bhutan"},
     {"years": [1972, 1975, 2024], "from": null, "where": {"admin": ["BGD"]}, "to": "bangladesh",
      "why": "Border hexes administered by Bangladesh were drawn as India/Pakistan after 1971 (polygon edge artefact).", "source": "https://en.wikipedia.org/wiki/Bangladesh"}
+  ],
+  "rulers_doc": "Ruler-list updates applied to history/polities.parquet in encyclopedia.build_eras. 'set' changes fields of the named ruler, 'append' adds one at the end, 'after' inserts after the named ruler. as_of = date the office-holder was checked; each change is confirmed by at least two independent sources.",
+  "rulers": [
+    {"polity": "bangladesh", "name": "Muhammad Yunus", "set": {"reign": "2024–2026 (chief adviser)", "note": "Head of the interim government (August 2024 – February 2026); Nobel Peace laureate"},
+     "as_of": "2026-12-02", "sources": ["https://www.aljazeera.com/news/2026/2/17/incoming-bangladesh-pm-tarique-rahman-lawmakers-sworn-into-parliament", "https://www.dawn.com/news/1973874"]},
+    {"polity": "bangladesh", "append": {"name": "Tarique Rahman", "reign": "2026– (PM)", "note": "Sworn in on 17 February 2026 after the BNP won the February 2026 election", "qid": "Q7686199", "wiki": "Tarique Rahman"},
+     "as_of": "2026-12-02", "sources": ["https://www.aljazeera.com/news/2026/2/17/incoming-bangladesh-pm-tarique-rahman-lawmakers-sworn-into-parliament", "https://www.pbs.org/newshour/world/new-bangladesh-prime-minister-sworn-in-after-partys-landslide-win"]},
+    {"polity": "nepal", "append": {"name": "Sushila Karki", "reign": "2025–2026 (interim PM)", "note": "Former chief justice; Nepal's first woman prime minister, appointed after the September 2025 protests", "qid": "Q23842116", "wiki": "Sushila Karki"},
+     "as_of": "2026-12-02", "sources": ["https://www.aljazeera.com/news/2025/9/12/nepal-protest-death-toll-reaches-51-as-12500-prisoners-remain-on-the-run", "https://www.dawn.com/news/1941449"]},
+    {"polity": "nepal", "append": {"name": "Balendra Shah", "reign": "2026– (PM)", "note": "Former mayor of Kathmandu; sworn in on 27 March 2026 after the Rastriya Swatantra Party won the March 2026 election", "qid": "Q111772343", "wiki": "Balen Shah"},
+     "as_of": "2026-12-02", "sources": ["https://www.aljazeera.com/news/2026/3/27/nepals-youngest-premier-sworn-in-after-releasing-new-rap-song-about-unity", "https://thehimalayantimes.com/nepal/balen-shah-sworn-in-as-prime-minister-forms-cabinet", "https://www.usnews.com/news/world/articles/2026-11-20/nepal-pm-balendra-shah-to-visit-india-meet-modi"]},
+    {"polity": "sri_lanka", "after": "Gotabaya Rajapaksa", "insert": {"name": "Ranil Wickremesinghe", "reign": "2022–2024 (president)", "note": "Elected by parliament after the 2022 crisis", "qid": "Q983402", "wiki": "Ranil Wickremesinghe"},
+     "as_of": "2026-12-02", "sources": ["https://en.wikipedia.org/wiki/Ranil_Wickremesinghe", "https://www.britannica.com/biography/Anura-Kumara-Dissanayake"]}
+  ],
+  "timeline_doc": "Events after the history snapshot (2024) added to the timeline; as_of = date checked.",
+  "timeline": [
+    {"year": 2024, "title": "Sri Lanka's 2024 elections", "text": "Anura Kumara Dissanayake wins the presidential election on 21 September; his National People's Power alliance then wins 159 of 225 seats in the parliamentary election of 14 November.",
+     "kind": "event", "countries": ["LKA"], "lon": 79.861, "lat": 6.927, "polity_id": "sri_lanka", "wiki": "https://en.wikipedia.org/wiki/2024_Sri_Lankan_parliamentary_election", "sources": ["wikipedia"], "as_of": "2026-12-02"},
+    {"year": 2025, "title": "India–Pakistan conflict", "text": "After a militant attack near Pahalgam in Indian-administered Kashmir on 22 April, India and Pakistan exchange missile, drone, air and artillery strikes from 7 to 10 May; a ceasefire takes effect on 10 May.",
+     "kind": "event", "countries": ["IND", "PAK"], "wiki": "https://en.wikipedia.org/wiki/2025_India%E2%80%93Pakistan_conflict", "sources": ["wikipedia"], "as_of": "2026-12-02"},
+    {"year": 2025, "title": "Gen Z protests in Nepal", "text": "Youth-led protests against a social-media ban and corruption begin on 8 September; more than 70 people are killed, Prime Minister K. P. Sharma Oli resigns, and former chief justice Sushila Karki becomes interim prime minister.",
+     "kind": "event", "countries": ["NPL"], "lon": 85.324, "lat": 27.717, "polity_id": "nepal", "wiki": "https://en.wikipedia.org/wiki/2025_Nepalese_Gen_Z_protests", "sources": ["wikipedia"], "as_of": "2026-12-02"},
+    {"year": 2026, "title": "Bangladesh general election", "text": "In the first election since the 2024 uprising (12 February), the BNP wins 209 of the 300 elected seats; Tarique Rahman is sworn in as prime minister on 17 February.",
+     "kind": "event", "countries": ["BGD"], "lon": 90.399, "lat": 23.811, "polity_id": "bangladesh", "wiki": "https://en.wikipedia.org/wiki/2026_Bangladeshi_general_election", "sources": ["wikipedia"], "as_of": "2026-12-02"},
+    {"year": 2026, "title": "Nepal general election", "text": "The Rastriya Swatantra Party wins 182 of 275 seats in the 5 March election; Balendra Shah, the former mayor of Kathmandu, becomes prime minister on 27 March.",
+     "kind": "event", "countries": ["NPL"], "lon": 85.324, "lat": 27.717, "polity_id": "nepal", "wiki": "https://en.wikipedia.org/wiki/2026_Nepalese_general_election", "sources": ["wikipedia"], "as_of": "2026-12-02"}
   ]
 }

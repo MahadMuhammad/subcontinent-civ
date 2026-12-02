@@ -156,6 +156,27 @@
    "description": "Sindhi peasant leader whose death led to tenancy reform (1880–1947)",
    "why": "Kept: commemorated as a peasant-rights figure.",
    "source": "https://www.wikidata.org/wiki/Q24287854"
+  },
+  {
+   "wikidata": "Q9441",
+   "name": "The Buddha",
+   "description": "Founder of Buddhism, born at Lumbini (present-day Nepal); c. 6th–5th century BCE",
+   "why": "'Indian philosopher' contradicts the Lumbini birthplace and is a live sensitivity in Nepal; birth at Lumbini per Wikipedia.",
+   "source": "https://en.wikipedia.org/wiki/The_Buddha"
+  },
+  {
+   "wikidata": "Q316343",
+   "name": "Vasubandhu",
+   "description": "Buddhist philosopher of the 4th–5th century, born in Gandhara (Purushapura, present-day Peshawar, Pakistan)",
+   "why": "'Indian' reads as the modern Republic; Vasubandhu was born at Purushapura in Gandhara.",
+   "source": "https://en.wikipedia.org/wiki/Vasubandhu"
+  },
+  {
+   "wikidata": "Q203060",
+   "name": "Naropa",
+   "description": "Buddhist mahasiddha of the 11th century, teacher of Marpa",
+   "why": "'Indian' reads as the modern Republic; Naropa's birthplace is disputed (Bengal or Kashmir/Punjab traditions), so the description names none.",
+   "source": "https://en.wikipedia.org/wiki/Naropa"
   }
  ],
  "name": [

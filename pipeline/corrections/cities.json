@@ -13,7 +13,22 @@
   "nicknames": [
     {"name": "Kolkata", "country": "IND", "nicknames": ["City of Joy", "City of Palaces", "Cultural Capital of India"], "why": "'City of Castles' is a mistranslation of the historic epithet 'City of Palaces'.", "source": "https://en.wikipedia.org/wiki/Kolkata"},
     {"name": "Chennai", "country": "IND", "nicknames": ["Gateway to South India", "Detroit of India", "Health Capital of India"], "why": "Duplicate 'Gateway of/to South India'.", "source": "https://en.wikipedia.org/wiki/Chennai"},
+    {"name": "Pune", "country": "IND", "nicknames": ["Oxford of the East", "Queen of the Deccan", "Detroit of the East"], "why": "Upstream split 'Queen of the Deccan' into 'Queen of' and 'Deccan'.", "source": "https://en.wikipedia.org/wiki/Pune"},
     {"name": "Delhi", "country": "IND", "nicknames": ["Dilli", "City of Djinns"], "why": "'National Capital' and 'Book Capital' are descriptions, not nicknames; 'City of Djinns' is William Dalrymple's widely used title for Delhi.", "source": "https://en.wikipedia.org/wiki/City_of_Djinns"}
   ],
-  "known_for_strip_quotes": true
+  "known_for_strip_quotes": true,
+  "site_traditions": {
+    "_doc": "Display tradition for religious sites sacred to more than one faith, used in city epithets and Holy Site district reasons (the Wikidata class names one).",
+    "Ellora Caves": "Buddhist, Hindu and Jain",
+    "Adam's Peak": "Buddhist, Hindu, Muslim and Christian"
+  },
+  "epithets": [
+    {"name": "Prayagraj", "country": "IND", "epithet": "Holy City", "why": "Triveni Sangam, the confluence of the Ganges and Yamuna, and host of the Kumbh Mela (UNESCO Intangible Cultural Heritage, 2017)", "note": "The rule gave 'Food-processing Town' from the census district's industry share; the Sangam is not a mapped religious site.", "source": "https://en.wikipedia.org/wiki/Kumbh_Mela"},
+    {"name": "Ajmer", "country": "IND", "epithet": "Holy City", "why": "Ajmer Sharif Dargah, the shrine of the Sufi saint Moinuddin Chishti (Islamic), and the Hindu pilgrimage town of Pushkar nearby", "note": "The rule credited Ajmer only with Pushkar, a separate town.", "source": "https://en.wikipedia.org/wiki/Ajmer_Sharif_Dargah"},
+    {"name": "Ratnapura", "country": "LKA", "epithet": "City of Gems", "why": "Ratnapura means 'city of gems' in Sinhala; it is the centre of Sri Lanka's gem mining and trade", "note": "The rule gave 'Holy City' via Adam's Peak, which lies outside the town.", "source": "https://en.wikipedia.org/wiki/Ratnapura"},
+    {"name": "Multan", "country": "PAK", "epithet": "City of Saints", "why": "Known as the 'City of Saints' for its Sufi shrines, among them the tombs of Shah Rukn-e-Alam and Bahauddin Zakariya", "note": "The rule gave 'University Town'; its shrines span several traditions, so the temple-town rule does not fire.", "source": "https://en.wikipedia.org/wiki/Multan"},
+    {"name": "Shillong", "country": "IND", "epithet": null, "why": "The 'Mining Town' share (3.7% of non-farm workers) describes East Khasi Hills district, not the city.", "source": "https://en.wikipedia.org/wiki/Shillong"},
+    {"name": "Satara", "country": "IND", "epithet": null, "why": "The 'Banking City' share (2.0x national, at the threshold) is a district-wide figure that does not describe the city.", "source": "https://en.wikipedia.org/wiki/Satara"},
+    {"name": "Vizianagaram", "country": "IND", "epithet": null, "why": "The 'Air Hub' passenger count belongs to the airport that serves Visakhapatnam.", "source": "https://en.wikipedia.org/wiki/Visakhapatnam_International_Airport"}
+  ]
 }

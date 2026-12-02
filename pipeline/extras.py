@@ -22,6 +22,9 @@ CN = {"IND": "India", "PAK": "Pakistan", "BGD": "Bangladesh", "NPL": "Nepal", "B
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 NODATA = 65535
+# capacity added after the WRI Global Power Plant Database snapshot (2021), for plants named in facts
+MDV_LAND_KM2 = 298  # land area of the Maldives (Wikipedia, "Maldives"); its 86 hexes are mostly sea
+POWER_LATER = {"Tarbela": " (4,888 MW since its fourth extension came online in 2018)"}
 CATEGORIES = {"people", "land", "economy", "history", "culture", "nature", "cities", "faith", "science"}
 
 # primary census source per country (district-level facts cite the column's sources restricted to that country)
@@ -159,6 +162,11 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
             return dname(d)
         return CN.get(row.admin, row.admin)
 
+    def hdist(row):
+        """'Leh district (Ladakh, India)': a hex value is a district's hex, not its town (Leh town is far milder)."""
+        n = hname(row)
+        return n.replace(" (", " district (", 1) if " (" in n and pd.notna(row.district) else n
+
     def href(hid):
         return {"type": "hex", "id": str(hid)}
 
@@ -178,35 +186,36 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
     def land_facts():
         L = land
         w = L.loc[L.precip.idxmax()]
-        F.add(f"The wettest hex on the map averages {n0(w.precip)} mm of rain a year, in {hname(w)} near Mawsynram and Cherrapunji "
+        F.add(f"The wettest hex on the map averages {n0(w.precip)} mm of rain a year, in {hdist(w)} near Mawsynram and Cherrapunji "
               f"(WorldClim 1970–2000 normals, which smooth the local rain-gauge extremes).", "land", ["worldclim_2_1"], href(w.id))
         d = L.loc[L.precip.idxmin()]
-        F.add(f"The driest hex in the seven countries gets just {n0(d.precip)} mm of rain a year, in {hname(d)}.", "land", ["worldclim_2_1"], href(d.id))
+        F.add(f"The driest hex in the seven countries gets just {n0(d.precip)} mm of rain a year, in {hdist(d)}.", "land", ["worldclim_2_1"], href(d.id))
         nwet = int((L.precip >= 3000).sum()); ndry = int((L.precip < 250).sum())
         F.add(f"{nwet:,} land hexes receive more than 3,000 mm of rain a year, while {ndry:,} get less than 250 mm — desert-level dryness.",
               "land", ["worldclim_2_1"])
         t = L.loc[L.tmax.idxmax()]
-        F.add(f"The hottest summers are in {hname(t)}: the warmest month's average daily maximum reaches {n1(t.tmax)} °C.", "land", ["worldclim_2_1"], href(t.id))
+        F.add(f"The hottest summers are in {hdist(t)}: the warmest month's average daily maximum reaches {n1(t.tmax)} °C.", "land", ["worldclim_2_1"], href(t.id))
         c = L.loc[L.tmin.idxmin()]
-        F.add(f"The coldest winters are in {hname(c)}, where the coldest month's average nightly minimum is {n1(c.tmin)} °C.", "land", ["worldclim_2_1"], href(c.id))
+        F.add(f"The coldest winters are on a high-plateau hex of {hdist(c)}, on average {n0(c.elev)} m up, where the coldest month's average nightly minimum is {n1(c.tmin)} °C.", "land", ["worldclim_2_1"], href(c.id))
         m = L.loc[L.tmean.idxmax()]
-        F.add(f"The warmest place year-round is {hname(m)}, with a mean annual temperature of {n1(m.tmean)} °C.", "land", ["worldclim_2_1"], href(m.id))
+        F.add(f"The warmest hex year-round is in {hdist(m)}, with a mean annual temperature of {n1(m.tmean)} °C.", "land", ["worldclim_2_1"], href(m.id))
         e = L.loc[L.elev.idxmax()]
-        F.add(f"The highest hex on average is in {hname(e)}: its mean ground elevation is {n0(e.elev)} m.",
+        F.add(f"The highest hex on average is in {hdist(e)}: its mean ground elevation is {n0(e.elev)} m.",
               "land", ["copernicus_dem_glo90"], href(e.id))
         rel = L.relief.value_counts(normalize=True)
         F.add(f"{pct(rel.get(2, 0))} of the land hexes are mountains and {pct(rel.get(1, 0))} are hills; the rest is flat.", "land",
               ["copernicus_dem_glo90"])
         mdv = L[L.admin == "MDV"]
-        if len(mdv) and "elev_max" in mdv:
-            F.add(f"The highest point of any Maldives hex in the elevation model is just {n0(mdv.elev_max.max())} m above sea level.",
-                  "land", ["copernicus_dem_glo90"], href(mdv.loc[mdv.elev_max.idxmax()].id))
+        if len(mdv):  # the elevation model's Maldives maximum (21 m) is buildings and trees, not ground
+            F.add("The Maldives is the world's lowest-lying country: its ground averages about 1.5 m above sea level and its highest "
+                  "natural point is only about 2.4 m.", "land", ["wikipedia"],
+                  next((cref(c_) for c_ in cities if c_["country"] == "MDV" and c_.get("capital") == "national"), None))
         T = ctx.get("terrain/hex_terrain.parquet")
         if T is not None and "dist_coast_km" in T:
             Tt = T.set_index("hex_id").reindex(L.id.values)
             i = int(np.nanargmax(Tt.dist_coast_km.values))
             r = L.iloc[i]
-            F.add(f"The land hex farthest from the sea is {n0(Tt.dist_coast_km.values[i])} km from the nearest coast, in {hname(r)}.",
+            F.add(f"The land hex farthest from the sea is {n0(Tt.dist_coast_km.values[i])} km from the nearest coast, in {hdist(r)}.",
                   "land", ["copernicus_dem_glo90", "naturalearth"], href(r.id))
         terr = meta.get("terrain") or {}
         tc = L.terrain.value_counts()
@@ -240,7 +249,8 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
         sub = P[idx]
         i, m = np.unravel_index(np.nanargmax(sub), sub.shape)
         r = hexes.iloc[idx[i]]
-        F.add(f"The rainiest single month anywhere on the map is {MONTH_FULL[m]} in {hname(r)}, averaging {n0(sub[i, m])} mm.", "land", ["worldclim_2_1"], href(r.id))
+        F.add(f"In the WorldClim grid, the rainiest single month on any hex is {MONTH_FULL[m]} in {hdist(r)}, averaging {n0(sub[i, m])} mm "
+              f"(the grid smooths extremes: rain gauges at Cherrapunji and Mawsynram record wetter months).", "land", ["worldclim_2_1"], href(r.id))
         wm = np.nanargmax(sub, axis=1)
         cnt = np.bincount(wm, minlength=12)
         F.add(f"July is the wettest month on {cnt[6]:,} land hexes and August on {cnt[7]:,}; only {int(cnt[10:].sum() + cnt[:2].sum()):,} "
@@ -392,9 +402,18 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
             F.add(f"The seven countries are home to {big(allp)} people (WorldPop 2025 estimate); India alone accounts for {ip/allp*100:.0f}%.", "people",
                   ["worldpop_r2025a"])
             dens = {k: v["pop"] / max(1, (meta["national"][k]["hexes"]) * 346.4) for k, v in tot.items() if k in CN}
+            # Maldives hexes are mostly sea: use its land area (298 km², Wikipedia) instead of hex area
+            if tot.get("MDV", {}).get("pop"):
+                dens["MDV"] = tot["MDV"]["pop"] / MDV_LAND_KM2
             b = max(dens, key=dens.get)
-            F.add(f"{CN[b]} is the most crowded of the seven countries on this map: about {n0(dens[b])} people per km² of land, "
-                  f"against {n0(dens['IND'])} in India and {n0(dens['BTN'])} in Bhutan.", "people", ["worldpop_r2025a"])
+            big_ = max((k for k in dens if k != "MDV"), key=dens.get)
+            if b == "MDV":
+                F.add(f"The Maldives is the most crowded of the seven countries: about {n0(dens['MDV'])} people per km² on its {MDV_LAND_KM2} km² of islands. "
+                      f"Among the larger countries {CN[big_]} leads with about {n0(dens[big_])}, against {n0(dens['IND'])} in India and {n0(dens['BTN'])} in Bhutan.",
+                      "people", ["worldpop_r2025a", "wikipedia"])
+            else:
+                F.add(f"{CN[b]} is the most crowded of the seven countries on this map: about {n0(dens[b])} people per km² of land, "
+                      f"against {n0(dens['IND'])} in India and {n0(dens['BTN'])} in Bhutan.", "people", ["worldpop_r2025a"])
             mv = tot.get("MDV", {}).get("pop")
             if mv:
                 F.add(f"The Maldives has about {big(mv)} people on {meta['national']['MDV']['hexes']} hexes of coral islands — "
@@ -581,8 +600,12 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
                 xs = [it for it in pw if it["props"].get("fuel") == fu]
                 if xs:
                     q = max(xs, key=lambda it: it["props"]["capacity_mw"])
-                    F.add(f"The largest {word} plant on the map is {pretty_power(q['name'])} ({n0(q['props']['capacity_mw'])} MW).", "economy", lsrc("power"),
-                          href(q["hex"]))
+                    # the WRI database stops in 2021: say so, and note known later expansions (World Bank: Tarbela T4, 2018)
+                    nm_ = pretty_power(q["name"])
+                    later = next((v for k, v in POWER_LATER.items() if k in nm_), "")
+                    tail = " Far larger solar parks have been built since." if fu == "Solar" else ""
+                    F.add(f"The largest {word} plant in our power-plant data (WRI, plants up to 2021) is {nm_}, listed at {n0(q['props']['capacity_mw'])} MW{later}.{tail}",
+                          "economy", lsrc("power") + (["wikipedia"] if later else []), href(q["hex"]))
             fuel = {}
             for it in pw:
                 fuel[it["props"].get("fuel")] = fuel.get(it["props"].get("fuel"), 0) + it["props"]["capacity_mw"]
@@ -711,7 +734,8 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
                   href(d["hex_id"]) if d.get("hex_id") in idset else None)
             eq = [x for x in nd if x["type"] == "earthquake"]
             if eq:
-                F.add(f"The deadliest earthquake in our records is the {eq[0]['name']} ({n0(eq[0]['deaths'])} deaths).", "history", dsrc(eq[0]),
+                srcd = " in the NOAA NCEI database" if "ncei_hazards" in dsrc(eq[0]) else ""
+                F.add(f"The deadliest earthquake in our records is the {eq[0]['name']} ({n0(eq[0]['deaths'])} deaths{srcd}).", "history", dsrc(eq[0]),
                       href(eq[0]["hex_id"]) if eq[0].get("hex_id") in idset else None)
             cy = [x for x in nd if x["type"] == "cyclone"]
             ncy = sum(1 for x in cy if x["deaths"] >= 10000)
@@ -762,13 +786,19 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
         csrc_ = ["wikipedia_en", "wikipedia", "wikidata"]
         if good:
             fy, c, r = good[0]
-            F.add(f"Among our cities with a well-dated origin, {c['name']} reaches back furthest: {r.get('founded_text', yr(fy)).split(';')[0]}.", "cities",
+            F.add(f"Among our cities with a recorded founding date, {c['name']} reaches back furthest: {r.get('founded_text', yr(fy)).split(';')[0]}; "
+                  f"continuous settlement since then is not established.", "cities",
                   csrc_, cref(c))
             F.add("Other ancient cities on the map: " + ", ".join(f"{c['name']} ({yr(fy)})" for fy, c, r in good[1:6]) + ".", "cities", csrc_, cref(good[1][1]))
             mod = [t for t in good if t[0] >= 1900]
             if mod:
                 fy, c, r = max(mod, key=lambda t: t[1]["pop"])
-                F.add(f"{c['name']} is one of the region's youngest big cities: founded in {fy}, it now has {big(c['pop'])} people.", "cities", csrc_, cref(c))
+                inc = [x for x in (c.get("includes") or []) if x != c["name"]]
+                if inc:  # the urban area counts an older twin city (Islamabad + Rawalpindi)
+                    F.add(f"{c['name']}, founded in {fy}, is one of the region's youngest big cities; with {' and '.join(inc)} its urban area has "
+                          f"about {big(c['pop'])} people.", "cities", csrc_, cref(c))
+                else:
+                    F.add(f"{c['name']} is one of the region's youngest big cities: founded in {fy}, it now has {big(c['pop'])} people.", "cities", csrc_, cref(c))
         cs = sorted(cities, key=lambda c: -c["pop"])
         F.add(f"The largest urban area is {cs[0]['name']} with about {big(cs[0]['pop'])} people (GHSL 2025 urban centre), followed by "
               f"{cs[1]['name']} ({big(cs[1]['pop'])}) and {cs[2]['name']} ({big(cs[2]['pop'])}).", "cities", ["ghsl_ucdb_r2024a", "ghsl_pop_2025"], cref(cs[0]))
@@ -782,7 +812,8 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
         caps = [c for c in cities if c.get("capital") == "national"]
         if caps:
             s = min(caps, key=lambda c: c["pop"])
-            F.add(f"{s['name']} is the smallest of the seven national capitals, with about {n0(s['pop'])} people.", "cities", ["ghsl_ucdb_r2024a", "wikipedia_lists"], cref(s))
+            F.add(f"{s['name']} is the smallest of the seven seats of government, with about {n0(s['pop'])} people in its urban area.", "cities",
+                  ["ghsl_ucdb_r2024a", "wikipedia_lists"], cref(s))
         gp = sorted(cities, key=lambda c: -sum((c.get("great_people_counts") or {}).values()))
         a = gp[0]; ga = a["great_people_counts"]
         top = max(ga, key=ga.get)
@@ -1115,7 +1146,8 @@ def build_tour(ctx, hexes, cities, features, eras, lenses, pedia, meta, facts_ct
         w = L.loc[L.precip.idxmax()]
         stop("monsoon", "The monsoon",
              f"Watch a year of rain go by. On an average land hex, {ms.mean()*100:.0f}% of the year's rain falls from June to September. "
-             f"In July the wettest hex gets {n0(np.nanmax(P[lm, 6]))} mm in that month alone, and the Khasi Hills near Mawsynram average {n0(w.precip)} mm a year.",
+             f"In our climate grid the wettest hex gets {n0(np.nanmax(P[lm, 6]))} mm in July alone, and the Khasi Hills hex near Mawsynram averages {n0(w.precip)} mm a year; "
+             f"rain gauges at Mawsynram and Cherrapunji record nearly 12,000 mm.",
              cx, cy + 100, 0.45, lens="monsoon", dwell=16)
 
     sb = item("whs", r"^Sundarbans National Park$") or item("whs", r"Sundarbans")
@@ -1164,7 +1196,8 @@ def build_tour(ctx, hexes, cities, features, eras, lenses, pedia, meta, facts_ct
         mdv = L[L.admin == "MDV"]
         stop("maldives", "The Maldives atolls",
              f"The Maldives covers {len(mdv)} hexes of coral atolls stretched across the Indian Ocean. "
-             f"The highest point of any Maldives hex in our elevation model is just {n0(mdv.elev_max.max())} m, and the capital Malé has about {n0(ml['pop'])} people.",
+             f"It is the world's lowest-lying country: its highest natural point is only about 2.4 m above sea level. "
+             f"The capital Malé has about {n0(ml['pop'])} people.",
              ml["x"], ml["y"] + 40, 1, lens="elevation", dwell=12)
 
     disp = {d["dispute_id"]: d for d in (ctx.get("grid/disputes.json") or [])}

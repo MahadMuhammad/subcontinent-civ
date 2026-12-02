@@ -95,6 +95,7 @@ RULES = {
 
 
 _CULTURE_CORR = H.ROOT / "pipeline" / "50_culture" / "corrections.json"
+CITY_CORR = H.ROOT / "pipeline" / "corrections" / "cities.json"
 
 
 NAME_FIX = {  # spelling errors in upstream registries (World Port Index)
@@ -102,11 +103,26 @@ NAME_FIX = {  # spelling errors in upstream registries (World Port Index)
 }
 
 
+_LABEL_CORR = H.ROOT / "pipeline" / "corrections" / "labels.json"
+
+
+def label_fixes():
+    """QID -> corrected English label (pipeline/corrections/labels.json)."""
+    if not _LABEL_CORR.exists():
+        return {}
+    return {f["qid"]: f["name"] for f in json.loads(_LABEL_CORR.read_text()).get("labels", [])}
+
+
 def apply_corrections(rel, df):
     """Documented manual corrections of wrong upstream values (pipeline/50_culture/corrections.json), applied
     wherever the culture tables are read (the culture domain's own wonder builder applies them too)."""
     if rel in NAME_FIX and "name" in df.columns:
         df["name"] = df["name"].replace(NAME_FIX[rel])
+    lf = label_fixes()
+    if lf and "wikidata" in df.columns and "name" in df.columns and df["wikidata"].isin(list(lf)).any():
+        df = df.copy()
+        m = df["wikidata"].isin(list(lf))
+        df.loc[m, "name"] = df.loc[m, "wikidata"].map(lf)
     if rel == "culture/points_great_people.parquet":
         df = sanitize_great_people(df)
     if not str(rel).startswith("culture/") or not _CULTURE_CORR.exists():
@@ -123,6 +139,24 @@ def apply_corrections(rel, df):
             if k in df.columns:
                 df.loc[m, k] = v
     return df
+
+
+_SPECIES_CORR = H.ROOT / "pipeline" / "corrections" / "species.json"
+
+
+def correct_species(sp):
+    """Updated population figures for the flagship-species descriptions (pipeline/corrections/species.json): the
+    description is replaced and its source URL kept, so the Civilopedia entry links to it."""
+    if not _SPECIES_CORR.exists():
+        return sp
+    fix = {f["key"]: f for f in json.loads(_SPECIES_CORR.read_text()).get("species", [])}
+    out = []
+    for s in (sp if isinstance(sp, list) else []):
+        f = fix.get(s.get("key"))
+        if f:
+            s = {**s, "description": f["description"], "description_source": f["source"], "description_as_of": f["as_of"]}
+        out.append(s)
+    return out if isinstance(sp, list) else sp
 
 
 _GP_CORR = H.ROOT / "pipeline" / "corrections" / "great_people.json"
@@ -142,7 +176,7 @@ _GP_BAD_NAME = re.compile(r"private limited|founder of|\(king of", re.I)
 _GP_NON_LATIN = re.compile(r"[\u0900-\u0DFF\u0600-\u06FF\u0F00-\u0FFF]")  # Indic, Arabic-script and Tibetan blocks
 
 
-def sanitize_great_people(df):
+def sanitize_great_people(df, quiet=False):
     """Screen Wikidata descriptions of Great People (vandalism, impossible dates, wrong-person joins).
     Explicit fixes come from pipeline/corrections/great_people.json; generic rules:
       * insults -> neutral generated line "<Class> · b. <year> · <birthplace>"
@@ -199,9 +233,32 @@ def sanitize_great_people(df):
         out.append(d)
     df["description"] = out
     df = df[keep].reset_index(drop=True)
-    print(f"  great people: {n_fix} descriptions corrected, {n_excl} excluded by policy, "
-          f"{int((~keep).sum()) - n_excl} wrong-person entries dropped")
+    if not quiet:
+        print(f"  great people: {n_fix} descriptions corrected, {n_excl} excluded by policy, "
+              f"{int((~keep).sum()) - n_excl} wrong-person entries dropped")
     return df
+
+
+def screen_people_list(people):
+    """The Great People policy for the city chronicles' 'notable people' lists ({name, qid, desc, born, …}):
+    the same exclusions and description fixes as sanitize_great_people."""
+    if not people:
+        return people
+    df = pd.DataFrame([{"wikidata": p.get("qid"), "name": p.get("name"), "description": p.get("desc"),
+                        "birth_year": p.get("born"), "gp_class": None, "birthplace": None, "_i": i} for i, p in enumerate(people)])
+    df["birth_year"] = pd.to_numeric(df["birth_year"], errors="coerce")
+    out = sanitize_great_people(df, quiet=True)
+    res = []
+    for r in out.to_dict("records"):
+        p = dict(people[int(r["_i"])])
+        p["name"] = r["name"]
+        d0, d1 = p.get("desc"), r["description"]
+        if isinstance(d0, str) and d1 != d0 and re.sub(r"\s*\([^()]*\d{3,4}[^()]*\)", "", d0).strip() == d1:
+            d1 = d0  # only a year range was stripped: in these lists it is a term of office, not a mismatched life span
+        if d0 is not None or d1:
+            p["desc"] = None if str(d1).startswith("Notable person") else d1  # no class here: no neutral line
+        res.append({k: v for k, v in p.items() if v is not None})
+    return res
 
 
 # admin1 names: one spelling per unit, current states (India's census districts are 2011 units; the 2014
@@ -234,6 +291,8 @@ class Context:
                 v = gpd.read_file(p)
             else:
                 v = json.loads(p.read_text())
+                if rel == "nature/species.json":
+                    v = correct_species(v)
         self.cache[rel] = v
         return v
 
@@ -891,6 +950,24 @@ def city_details(ctx, hexes, cities, D, wonders):
     wonder_by_hex = defaultdict(list)
     for w in wonders:
         wonder_by_hex[w["hex"]].append(w)
+    # Epithets credit a landmark (World Heritage Site, holy site, airport, port) only to the city it belongs to: a site
+    # in the city's own country whose nearest city centre (ties: the larger city) is this city. A territory can reach a
+    # neighbour's landmarks (Tundla: the Taj Mahal, Muridke: Lahore Fort, Gandhinagar: old Ahmedabad, Vizianagaram:
+    # Vizag airport) or cross a border (Brahmanbaria: Agartala airport, India).
+    admin_of = dict(zip(hexes.id.values, hexes.admin.values))
+    city_qr = [(c["id"], c["pop"], *H.id_to_qr(c["hex"])) for c in cities]
+    _site_owner = {}
+
+    def site_owner(hid):
+        if hid not in _site_owner:
+            q1, r1 = H.id_to_qr(hid)
+            _site_owner[hid] = min(city_qr, key=lambda t: (max(abs(q1 - t[2]), abs(r1 - t[3]), abs(q1 - t[2] + r1 - t[3])), -t[1]))[0]
+        return _site_owner[hid]
+
+    def owned(c, hid):
+        return admin_of.get(hid) == c["country"] and site_owner(hid) == c["id"]
+
+    site_trad = (json.loads(CITY_CORR.read_text()) if CITY_CORR.exists() else {}).get("site_traditions", {})
 
     # national employment shares (India detail) and generic
     nat = {}
@@ -1020,9 +1097,12 @@ def city_details(ctx, hexes, cities, D, wonders):
             if pmw >= 2000:
                 parts.append(f"{pmw:,.0f} MW of power stations (WRI GPPD/OSM)")
             cand.append(("Industrial Zone", max(mfg[0] / 1.4, ind_km2 / 15, pmw / 2000), "; ".join(parts)))
-        pp = ports[ports.hex_id.isin(hs)] if len(ports) else ports
+        same_country = [admin_of.get(h_) == c["country"] for h_ in ports.hex_id] if len(ports) else []
+        pp = ports[ports.hex_id.isin(hs) & np.array(same_country, bool)] if len(ports) else ports
+        port_own = air_own = False
         if len(pp):
             best = pp.sort_values(["cargo_mt"], ascending=False, na_position="last").iloc[0]
+            port_own = owned(c, best.hex_id)
             big = (str(best.harbor_size).lower() in ("l", "m", "large", "medium")) or (pd.notna(best.cargo_mt) and best.cargo_mt >= 5)
             if big:
                 per = best.cargo_period if isinstance(best.cargo_period, str) and best.cargo_period and "not stated" not in best.cargo_period else ""
@@ -1030,10 +1110,11 @@ def city_details(ctx, hexes, cities, D, wonders):
                 hsz = str(best.harbor_size) if isinstance(best.harbor_size, str) and best.harbor_size else ""
                 cand.append(("Harbor", 1.5 + (0 if pd.isna(best.cargo_mt) else best.cargo_mt) / 50,
                              f"{best['name']}{cg}" + (f"; World Port Index harbor size {hsz}" if hsz else "")))
-        ap = airports[airports.hex_id.isin(hs)] if len(airports) else airports
+        ap = airports[airports.hex_id.isin(hs) & (airports.country == c["country"])] if len(airports) else airports  # never a foreign airport
         if len(ap):
             ap2 = ap.sort_values("pax_annual", ascending=False, na_position="last")
             a = ap2.iloc[0]
+            air_own = owned(c, a.hex_id)
             if (pd.notna(a.pax_annual) and a.pax_annual >= 1e6) or (a.kind == "large_airport" and (pd.isna(a.pax_annual) or a.pax_annual >= 5e5)):
                 pper = a.pax_period if isinstance(a.pax_period, str) and a.pax_period and "not stated" not in a.pax_period else ""
                 txt = f"{a['name']}" + ((f" — {a.pax_annual/1e6:.1f} M passengers" + (f" ({pper})" if pper else "")) if pd.notna(a.pax_annual) else " (large airport, OurAirports)")
@@ -1041,7 +1122,7 @@ def city_details(ctx, hexes, cities, D, wonders):
         rs = relig[relig.hex_id.isin(hs)].sort_values("sitelinks", ascending=False) if len(relig) else relig
         if len(rs) and rs.sitelinks.iloc[0] >= 15:
             top = rs.head(3)
-            cand.append(("Holy Site", rs.sitelinks.iloc[0] / 15, "; ".join(f"{n} ({t}, {s} Wikipedia editions)" for n, t, s in zip(top.name, top.tradition, top.sitelinks))))
+            cand.append(("Holy Site", rs.sitelinks.iloc[0] / 15, "; ".join(f"{n} ({site_trad.get(n, t)}, {s} Wikipedia editions)" for n, t, s in zip(top.name, top.tradition, top.sitelinks))))
         w_ = whs[whs.hex_id.isin(hs)] if len(whs) else whs
         nmus = float(INF.get("n_museum", pd.Series(0, index=INF.index)).reindex(ids[ks]).fillna(0).sum()) if "n_museum" in INF.columns else 0
         fl = film[film.hex_id.isin(hs)] if len(film) else film
@@ -1057,6 +1138,12 @@ def city_details(ctx, hexes, cities, D, wonders):
             if arts_gp >= 15:
                 parts.append(f"birthplace of {arts_gp} notable artists, writers, musicians & film people")
             cand.append(("Theater Square", 1 + len(w_) + len(fl) + arts_gp / 30, "; ".join(parts)))
+        # the same evidence for the epithet, with only the World Heritage Sites that belong to this city (see owned())
+        w_own = w_[[owned(c, h_) for h_ in w_.hex_id]] if len(w_) else w_
+        cul_ep = "; ".join(([("UNESCO World Heritage: " + ", ".join(w_own.name.head(2)))] if len(w_own) else [])
+                           + (["home of " + ", ".join(fl.name.head(2))] if len(fl) else [])
+                           + ([f"{nmus:.0f} museums"] if nmus >= 8 else [])
+                           + ([f"birthplace of {arts_gp} notable artists, writers, musicians & film people"] if arts_gp >= 15 else []))
         mil = float(np.nansum(INF.get("military_area_km2", pd.Series(0, index=INF.index)).reindex(ids[ks]).values)) if "military_area_km2" in INF.columns else 0
         pa = lq.get("emp_public_admin", (0, 0))
         if mil >= 8:
@@ -1078,21 +1165,23 @@ def city_details(ctx, hexes, cities, D, wonders):
         nat_cap = c.get("capital") == "national"
         mega = c["size"] >= 25
         # strongest specialisation (share × log LQ, ≥ 2.5 % of non-farm workers and ≥ 2× national); diverse megacities
-        # need ≥ 2.5× for a manufacturing epithet; a national capital is not called "Government Town"
+        # need ≥ 2.5× for a manufacturing epithet. Public administration & defence never names a city ("Government Town"):
+        # in census districts it measures soldiers, police and officials, so it labelled pilgrim towns (Haridwar,
+        # Rishikesh) and garrison districts in conflict zones (Anantnag) — the same reason military land no longer makes
+        # a "Garrison Town" (Jaffna). Both stay visible as the Encampment district and the citizens breakdown.
         def lq_ok(k2, v):
-            if k2 not in MFG_EPITHETS or v[1] < 0.025 or v[0] < 2.0:
+            if k2 not in MFG_EPITHETS or k2 == "emp_public_admin" or v[1] < 0.025 or v[0] < 2.0:
                 return False
-            if mega and k2.startswith("emp_mfg_") and v[0] < 2.5:
-                return False
-            return not (c.get("capital") in ("national", "admin1") and k2 == "emp_public_admin")  # a capital is not "Government Town"
+            return not (mega and k2.startswith("emp_mfg_") and v[0] < 2.5)
         best_lq = sorted([(v[1] * math.log2(v[0]), k2) for k2, v in lq.items() if lq_ok(k2, v)], reverse=True)
         best_lq = [(lq[k2][0], k2) for _, k2 in best_lq]
-        # holy sites count for the epithet only in the city itself (centre hex or its ring), not 40 km out (Sanchi ≠ Bhopal)
+        # holy sites count for the epithet only in the city itself (centre hex or its ring, and owned by this city — see
+        # owned()), not 40 km out (Sanchi ≠ Bhopal) or in a neighbouring city (Har ki Pauri is Haridwar's, not Rishikesh's)
         q0, r0 = H.id_to_qr(c["hex"])
         def near(hid):
             q1, r1 = H.id_to_qr(hid)
             return max(abs(q1 - q0), abs(r1 - r0), abs(q1 - q0 + r1 - r0)) <= 1
-        rs_near = rs[[near(h_) for h_ in rs.hex_id]] if len(rs) else rs
+        rs_near = rs[[near(h_) and owned(c, h_) for h_ in rs.hex_id]] if len(rs) else rs
         if len(rs_near):  # the city's own centre hex first (Varanasi = Kashi Vishwanath, not Sarnath 10 km out)
             ctr = rs_near[rs_near.hex_id == c["hex"]]
             if len(ctr) > 1:  # within the centre hex, the city's dominant tradition first (Kashi Vishwanath before Sarnath)
@@ -1102,11 +1191,27 @@ def city_details(ctx, hexes, cities, D, wonders):
             if len(ctr) and ctr.sitelinks.iloc[0] >= 30:
                 rs_near = pd.concat([ctr, rs_near[rs_near.hex_id != c["hex"]]])
         top_holy = int(rs_near.sitelinks.iloc[0]) if len(rs_near) else 0
-        w_near = whs[[near(h_) for h_ in whs.hex_id]] if len(whs) else whs
-        if len(w_near) and "sitelinks" in w_near.columns:
-            w_near = w_near.sort_values("sitelinks", ascending=False)
+        # temple towns: many well-documented shrines in the city's own centre hex, none famous enough alone (Kanchipuram,
+        # Haridwar, Mathura, Ujjain): the four best-documented shrines with ≥ 5 Wikipedia editions sum to ≥ 30
+        ctr_all = rs_near[(rs_near.hex_id == c["hex"]) & (rs_near.sitelinks >= 5)].sort_values("sitelinks", ascending=False).head(4) if len(rs_near) else rs_near
+        cluster = int(ctr_all.sitelinks.sum()) if len(ctr_all) >= 2 else 0
+        w_near = whs[[near(h_) and owned(c, h_) for h_ in whs.hex_id]] if len(whs) else whs
+        if len(w_near) and "sitelinks" in w_near.columns:  # the city's own centre hex first (Galle: the Old Town before Sinharaja)
+            w_near = w_near.assign(_c=(w_near.hex_id != c["hex"]).astype(int)).sort_values(["_c", "sitelinks"], ascending=[True, False])
         holy_override = top_holy >= 35 and (not best_lq or best_lq[0][0] < 3) and c["size"] <= 24 and not nat_cap
+        trad3 = {t for t in ctr_all.tradition.head(3) if isinstance(t, str)} if len(ctr_all) else set()
+        temple_town = cluster >= 30 and len(trad3) == 1 and not c.get("capital") and c["size"] <= 24
+
+        def holy_why(cluster_form=False):
+            if not cluster_form:
+                return f"{rs_near.name.iloc[0]} ({site_trad.get(rs_near.name.iloc[0], rs_near.tradition.iloc[0])}, {top_holy} Wikipedia language editions)"
+            trads = ctr_all.tradition.map(lambda t: t if isinstance(t, str) else "").tolist()
+            names = ctr_all.name.head(3).tolist()
+            lst = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+            return f"{lst} ({trads[0]} shrines)" if len(set(trads[:3])) == 1 and trads[0] else lst
         byt0 = {t_: w_ for t_, s_, w_ in cand}
+        if "Theater Square" in byt0:
+            byt0["Theater Square"] = cul_ep
         strong_culture = "Theater Square" in byt0 and ("UNESCO" in byt0["Theater Square"] or arts_gp >= 300)
         if mega and strong_culture and best_lq and best_lq[0][1].startswith("emp_mfg_") and best_lq[0][0] < 4:
             best_lq = []  # a cultural capital is not named after one industry of its hinterland (Kolkata)
@@ -1119,10 +1224,11 @@ def city_details(ctx, hexes, cities, D, wonders):
         c["_ep_alts"] = alts
         c["_it_lq"] = float(lq.get("emp_it_services", (0, 0))[0])
         c["_fin"] = (float(fin[0]), float(fin[1]), int(ncomp_fin))
+        ep_src = None
         if holy_override:
-            ep = {"name": "Holy City", "why": f"{rs_near.name.iloc[0]} ({rs_near.tradition.iloc[0]}, {top_holy} Wikipedia language editions)"}
+            ep = {"name": "Holy City", "why": holy_why()}; ep_src = "holy"
         elif len(w_near) and not mega and not nat_cap:  # a World Heritage Site in the city itself outranks an industry share (Agra = Taj Mahal)
-            ep = {"name": "Heritage City", "why": "UNESCO World Heritage: " + ", ".join(w_near.name.head(3))}
+            ep = {"name": "Heritage City", "why": "UNESCO World Heritage: " + ", ".join(w_near.name.head(3))}; ep_src = "heritage"
         elif best_lq:
             name, what = MFG_EPITHETS[best_lq[0][1]]
             if best_lq[0][1] == "emp_mfg_metals" and best_lq[0][0] >= 5:
@@ -1131,34 +1237,46 @@ def city_details(ctx, hexes, cities, D, wonders):
                 name = "Glass City" if best_lq[0][0] >= 8 else "Kiln Town"
                 what = "glass, ceramics, cement & bricks"
             ep = {"name": name, "why": f"{what[0].upper() + what[1:]}: {lq[best_lq[0][1]][1]*100:.1f}% of non-farm workers, {best_lq[0][0]:.1f}× the national share (Census of India 2011, table B-18)"}
+            ep_src = "lq" if best_lq[0][0] < 6 else "lq_strong"
         elif cand:
-            byt = {t_: (t_, s_, w_) for t_, s_, w_ in cand}
+            byt = {t_: (t_, s_, w_) for t_, s_, w_ in cand if t_ != "Encampment"}  # military land never names a city (see lq_ok)
+            if "Theater Square" in byt:
+                byt["Theater Square"] = ("Theater Square", byt["Theater Square"][1], cul_ep)
             cultural_capital = "Theater Square" in byt and ("UNESCO" in byt["Theater Square"][2] or arts_gp >= 300)
             prio = (["Theater Square"] if cultural_capital else []) + ["Harbor", "Theater Square", "Holy Site", "Spaceport", "Commercial Hub",
-                                                                         "Industrial Zone", "Campus", "Aerodrome", "Entertainment Complex", "Encampment"]
+                                                                         "Industrial Zone", "Campus", "Aerodrome", "Entertainment Complex"]
             def ok(p_):
                 if p_ not in byt:
                     return False
                 if nat_cap and p_ not in ("Theater Square", "Harbor"):
                     return False  # otherwise a capital is simply the capital
+                if p_ == "Harbor":
+                    return port_own
                 if p_ == "Holy Site":
                     return byt[p_][1] >= 2 and top_holy >= 30
-                if p_ == "Aerodrome":  # never "Air Hub" without a real passenger count (Jaffna: 0.0 M)
-                    return "M passengers" in byt[p_][2] and not byt[p_][2].split(" — ")[-1].startswith(("0.", "0 "))
+                if p_ == "Aerodrome":  # never "Air Hub" without a real passenger count (Jaffna: 0.0 M) or for a neighbour's airport
+                    return air_own and "M passengers" in byt[p_][2] and not byt[p_][2].split(" — ")[-1].startswith(("0.", "0 "))
                 if p_ == "Theater Square":  # needs heritage, a film industry, many museums or many artists
                     w_ = byt[p_][2]
                     return "UNESCO" in w_ or ("home of" in w_ and not nat_cap) or nmus >= 15 or arts_gp >= 60
                 return True
             pick = next((byt[p_] for p_ in prio if ok(p_)), None)
             if pick is None and not nat_cap:
-                pick = next((t for t in cand if (t[0] != "Holy Site" or top_holy >= 30) and (t[0] != "Theater Square" or ok(t[0]))), None)
+                pick = next((byt[t[0]] for t in cand if t[0] in byt and (t[0] != "Holy Site" or top_holy >= 30)
+                             and (t[0] != "Theater Square" or ok(t[0])) and (t[0] != "Aerodrome" or air_own)
+                             and (t[0] != "Harbor" or port_own)), None)
             if pick is not None:
                 t, s_, why = pick
                 if t == "Holy Site" and len(rs_near):
-                    why = f"{rs_near.name.iloc[0]} ({rs_near.tradition.iloc[0]}, {top_holy} Wikipedia language editions)"
+                    why = holy_why()
                 ep = {"name": {"Campus": "University Town", "Commercial Hub": "Merchant City", "Industrial Zone": "Factory Town",
                                "Harbor": "Port City", "Aerodrome": "Air Hub", "Holy Site": "Holy City", "Theater Square": "City of Culture",
-                               "Encampment": "Garrison Town", "Entertainment Complex": "Sports City", "Spaceport": "Rocket City"}[t], "why": why}
+                               "Entertainment Complex": "Sports City", "Spaceport": "Rocket City"}[t], "why": why}
+                ep_src = t
+        # a temple town (Kanchipuram, Haridwar, Mathura, Ujjain) is a Holy City rather than a moderate census-district
+        # industry share or a university, factory, airport or stadium; heritage, culture and ports keep their epithet
+        if temple_town and (ep_src in (None, "lq", "Campus", "Industrial Zone", "Commercial Hub", "Aerodrome", "Entertainment Complex")):
+            ep = {"name": "Holy City", "why": holy_why(cluster_form=True)}
         if ep is None and nat_cap:
             ep = {"name": f"Capital of {COUNTRIES[c['country']]['name']}", "why": "National capital"}
         c["epithet"] = ep
@@ -1789,10 +1907,16 @@ def collect_sources(ctx):
     out = [{"id": "naturalearth", "name": "Natural Earth 1:10m Cultural & Physical Vectors v5.1 (incl. disputed areas and country point-of-view layers)",
             "publisher": "Natural Earth", "url": "https://www.naturalearthdata.com/", "license": "Public domain",
             "year": 2023, "used_for": "Coastlines, de facto borders, disputed areas, worldviews, lakes", "domain": "base"},
-           {"id": "incompetech", "name": "Music for the trailer: 'Dhaka', 'Vadodora' and 'Discovery Hit' by Kevin MacLeod",
-            "publisher": "incompetech.com", "url": "https://incompetech.com/", "license": "CC BY 4.0", "year": 2014,
-            "used_for": "Trailer soundtrack", "domain": "trailer"}]
-    seen = {"naturalearth", "incompetech"}
+           {"id": "incompetech", "name": "Music and sound effects by Kevin MacLeod: 'Dhaka', 'Hidden Wonders', 'Jalandhar', 'Our Story Begins', "
+                                         "'Vadodora', 'Naraina' and 'Discovery Hit'; sound effects cut from 'Ambush', 'Naraina', 'Western Streets' and "
+                                         "'Redletter'; the trailer's samples also from 'Mountain Emperor', 'Gustav Sting', 'Sneak 'n Get Caught', "
+                                         "'Danse Macabre - Big Hit 1/2' and 'Hidden Wonders' (see DATA_LICENSE.md)",
+            "publisher": "Kevin MacLeod (incompetech.com)", "url": "https://incompetech.com/", "license": "CC BY 4.0",
+            "used_for": "Site music, intro films, sound effects and trailer", "domain": "media"},
+           {"id": "nasa_bluemarble", "name": "Blue Marble imagery: NASA Earth Observatory",
+            "publisher": "NASA Earth Observatory (Visible Earth)", "url": "https://visibleearth.nasa.gov/collection/1484/blue-marble",
+            "license": "Public domain", "used_for": "Terrain colours of the continental-drift intro and the trailer", "domain": "media"}]
+    seen = {"naturalearth", "incompetech", "nasa_bluemarble"}
     for f in sorted((H.ROOT / "pipeline" / "sources").glob("*.json")):
         try:
             for s in json.loads(f.read_text()):
@@ -1895,6 +2019,15 @@ def _epithet_postpass(cities):
         alt = next((a for a in c.get("_ep_alts", []) if a["name"] != "Silicon City"), None)
         if alt:
             c["epithet"] = alt
+    # hand corrections where no rule can know a city's identity (pipeline/corrections/cities.json "epithets";
+    # "epithet": null removes a misleading one)
+    corr = (json.loads(CITY_CORR.read_text()) if CITY_CORR.exists() else {}).get("epithets", [])
+    for f in corr:
+        hit = [c for c in cities if c["name"] == f["name"] and c["country"] == f["country"]]
+        if not hit:
+            print(f"  epithet correction: no city {f['name']} ({f['country']})")
+        for c in hit:
+            c["epithet"] = {"name": f["epithet"], "why": f["why"]} if f.get("epithet") else None
     for c in cities:
         for k in ("_ep_alts", "_it_lq", "_fin"):
             c.pop(k, None)

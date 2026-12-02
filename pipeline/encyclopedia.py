@@ -123,7 +123,30 @@ def build_eras(ctx, hexes, districts=None):
         p["on_map"] = p["id"] in on_map
     # drop empty fields (no "impact": "", "rulers": [], capital None …) — the app shows only what exists
     polities[:] = [{k: v for k, v in p.items() if k in ("id", "name", "color", "on_map") or not (v is None or v == "" or v == [])} for p in polities]
-    timeline = ctx.get("history/timeline.json") or []
+    corr = json.loads(_ERA_CORR.read_text()) if _ERA_CORR.exists() else {}
+    byk = {p["key"]: p for p in polities}
+    for rc in corr.get("rulers", []):  # office-holders after the history snapshot (corrections/eras.json)
+        p = byk.get(rc["polity"])
+        if p is None:
+            print(f"  ruler correction: no polity {rc['polity']}"); continue
+        rl = p.setdefault("rulers", [])
+        if "set" in rc:
+            for r in rl:
+                if r.get("name") == rc["name"]:
+                    r.update(rc["set"])
+        if "append" in rc and not any(r.get("name") == rc["append"]["name"] for r in rl):
+            rl.append(dict(rc["append"]))
+        if "insert" in rc and not any(r.get("name") == rc["insert"]["name"] for r in rl):
+            i = next((k + 1 for k, r in enumerate(rl) if r.get("name") == rc["after"]), len(rl))
+            rl.insert(i, dict(rc["insert"]))
+    timeline = list(ctx.get("history/timeline.json") or [])
+    for ev in corr.get("timeline", []):
+        if not any(e.get("title") == ev["title"] for e in timeline):
+            ev = {k: v for k, v in ev.items() if k != "as_of"}
+            if ev.get("lon") is not None:
+                ev["hex_id"] = H.lonlat_to_hex([ev["lon"]], [ev["lat"]])[0]
+            timeline.append(ev)
+    timeline.sort(key=lambda e: e.get("year", 0))  # stable: upstream order within a year is kept
     for ev in timeline:
         if ev.get("lon") is not None and ev.get("lat") is not None:
             ev["x"], ev["y"] = _xy(ev["lon"], ev["lat"])
@@ -155,6 +178,16 @@ def build_cityinfo(ctx, cities):
             if not rec["nicknames"]:
                 rec.pop("nicknames")
         fix_city_record(c, rec)
+        import rules as R  # noqa: PLC0415 (keep the import local)
+        lf = R.label_fixes()
+        for key in ("landmarks", "institutions", "notable_people_extra"):
+            for row in rec.get(key) or []:
+                if isinstance(row, dict) and row.get("qid") in lf:
+                    row["name"] = lf[row["qid"]]
+        if isinstance(rec.get("notable_people_extra"), list):
+            rec["notable_people_extra"] = R.screen_people_list(rec["notable_people_extra"])
+            if not rec["notable_people_extra"]:
+                rec.pop("notable_people_extra")
         fy = rec.get("founded_year")
         if isinstance(fy, (int, float)) and np.isfinite(fy):
             rec["age"] = int(2026 - fy)
@@ -207,6 +240,18 @@ def fix_city_record(c, rec):
         if f["name"] == c["name"] and f["country"] == c["country"]:
             rec["nicknames"] = list(f["nicknames"])
     if isinstance(rec.get("nicknames"), list):
+        # a nickname split at a line break upstream ("Queen of" + "Deccan") is dropped with its stray tail
+        frag, keep_ = False, []
+        for n in rec["nicknames"]:
+            if frag:
+                frag = False
+                if isinstance(n, str) and len(n.split()) <= 2:
+                    continue
+            if isinstance(n, str) and re.search(r"\b(of|the|to|and)$", n.strip(), re.I):
+                frag = not re.match(r"(of|the|to|and)\b", n.strip(), re.I)  # a bare connector ("of the") goes alone
+                continue
+            keep_.append(n)
+        rec["nicknames"] = keep_
         seen, nk = set(), []
         for n in rec["nicknames"]:
             k = _norm_nick(n)
@@ -417,7 +462,8 @@ def build_encyclopedia(ctx, eras, cities, wonders):
         secs = []
         if sp:
             secs.append({"title": "Flagship species", "body": "", "items": [{"name": s.get("name"), "sub": " · ".join(x for x in [s.get("scientific") or "", f"IUCN {s['iucn']}" if s.get("iucn") else ""] if x),
-                                                                              "text": s.get("description", "")} for s in (sp if isinstance(sp, list) else sp.get("species", []))], "sources": ["nature"]})
+                                                                              "text": s.get("description", ""), **({"url": s["description_source"]} if s.get("description_source") else {})}
+                                                                             for s in (sp if isinstance(sp, list) else sp.get("species", []))], "sources": ["nature"]})
         if sym:
             items = []
             for k, v in (sym.items() if isinstance(sym, dict) else []):
