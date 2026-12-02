@@ -615,7 +615,7 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
   * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), one per visit after a
     "Tap to enter" gate (`src/ui/onboarding.ts` hosts the gate and the replay). Each opens on the
     continental-drift prologue, drawn in the map's own hex style from `app/public/intro/drift.json`, then drives the
-    real map through a few captioned scenes. A random film on the first visit, then one not yet seen; `?intro=<id>`
+    real map through a few captioned scenes. One of four films (by weight) on the first visit, then one not yet seen; `?intro=<id>`
     forces one; the first input hands the map over; a calm version plays under reduced motion.
   * Automated browsers (Playwright) start muted and skip the gate and the first-run cards, so trailer capture is
     unaffected.
