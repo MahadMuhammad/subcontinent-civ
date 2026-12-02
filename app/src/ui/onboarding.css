@@ -87,7 +87,10 @@ body.ix-back-rest #topbar, body.ix-back-rest #search { animation: none; }
 .ix-title-k { font: 600 12px var(--ui); letter-spacing: 0.36em; text-transform: uppercase; color: var(--gold2); animation: ob-fade-up 0.8s ease-out 0.15s both; }
 .ix-title-t { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 7.4vw, 96px); line-height: 1.05; color: #f6e7bf; letter-spacing: 0.04em;
   max-width: 16ch; text-wrap: balance; text-shadow: 0 0 40px rgba(240, 214, 138, 0.28); animation: ix-title-in 1.6s cubic-bezier(.16, .8, .2, 1) both; }
-@keyframes ix-title-in { from { opacity: 0; letter-spacing: 0.28em; transform: translateZ(-120px); filter: blur(6px); } to { opacity: 1; } }
+/* the line settles in from wide and far without its letter-spacing changing, so its line breaks never move */
+@keyframes ix-title-in { from { opacity: 0; transform: translateZ(-120px) scaleX(1.14); filter: blur(6px); } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ix-title-t, .ix-title-k { animation: ob-fade 0.4s ease-out both; } }
+@keyframes ob-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (max-height: 480px) { .ix-title-t { font-size: clamp(26px, 9vh, 48px); max-width: 24ch; } }
 
 /* ---------- history: the year slate (top left, clear of the caption and the realm names) */
@@ -95,10 +98,22 @@ body.ix-back-rest #topbar, body.ix-back-rest #search { animation: none; }
   font-family: var(--display); font-weight: 700; font-size: clamp(34px, 5vw, 72px); line-height: 1; color: #fff3d6; font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em; text-shadow: 0 0 24px rgba(240, 214, 138, 0.45), 0 4px 18px rgba(0, 0, 0, 0.85); animation: ob-fade-up 0.6s ease-out both; }
 .ix-year.out { animation: ix-cut-out 0.5s ease-in both; }
+/* history on full black (rewind): the map steps back unseen, a huge year in the middle, the captions over it;
+   the next scene fades the land back in */
+.ix-black { position: fixed; inset: 0; z-index: 64; background: #000; display: flex; align-items: center; justify-content: center;
+  padding: 0 16px 18vh; pointer-events: none; animation: ob-fade 0.35s ease-out both; }
+.ix-black.out { animation: ix-cut-out 0.6s ease-in both; }
+.ix-black-y { font-family: var(--display); font-weight: 700; font-size: clamp(56px, 16vw, 176px); line-height: 1; color: #fff3d6; white-space: nowrap;
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em; text-shadow: 0 0 44px rgba(240, 214, 138, 0.35); display: flex; align-items: baseline; gap: 0.18em; }
+.ix-black-y small { font-size: 0.32em; letter-spacing: 0.24em; color: var(--gold2); font-weight: 600; }
+@media (max-height: 480px) { .ix-black { padding-bottom: 12vh; } .ix-black-y { font-size: clamp(44px, 18vh, 96px); } }
+@media (prefers-reduced-motion: reduce) { .ix-black, .ix-black.out { animation-duration: 0.2s; } }
 
 /* ---------- tabletop tilt during a scene */
-#map.ix-tilting { transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 58%; }
-#map.ix-tilt { transform: perspective(1300px) rotateX(36deg) scale(1.22); }
+/* hinged at the top edge, the map tips its lower part toward the viewer: its top edge stays on the screen's top edge,
+   full width, so no empty band ever opens above it (at the map's northern edge the view shows only map) */
+#map.ix-tilting { transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 0; }
+#map.ix-tilt { transform: perspective(1300px) rotateX(34deg) scale(1.02); }
 
 /* ---------- finale: gold hexes burst out in 3D (from the search box) */
 .ob-burst { position: fixed; z-index: 62; left: 0; top: 0; width: 0; height: 0; perspective: 900px; pointer-events: none; transform-style: preserve-3d; }

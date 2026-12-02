@@ -34,7 +34,7 @@ redistribution, so do not republish the `protected` layer from this repository.
 
 The site's music is by Kevin MacLeod ([incompetech.com](https://incompetech.com/)), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "Dhaka", "Hidden Wonders", "Jalandhar", "Our Story Begins",
-"Vadodora", "Naraina" and "Discovery Hit". The intro films use excerpts of "Dhaka", "Jalandhar", "Naraina" and
+"Vadodora", "Naraina" and "Discovery Hit". The intro films use excerpts of "Dhaka", "Hidden Wonders", "Jalandhar", "Naraina" and
 "Vadodora", and "Discovery Hit" followed by "Vadodora" (`app/public/audio/intro-*.mp3`); the excerpts are cut and
 level-matched, not otherwise changed.
 

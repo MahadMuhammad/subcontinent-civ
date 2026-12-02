@@ -34,6 +34,19 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-naraina.mp3', title: 'Naraina' },
     { file: 'intro-vadodara.mp3', title: 'Vadodora' },
     { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
+    // Hidden Wonders bars 16-144: groove, four bars of santur and strings alone, groove (trailer/make_intro_audio_wonders.py)
+    { file: 'intro-wonders.mp3', title: 'Hidden Wonders' },
+    // Jalandhar beats 68–148: groove, soft section, near-silent breakdown, drop (the roof-of-the-world film)
+    { file: 'intro-summit.mp3', title: 'Jalandhar' },
+    // breakdown-then-drop excerpts: the track's quiet passage carries a film's held silence, the band's return its reveal
+    { file: 'intro-monsoon.mp3', title: 'Jalandhar' },
+    { file: 'intro-coasts.mp3', title: 'Dhaka' },
+    // ~59 s cues that hold their breath for two bars where a film cuts to black (trailer/make_intro_cues_b.py)
+    { file: 'intro-megacities.mp3', title: 'Jalandhar' },
+    { file: 'intro-faiths.mp3', title: 'Vadodora' },
+    // the flagship films: Jalandhar re-cut so its breakdown sits under their black cards (trailer/make_intro_recuts.py)
+    { file: 'intro-rewind.mp3', title: 'Jalandhar' },
+    { file: 'intro-seven.mp3', title: 'Jalandhar' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
@@ -81,6 +94,12 @@ const INTRO_XFADE = 0.8;
 const HIT_LEVEL: Record<string, number> = { braam: 0.19, boom: 0.17, tick: 0.15, riser: 0.15, whoosh: 0.15, shimmer: 0.15 };
 /** a hit whose file is still loading plays when it is ready if it is at most this late (s), else it is skipped */
 const HIT_LATE = 0.35;
+/** an intro film's hush (a black card in a quiet passage): the music drops ~13 dB under a gentle low-pass, going
+ *  down over HUSH_IN s and coming back over HUSH_OUT s */
+const HUSH_GAIN = 0.224;
+const HUSH_LP = 1100;
+const HUSH_IN = 0.15;
+const HUSH_OUT = 0.25;
 
 interface Track { file: string; el: HTMLAudioElement; gain: GainNode | null; level: number; failed: boolean; timer: number }
 
@@ -93,6 +112,10 @@ export class Sound {
   private unlocked = false;
   private ctx: AudioContext | null = null;
   private musicBus: GainNode | null = null;
+  /** musicBus → hushLP → hushGain → speakers (an intro film's hush; transparent otherwise) */
+  private hushLP: BiquadFilterNode | null = null;
+  private hushGain: GainNode | null = null;
+  private hushed = false;
   private fxBus: GainNode | null = null;
   /** cinematic hits → a fast limiter → fxBus (keeps a hit plus the music clear of clipping at any volume) */
   private hitBus: AudioNode | null = null;
@@ -122,6 +145,13 @@ export class Sound {
   private intro: string | null = null;
   /** performance.now() of the last AudioContext resume() request (a hit may be scheduled while it is pending) */
   private resumeAt = 0;
+  /** the intro track's position across loops: completed loops (s) and the last position read */
+  private introLoops = 0;
+  private introLast = -1;
+  /** "now playing" credits wait until this time (performance.now): an intro film's last caption is up */
+  private creditAt = 0;
+  private creditTimer = 0;
+  private creditFile: string | null = null;
   /** UI listeners (tour card narration button) */
   onChange: (() => void)[] = [];
 
@@ -224,7 +254,16 @@ export class Sound {
       const ctx = new C();
       this.musicBus = ctx.createGain();
       this.fxBus = ctx.createGain();
-      this.musicBus.connect(ctx.destination);
+      let out: AudioNode = ctx.destination;
+      try {
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
+        const g = ctx.createGain();
+        lp.connect(g); g.connect(ctx.destination);
+        this.hushLP = lp; this.hushGain = g;
+        out = lp;
+      } catch { this.hushLP = null; this.hushGain = null; }
+      this.musicBus.connect(out);
       this.fxBus.connect(ctx.destination);
       this.ctx = ctx;
       this.levels();
@@ -386,6 +425,14 @@ export class Sound {
   /** brief CC BY credit when a new track starts (attribution next to the music, as the licence asks) */
   private nowPlaying(file: string) {
     if (file === this.announced || this.cur?.file !== file) return;
+    const wait = this.creditAt - performance.now();
+    window.clearTimeout(this.creditTimer);
+    this.creditFile = null;
+    if (wait > 0) {
+      this.creditFile = file;
+      this.creditTimer = window.setTimeout(() => this.nowPlaying(file), wait + 20);
+      return;
+    }
     this.announced = file;
     const tr = ALL_TRACKS.find((x) => x.file === file);
     if (!tr) return;
@@ -432,8 +479,9 @@ export class Sound {
   }
 
   /** crossfade (~0.8 s) from whatever is playing to an intro track (IntroMusic key), looped, with its credit.
-   *  Called before the audio is unlocked, it waits: the track starts on the first gesture. */
-  playIntro(key: string): void {
+   *  Called before the audio is unlocked, it waits: the track starts on the first gesture. `startAt`: the track
+   *  time (s) to start from (a film without the prologue starts where its first scene sits in the music). */
+  playIntro(key: string, startAt = 0): void {
     const file = introFile(key);
     if (!file) return;
     const t = this.tracks.get(file);
@@ -442,10 +490,75 @@ export class Sound {
     if (!this.wantMusic) return;
     this.ensureCtx();
     const tr = this.track(file);
-    if (this.cur !== tr) { try { tr.el.currentTime = 0; } catch { /* not loaded yet */ } }
+    if (this.cur !== tr) { try { tr.el.currentTime = startAt; } catch { /* not loaded yet */ } this.introLoops = 0; this.introLast = -1; }
     // from silence the excerpt's first downbeat comes in at once; over other music, a crossfade
     const audible = !!this.cur && this.cur !== tr && !this.cur.el.paused && this.cur.level > 0;
-    this.switchTo(file, audible ? INTRO_XFADE : 0.05, INTRO_XFADE);
+    this.switchTo(file, audible ? INTRO_XFADE : startAt > 0 ? 0.3 : 0.05, INTRO_XFADE);
+  }
+
+  /** the intro track's playback position (s, counting on across loops) while it is really playing, so an intro
+   *  film can follow the music's own clock; null when it is not (sound or music off, still loading, buffering,
+   *  paused, failed, hidden tab): the film then runs on its timers */
+  introTime(): number | null {
+    const f = this.intro;
+    const t = this.cur;
+    if (!f || !t || t.file !== f || t.failed || !this.wantMusic || t.level <= 0) return null;
+    const el = t.el;
+    if (el.paused || el.seeking || el.readyState < 3) return null;
+    const ct = el.currentTime, d = el.duration;
+    if (!Number.isFinite(ct)) return null;
+    // looped back to the start (the intro tracks loop): count on
+    if (this.introLast >= 0 && ct < this.introLast - 1 && Number.isFinite(d) && d > 0) this.introLoops += d;
+    this.introLast = ct;
+    return this.introLoops + ct;
+  }
+
+  /** the intro track is still moving to where seekIntro() sent it, or filling up after it (its clock reads null
+   *  meanwhile) */
+  introSeeking(): boolean {
+    const t = this.cur;
+    return !!this.intro && !!t && t.file === this.intro && !t.failed && !t.el.paused && (t.el.seeking || t.el.readyState < 3);
+  }
+
+  /** move the intro track to `sec` (as counted by introTime()); false when it is not playing */
+  seekIntro(sec: number): boolean {
+    const t = this.cur;
+    if (!this.intro || !t || t.file !== this.intro || t.failed || t.el.paused) return false;
+    const d = t.el.duration;
+    if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(sec) || sec < 0) return false;
+    const loops = Math.floor(sec / d), to = sec - loops * d;
+    // only where the track can go (a server without range requests leaves most of it unseekable)
+    const r = t.el.seekable;
+    let ok = false;
+    for (let i = 0; i < r.length; i++) if (to >= r.start(i) && to <= r.end(i)) ok = true;
+    if (!ok) return false;
+    try { t.el.currentTime = to; } catch { return false; }
+    this.introLoops = loops * d;
+    this.introLast = sec - loops * d;
+    return true;
+  }
+
+  /** an intro film's hush: the music ducks ~13 dB under a gentle low-pass (over 150 ms), and comes back (over
+   *  250 ms) on hush(false). Hits are not affected. Without Web Audio it does nothing. */
+  hush(on: boolean): void {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    const ctx = this.ctx, g = this.hushGain, lp = this.hushLP;
+    if (!ctx || !g || !lp) return;
+    try {
+      const now = ctx.currentTime;
+      for (const p of [g.gain, lp.frequency]) { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); }
+      const sec = on ? HUSH_IN : HUSH_OUT;
+      g.gain.linearRampToValueAtTime(on ? HUSH_GAIN : 1, now + sec);
+      lp.frequency.exponentialRampToValueAtTime(on ? HUSH_LP : 20000, now + sec);
+    } catch { /* never let a hush break the intro */ }
+  }
+
+  /** "now playing" credits wait `ms` (e.g. while an intro film's last caption is up); 0 lets a waiting one show */
+  holdCredit(ms: number): void {
+    this.creditAt = performance.now() + Math.max(0, ms);
+    const f = this.creditFile;
+    if (f) { window.clearTimeout(this.creditTimer); this.creditTimer = window.setTimeout(() => this.nowPlaying(f), Math.max(0, ms) + 20); }
   }
 
   /** fade the intro track out (fadeSec) and crossfade back to the normal music for the current mode */
@@ -453,6 +566,7 @@ export class Sound {
     const file = this.intro;
     if (!file) return;
     this.intro = null;
+    this.hush(false);
     const sec = Math.max(0, +fadeSec || 0);
     const t = this.tracks.get(file);
     if (!this.wantMusic) { if (t && t.level > 0) this.fadeOut(t, document.hidden ? 0 : sec); return; }
