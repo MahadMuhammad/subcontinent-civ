@@ -184,11 +184,11 @@ export const VARIANTS_B: IntroVariant[] = [
     scenes: [
       { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 2400 },
       // https://en.wikipedia.org/wiki/Sundarbans — "the world's largest mangrove forest" (Bangladesh's Khulna Division and
-      // West Bengal); "tigers live here and swim among the mangrove islands"; lenses.json "forest" (tree cover) lights the
-      // mangroves dark green against the farmed delta, and stays on through the rush of animals. (Not "protected": that
-      // lens is WDPA-derived and the public build leaves it out, so the scene would play with no caption.)
-      { kind: 'lens', lens: 'forest', kicker: "Sundarbans · Earth's largest mangroves", text: 'Here, tigers swim between islands.',
-        at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, hit: 'braam', ms: 3300 },
+      // West Bengal); "tigers live here and swim among the mangrove islands". A card over the painted map (the mangrove hexes
+      // in their own dark green). (Not the "protected" lens: it is WDPA-derived and the public build leaves it out, so the
+      // scene played with no caption; not "forest" either: the land-cover survey counts mangroves apart from trees.)
+      { kind: 'fact', kicker: 'Bangladesh · India', text: 'Here, tigers swim between islands.', sub: "The Sundarbans, Earth's largest mangroves.",
+        at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, hit: 'braam', ms: 3700 }, // (the tigers' count lands on the downbeat at 20.0 s)
       // https://en.wikipedia.org/wiki/Bengal_tiger — "As of 2022, the Bengal tiger population was estimated at 3,167–3,682
       // individuals in India"; "It is the national animal of India and Bangladesh" (facts.json #34); encyclopedia.json
       // wildlife "Bengal tiger": India's 2022 census "about 3,700 wild tigers, roughly three-quarters of the world total"
