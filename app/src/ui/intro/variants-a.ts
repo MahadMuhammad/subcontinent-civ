@@ -17,7 +17,9 @@ const FA_HIEN: [number, number] = [80.22, 6.67];           // Fa-Hien Lena cave,
 const CHERRAPUNJI: [number, number] = [91.73, 25.27];      // Cherrapunji (Sohra), East Khasi Hills, Meghalaya
 const CHAGAI: [number, number] = [62.785, 28.777];         // facts.json #1 ref hex (Chagai, Balochistan)
 const TRASHIYANGTSE: [number, number] = [91.5, 27.61];     // eastern Bhutan, where Thangtong Gyalpo's bridges stood
-const PANDUA: [number, number] = [88.17, 25.14];           // Pandua, capital of the Bengal Sultanate in 1414
+const MUSTANG: [number, number] = [83.91, 28.93];          // Mustang Caves, Nepal (Wikipedia coord 28°55′48″N 83°54′36″E)
+const KOLLUR: [number, number] = [80.033, 16.717];         // Kollur Mine, Krishna river, Andhra Pradesh (Wikipedia coord)
+const WOOTZ: [number, number] = [79.3, 9.4];               // framing: South India and Sri Lanka together (no claim attached)
 const MOHENJO_DARO: [number, number] = [68.138, 27.329];   // wonders.json "Mohenjo-daro"
 const BHIMBETKA: [number, number] = [77.614, 22.939];      // wonders.json "Bhimbetka rock shelters"
 const DHOLAVIRA: [number, number] = [70.217, 23.886];      // wonders.json "Dholavira"
@@ -170,70 +172,99 @@ export const VARIANTS_A: IntroVariant[] = [
   },
 
   // ───────────────────────────────────────────────────────────────── 5. the oldest living cities
+  // Spine: reverence and mystery. Music: intro-wonders (Hidden Wonders, 76 bpm, bar 3.2 s). Its bass and drums drop out
+  // for four bars (santur and strings alone) right as the film starts, and come back on the bar line ~12.8 s later. The quiet
+  // holds a black card, a living 2,300-year-old tree, a mystery and a second, silent black card; the oldest city surfaces
+  // as the bass returns. Every scene is cut to whole bars (the burst to half bars).
   {
     id: 'ancient-cities',
     name: 'The oldest living cities',
-    music: 'intro-discovery',
+    music: 'intro-wonders',
     scenes: [
-      { kind: 'title', text: 'Some cities never died.', hit: 'braam', ms: 2400 },
-      // lenses.json "city_age"; cityinfo.json age / founded_year
-      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Thousands of years old.',
-        at: { home: true }, ms: 3700 },
-      // cities.json Multan.founded_year = -3000 (Wikipedia infobox "Settled"; hedged "said to be");
-      // cityinfo.json age_years 5,025; https://en.wikipedia.org/wiki/Multan ("one of the oldest continuously inhabited cities")
-      { kind: 'fact', kicker: 'Pakistan · Multan', text: 'Said to be 5,000 years old.', sub: 'Still busy.',
-        at: { city: 'Multan' }, hit: 'boom', ms: 4300 },
-      // https://en.wikipedia.org/wiki/Dholavira — a Harappan city, occupied from c. 2650 BCE, "built of stone, whereas most other
-      // Harappan sites… are almost exclusively built of brick"; https://en.wikipedia.org/wiki/Indus_Valley_Civilisation — in its
-      // mature phase "the civilisation had spread over an area larger than the others" (Egypt, Mesopotamia); wonders.json Dholavira
-      { kind: 'fact', kicker: 'India · Dholavira', text: 'An Indus city, built in stone.', sub: "Its civilisation spread wider than Egypt's.",
-        at: { lonlat: DHOLAVIRA, zoom: 1.8, tilt: true }, hit: 'boom', ms: 5600 },
-      // https://en.wikipedia.org/wiki/Jetavanaramaya — 122 m, "the third tallest structure in the world (only behind the two
-      // great pyramids…)" when built by King Mahasena; cities.json Anuradhapura
-      { kind: 'fact', kicker: 'Sri Lanka · Anuradhapura', text: 'Once the third-tallest structure on Earth.', sub: 'Only two pyramids stood taller.',
-        at: { city: 'Anuradhapura', zoom: 1.6 }, hit: 'shimmer', ms: 5600 },
-      { kind: 'burst', beatMs: 3350, hit: 'riser', facts: [
-        // cities.json Bogura.founded_year = -300 (cityinfo founded_text: Mahasthangarh, capital of Pundravardhana)
-        { text: 'Bogura: a capital 2,300 years ago', sub: 'Bangladesh', at: { city: 'Bogura' } },
-        // cities.json Kathmandu.founded_year = 185 (cityinfo founded_text: "statue of 185 CE")
-        { text: 'Kathmandu: a statue dated 185 CE', sub: 'Nepal', at: { city: 'Kathmandu' } },
-        // cities.json Thimphu.founded_year = 1216 (cityinfo founded_text: the first dzong on the site)
-        { text: 'Thimphu began as one dzong, 1216', sub: 'Bhutan', at: { city: 'Thimphu' } },
+      // https://en.wikipedia.org/wiki/Jaya_Sri_Maha_Bodhi — "In 288 BC… Tissa planted the branch of the Bodhi tree in his Royal
+      // Park in Anuradhapura"; "At more than 2,300 years old, it is the oldest living human-planted tree in the world with a
+      // known planting date" (the date comes from the Mahavamsa chronicle: hence "with a known date"; facts-history lk-bodhi)
+      { kind: 'title', kicker: 'Sri Lanka, 288 BCE', text: 'Someone planted a tree.', hit: 'braam', ms: 3200 },
+      { kind: 'fact', kicker: 'Anuradhapura', text: 'It is still alive.', sub: 'The oldest planted tree with a known date.',
+        at: { city: 'Anuradhapura', zoom: 2.4, tilt: true }, ms: 3200 },
+      // https://en.wikipedia.org/wiki/Mustang_Caves — "some 10,000 man-made caves dug into the sides of valleys in the Mustang
+      // District of Nepal"; "no one has yet understood who built the caves and why they were built"
+      { kind: 'fact', kicker: 'Nepal · Mustang', count: { to: 10000 }, text: 'caves cut into cliffs', sub: 'No one knows who, or why.',
+        at: { lonlat: MUSTANG, zoom: 2.2, tilt: true }, ms: 3200 },
+      // the held silence: black, no hit, the music down to santur and strings
+      { kind: 'title', text: 'Now go deeper.', hit: 'none', ms: 3200 },
+      // https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro — "is called the 'earliest public water tank of the ancient
+      // world'"; facts-history pk-greatbath: built around 2500 BCE (hedge: "called the earliest"); wonders.json "Mohenjo-daro".
+      // Lands on the bass's return; the boom comes with the number.
+      { kind: 'fact', kicker: 'Pakistan · Mohenjo-daro', count: { to: 4500, suffix: ' years ago' }, text: 'they built the Great Bath',
+        sub: "Called the ancient world's earliest public water tank.", at: { lonlat: MOHENJO_DARO, zoom: 2.2, tilt: true }, hit: 'boom', ms: 6400 },
+      // https://en.wikipedia.org/wiki/Dholavira — a Harappan city in the Rann of Kutch; "The reservoirs are cut through stone
+      // vertically"; its check dams were built "to capture and store monsoon water, enabling the civilization to thrive within
+      // the arid environment of Khadir Island"; wonders.json "Dholavira"
+      { kind: 'fact', kicker: 'India · Dholavira', text: 'A desert city that stored the monsoon.',
+        at: { lonlat: DHOLAVIRA, zoom: 1.8, tilt: true }, ms: 3200 },
+      // lenses.json "city_age" (founding year of the city working each place)
+      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Some never died.', at: { home: true }, hit: 'whoosh', ms: 2700 },
+      // the rush: youngest to oldest, one every half bar, ending on the oldest
+      { kind: 'burst', beatMs: 1600, hit: 'boom', facts: [
+        // cityinfo.json Malé founded_text "5th century"
+        { text: 'Malé: 1,500 years', sub: 'Maldives', at: { city: 'Malé', zoom: 1.6 } },
+        // cityinfo.json Bogura founded_text "3rd century BCE (identified with Pundranagara/Mahasthangarh, capital of Pundravardhana)"
+        { text: 'Bogura: 2,300 years', sub: 'Bangladesh', at: { city: 'Bogura', zoom: 1.6 } },
+        // cityinfo.json Varanasi founded_text "c. 800 BCE (artefacts from excavations in the city)"
+        { text: 'Varanasi: 2,800 years', sub: 'India', at: { city: 'Varanasi', zoom: 1.6 } },
+        // cityinfo.json Multan founded_text "c. 3000 BCE (early Harappan sites around the city, Wikipedia infobox 'Settled')";
+        // facts.json "Multan reaches back furthest: c. 3000 BCE"
+        { text: 'Multan: 5,000 years', sub: 'Pakistan · and still busy', at: { city: 'Multan', zoom: 1.6 } },
       ] },
-      { kind: 'cta', kicker: 'Your turn', text: 'How old is your city?', ms: 3350 },
+      { kind: 'cta', kicker: 'Some cities never died', text: 'Is yours one of them?', ms: 3400 },
     ],
   },
 
-  // ───────────────────────────────────────────────────────────────── 6. firsts the world forgot (new)
+  // ───────────────────────────────────────────────────────────────── 6. firsts the world forgot
+  // Spine: disbelief and rush. A burst of modern firsts on the beat, then famous things traced back to where they began,
+  // each further back in time: a 17th-century diamond, ancient steel, a held black card, and 7,500 years. Music:
+  // intro-naraina (81 bpm, bar 2.97 s): the full groove under the burst and the cards, a one-bar break (near silence) under
+  // the black card, and the oldest first lands on the bass's return.
   {
     id: 'firsts-and-wonders',
     name: 'Firsts and wonders: what began here',
-    music: 'intro-discovery',
+    music: 'intro-naraina',
     scenes: [
-      { kind: 'title', text: 'Firsts the world forgot.', hit: 'braam', ms: 2400 },
-      { kind: 'burst', beatMs: 3400, hit: 'tick', facts: [
-        // https://en.wikipedia.org/wiki/Scinde_Dawk — "the first adhesive postage stamps in Asia… first issued on 1 July 1852"
-        { text: "1852: Asia's first postage stamps", sub: 'Karachi', at: { city: 'Karachi' } },
-        // https://en.wikipedia.org/wiki/Waldemar_Haffkine — "recognized as the first microbiologist who developed and used
-        // vaccines against… bubonic plague"; built in a corridor of Grant Medical College, Bombay; self-tested 10 January 1897
-        { text: '1897: the first plague vaccine', sub: 'Mumbai', at: { city: 'Mumbai' } },
-        // encyclopedia.json history 1960 "World's first woman prime minister: Sirimavo Bandaranaike… Ceylon"
-        { text: '1960: first woman prime minister', sub: 'Sri Lanka', at: { city: 'Colombo' } },
+      { kind: 'title', text: 'Who did it first?', hit: 'braam', ms: 2900 },
+      // one every half bar, hopping north to south (wide shots, so each place is on screen as its line lands)
+      { kind: 'burst', beatMs: 1480, hit: 'boom', facts: [
         // https://en.wikipedia.org/wiki/Postage_stamps_and_postal_history_of_Bhutan — "1973… Record Stamps or Talking Stamps,
         // which could be played as a gramophone record, playing Bhutanese folk songs"
-        { text: '1973: stamps that play music', sub: 'Bhutan', at: { city: 'Thimphu' } },
+        { text: 'Stamps that play music', sub: 'Bhutan, 1973', at: { city: 'Thimphu', zoom: 1.1 } },
+        // https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose — born in Mymensingh ("now part of Bangladesh"); "the first to
+        // use semiconductor junctions to detect radio waves" (facts-history bd-jcbose)
+        { text: 'Semiconductors, first used for radio', sub: 'J. C. Bose, born in Mymensingh', at: { city: 'Mymensingh', zoom: 1.1 } },
+        // https://en.wikipedia.org/wiki/Waldemar_Haffkine — "recognized as the first microbiologist who developed and used
+        // vaccines against… bubonic plague"; made at Grant Medical College, Bombay, self-tested 10 January 1897
+        { text: 'The first plague vaccine', sub: 'Mumbai, 1897', at: { city: 'Mumbai', zoom: 1.1 } },
+        // encyclopedia.json history 1960 "World's first woman prime minister: Sirimavo Bandaranaike… Ceylon"
+        { text: 'First woman prime minister', sub: 'Sri Lanka, 1960', at: { city: 'Colombo', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Mohamed_Nasheed — "the world's first underwater cabinet meeting on 17 October 2009"
-        { text: '2009: first underwater cabinet meeting', sub: 'Maldives', at: { city: 'Malé' } },
+        { text: 'A cabinet meeting underwater', sub: 'Maldives, 2009', at: { city: 'Malé', zoom: 1.1 } },
       ] },
-      // https://en.wikipedia.org/wiki/Bengal_Sultanate — "the gift of an East African giraffe by Sultan Shihabuddin Bayazid
-      // Shah to the Chinese emperor in 1414"; Pandua was the sultanate's capital (Bengal: today Bangladesh and West Bengal)
-      { kind: 'fact', kicker: 'Bengal · 1414', text: "A giraffe, sent to China's emperor.", sub: 'From the Sultan of Bengal.',
-        at: { lonlat: PANDUA, zoom: 1.4 }, hit: 'boom', ms: 5300 },
-      // https://en.wikipedia.org/wiki/Araniko — born in the Kathmandu Valley, "known for building the White Stupa at the
-      // Miaoying Temple in Beijing"; https://en.wikipedia.org/wiki/Miaoying_Temple — White Pagoda "built 1279", under Kublai Khan
-      { kind: 'fact', kicker: 'Kathmandu Valley', text: "A Nepali built Beijing's White Stupa.", sub: 'For Kublai Khan, 1279.',
-        at: { city: 'Kathmandu' }, hit: 'shimmer', ms: 5000 },
-      { kind: 'cta', kicker: 'Your turn', text: 'What began in your city?', ms: 3400 },
+      // https://en.wikipedia.org/wiki/Hope_Diamond — "It was extracted in the 17th century from the Kollur Mine in Andhra
+      // Pradesh, India"; https://en.wikipedia.org/wiki/Diamond — "Diamonds are thought to have been first recognized and mined
+      // in India" (hence "probably"); Kollur Mine coord 16°43′N 80°02′E (https://en.wikipedia.org/wiki/Kollur_Mine)
+      { kind: 'fact', kicker: 'The Hope diamond', text: 'It was dug up here.', sub: 'Kollur, 1600s. Diamonds were probably first mined in India.',
+        at: { lonlat: KOLLUR, zoom: 1.8, tilt: true }, hit: 'boom', ms: 4450 },
+      // https://en.wikipedia.org/wiki/Damascus_steel — "Originally, it came from India and Sri Lanka, where the steel-making
+      // techniques used were first developed"; https://en.wikipedia.org/wiki/Wootz_steel ("made in… Tamilnadu and Sri Lanka")
+      { kind: 'fact', kicker: 'Damascus steel', text: 'It was born here.', sub: 'As wootz, from South India and Sri Lanka.',
+        at: { lonlat: WOOTZ, zoom: 1.1, tilt: true }, hit: 'boom', ms: 5190 },
+      // the held silence: the music breaks for a bar under the black
+      { kind: 'title', text: 'Further back.', hit: 'none', ms: 2970 },
+      // https://en.wikipedia.org/wiki/Mehrgarh — "eleven drilled molar crowns from nine adults discovered in a Neolithic graveyard
+      // in Pakistan that dates from 7,500 to 9,000 years ago" (Nature, 2006: "the oldest… evidence for the drilling of human
+      // teeth in vivo"); facts.json "evidence of drilled teeth (early dentistry)". 7,500+ is the safe floor of that range.
+      { kind: 'fact', kicker: "The dentist's drill", count: { to: 7500, suffix: '+ years ago' }, text: 'teeth were drilled here',
+        sub: 'Mehrgarh, Pakistan: the oldest known dentistry.', at: { lonlat: MEHRGARH, zoom: 2, tilt: true }, hit: 'boom', ms: 5930 },
+      { kind: 'cta', kicker: 'Your turn', text: 'What began in your city?', ms: 3000 },
     ],
   },
 ];
