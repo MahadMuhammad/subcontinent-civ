@@ -118,37 +118,55 @@ export const VARIANTS_B: IntroVariant[] = [
   },
 
   // ───────────────────────────── 4. THE WILD ─────────────────────────────
+  // Music: intro-naraina (the film starts ≈ 12.4 s into it). The full groove carries the hunt, the mangroves and the
+  // rush of animals across all seven nations; the music's only stop (excerpt 33.4–34.9 s) falls on the black
+  // "Around 1900" card, and the lions' count rolls up as the groove comes back.
   {
     id: 'wild',
     name: 'The wild: tigers, mangroves, rhinos, lions',
     music: 'intro-naraina',
     scenes: [
-      { kind: 'title', text: 'Something is watching you.', hit: 'tick', ms: 2400 },
-      // encyclopedia.json wildlife "Bengal tiger" (about 3,700 wild tigers in India); https://en.wikipedia.org/wiki/Bengal_tiger —
-      // India 3,167–3,682 (2022); https://en.wikipedia.org/wiki/Tiger — world 3,726–5,578: India holds most under any estimate
-      { kind: 'fact', kicker: 'Bengal tiger', count: { to: 3700, prefix: 'About ' }, text: 'wild tigers in India', sub: "Most of the world's wild tigers.", at: { city: 'Chandrapur' }, hit: 'boom', ms: 5600 },
-      // https://en.wikipedia.org/wiki/Sundarbans — "Spread across 10,277 km2, it is the world's largest mangrove forest"
-      // (6,017 km² in Bangladesh, 4,260 km² in India)
-      { kind: 'fact', kicker: 'The Sundarbans', count: { to: 10277, suffix: ' km²' }, text: "Earth's largest mangrove forest", sub: 'Shared by Bangladesh and India.', at: { lonlat: SUNDARBANS }, hit: 'whoosh', ms: 5300 },
-      // https://en.wikipedia.org/wiki/Indian_rhinoceros — 4,075 in March 2025 (3,323 India, 752 Nepal); "In the early 1900s,
-      // the Indian rhinoceros was almost extinct"; encyclopedia.json wildlife "Indian rhinoceros" (mostly Kaziranga and Chitwan);
-      // city 241 = Bharatpur, Nepal (Chitwan)
-      { kind: 'fact', kicker: 'Kaziranga · Chitwan', count: { to: 4000, suffix: '+' }, text: 'one-horned rhinos today', sub: 'Almost wiped out by 1900.', at: { city: 241 }, hit: 'boom', ms: 4650 },
-      // https://en.wikipedia.org/wiki/Asiatic_lion — "As of 2025, there were an estimated 891 lions in the wild";
-      // encyclopedia.json wildlife "Asiatic lion": the only wild lions outside Africa, in and around Gir
-      { kind: 'fact', kicker: 'Gir, Gujarat · 2025', count: { to: 891 }, text: 'wild lions outside Africa', at: { city: 'Junagadh' }, hit: 'tick', ms: 3700 },
-      {
-        kind: 'burst', beatMs: 3100, hit: 'tick',
-        facts: [
-          // https://en.wikipedia.org/wiki/Constitution_of_Bhutan — "a minimum of 60 percent of Bhutan's total land shall be
-          // maintained as forest for all time"
-          { text: 'Bhutan: 60% forest, forever', sub: 'By law', at: { country: 'BTN' } },
-          { text: 'Indus river dolphins', sub: "Pakistan's national mammal", at: { city: 'Sukkur' } }, // facts.json #33, #38
-          // encyclopedia.json wildlife "Whale shark" (year-round, South Ari Atoll); features wildlife "South Ari Marine Protected Area"
-          { text: 'Whale sharks, all year', sub: 'Maldives', at: { lonlat: SOUTH_ARI } },
-        ],
-      },
-      { kind: 'cta', kicker: 'Your turn', text: 'What lives near your city?', ms: 3400 },
+      { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 2400 },
+      // https://en.wikipedia.org/wiki/Sundarbans — "the world's largest mangrove forest" (Bangladesh's Khulna Division and
+      // West Bengal); "tigers live here and swim among the mangrove islands"; lenses.json "protected" lights the wild places
+      // (the Sundarbans glow dark green; the lens stays on through the rush of animals)
+      { kind: 'lens', lens: 'protected', kicker: "The Sundarbans · Earth's largest mangrove forest", text: 'Here, tigers swim between islands.',
+        at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, hit: 'braam', ms: 3300 },
+      // site data (coordinator, Dec 2026): 3,682 wild tigers in India (2022 estimate), "most of the world's wild tigers";
+      // facts.json #34 the Bengal tiger is the national animal of Bangladesh and of India
+      { kind: 'fact', kicker: 'Bengal tiger · India, 2022', count: { to: 3682 }, text: 'wild tigers',
+        sub: "Most of the world's. National animal of India and Bangladesh.", at: { country: 'IND' }, hit: 'boom', ms: 4750 },
+      // the rush: one animal per two beats, the camera jumping across the seven nations
+      { kind: 'burst', beatMs: 1482, facts: [
+        // research facts-nature.json bt-60-forest (high): the constitution requires at least 60% forest, for all time
+        { text: '60% forest, forever', sub: 'Bhutan, by its constitution', at: { country: 'BTN' } },
+        // site data (coordinator): 4,075 one-horned rhinos (March 2025: India 3,323, Nepal 752);
+        // https://en.wikipedia.org/wiki/Indian_rhinoceros — "In the early 1900s, the Indian rhinoceros was almost extinct";
+        // city 241 = Bharatpur, Nepal (Chitwan)
+        { text: 'One-horned rhinos', sub: 'Chitwan, Nepal · back from the brink', at: { city: 241, zoom: 2 } },
+        // encyclopedia.json wildlife "Snow leopard" (high Himalaya, Karakoram, Hindu Kush); features.json wildlife
+        // "Chitral Gol National Park"; https://en.wikipedia.org/wiki/Chitral_Gol_National_Park — "snow leopards have also been
+        // increasingly seen in the park" (Chitral, Khyber Pakhtunkhwa: undisputed, so the country is named)
+        { text: 'Snow leopards', sub: 'Hindu Kush, Pakistan', at: { lonlat: [71.667, 35.933], zoom: 1.8 } },
+        // https://en.wikipedia.org/wiki/Indus_river_dolphin — "does not have a crystalline eye lens, rendering it effectively
+        // blind… Navigation and hunting are carried out using echolocation"; "the national mammal of Pakistan" (facts.json #38)
+        { text: 'Nearly blind river dolphins', sub: "The Indus · Pakistan's national mammal", at: { city: 'Sukkur', zoom: 2 } },
+        // encyclopedia.json wildlife "Whale shark": South Ari Atoll hosts a year-round aggregation (features.json wildlife
+        // "South Ari Marine Protected Area")
+        { text: 'Whale sharks, all year', sub: 'South Ari, Maldives', at: { lonlat: SOUTH_ARI, zoom: 1.6 } },
+        // https://en.wikipedia.org/wiki/Minneriya_National_Park — "Large numbers of Sri Lankan elephants are attracted to grass
+        // fields on the edges of the reservoir during the dry season"; features.json wildlife "Minneriya National Park"
+        { text: 'Elephant herds gather', sub: 'Minneriya, Sri Lanka · every dry season', at: { lonlat: [80.85, 8.03], zoom: 2 } },
+      ] },
+      // the count played backwards, then forwards. https://en.wikipedia.org/wiki/Asiatic_lion — "By 1880, no lion survived
+      // in Guna, Deesa and Palanpur districts, and only about a dozen lions were left in Junagadh district"; "By the turn of
+      // the century, the Gir forest held the only Asiatic lion population in India" (no number on screen)
+      { kind: 'title', kicker: 'Around 1900', text: "India's lions: almost gone.", ms: 2500 },
+      // site data (coordinator) and https://en.wikipedia.org/wiki/Asiatic_lion — "an estimated 891 lions in the wild" (May
+      // 2025); encyclopedia.json wildlife "Asiatic lion": the only wild lions outside Africa, in and around Gir
+      { kind: 'fact', kicker: 'Gir, Gujarat · 2025', count: { to: 891 }, text: 'wild lions today', sub: 'The only wild lions outside Africa.',
+        at: { city: 'Junagadh', zoom: 1.8, tilt: true }, hit: 'braam', ms: 4600 },
+      { kind: 'cta', kicker: 'Seven nations, one wild land', text: 'What lives near your city?', ms: 3400 },
     ],
   },
 

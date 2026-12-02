@@ -62,37 +62,53 @@ export const VARIANTS_A: IntroVariant[] = [
     ],
   },
 
-  // ───────────────────────────────────────────────────────────────── 2. the highest mountains on Earth
+  // ───────────────────────────────────────────────────────────────── 2. the roof of the world
+  // Music: intro-summit (Jalandhar, beats 68–148; the film starts ≈ 12.4 s into it). Cut to its phrases: the groove
+  // thins under Everest, falls almost silent under K2 in winter (excerpt 20.8 s), a low accent opens the black
+  // "sacred" card (26.7 s), the silence is held, and the drop (32.6 s) lands with Gangkhar Puensum's 7,570 m. The
+  // groove then carries the Ganga played backwards (upstream, sea → ice) to its source.
   {
     id: 'roof-of-the-world',
     name: 'The roof of the world',
-    music: 'intro-naraina',
+    music: 'intro-summit',
     scenes: [
-      { kind: 'title', text: 'Look up.', hit: 'tick', ms: 1800 },
-      // lenses.json "elevation"
-      { kind: 'lens', lens: 'elevation', kicker: 'Himalaya · Karakoram', text: 'The roof of the world.',
-        at: { lonlat: HIMALAYA, zoom: 0.6, tilt: true }, ms: 3400 },
-      // facts.json #20 "14 summits above 8,000 m, all in the Himalaya and Karakoram"; encyclopedia.json mountains
-      // "Highest peaks" lists 14 above 8,000 m; https://en.wikipedia.org/wiki/Eight-thousander (all 14 are in these ranges)
-      { kind: 'fact', kicker: "All of Earth's", count: { to: 14 }, text: 'peaks above 8,000 m',
-        at: { lonlat: HIMALAYA, zoom: 0.8, tilt: true }, ms: 3700 },
-      // facts.json #19 Everest 8,849 m; https://en.wikipedia.org/wiki/Radhanath_Sikdar — "the first person to calculate
-      // the height of Mount Everest, in 1852"
+      // research facts-nature.json np-everest-seabed (rank 1, high; https://en.wikipedia.org/wiki/Mount_Everest#Geology):
+      // the summit limestone holds fragments of trilobites and sea lilies (hedge: tiny fragments, in summit rock)
+      { kind: 'title', kicker: 'Look up', text: 'The top of Everest was seabed.', hit: 'boom', ms: 3000 },
+      // facts.json #19 Everest 8,849 m, on the Nepal–China border (kicker names Nepal); same np-everest-seabed fact
       { kind: 'fact', kicker: 'Nepal · Everest', count: { to: 8849, suffix: ' m' }, text: 'the highest point on Earth',
-        sub: 'Radhanath Sikdar calculated it first, in 1852.', at: { lonlat: EVEREST, zoom: 2.2, tilt: true }, hit: 'braam', ms: 6300 },
-      // https://en.wikipedia.org/wiki/Mount_Everest#Geology — limestone from near the summit holds "finely fragmented
-      // remains of trilobites, crinoids, and ostracods" (hedge: tiny fragments)
-      { kind: 'fact', kicker: 'Near the summit', text: 'Tiny fossils of sea creatures.', sub: "Everest's top was once seabed.",
-        at: { lonlat: EVEREST, zoom: 2.6, tilt: true }, hit: 'shimmer', ms: 5300 },
+        sub: 'Fossil sea creatures lie in its summit rock.', at: { lonlat: EVEREST, zoom: 2.4, tilt: true }, hit: 'braam', ms: 5300 },
+      // research facts-nature.json pk-k2-winter (high): "K2 was the last 8,000 m peak climbed in winter, finally summited
+      // in January 2021… by ten Nepali climbers led by Nirmal Purja and Mingma Gyalje Sherpa"; facts.json #22 K2 8,611 m
+      // (35.881 N 76.513 E; a disputed region, so named without a country). Plays in the music's near silence.
+      { kind: 'fact', kicker: 'K2 · Karakoram · January 2021', text: 'Ten Nepalis climbed it in winter.',
+        sub: 'The last 8,000 m peak to be climbed in winter.', at: { lonlat: [76.513, 35.881], zoom: 2.2 }, ms: 5900 },
+      // research facts-nature.json bt-no-climbing (high): Bhutan has banned all mountaineering since 2003, out of respect
+      // for sacred peaks. Black card on the music's low accent, held in near silence until the drop.
+      { kind: 'title', kicker: 'Bhutan', text: 'Some summits are sacred.', ms: 4500 },
       // facts.json #23 Gangkhar Puensum (7,570 m), no recorded ascent; https://en.wikipedia.org/wiki/Gangkhar_Puensum —
-      // "the highest mountain in Bhutan and the highest unclimbed mountain in the world"
+      // "the highest unclimbed mountain in the world"; sub: bt-no-climbing (above). The count lands on the drop.
       { kind: 'fact', kicker: 'Bhutan · Gangkhar Puensum', count: { to: 7570, suffix: ' m' }, text: 'the highest mountain never climbed',
-        at: { lonlat: GANGKHAR, zoom: 2.2, tilt: true }, hit: 'braam', ms: 4400 },
-      // cityinfo.json Malé elevation_m = 2.4; https://en.wikipedia.org/wiki/Maldives — "highest natural point of only
-      // 2.4 metres… making it the world's lowest-lying country"
-      { kind: 'fact', kicker: 'The Maldives', text: 'The lowest country on Earth.', sub: 'Malé: 2.4 m above the sea.',
-        at: { city: 'Malé', zoom: 1.4 }, hit: 'boom', ms: 5300 },
-      { kind: 'cta', kicker: 'Your turn', text: 'How high is your city?', ms: 3400 },
+        sub: 'Bhutan bans all mountaineering, out of respect.', at: { lonlat: GANGKHAR, zoom: 2.2, tilt: true }, hit: 'braam', ms: 5000 },
+      // the river played backwards, from the sea up to the ice (one place per two beats of the groove)
+      { kind: 'title', text: 'Now run the Ganga backwards.', hit: 'whoosh', ms: 2200 },
+      { kind: 'burst', beatMs: 1486, facts: [
+        // https://en.wikipedia.org/wiki/Padma_River — the main distributary of the Ganges, its name in Bangladesh
+        // (camera on the Padma near the Padma Bridge)
+        { text: 'Padma · Bangladesh', sub: "The Ganga's name here", at: { lonlat: [90.26, 23.45], zoom: 1.5 } },
+        // cities.json Varanasi and Haridwar, both on the Ganga (encyclopedia.json mountains "Great rivers": Ganges)
+        { text: 'Varanasi', sub: 'India', at: { city: 'Varanasi', zoom: 1.7 } },
+        { text: 'Haridwar', sub: 'At the foot of the Himalaya', at: { city: 'Haridwar', zoom: 1.9 } },
+      ] },
+      // https://en.wikipedia.org/wiki/Ganges — "The Bhagirathi rises at the foot of Gangotri Glacier at Gomukh, at an
+      // elevation of 4,356 m"; "the Bhagirathi, which is considered the source stream in Hindu mythology" (hedge kept:
+      // "in Hindu tradition"; hydrologically the Alaknanda is longer); features.json natural "Gomukh" (glacier);
+      // https://en.wikipedia.org/wiki/Gangotri_Glacier — "a traditional Hindu pilgrimage site"; Ganges article: "a lifeline
+      // to hundreds of millions of people who live in its basin"
+      { kind: 'fact', kicker: 'Gomukh · Gangotri Glacier', count: { to: 4356, suffix: ' m' }, text: 'Here the Ganga leaves the ice.',
+        sub: 'Its source in Hindu tradition. A lifeline to hundreds of millions.', at: { lonlat: [79.082, 30.926], zoom: 2.6, tilt: true }, hit: 'boom', ms: 5800 },
+      // lenses.json "elevation" (every place's height above the sea; the place panel shows it)
+      { kind: 'cta', kicker: 'From summit to sea', text: 'How high is your city?', ms: 3400 },
     ],
   },
 

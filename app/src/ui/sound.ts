@@ -34,6 +34,8 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-naraina.mp3', title: 'Naraina' },
     { file: 'intro-vadodara.mp3', title: 'Vadodora' },
     { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
+    // Jalandhar beats 68–148: groove, soft section, near-silent breakdown, drop (the roof-of-the-world film)
+    { file: 'intro-summit.mp3', title: 'Jalandhar' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
