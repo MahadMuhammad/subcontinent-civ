@@ -513,6 +513,13 @@ export class Sound {
     return this.introLoops + ct;
   }
 
+  /** the intro track is still moving to where seekIntro() sent it, or filling up after it (its clock reads null
+   *  meanwhile) */
+  introSeeking(): boolean {
+    const t = this.cur;
+    return !!this.intro && !!t && t.file === this.intro && !t.failed && !t.el.paused && (t.el.seeking || t.el.readyState < 3);
+  }
+
   /** move the intro track to `sec` (as counted by introTime()); false when it is not playing */
   seekIntro(sec: number): boolean {
     const t = this.cur;

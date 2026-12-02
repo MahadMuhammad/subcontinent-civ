@@ -365,6 +365,9 @@ export class IntroDirector {
       if ((c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
     } else this.setClock(plan);
     plan += shift;
+    // a track just moved is "seeking" for a moment (no music clock): the first scene waits for it (a few frames at
+    // most), so it starts on the music rather than on the timers
+    for (let i = 0; i < 30 && this.music && this.app.sound.introSeeking(); i++) { await nextFrame(); if (!this.alive(tok)) return; }
     const cueOf = (x?: Scene) => (x?.cue != null && Number.isFinite(x.cue) ? x.cue * 1000 + shift : null);
     for (let k = 0; k < scenes.length; k++) {
       if (!this.alive(tok)) return;
