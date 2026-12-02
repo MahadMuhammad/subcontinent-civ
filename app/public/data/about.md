@@ -115,5 +115,5 @@ This map takes **no side** in any territorial dispute.
 
 ## Credits
 Built with Claude Code: a lead agent plus a fleet of parallel Claude agents for terrain, population, census,
-infrastructure, culture, cities, hazards, front end, QA and the trailer. Trailer music: Kevin MacLeod
-(incompetech.com), CC BY 4.0.
+infrastructure, culture, cities, hazards, front end, QA and the trailer. Music and sound effects: Kevin MacLeod
+(incompetech.com), CC BY 4.0. Blue Marble imagery: NASA Earth Observatory (public domain); land outlines: Natural Earth.
