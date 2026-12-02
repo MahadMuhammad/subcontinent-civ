@@ -11,16 +11,16 @@ import type { IntroVariant } from './types';
 // places that are not cities (lon, lat; each checked against the map and its reference in wp5/check.mjs)
 const EVEREST: [number, number] = [86.925, 27.988];        // wonders.json "Mount Everest"
 const GANGKHAR: [number, number] = [90.455, 28.047];       // facts.json #23 ref hex (Gangkhar Puensum)
-const HIMALAYA: [number, number] = [84.5, 29.5];           // framing shot of the range (no claim attached)
-const MEHRGARH: [number, number] = [67.62, 29.38];         // eras.json timeline "Mehrgarh" lon/lat
+const MEHRGARH: [number, number] = [67.62, 29.38];         // eras.json timeline "Mehrgarh" lon/lat (facts-history pk-cotton anchor 67.62, 29.39)
 const FA_HIEN: [number, number] = [80.22, 6.67];           // Fa-Hien Lena cave, Kalutara district, Sri Lanka
 const CHERRAPUNJI: [number, number] = [91.73, 25.27];      // Cherrapunji (Sohra), East Khasi Hills, Meghalaya
-const CHAGAI: [number, number] = [62.785, 28.777];         // facts.json #1 ref hex (Chagai, Balochistan)
-const TRASHIYANGTSE: [number, number] = [91.5, 27.61];     // eastern Bhutan, where Thangtong Gyalpo's bridges stood
+const TRASHIYANGTSE: [number, number] = [91.5, 27.61];     // eastern Bhutan, where Thangtong Gyalpo's bridges stood (facts-history bt-chainbridge anchor)
 const MUSTANG: [number, number] = [83.91, 28.93];          // Mustang Caves, Nepal (Wikipedia coord 28°55′48″N 83°54′36″E)
 const KOLLUR: [number, number] = [80.033, 16.717];         // Kollur Mine, Krishna river, Andhra Pradesh (Wikipedia coord)
 const WOOTZ: [number, number] = [79.3, 9.4];               // framing: South India and Sri Lanka together (no claim attached)
 const MOHENJO_DARO: [number, number] = [68.138, 27.329];   // wonders.json "Mohenjo-daro"
+const TIRICH_MIR: [number, number] = [71.842, 36.255];     // Tirich Mir summit (Wikipedia coord; features.json "Tirich Mir", hex -90_106)
+const GANGA_MOUTH: [number, number] = [90.6, 22.6];        // framing: where the Ganga–Padma meets the Bay of Bengal (no claim attached)
 const BHIMBETKA: [number, number] = [77.614, 22.939];      // wonders.json "Bhimbetka rock shelters"
 const DHOLAVIRA: [number, number] = [70.217, 23.886];      // wonders.json "Dholavira"
 
@@ -51,12 +51,13 @@ export const VARIANTS_A: IntroVariant[] = [
         at: { country: 'NPL' }, hit: 'boom', ms: 4100 },
       // the rush: one nation per eight beats of the groove (2.97 s), the camera jumping east, then far south-west
       { kind: 'burst', beatMs: 2970, hit: 'whoosh', facts: [
-        // https://en.wikipedia.org/wiki/Gross_National_Happiness — the 4th King, Jigme Singye Wangchuck, "in 1972" declared it
-        // "more important than Gross Domestic Product" (facts-history bt-gnh, high)
-        { text: 'Bhutan put happiness first.', sub: 'Since 1972', at: { country: 'BTN' } },
+        // https://en.wikipedia.org/wiki/Suspension_bridge — Thangtong Gyalpo's iron-chain bridges in Bhutan by 1433; the West's
+        // first, Jacob's Creek, in 1801 (facts-history bt-chainbridge, rank 1, high; hedge: no suspended deck, so "chain
+        // bridges", not "suspension bridges"). Framed on eastern Bhutan (a whole-country frame shows Bangladesh on a phone)
+        { text: 'Chain bridges by 1433.', sub: "Bhutan · the West's first: 1801", at: { lonlat: TRASHIYANGTSE, zoom: 1.6 } },
         // https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan — born in Dhaka; "designer of the Sears Tower… the tallest building
-        // in the world from 1973 until 1998" (facts-history bd-fazlur, high)
-        { text: "Designed the world's tallest building.", sub: 'Fazlur Khan, Dhaka-born', at: { city: 'Dhaka', zoom: 1.6 } },
+        // in the world from 1973 until 1998" (facts-history bd-fazlur, high; the year keeps it in the past tense)
+        { text: "Designed the world's tallest building.", sub: 'Fazlur Khan, Dhaka-born · 1973', at: { city: 'Dhaka', zoom: 1.6 } },
         // https://en.wikipedia.org/wiki/Atoll — "The word atoll comes from the Dhivehi word atholhu" (facts-history mv-atoll, high)
         { text: "'Atoll' is a Maldivian word.", sub: 'From Dhivehi atholhu', at: { country: 'MDV' } },
       ] },
@@ -69,15 +70,16 @@ export const VARIANTS_A: IntroVariant[] = [
       { kind: 'title', kicker: 'Sri Lanka · 288 BCE', text: 'Someone planted a sacred fig.', ms: 4300, cue: 37.15, hush: true },
       { kind: 'fact', kicker: 'Anuradhapura', count: { to: 2313, suffix: ' years' }, text: 'and still alive.',
         sub: 'The oldest planted tree with a known date.', at: { city: 'Anuradhapura', zoom: 1.6, tilt: true }, hit: 'braam', ms: 5200, cue: 41.45 },
-      { kind: 'cta', kicker: 'One of them is yours', text: 'Find your city.', ms: 3100 },
+      { kind: 'cta', kicker: 'Your roots are here too', text: 'Find your city.', ms: 3100 },
     ],
   },
 
   // ───────────────────────────────────────────────────────────────── 2. the roof of the world
   // Music: intro-summit (Jalandhar, beats 68–148; the film starts ≈ 12.4 s into it). Cut to its phrases: the groove
-  // thins under Everest, falls almost silent under K2 in winter (excerpt 20.8 s), a low accent opens the black
-  // "sacred" card (26.7 s), the silence is held, and the drop (32.6 s) lands with Gangkhar Puensum's 7,570 m. The
-  // groove then carries the Ganga played backwards (upstream, sea → ice) to its source.
+  // thins under Everest, falls almost silent under Tirich Mir, Pakistan's crown (excerpt 20.8 s), a low accent opens the
+  // black "sacred" card (26.7 s), the silence is held, and the drop (32.6 s) lands with Gangkhar Puensum's 7,570 m. The
+  // groove then carries the Ganga played backwards (upstream, sea → ice) to the glacier, and the hand-over sets the
+  // highest point against the lowest country.
   {
     id: 'roof-of-the-world',
     name: 'The roof of the world',
@@ -90,11 +92,12 @@ export const VARIANTS_A: IntroVariant[] = [
       // facts.json #19 Everest 8,849 m, on the Nepal–China border (kicker names Nepal); same np-everest-seabed fact
       { kind: 'fact', kicker: 'Nepal · Everest', count: { to: 8849, suffix: ' m' }, text: 'the highest point on Earth',
         sub: 'Fossil sea creatures lie in its summit rock.', at: { lonlat: EVEREST, zoom: 2.4, tilt: true }, hit: 'braam', ms: 5300 },
-      // research facts-nature.json pk-k2-winter (high): "K2 was the last 8,000 m peak climbed in winter, finally summited
-      // in January 2021… by ten Nepali climbers led by Nirmal Purja and Mingma Gyalje Sherpa"; facts.json #22 K2 8,611 m
-      // (35.881 N 76.513 E; a disputed region, so named without a country). Plays in the music's near silence.
-      { kind: 'fact', kicker: 'K2 · Karakoram · January 2021', text: 'Ten Nepalis climbed it in winter.',
-        sub: 'The last 8,000 m peak to be climbed in winter.', at: { lonlat: [76.513, 35.881], zoom: 2.2 }, ms: 5900 },
+      // features.json natural "Tirich Mir" (elevation_m 7,708, range "Hindu Kush", country "Pakistan", hex -90_106);
+      // https://en.wikipedia.org/wiki/Tirich_Mir — "the highest mountain of the Hindu Kush… the highest mountain outside of
+      // the Himalayas–Karakoram range… located in the Chitral District of Khyber Pakhtunkhwa, Pakistan" (undisputed ground).
+      // Plays in the music's near silence; the count lands without a hit.
+      { kind: 'fact', kicker: 'Pakistan · Tirich Mir', count: { to: 7708, suffix: ' m' }, text: 'the crown of the Hindu Kush',
+        sub: 'No peak outside the Himalaya and Karakoram stands taller.', at: { lonlat: TIRICH_MIR, zoom: 2.2 }, ms: 5900 },
       // research facts-nature.json bt-no-climbing (high): Bhutan has banned all mountaineering since 2003, out of respect
       // for sacred peaks. Black card on the music's low accent, held in near silence until the drop.
       { kind: 'title', kicker: 'Bhutan', text: 'Some summits are sacred.', ms: 4500, hush: true },
@@ -102,15 +105,16 @@ export const VARIANTS_A: IntroVariant[] = [
       // "the highest unclimbed mountain in the world"; sub: bt-no-climbing (above). The count lands on the drop.
       { kind: 'fact', kicker: 'Bhutan · Gangkhar Puensum', count: { to: 7570, suffix: ' m' }, text: 'the highest mountain never climbed',
         sub: 'Bhutan bans all mountaineering, out of respect.', at: { lonlat: GANGKHAR, zoom: 2.2, tilt: true }, hit: 'braam', ms: 5000, cue: 31.05 },
-      // the river played backwards, from the sea up to the ice (one place per two beats of the groove)
-      { kind: 'title', text: 'Now run the Ganga backwards.', hit: 'whoosh', ms: 2200 },
-      { kind: 'burst', beatMs: 1486, facts: [
+      // the river played backwards, from the sea up to the ice: a caption over the delta (no black card), then one place
+      // per three beats of the groove (encyclopedia.json mountains "Great rivers": Ganges)
+      { kind: 'fact', text: 'Now run the Ganga backwards.', at: { lonlat: GANGA_MOUTH, zoom: 1.2 }, hit: 'whoosh', ms: 2200 },
+      { kind: 'burst', beatMs: 2229, facts: [
         // https://en.wikipedia.org/wiki/Padma_River — the main distributary of the Ganges, its name in Bangladesh
         // (camera on the Padma near the Padma Bridge)
-        { text: 'Padma · Bangladesh', sub: "The Ganga's name here", at: { lonlat: [90.26, 23.45], zoom: 1.5 } },
-        // cities.json Varanasi and Haridwar, both on the Ganga (encyclopedia.json mountains "Great rivers": Ganges)
-        { text: 'Varanasi', sub: 'India', at: { city: 'Varanasi', zoom: 1.7 } },
-        { text: 'Haridwar', sub: 'At the foot of the Himalaya', at: { city: 'Haridwar', zoom: 1.9 } },
+        { text: 'In Bangladesh: the Padma', sub: "The Ganga's other name", at: { lonlat: [90.26, 23.45], zoom: 1.5 } },
+        // cities.json Haridwar; https://en.wikipedia.org/wiki/Haridwar — "Haridwar is where the River Ganges, after flowing
+        // 253 km… from its source at Gaumukh… enters the Gangetic Plain for the first time"
+        { text: 'Haridwar, India', sub: 'Where it meets the plains', at: { city: 'Haridwar', zoom: 1.9 } },
       ] },
       // https://en.wikipedia.org/wiki/Ganges — "The Bhagirathi rises at the foot of Gangotri Glacier at Gomukh, at an
       // elevation of 4,356 m"; "the Bhagirathi, which is considered the source stream in Hindu mythology" (hedge kept:
@@ -118,19 +122,23 @@ export const VARIANTS_A: IntroVariant[] = [
       // https://en.wikipedia.org/wiki/Gangotri_Glacier — "a traditional Hindu pilgrimage site"; Ganges article: "a lifeline
       // to hundreds of millions of people who live in its basin"
       { kind: 'fact', kicker: 'Gomukh · Gangotri Glacier', count: { to: 4356, suffix: ' m' }, text: 'Here the Ganga leaves the ice.',
-        sub: 'Its source in Hindu tradition. A lifeline to hundreds of millions.', at: { lonlat: [79.082, 30.926], zoom: 2.6, tilt: true }, hit: 'boom', ms: 5800 },
-      // lenses.json "elevation" (every place's height above the sea; the place panel shows it)
-      { kind: 'cta', kicker: 'From summit to sea', text: 'How high is your city?', ms: 3400 },
+        sub: 'Its birthplace, in Hindu tradition. Lifeline to hundreds of millions.', at: { lonlat: [79.082, 30.926], zoom: 2.6, tilt: true }, hit: 'boom', ms: 5800 },
+      // lenses.json "elevation" (every place's height above the sea; the place panel shows it). Kicker: facts.json #19
+      // Everest 8,849 m; https://en.wikipedia.org/wiki/Maldives — "the lowest country in the world, with maximum and average
+      // natural ground levels of only 2.4 metres… and 1.5 metres"
+      { kind: 'cta', kicker: 'Everest 8,849 m · Maldives 2.4 m', text: 'How high is your city?', ms: 3400 },
     ],
   },
 
   // ───────────────────────────────────────────────────────────────── 3. history, played backwards
   // The spine is black screens and the land's whole life running backwards. Two black cards pose the riddle over the
   // music's breakdown (intro-rewind.mp3: Jalandhar re-cut so its breakdown starts as the film does, see
-  // trailer/make_intro_recuts.py); the year counter runs back from 2024 in near silence and speeds up; THE MAURYAS
-  // land on the music's re-entry. Then deeper: the counter rolls on to the Indus cities, and past the oldest year the
-  // map can show, every older stop is a held black card with its age before the land comes back at that place.
-  // The hand-over (cta) resets the map to today.
+  // trailer/make_intro_recuts.py); the year counter runs back from 2024 on full black in near silence and speeds up;
+  // THE MAURYAS come out of the black on the music's re-entry (25.15 s). Then deeper: the counter runs on, on black,
+  // to the Indus cities, and past the oldest year the map can show every older stop is a held black card with its age
+  // before the land comes back at that place. The groove (bar 2.97 s from 25.15) stops dead as the track loops back to
+  // its quiet opening (45.93 s): Bhimbetka comes up on that cut and its 100,000 lands, braam, on the lone low accent
+  // 1.46 s into the quiet. The hand-over (cta) resets the map to today.
   {
     id: 'rewind',
     name: "Rewind: the land's whole life, backwards",
@@ -145,36 +153,38 @@ export const VARIANTS_A: IntroVariant[] = [
       { kind: 'history', from: 2024, to: 1700, dwell: 220, kicker: 'Rewind', text: 'Past the British.', black: true, hush: true },
       // eras.json years 1700 → 250 BCE (18 snapshots: the Mughals, the Sultanate, the Cholas, the Guptas, the Kushans)
       { kind: 'history', from: 1700, to: -250, dwell: 100, kicker: 'Faster', text: 'Past the Mughals.', black: true, hush: true },
-      // facts.json #124 (above); eras.json polity "Maurya Empire", capital "Pataliputra (Patna)". The map shows the
-      // whole empire at once (home view), so the 86% is seen, not just read. It comes straight out of the black onto
-      // the empire; the count lands (boom) on the music's re-entry at 25.15 s (cue = 25.15 − 1.5 s of roll)
+      // facts.json #124 (above); eras.json polity "Maurya Empire". The map shows the whole empire at once (home view), so
+      // the 86% is seen, not just read. It comes straight out of the black onto the empire; the count lands (boom) on the
+      // music's re-entry at 25.15 s (cue = 25.15 − 1.5 s of roll). Sub: Ashoka was the third Maurya emperor; his pillar
+      // at Lumbini (facts-history np-lumbini, high; https://en.wikipedia.org/wiki/Lumbini_pillar_inscription — "a pillar
+      // of Ashoka in Lumbini, Nepal", "set up where the Buddha was born", re-erected in the 11th–12th century)
       { kind: 'fact', kicker: '250 BCE · One empire', count: { to: 86, suffix: '%' }, text: 'The Mauryas.',
-        sub: "Ruled from Pataliputra, today's Patna.", at: { home: true }, hit: 'boom', ms: 4600, cue: 23.65 },
-      // eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 → -2200 (Indus Valley (Harappan) Civilisation)
-      { kind: 'history', from: -250, to: -2200, dwell: 300, kicker: 'Deeper', text: 'Past Alexander.' },
+        sub: "Ashoka's pillar still stands at Lumbini, Nepal.", at: { home: true }, hit: 'boom', ms: 4600, cue: 23.65 },
+      // back to black, on the groove: eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 → -2200 (Indus
+      // Valley (Harappan) Civilisation); the Indus land comes back on the bar line at 31.09 s
+      { kind: 'history', from: -250, to: -2200, dwell: 450, kicker: 'Deeper', text: 'Past Alexander.', black: true },
       // https://en.wikipedia.org/wiki/Mohenjo-daro — "was built around 2500 BCE" (≈ 4,500 years ago); "Waste water was
       // channeled to covered drains that lined the major streets"; "the script has not been deciphered yet";
-      // eras.json timeline "Mature Harappan cities" (Mohenjo-daro, Harappa: planned streets, drains; script undeciphered)
-      { kind: 'fact', kicker: 'Mohenjo-daro · Harappa', count: { to: 4500, suffix: ' years ago' }, text: 'Planned cities. Covered drains.',
-        sub: 'Their script is unread.', at: { country: 'PAK', tilt: true }, hit: 'boom', ms: 4700 },
-      // https://en.wikipedia.org/wiki/Mehrgarh — "a small farming village dated from 7000 BCE or 5250 BCE" (both are over
-      // 7,000 years ago); "one of the earliest known sites" in South Asia "showing evidence of farming and herding";
-      // Nature (2006), quoted there: the "oldest (and first early Neolithic) evidence for the drilling of human teeth",
-      // "evidence for a long tradition of a type of proto-dentistry in early farming culture" (hence "early dentists")
-      // (no black card here: the Indus map stays on and the camera moves a little west, to an older place)
-      { kind: 'fact', kicker: 'Mehrgarh, Pakistan · 7,000+ years ago', text: 'Early farmers. Early dentists.',
-        at: { lonlat: MEHRGARH, zoom: 1.3 }, ms: 3700, ancient: true },
+      // eras.json timeline "Mature Harappan cities" (Mohenjo-daro, Harappa: planned streets, drains; script undeciphered);
+      // wonders.json "Mohenjo-daro" (PAK). The count lands on the beat at 32.6 s.
+      { kind: 'fact', kicker: 'Pakistan · Mohenjo-daro, Harappa', count: { to: 4500, suffix: ' years ago' }, text: 'Planned cities. Covered drains.',
+        sub: 'Their script is unread.', at: { country: 'PAK', tilt: true }, hit: 'boom', ms: 5200, cue: 31.09 },
       // https://en.wikipedia.org/wiki/Fa_Hien_Cave — "occupants of the Fa-Hien Lena cave had developed bow and arrow technology
       // 48,000 BP. This is the oldest use of this technology outside of Africa" (as of the 2020 study: "oldest known")
-      { kind: 'title', text: '48,000 years ago.', ms: 1500, ancient: true },
+      { kind: 'title', text: '48,000 years ago.', ms: 2220, ancient: true },
       { kind: 'fact', kicker: 'Sri Lanka · Fa-Hien Lena', text: 'The oldest known bows outside Africa.',
-        at: { lonlat: FA_HIEN, zoom: 1.8, tilt: true }, ms: 3700, ancient: true },
+        at: { lonlat: FA_HIEN, zoom: 1.8, tilt: true }, ms: 4460, ancient: true },
+      // the last black card holds on the groove's last bar (42.97 s) until the track stops and loops (45.93 s)
+      { kind: 'title', text: 'The deepest point.', hit: 'none', ms: 2930, ancient: true },
       // https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters — "At least some of the shelters were inhabited more than 100,000
-      // years ago"; its paintings are later ("the earliest are dated to 10,000 BCE"); wonders.json "Bhimbetka rock shelters"
-      { kind: 'title', kicker: 'The deepest point', text: '100,000 years ago.', hit: 'braam', ms: 2200, ancient: true },
-      { kind: 'fact', kicker: 'India · Bhimbetka', text: 'People sheltered in these rocks.', sub: 'Later, they painted them.',
-        at: { lonlat: BHIMBETKA, zoom: 1.8, tilt: true }, ms: 4050, ancient: true },
-      { kind: 'cta', kicker: 'Your land saw it all', text: 'Rewind your own city.', ms: 3400 },
+      // years ago" (hence "100,000+" and "early humans": the first occupants were archaic humans); its paintings are later
+      // ("the earliest are dated to 10,000 BCE"; wonders.json "Bhimbetka rock shelters": "30,000+ years old" rock art).
+      // (cue: the track loops to its quiet opening at 45.93 s; the count rolls in the quiet and lands, braam, on its lone
+      // low accent at 45.93 + 1.46 = 47.39 s)
+      { kind: 'fact', kicker: 'India · Bhimbetka', count: { to: 100000, suffix: '+ years ago' }, text: 'early humans sheltered here',
+        sub: 'Later, they painted them.', at: { lonlat: BHIMBETKA, zoom: 1.8, tilt: true }, hit: 'braam', ms: 4300, cue: 45.9, ancient: true },
+      // every city has a chronicle (cityinfo.json): the hand-over asks for the visitor's own
+      { kind: 'cta', kicker: 'Your land saw it all', text: 'What did your city see?', ms: 3400 },
     ],
   },
 
@@ -192,12 +202,12 @@ export const VARIANTS_A: IntroVariant[] = [
       // https://en.wikipedia.org/wiki/Monsoon — a monsoon is a seasonal reversal of the prevailing wind
       // (hush: the dry, held-breath opening sits in intro-monsoon's breakdown, ~12.5–23.6 s)
       { kind: 'title', kicker: 'Every summer', text: 'Nearly two billion people. One wind.', hit: 'boom', ms: 2900, hush: true },
-      // AWE, then the REWIND: the drenched land, then the months run back to the dry land before the rain.
+      // AWE, then back: the drenched land, then the months run back to the dry land before the rain.
       // monsoon.json monthly normals; facts.json #16 "July is the wettest month on 7,208 land hexes"
       { kind: 'monsoon', kicker: 'July', text: 'The rain at its height.', from: 7, to: 7, ms: 2200 },
-      { kind: 'monsoon', kicker: 'June', text: 'Now rewind the year.', from: 6, to: 6, ms: 600 },
-      { kind: 'monsoon', kicker: 'May', text: 'Now rewind the year.', from: 5, to: 5, ms: 600 },
-      { kind: 'monsoon', kicker: 'April', text: 'Now rewind the year.', from: 4, to: 4, ms: 900 },
+      { kind: 'monsoon', kicker: 'June', text: 'Back to the dry months.', from: 6, to: 6, ms: 600 },
+      { kind: 'monsoon', kicker: 'May', text: 'Back to the dry months.', from: 5, to: 5, ms: 600 },
+      { kind: 'monsoon', kicker: 'April', text: 'Back to the dry months.', from: 4, to: 4, ms: 900 },
       // HOLY: a held silence on black (the music's breakdown) before the rain returns
       { kind: 'title', kicker: 'Then, one day', text: 'The smell of first rain.', ms: 3100, hush: true },
       // THE BLESSING, on the band's re-entry. monsoon.json monthly normals, May to September
@@ -220,58 +230,62 @@ export const VARIANTS_A: IntroVariant[] = [
           { text: 'The Himalayas hold it in', sub: 'Nepal · Bhutan · India', at: { lonlat: [85.3, 28.1], zoom: 1.0 } },
           // https://en.wikipedia.org/wiki/Ganges_Delta — "the world's largest river delta"; research bd-delta (high)
           { text: "Earth's largest delta fills", sub: 'Bangladesh', at: { country: 'BGD' } },
+          // https://en.wikipedia.org/wiki/Tarbela_Dam — "It is the largest earth-filled dam in the world"; its reservoir stores
+          // water "capturing monsoon flows and releasing water during the low-flow winter period" (facts-history pk-tarbela,
+          // high). Dam at 72.698 E 34.088 N
+          { text: 'The Indus fills Tarbela', sub: 'Pakistan · largest earth-filled dam', at: { lonlat: [72.698, 34.088], zoom: 1.5 } },
           // facts.json #16 "only 735 hexes peak between November and February — mostly in southeast India and Sri Lanka,
-          // watered by the northeast monsoon"
-          { text: 'Sri Lanka gets two', sub: 'A second monsoon blows from the northeast.', at: { country: 'LKA' } },
-          // research facts-history.json lk-windsteel (high): "Ancient Sri Lankans smelted iron in hilltop furnaces blown by
-          // the monsoon wind… from about 300 BCE… the steel was traded" (https://en.wikipedia.org/wiki/Ferrous_metallurgy;
-          // the excavated site at Samanalawewa, 80.67 E 6.68 N)
-          { text: 'Its wind once forged steel', sub: 'Hilltop furnaces, over 2,000 years ago', at: { lonlat: [80.67, 6.68], zoom: 1.5 } },
+          // watered by the northeast monsoon" (a second monsoon, from the northeast, after the summer one)
+          { text: 'Two monsoons a year', sub: 'Sri Lanka', at: { country: 'LKA' } },
         ],
       },
       // PRIDE, the callback to the smell. https://en.wikipedia.org/wiki/Mitti_attar (Kannauj Perfume) — "soil is used for a
       // monsoon variety, called Mitti attar. The smell of Mitti attar resembles petrichor, the loamy smell of a first rain."
       // Kannauj, Uttar Pradesh (79.92 E, 27.06 N)
-      { kind: 'fact', kicker: 'Kannauj, India', text: 'They bottle that smell.', sub: 'Mitti attar: a perfume that smells of first rain.',
-        at: { lonlat: [79.92, 27.06], zoom: 1.0 }, ms: 3300 },
+      { kind: 'fact', kicker: 'Kannauj, India', text: 'They bottle that smell.', sub: 'Mitti attar: the scent of first rain.',
+        at: { lonlat: [79.92, 27.06], zoom: 1.0 }, ms: 4050 },
       { kind: 'cta', kicker: 'Your turn', text: 'When does the rain reach you?', ms: 3400 },
     ],
   },
 
   // ───────────────────────────────────────────────────────────────── 5. the oldest living cities
   // Spine: reverence and mystery. Music: intro-wonders (Hidden Wonders, 76 bpm, bar 3.2 s). Its bass and drums drop out
-  // for four bars (santur and strings alone) right as the film starts, and come back on the bar line ~12.8 s later. The quiet
-  // holds a black card, a living 2,300-year-old tree, a mystery and a second, silent black card; the oldest city surfaces
-  // as the bass returns. Every scene is cut to whole bars (the burst to half bars).
+  // (santur and strings alone) right as the film starts; the bass creeps back in at ~25.2 s and the first full downbeat is
+  // a drum hit at 26.38 s (downbeats then every 3.2 s: 29.58, 32.78, 35.98, 39.18, 42.38, 45.58). The quiet holds a black
+  // card, a mountain of brick, a mystery and a second, silent black card; the oldest city's number lands on that first
+  // downbeat. From there every cut is on a downbeat or a half bar, and the film ends on the whole land lit by city age.
   {
     id: 'ancient-cities',
     name: 'The oldest living cities',
     music: 'intro-wonders',
     scenes: [
-      // https://en.wikipedia.org/wiki/Jaya_Sri_Maha_Bodhi — "In 288 BC… Tissa planted the branch of the Bodhi tree in his Royal
-      // Park in Anuradhapura"; "At more than 2,300 years old, it is the oldest living human-planted tree in the world with a
-      // known planting date" (the date comes from the Mahavamsa chronicle: hence "with a known date"; facts-history lk-bodhi)
-      { kind: 'title', kicker: 'Sri Lanka, 288 BCE', text: 'Someone planted a tree.', hit: 'braam', ms: 3200, hush: true },
-      { kind: 'fact', kicker: 'Anuradhapura', text: 'It is still alive.', sub: 'The oldest planted tree with a known date.',
-        at: { city: 'Anuradhapura', zoom: 2.4, tilt: true }, ms: 3200 },
+      // https://en.wikipedia.org/wiki/Jetavanaramaya — "At 122 metres (400 ft), it is the world's tallest stupa, and the third
+      // tallest structure in the world" when built (only two Giza pyramids were taller); begun by King Mahasena (273–301 CE),
+      // hence "1,700 years ago"; built of brick; in Anuradhapura, still a living city (facts-history lk-jetavana and
+      // facts-nature lk-jetavana, high; hedge: 122 m is the reported original height, about 71 m today, hence "When built")
+      { kind: 'title', kicker: 'Sri Lanka', text: 'Someone raised a mountain of brick.', hit: 'braam', ms: 3200, hush: true },
+      { kind: 'fact', kicker: 'Jetavanaramaya · 1,700 years ago', count: { to: 122, suffix: ' m' }, text: 'of solid brick',
+        sub: 'When built, only two pyramids stood taller.', at: { city: 'Anuradhapura', zoom: 2.4, tilt: true }, ms: 3800 },
       // https://en.wikipedia.org/wiki/Mustang_Caves — "some 10,000 man-made caves dug into the sides of valleys in the Mustang
       // District of Nepal"; "no one has yet understood who built the caves and why they were built"
-      { kind: 'fact', kicker: 'Nepal · Mustang', count: { to: 10000 }, text: 'caves cut into cliffs', sub: 'No one knows who, or why.',
+      { kind: 'fact', kicker: 'Nepal · Mustang', count: { to: 10000 }, text: 'caves. Who dug them?',
         at: { lonlat: MUSTANG, zoom: 2.2, tilt: true }, ms: 3200 },
       // the held silence: black, no hit, the music down to santur and strings
-      { kind: 'title', text: 'Now go deeper.', hit: 'none', ms: 3200, hush: true, ancient: true },
-      // https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro — "is called the 'earliest public water tank of the ancient
-      // world'"; facts-history pk-greatbath: built around 2500 BCE (hedge: "called the earliest"); wonders.json "Mohenjo-daro".
-      // Lands on the bass's return; the boom comes with the number.
-      { kind: 'fact', kicker: 'Pakistan · Mohenjo-daro', count: { to: 4500, suffix: ' years ago' }, text: 'they built the Great Bath',
-        sub: "Called the ancient world's earliest public water tank.", at: { lonlat: MOHENJO_DARO, zoom: 2.2, tilt: true }, hit: 'boom', ms: 6400, ancient: true },
+      { kind: 'title', text: 'Beneath the fields of Sindh…', hit: 'none', ms: 2100, hush: true, ancient: true },
+      // https://en.wikipedia.org/wiki/Mohenjo-daro — "built around 2500 BCE"; "With an estimated population of at least 40,000
+      // people"; https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro — "is called the 'earliest public water tank of the
+      // ancient world'" (facts-history pk-greatbath, high; hedge: "called the earliest"); wonders.json "Mohenjo-daro".
+      // (cue: the count lands, boom, on the drum hit of the first full downbeat at 26.38 s)
+      { kind: 'fact', kicker: 'Pakistan · Mohenjo-daro, 2500 BCE', count: { to: 40000, suffix: '+' }, text: 'people in one planned city',
+        sub: "Its Great Bath: called the ancient world's earliest public tank.", at: { lonlat: MOHENJO_DARO, zoom: 2.2, tilt: true },
+        hit: 'boom', ms: 6280, cue: 24.9, ancient: true },
       // https://en.wikipedia.org/wiki/Dholavira — a Harappan city in the Rann of Kutch; "The reservoirs are cut through stone
       // vertically"; its check dams were built "to capture and store monsoon water, enabling the civilization to thrive within
       // the arid environment of Khadir Island"; wonders.json "Dholavira"
-      { kind: 'fact', kicker: 'India · Dholavira', text: 'A desert city that stored the monsoon.',
+      { kind: 'fact', kicker: 'India · Dholavira', text: 'Desert city. It stored the monsoon.',
         at: { lonlat: DHOLAVIRA, zoom: 1.8, tilt: true }, ms: 3200, ancient: true },
       // lenses.json "city_age" (founding year of the city working each place)
-      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Some never died.', at: { home: true }, hit: 'whoosh', ms: 2700 },
+      { kind: 'lens', lens: 'city_age', kicker: 'Every city, by age', text: 'Some never died.', at: { home: true }, hit: 'whoosh', ms: 3200 },
       // the rush: youngest to oldest, one every half bar, ending on the oldest
       { kind: 'burst', beatMs: 1600, hit: 'boom', facts: [
         // cityinfo.json Malé founded_text "5th century"
@@ -280,11 +294,13 @@ export const VARIANTS_A: IntroVariant[] = [
         { text: 'Bogura: 2,300 years', sub: 'Bangladesh', at: { city: 'Bogura', zoom: 1.6 } },
         // cityinfo.json Varanasi founded_text "c. 800 BCE (artefacts from excavations in the city)"
         { text: 'Varanasi: 2,800 years', sub: 'India', at: { city: 'Varanasi', zoom: 1.6 } },
-        // cityinfo.json Multan founded_text "c. 3000 BCE (early Harappan sites around the city, Wikipedia infobox 'Settled')";
-        // facts.json "Multan reaches back furthest: c. 3000 BCE"
-        { text: 'Multan: 5,000 years', sub: 'Pakistan · and still busy', at: { city: 'Multan', zoom: 1.6 } },
+        // cityinfo.json Multan founded_text "c. 3000 BCE (early Harappan sites around the city, Wikipedia infobox 'Settled')"
+        // and summary "one of the oldest continuously inhabited cities in Asia" (hence "about" and "among")
+        { text: 'Multan: about 5,000 years', sub: "Pakistan, among Asia's oldest", at: { city: 'Multan', zoom: 1.6 } },
       ] },
-      { kind: 'cta', kicker: 'Some cities never died', text: 'Is yours one of them?', ms: 3400 },
+      // the whole land lit by city age (Multan's line stays up through the move), on the downbeat at 45.58 s
+      { kind: 'fly', to: { home: true }, ms: 1600 },
+      { kind: 'cta', kicker: 'Every city has an age', text: 'How old is yours?', ms: 3400 },
     ],
   },
 
@@ -306,7 +322,7 @@ export const VARIANTS_A: IntroVariant[] = [
         { text: 'Stamps that play music', sub: 'Bhutan, 1973', at: { city: 'Thimphu', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose — born in Mymensingh ("now part of Bangladesh"); "the first to
         // use semiconductor junctions to detect radio waves" (facts-history bd-jcbose)
-        { text: 'Semiconductors, first used for radio', sub: 'J. C. Bose, born in Mymensingh', at: { city: 'Mymensingh', zoom: 1.1 } },
+        { text: 'Semiconductors, first used for radio', sub: 'J. C. Bose · Mymensingh, Bangladesh', at: { city: 'Mymensingh', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Waldemar_Haffkine — "recognized as the first microbiologist who developed and used
         // vaccines against… bubonic plague"; made at Grant Medical College, Bombay, self-tested 10 January 1897
         { text: 'The first plague vaccine', sub: 'Mumbai, 1897', at: { city: 'Mumbai', zoom: 1.1 } },
@@ -318,11 +334,14 @@ export const VARIANTS_A: IntroVariant[] = [
       // https://en.wikipedia.org/wiki/Hope_Diamond — "It was extracted in the 17th century from the Kollur Mine in Andhra
       // Pradesh, India"; https://en.wikipedia.org/wiki/Diamond — "Diamonds are thought to have been first recognized and mined
       // in India" (hence "probably"); Kollur Mine coord 16°43′N 80°02′E (https://en.wikipedia.org/wiki/Kollur_Mine)
-      { kind: 'fact', kicker: 'The Hope diamond', text: 'It was dug up here.', sub: 'Kollur, 1600s. Diamonds were probably first mined in India.',
-        at: { lonlat: KOLLUR, zoom: 1.8, tilt: true }, hit: 'boom', ms: 4450 },
+      // (ends on the half bar at 27.42 s, so the next boom stays on the beat)
+      { kind: 'fact', kicker: 'The Hope diamond · 1600s', text: 'It was dug up here.', sub: 'Kollur. India probably mined the first diamonds.',
+        at: { lonlat: KOLLUR, zoom: 1.8, tilt: true }, hit: 'boom', ms: 4520 },
       // https://en.wikipedia.org/wiki/Damascus_steel — "Originally, it came from India and Sri Lanka, where the steel-making
-      // techniques used were first developed"; https://en.wikipedia.org/wiki/Wootz_steel ("made in… Tamilnadu and Sri Lanka")
-      { kind: 'fact', kicker: 'Damascus steel', text: 'It was born here.', sub: 'As wootz, from South India and Sri Lanka.',
+      // techniques used were first developed"; the blades were "forged using the wootz process in the Near East" (so the
+      // steel is claimed, not the blade); https://en.wikipedia.org/wiki/Wootz_steel ("made in… Tamilnadu and Sri Lanka");
+      // facts.json #192 wootz "exported to the Middle East as the raw material for Damascus blades"
+      { kind: 'fact', kicker: 'Damascus blades', text: 'Their steel came from here.', sub: 'Wootz, from South India and Sri Lanka.',
         at: { lonlat: WOOTZ, zoom: 1.1, tilt: true }, hit: 'boom', ms: 5190, ancient: true },
       // the held silence: the music breaks for a bar under the black
       { kind: 'title', text: 'Further back.', hit: 'none', ms: 2970, hush: true, ancient: true },
@@ -332,7 +351,7 @@ export const VARIANTS_A: IntroVariant[] = [
       { kind: 'fact', kicker: "The dentist's drill", count: { to: 7500, suffix: '+ years ago' }, text: 'teeth were drilled here',
         sub: 'Mehrgarh, Pakistan: the oldest known dentistry.', at: { lonlat: MEHRGARH, zoom: 2, tilt: true }, hit: 'boom', ms: 5930,
         cue: 34.9, ancient: true }, // (cue: the bass's return after intro-naraina's break, 33.05–34.85 s)
-      { kind: 'cta', kicker: 'Your turn', text: 'What began in your city?', ms: 3000 },
+      { kind: 'cta', kicker: 'Your turn', text: 'What began near you?', ms: 3000 },
     ],
   },
 ];
