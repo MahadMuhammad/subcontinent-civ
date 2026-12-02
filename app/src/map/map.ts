@@ -68,11 +68,21 @@ export class MapView {
   hits: Hit[] = [];
   private spriteCache = new Map<string, HTMLCanvasElement>();
   private idleWaiters: (() => void)[] = [];
+  private paintWaiters: (() => void)[] = [];
   private pendingVisible = 0;
   private districtEdgeCache = new Map<number, Float32Array>();
   dv: Derived;
   labels: MapLabels;
   showLabels = true;
+  /** deep time (an intro film far before today): today's cities (banners, district medallions) and country /
+   *  state names stay off the map */
+  ancient = false;
+  /** no map frames are drawn before this time (performance.now): an intro film keeps a slow device's main thread
+   *  free for a moment around a cut on the music. Camera moves are timed, so they simply catch up. */
+  holdUntil = 0;
+  /** time between drawn frames (ms, smoothed): how busy this device is */
+  frameGap = 16;
+  private gapTs = 0;
   /** what the hex art on hex i represents (tooltip line) */
   describeHex(i: number) { return describeHex(this.d, this.dv, i); }
   private lastTs = 0;
@@ -235,6 +245,13 @@ export class MapView {
   }
   private camKey() { return `${this.cam.x.toFixed(2)},${this.cam.y.toFixed(2)},${this.cam.s.toFixed(5)},${this.W},${this.H}`; }
 
+  /** resolves once a frame has every visible tile rendered at the current style (camera moves do not count,
+   *  unlike idle()) */
+  painted(): Promise<void> {
+    if (!this.pendingVisible && !this.dirty) return Promise.resolve();
+    return new Promise((r) => this.paintWaiters.push(r));
+  }
+
   /** resolves when every visible tile is rendered at the current style */
   idle(): Promise<void> {
     if (!this.pendingVisible && !this.anim && !this.dirty) return Promise.resolve();
@@ -247,6 +264,9 @@ export class MapView {
   }
 
   frame(ts: number) {
+    if (this.holdUntil && performance.now() < this.holdUntil) { this.gapTs = 0; return; }
+    if (this.gapTs && this.dirty) this.frameGap += (Math.min(1000, ts - this.gapTs) - this.frameGap) * 0.25;
+    this.gapTs = ts;
     this.frameNo++;
     const dt = ts - (this.lastTs || ts);
     this.lastTs = ts;
@@ -396,6 +416,10 @@ export class MapView {
     // overlays in CSS px
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.drawOverlays();
+    if (!this.pendingVisible && this.paintWaiters.length) {
+      const w = this.paintWaiters; this.paintWaiters = [];
+      w.forEach((f) => f());
+    }
     if (!this.pendingVisible && !this.anim) {
       const w = this.idleWaiters; this.idleWaiters = [];
       w.forEach((f) => f());
@@ -472,7 +496,7 @@ export class MapView {
     }
     // yields, then city centres + districts on top
     if (state.showYields && R >= 56) this.drawYields();
-    this.drawCityTiles();
+    if (!this.ancient) this.drawCityTiles();
     // selected / hover
     if (state.selectedHex >= 0) {
       ctx.beginPath(); this.hexPathScreen(ctx, state.selectedHex, R * 0.96);
@@ -487,7 +511,7 @@ export class MapView {
     }
     // placement order: city banners, then wonder medallions, then map labels around both; drawing
     // order: labels, feature icons, wonders, banners on top
-    const banners = this.layoutCities();
+    const banners = this.ancient ? [] : this.layoutCities();
     const rects = banners.map((b) => b.rect);
     // wonders appear from regional zoom (at national zoom they would bury the country & city names)
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];

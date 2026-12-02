@@ -7,7 +7,7 @@ import type { Derived } from './derive';
 import { clamp } from './geom';
 import { state } from '../state';
 
-interface View { cam: { x: number; y: number; s: number }; W: number; H: number; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
+interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
 type Rect = [number, number, number, number];
 type Kind = 'country' | 'state' | 'sea' | 'ocean' | 'gulf' | 'range' | 'desert' | 'plateau' | 'region' | 'valley';
 interface Label { name: string; kind: Kind; x: number; y: number; minS: number; maxS: number; size: number; n?: number }
@@ -220,8 +220,9 @@ export class MapLabels {
     ctx.textBaseline = 'middle';
     // priority: countries, seas, states, physical, rivers
     const order: Kind[][] = [['country'], ['ocean', 'sea'], ['state'], ['range', 'desert', 'plateau', 'region'], ['gulf', 'valley']];
-    // Eras mode: today's countries / states would cover the historical realm names (eras.ts draws those)
-    const history = state.lens === 'history';
+    // Eras mode: today's countries / states would cover the historical realm names (eras.ts draws those); in an
+    // intro film's deep time they would be anachronisms
+    const history = state.lens === 'history' || !!this.v.ancient;
     for (const kinds of order) {
       if (history && (kinds.includes('country') || kinds.includes('state'))) continue;
       const ls = this.list.filter((l) => kinds.includes(l.kind) && s >= l.minS && s < l.maxS).sort((a, b) => b.size - a.size);
