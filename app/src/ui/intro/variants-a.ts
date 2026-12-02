@@ -137,35 +137,60 @@ export const VARIANTS_A: IntroVariant[] = [
   },
 
   // ───────────────────────────────────────────────────────────────── 4. the monsoon
+  // Music: intro-monsoon (Jalandhar, beats 80-144). Its 16-beat breakdown starts as the prologue asks "You think you
+  // know this land?" and carries the dry, held-breath opening (the hook card, the rains rewound to April, the black
+  // "smell of first rain" card); the full band comes back on beat 112 (~23.7 s into the music, ~10.8 s into the film)
+  // as the rains sweep in (braam). The facts then land on bar lines (2.97 s) and the burst steps on half-bars.
   {
     id: 'monsoon',
     name: 'The monsoon',
-    music: 'intro-vadodara',
+    music: 'intro-monsoon',
     scenes: [
-      // facts.json #18 "In January, 5,852 of 13,141 land hexes get less than 10 mm of rain" (45%)
-      { kind: 'title', kicker: 'January', text: 'First, the land goes dry.', hit: 'tick', ms: 3100 },
-      // monsoon.json monthly normals, May to September
-      { kind: 'monsoon', kicker: 'The monsoon', text: 'It sweeps in, month by month.', from: 5, to: 9, ms: 4000, hit: 'braam' },
-      // facts.json #14 "71% of the year's rain falls in just four months, June to September"
-      { kind: 'fact', kicker: 'In just four months', count: { to: 71, suffix: '%' }, text: "of a whole year's rain",
-        at: { home: true }, ms: 4400 },
+      // HOOK. facts.json #44 "The seven countries are home to 1.94 billion people (WorldPop 2025)";
+      // https://en.wikipedia.org/wiki/Monsoon — a monsoon is a seasonal reversal of the prevailing wind
+      { kind: 'title', kicker: 'Every summer', text: 'Nearly two billion people. One wind.', hit: 'boom', ms: 2900 },
+      // AWE, then the REWIND: the drenched land, then the months run back to the dry land before the rain.
+      // monsoon.json monthly normals; facts.json #16 "July is the wettest month on 7,208 land hexes"
+      { kind: 'monsoon', kicker: 'July', text: 'The rain at its height.', from: 7, to: 7, ms: 2200 },
+      { kind: 'monsoon', kicker: 'June', text: 'Now rewind the year.', from: 6, to: 6, ms: 600 },
+      { kind: 'monsoon', kicker: 'May', text: 'Now rewind the year.', from: 5, to: 5, ms: 600 },
+      { kind: 'monsoon', kicker: 'April', text: 'Now rewind the year.', from: 4, to: 4, ms: 900 },
+      // HOLY: a held silence on black (the music's breakdown) before the rain returns
+      { kind: 'title', kicker: 'Then, one day', text: 'The smell of first rain.', ms: 3100 },
+      // THE BLESSING, on the band's re-entry. monsoon.json monthly normals, May to September
+      { kind: 'monsoon', kicker: 'The monsoon', text: 'And the land comes alive.', from: 5, to: 9, ms: 4280, hit: 'braam' },
+      // DISBELIEF. facts.json #14 "On an average land hex, 71% of the year's rain falls in just four months, June to September"
+      { kind: 'fact', kicker: 'In just four months', count: { to: 71, suffix: '%' }, text: "of the whole year's rain",
+        at: { home: true }, hit: 'boom', ms: 4450 },
       // https://en.wikipedia.org/wiki/Cherrapunji — "still holds the all-time record for the most rainfall in a calendar
-      // month and in a year… 9,300 millimetres in July 1861 and 26,461 millimetres" from August 1860 to July 1861
-      // (replaces the smoothed 7,283 mm map average, which understated the real gauges)
+      // month and in a year… 26,461 millimetres" from August 1860 to July 1861 (rain gauges, not the smoothed map normals);
+      // research facts-nature.json in-cherrapunji (high). Cherrapunji (Sohra), East Khasi Hills, Meghalaya
       { kind: 'fact', kicker: 'Cherrapunji · 1860–61', count: { to: 26461, suffix: ' mm' }, text: 'of rain in 12 months',
-        sub: 'Still the world record.', at: { lonlat: CHERRAPUNJI, zoom: 1.8, tilt: true }, hit: 'boom', ms: 5300 },
-      // facts.json #1 "The driest hex in the seven countries gets just 43 mm of rain a year, in Chagai (Balochistan, Pakistan)"
-      { kind: 'fact', kicker: 'Chagai · Balochistan', count: { to: 43, suffix: ' mm' }, text: 'in a whole year',
-        at: { lonlat: CHAGAI, zoom: 1.4 }, ms: 3700 },
-      { kind: 'fly', to: { country: 'LKA' }, ms: 900 },
-      // facts.json #16 "only 735 hexes peak between November and February — mostly in southeast India and Sri Lanka,
-      // watered by the northeast monsoon"
-      { kind: 'monsoon', kicker: 'Sri Lanka', text: 'A second monsoon, from the northeast.', from: 10, to: 12, ms: 3700 },
-      // https://en.wikipedia.org/wiki/Ganges_Delta — "the world's largest river delta"; encyclopedia.json mountains
-      // "Great rivers": Jamuna (Brahmaputra) → Padma (Ganges) → Lower Meghna → Bay of Bengal
-      { kind: 'fact', kicker: 'Bangladesh', text: "Earth's biggest delta.", sub: 'Three great rivers meet the sea.',
-        at: { country: 'BGD', tilt: true }, hit: 'whoosh', ms: 4400 },
-      { kind: 'cta', kicker: 'Your turn', text: 'When does the rain reach you?', ms: 3700 },
+        sub: 'A world record that still stands.', at: { lonlat: CHERRAPUNJI, zoom: 1.3, tilt: true }, hit: 'boom', ms: 4460 },
+      // RUSH: one fact per half-bar, the camera crossing the land
+      {
+        kind: 'burst', beatMs: 1486, hit: 'whoosh',
+        facts: [
+          // https://en.wikipedia.org/wiki/Monsoon_of_South_Asia — "The Himalayas play more than the role of orographic barriers
+          // for the monsoon. They also help confine it to the subcontinent." (central Nepal Himalaya, 85.3 E 28.1 N)
+          { text: 'The Himalayas hold it in', sub: 'Nepal · Bhutan · India', at: { lonlat: [85.3, 28.1], zoom: 1.0 } },
+          // https://en.wikipedia.org/wiki/Ganges_Delta — "the world's largest river delta"; research bd-delta (high)
+          { text: "Earth's largest delta fills", sub: 'Bangladesh', at: { country: 'BGD' } },
+          // facts.json #16 "only 735 hexes peak between November and February — mostly in southeast India and Sri Lanka,
+          // watered by the northeast monsoon"
+          { text: 'Sri Lanka gets two', sub: 'A second monsoon blows from the northeast.', at: { country: 'LKA' } },
+          // research facts-history.json lk-windsteel (high): "Ancient Sri Lankans smelted iron in hilltop furnaces blown by
+          // the monsoon wind… from about 300 BCE… the steel was traded" (https://en.wikipedia.org/wiki/Ferrous_metallurgy;
+          // the excavated site at Samanalawewa, 80.67 E 6.68 N)
+          { text: 'Its wind once forged steel', sub: 'Hilltop furnaces, over 2,000 years ago', at: { lonlat: [80.67, 6.68], zoom: 1.5 } },
+        ],
+      },
+      // PRIDE, the callback to the smell. https://en.wikipedia.org/wiki/Mitti_attar (Kannauj Perfume) — "soil is used for a
+      // monsoon variety, called Mitti attar. The smell of Mitti attar resembles petrichor, the loamy smell of a first rain."
+      // Kannauj, Uttar Pradesh (79.92 E, 27.06 N)
+      { kind: 'fact', kicker: 'Kannauj, India', text: 'They bottle that smell.', sub: 'Mitti attar: a perfume that smells of first rain.',
+        at: { lonlat: [79.92, 27.06], zoom: 1.0 }, ms: 3300 },
+      { kind: 'cta', kicker: 'Your turn', text: 'When does the rain reach you?', ms: 3400 },
     ],
   },
 
