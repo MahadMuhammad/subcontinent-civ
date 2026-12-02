@@ -7,7 +7,7 @@
 //
 // Covers: load → civ.ready, the first-screen intro (first visit; a forced ?intro=<id>; the "Enter · best with
 // sound" gate and the drift prologue in cinematic mode; hand-over on a key, Skip / Esc; the calm version under
-// reduced motion), the returning visit (no gate and no film, the "Today" card, its opt-in unseen film, a tap on a
+// reduced motion; the film locked to its music, the hush and rewind's time-run on black), the returning visit (no gate and no film, the "Today" card, its opt-in unseen film, a tap on a
 // city through it on a phone, the draggable bottom sheet),
 // sound toggle (button + M) and menu, City View (Lahore), a lens, History (setEra 1650), Civilopedia
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
@@ -276,10 +276,47 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'Esc ends the intro');
-    check(!(await page.locator('.ix-gate, .ix-title, .ob-cap, .ix-ctl, canvas.ix-drift').count()), 'no intro overlay left');
+    check(!(await page.locator('.ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl, canvas.ix-drift').count()), 'no intro overlay left');
     check(await visible(page, '#topbar'), 'the app controls are back');
   });
   await collect(page, problems, 'gate');
+  await step('the film locks to its music: a skipped prologue moves the track to the first scene; rewind runs back on black in a hush', async () => {
+    const p3 = await open(ctx, '?intro=rewind');
+    const gate = p3.page.getByRole('button', { name: /Enter with sound/ });
+    await gate.waitFor({ state: 'visible', timeout: 60000 });
+    await ready(p3.page);
+    await gate.click();
+    await p3.page.waitForFunction(() => !document.querySelector('.ix-gate:not(.out)'), null, { timeout: 15000 });
+    await p3.page.waitForTimeout(1200);
+    await p3.page.keyboard.press('ArrowRight'); // skips the prologue (not the film)
+    await p3.page.locator('.ix-title').first().waitFor({ state: 'visible', timeout: 10000 });
+    const intro = () => p3.page.evaluate(() => { const s = window.__civApp.sound; const el = s.cur && s.cur.el; return { t: el && /intro-/.test(el.src) ? el.currentTime : null, playing: !!el && !el.paused, hushed: s.hushed }; });
+    const a = await intro();
+    // the intro track plays in headless Chromium; where it cannot (no audio), the film runs on its timers
+    if (a.playing && a.t != null) {
+      // the first scene starts on its planned beat of the music (the track moves to it, or, where it cannot be
+      // moved, e.g. a server without range requests, the plan moves to the track)
+      const log = await p3.page.evaluate(() => window.__sccIntroLog || []);
+      const s0 = log[0];
+      check(s0 && s0.sync && Math.abs(s0.at - s0.plan) < 300, `the film's first scene is locked to the music (${s0 ? `planned ${s0.plan} ms, at ${s0.at} ms, ${s0.sync ? 'on the music' : 'on timers'}` : 'no scene'})`);
+      notes.push(`music lock: skipped prologue → first scene at track ${a.t.toFixed(2)} s (plan ${s0 ? (s0.plan / 1000).toFixed(2) : '-'} s)`);
+      check(a.hushed === true, 'the black card hushes the music');
+    } else notes.push('cinematic film: the intro track did not play in this browser; music lock not checked');
+    await p3.page.locator('.ix-black .ix-black-y').waitFor({ state: 'visible', timeout: 12000 });
+    check(/\d/.test(await p3.page.locator('.ix-black-y').textContent()), 'rewind: a big year counter on full black');
+    check(await p3.page.evaluate(() => window.__civApp.map.ancient === true || window.civ.onboardingState().active), 'deep time takes today\'s cities off the map');
+    await p3.page.locator('.ob-cap-t', { hasText: 'The Mauryas.' }).waitFor({ state: 'visible', timeout: 15000 });
+    await p3.page.waitForTimeout(900);
+    check(!(await p3.page.locator('.ix-black:not(.out)').count()), 'the Mauryas come straight out of the black onto the map');
+    check(await p3.page.evaluate(() => window.__civApp.map.ancient === true), 'the Mauryas: today\'s cities stay off the map');
+    if (a.playing) check((await intro()).hushed === false, 'the music comes back with the reveal');
+    await p3.page.keyboard.press('Escape');
+    await p3.page.waitForTimeout(400);
+    check(!(await p3.page.locator('.ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl, canvas.ix-drift').count()), 'no intro overlay left after Esc');
+    check(await p3.page.evaluate(() => window.__civApp.map.ancient === false && !window.__civApp.sound.hushed), 'Esc restores the cities and the music');
+    await collect(p3.page, p3.problems, 'music lock');
+    await p3.page.close();
+  });
   await step('cinematic return visit: no gate; "Watch a film you haven\'t seen" plays an unseen film and hands over', async () => {
     const p2 = await open(ctx);
     await p2.page.evaluate(() => localStorage.setItem('scc.intro.seen.v1', JSON.stringify(['seven-nations'])));
@@ -301,7 +338,7 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await p2.page.keyboard.press('ArrowRight');
     await p2.page.waitForTimeout(400);
     check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'a key hands the opt-in film over');
-    check(!(await p2.page.locator('.ix-gate, .ix-title, .ob-cap, .ix-ctl').count()), 'no intro overlay left after the hand-over');
+    check(!(await p2.page.locator('.ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl').count()), 'no intro overlay left after the hand-over');
     const seen = await p2.page.evaluate(() => JSON.parse(localStorage.getItem('scc.intro.seen.v1') || '[]'));
     check(seen.length === 2 && seen[1] === st.intro, `the opt-in film is added to the seen list (${seen.join(', ')})`);
     await collect(p2.page, p2.problems, 'cinematic return visit');
