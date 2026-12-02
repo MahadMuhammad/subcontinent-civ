@@ -72,8 +72,9 @@ export interface CivAPI {
   /** ids of every intro that can play */
   intros(): string[];
   /** draw frame `t` (seconds) of the continental-drift film (ui/intro/drift.ts) on a full-screen canvas over
-   *  the page; `null` removes the canvas. Resolves once the frame is drawn (no timers: works under a fake clock). */
-  driftFrame(t: number | null): Promise<void>;
+   *  the page; `null` removes the canvas. Resolves once the frame is drawn (no timers: works under a fake clock).
+   *  `view` reframes the film camera (zoom about the centre, then a shift in CSS px), e.g. to crop or push in. */
+  driftFrame(t: number | null, view?: { zoom?: number; dx?: number; dy?: number }): Promise<void>;
   info(): { lenses: string[]; advisors: string[]; layers: string[]; lines: string[]; worldviews: string[]; cities: number; districts: number };
 }
 
@@ -145,7 +146,7 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
     startOnboarding: (id) => { const a = app(); a.closeAll(); return a.onboarding.start(id); },
     onboardingState: () => { const o = app().onboarding; return { active: o.active, seen: o.seen, intro: o.intro }; },
     intros: () => app().onboarding.intros,
-    driftFrame: async (t) => {
+    driftFrame: async (t, view) => {
       const old = document.getElementById('drift-frame') as HTMLCanvasElement | null;
       if (t === null) { old?.remove(); return; }
       const { loadDrift } = await import('./ui/intro/drift');
@@ -159,7 +160,7 @@ export function installAPI(getApp: () => App | null, ready: Promise<void>): CivA
         document.body.appendChild(c);
       }
       if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-      film.render(c.getContext('2d')!, W, H, dpr, t);
+      film.render(c.getContext('2d')!, W, H, dpr, t, view ? { view } : undefined);
     },
     info: () => {
       const d = app().d;

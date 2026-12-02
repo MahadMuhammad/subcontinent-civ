@@ -4,7 +4,8 @@
 Vadodora (96 BPM): beat grid used for montage cuts (librosa beat tracker, first 100 s).
 Discovery Hit: time of its first big hit (strongest onset in the first second) and of the
 later accents, used to time the end title.
-Jalandhar (81 BPM, challenge cut): beat grid of the whole track, added when the file is present
+Jalandhar (81 BPM, challenge and hook cuts) and Naraina (81 BPM, rewind cut): beat grids of the whole tracks, added when
+the files are present
 (`--extra` adds it to an existing music.json without re-analysing the other tracks).
 """
 import json, os, sys
@@ -16,9 +17,9 @@ MUSIC = os.environ.get('TRAILER_MUSIC_DIR') or os.path.join(HERE, '..', 'data', 
 OUT = os.path.join(HERE, 'build', 'music.json')
 
 
-def beats_of(fn, dur, bpm):
+def beats_of(fn, dur, bpm, tightness=400):
     y, sr = librosa.load(os.path.join(MUSIC, fn), sr=22050, duration=dur)
-    _, beats = librosa.beat.beat_track(y=y, sr=sr, units='time', start_bpm=bpm, tightness=400)
+    _, beats = librosa.beat.beat_track(y=y, sr=sr, units='time', start_bpm=bpm, tightness=tightness)
     return [round(float(b), 4) for b in beats]
 
 
@@ -31,15 +32,16 @@ def onsets_of(fn, dur=None, top=12):
     return sorted([(round(float(t[i]), 3), round(float(env[i]), 2)) for i in pk])
 
 
-EXTRA = {  # optional tracks used by later cuts (challenge: Jalandhar); analysed only when present
+EXTRA = {  # optional tracks used by later cuts (challenge, hook: Jalandhar; rewind: Naraina); analysed only when present
     'jalandhar_beats_full': ('Jalandhar.mp3', 81),
+    'naraina_beats_full': ('Naraina.mp3', 81, 300),   # rewind cut: its drop (NB[189] ~ 141.50 s) and drum fills (NB[257] ~ 191.84 s)
 }
 
 
 def add_extra(out):
-    for key, (fn, bpm) in EXTRA.items():
+    for key, (fn, bpm, *tight) in EXTRA.items():
         if key not in out and os.path.exists(os.path.join(MUSIC, fn)):
-            out[key] = beats_of(fn, None, bpm)
+            out[key] = beats_of(fn, None, bpm, *tight)
             d = np.diff(out[key])
             print(f'{fn}: {len(out[key])} beats, first {out[key][0]:.2f}s, period {d.mean():.4f}s')
     return out

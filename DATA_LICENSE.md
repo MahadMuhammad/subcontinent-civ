@@ -44,7 +44,9 @@ one-shots cut from Kevin MacLeod recordings, under the same licence: "Ambush", "
 
 The trailer's sample library (`trailer/sfx/`, listed with the source and timestamp of every sample in
 `trailer/sfx/sfx.json`) is cut from Kevin MacLeod recordings under the same licence. The trailer cuts use samples from
-"Ambush", "Naraina", "Western Streets" and "Sneak 'n Get Caught" (hook cut); "Mountain Emperor", "Western Streets",
+"Ambush", "Naraina", "Western Streets" and "Sneak 'n Get Caught" (hook cut); "Ambush", "Mountain Emperor" (its
+opening taiko stroke only), "Naraina" and "Sneak 'n Get Caught" (rewind cut, whose score is "Jalandhar", "Dhaka" and
+"Naraina"); "Mountain Emperor", "Western Streets",
 "Sneak 'n Get Caught" and "Dhaka" (suspense cut); and "Mountain Emperor", "Naraina", "Gustav Sting", "Western
 Streets", "Redletter", "Sneak 'n Get Caught", "Discovery Hit" and "Dhaka" (challenge cut). The main cut uses none.
 The library also holds six samples no current cut uses (`braam-1` to `braam-3`, `shimmer-1` to `shimmer-3`), from

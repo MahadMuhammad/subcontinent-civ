@@ -5,7 +5,7 @@
   const root = document.createElement('div');
   root.id = 'trl';
   root.innerHTML = '<img id="trl-xf" alt=""><div id="trl-vig"></div><canvas id="trl-fog" width="960" height="540"></canvas><div id="trl-dim"></div>' +
-    '<div id="trl-items"></div><div id="trl-flash"></div><div id="trl-black"></div>';
+    '<div id="trl-bars"><div class="bt"></div><div class="bb"></div></div><div id="trl-items"></div><div id="trl-flash"></div><div id="trl-black"></div><div id="trl-top"></div>';
   document.body.appendChild(root);
   const $ = (id) => document.getElementById(id);
   const flash = $('trl-flash');
@@ -263,6 +263,69 @@
     },
   };
 
+  // rewind cut: 'roll' = words that build up one by one and stay (a kicker, rows of words, then an optional final line);
+  // 'pins' = gold markers with names, placed on the map at map coordinates (projected with the frame's camera, st.cam)
+  let CAM = null;
+  QZ.roll = {
+    build(el, it) {
+      el.className = 'trl-roll ' + (it.pos || 'c');
+      const per = it.perRow || it.words.length, rows = [];
+      for (let i = 0; i < it.words.length; i += per) rows.push(it.words.slice(i, i + per).map((w, j) => [w, i + j]));
+      el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="rl-k">${esc(it.kick)}</div>` : ''}` +
+        rows.map((r) => `<div class="rl-row">${r.map(([w, i]) => `${r[0][1] !== i ? `<span class="rl-sep" data-i="${i}">◆</span>` : ''}<span class="rl-w" data-i="${i}">${esc(w)}</span>`).join('')}</div>`).join('') +
+        (it.final ? `<div class="rl-f trl-gold">${esc(it.final)}</div>` : '');
+      if (it.size) el.querySelectorAll('.rl-row').forEach((r) => (r.style.fontSize = it.size + 'px'));
+      if (it.finalSize) el.querySelector('.rl-f').style.fontSize = it.finalSize + 'px';
+    },
+    update(el, it, t) {
+      const u = t - it.t0, r = it.t1 - t;
+      el.style.opacity = Math.min(clamp(u / .08), it.cutOut ? (r > 0 ? 1 : 0) : eInOut(r / .3));
+      const k = el.querySelector('.rl-k'); if (k) { const v = eOut(u / .4); k.style.opacity = v; k.style.letterSpacing = (.6 - .2 * v) + 'em'; }
+      el.querySelectorAll('.rl-w').forEach((w) => {
+        const tw = it.tw[+w.dataset.i], v = eBack((t - tw) / .3, 1.6), o = clamp((t - tw) / .06);
+        w.style.opacity = o; w.style.transform = `perspective(800px) rotateX(${(1 - v) * -80}deg) scale(${1.25 - .25 * clamp((t - tw) / .25)})`;
+        w.style.filter = `blur(${(1 - clamp((t - tw) / .18)) * 5}px)`;
+        w.style.color = t - tw < .35 ? '#fff6d8' : '';
+      });
+      el.querySelectorAll('.rl-sep').forEach((sp) => (sp.style.opacity = clamp((t - it.tw[+sp.dataset.i]) / .1)));
+      const f = el.querySelector('.rl-f');
+      if (f) {
+        const v = eBack((t - it.tf) / .45, 1.5);
+        f.style.opacity = clamp((t - it.tf) / .08);
+        f.style.transform = `perspective(1100px) rotateX(${(1 - v) * -90}deg) scale(${1.3 - .3 * clamp((t - it.tf) / .35)})`;
+        f.style.backgroundPosition = shine(t - it.tf - .1, .9);
+      }
+    },
+  };
+  QZ.pins = {
+    build(el, it) {
+      el.className = 'trl-pins';
+      el.innerHTML = `${it.kick ? `<div class="pn-k">${esc(it.kick)}</div>` : ''}` + it.pins.map((p, i) =>
+        `<div class="pn ${p.side || 'r'}" data-i="${i}"><span class="pn-ring"></span><span class="pn-hex"></span><span class="pn-l trl-gold">${esc(p.label)}</span></div>`).join('');
+    },
+    update(el, it, t) {
+      const u = t - it.t0, r = it.t1 - t;
+      el.style.opacity = Math.min(clamp(u / .08), it.cutOut ? (r > 0 ? 1 : 0) : eInOut(r / .25));
+      const k = el.querySelector('.pn-k'); if (k) k.style.opacity = eOut(u / .3);
+      const cam = CAM || [0, 0, 1];
+      el.querySelectorAll('.pn').forEach((pe) => {
+        const p = it.pins[+pe.dataset.i], w = t - p.t;
+        const x = 960 + (p.x - cam[0]) * cam[2], y = 540 - (p.y - cam[1]) * cam[2];
+        pe.style.left = x + 'px'; pe.style.top = y + 'px';
+        pe.style.opacity = clamp(w / .05);
+        const v = eBack(w / .35, 2.2);
+        pe.querySelector('.pn-hex').style.transform = `translate(-50%, -50%) scale(${w < 0 ? 0 : v})`;
+        const ring = pe.querySelector('.pn-ring'), rw = clamp(w / .6);
+        ring.style.transform = `translate(-50%, -50%) scale(${.3 + eOut(rw) * 2.4})`; ring.style.opacity = w < 0 || rw >= 1 ? 0 : (1 - rw) * .9;
+        const l = pe.querySelector('.pn-l'), lv = eOut((w - .04) / .3);
+        l.style.opacity = clamp((w - .04) / .12);
+        l.style.transform = pe.classList.contains('u') || pe.classList.contains('d') ? `translate(-50%, ${-50 + (1 - lv) * 40}%) scale(${1.2 - .2 * lv})`
+          : `translate(${(pe.classList.contains('l') ? 1 : -1) * (1 - lv) * 30}px, -50%) scale(${1.2 - .2 * lv})`;
+        l.style.backgroundPosition = shine(w - .05, .8);
+      });
+    },
+  };
+
   // challenge cut: hex-tile flip transition (st.xf.mode === 'hex') and the map's 3D tabletop tilt (st.tilt)
   let hexEl = null, mapTilted = false;
   function hexTiles(xf) {
@@ -314,7 +377,7 @@
       el.innerHTML = '<div class="bd"></div>' + it.lines.map((ln) => `<div class="ln ${ln.cls || ''}">${ln.words.map((w) => `<span class="w">${esc(w)}</span>`).join(' ')}</div>`).join('');
     } else if (it.type === 'line') {
       el.className = 'trl-line';
-      el.innerHTML = `<div class="bd"></div>${it.lines.map((l, i) => `<div class="tl ${i === it.goldLine ? 'trl-gold gold' : ''}"${it.size && i !== it.goldLine ? ` style="font-size:${it.size}px"` : ''}>${esc(l)}</div>`).join('')}`;
+      el.innerHTML = `<div class="bd"></div>${it.lines.map((l, i) => `<div class="tl ${i === it.goldLine ? 'trl-gold gold' : ''}"${it.size && i !== it.goldLine ? ` style="font-size:${it.size}px"` : it.goldSize && i === it.goldLine ? ` style="font-size:${it.goldSize}px"` : ''}>${esc(l)}</div>`).join('')}`;
     } else if (it.type === 'ticker') {
       el.className = 'trl-ticker';
       el.innerHTML = `<div class="tk trl-gold"></div>${it.label ? `<div class="tkl">${esc(it.label)}</div>` : ''}`;
@@ -334,9 +397,11 @@
       if (it.noEmblem) el.querySelector('.emb').style.display = 'none';
       if (it.noBd) el.querySelector('.bd').style.display = 'none';
       if (it.creditsPx) el.querySelector('.credits').style.fontSize = it.creditsPx + 'px';
+      if (it.tagPx) el.querySelector('.tag').style.fontSize = it.tagPx + 'px';
+      if (it.titlePx) el.querySelector('.title').style.fontSize = it.titlePx + 'px';
       if (it.bdLight) el.querySelector('.bd').style.background = 'radial-gradient(ellipse 46% 22% at 50% 50%, rgba(3,14,19,.72) 0%, rgba(3,14,19,.35) 60%, rgba(3,14,19,0) 100%)';
     } else if (QZ[it.type]) QZ[it.type].build(el, it);
-    items.appendChild(el);
+    (it.overBlack ? $('trl-top') : items).appendChild(el);   // rewind cut: text that stays visible on a black screen
     return el;
   }
 
@@ -463,6 +528,7 @@
 
   async function set(t, st) {
     st = st || {};
+    CAM = st.cam || null;
     const want = new Set();
     for (const it of st.items || []) {
       if (t < it.t0 || t > it.t1) continue;
@@ -476,6 +542,9 @@
     drawFog(st.fog || 0, t);
     $('trl-black').style.opacity = st.black || 0;
     $('trl-dim').style.opacity = st.dim || 0;
+    const bars = $('trl-bars'), bh = clamp(st.bars || 0) * 135;   // rewind cut: 2.39:1 letterbox (135 px bars at full)
+    bars.style.display = bh > 0.5 ? 'block' : 'none';
+    if (bh > 0.5) { bars.firstChild.style.height = bh + 'px'; bars.lastChild.style.height = bh + 'px'; }
     $('trl-vig').style.opacity = st.vig ?? 1;
     flash.style.opacity = st.flash || 0;
     const xf = $('trl-xf');

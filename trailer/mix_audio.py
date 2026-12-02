@@ -27,6 +27,7 @@ for _fn in (VAD, DH):
         sys.exit(f'music file missing: {_fn} (make_trailer.sh downloads it; or set TRAILER_MUSIC_DIR)')
 A = TL['audio']
 XF = [0.04, 0.16]   # crossfade length at join 1 (fill -> fill) and join 2 (breakdown -> build)
+LIMIT = A.get('limit', 0.79)   # limiter ceiling (linear); a shot list may lower it to keep the encoded true peak under -1 dBTP
 
 
 def lufs(fn, ss, dur):
@@ -203,7 +204,7 @@ def mix_clips(clips):
 
 
 def normalise(pre_wav):
-    # static gain to -14 LUFS integrated + a brick-wall limiter at -2 dBFS (≈ -1.5 dBTP) (keeps all dynamics)
+    # static gain to -14 LUFS integrated + a brick-wall limiter at -2 dBFS (≈ -1.5 dBTP; `limit` in the plan overrides it) (keeps all dynamics)
     def measure(fn):
         r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', fn, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
                            capture_output=True, text=True)
@@ -212,7 +213,7 @@ def normalise(pre_wav):
     gain = -14.0 - i0
     for _ in range(3):   # the limiter shaves a little loudness: iterate the gain
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', pre_wav, '-af',
-                        f'volume={gain:.2f}dB,alimiter=limit=0.79:attack=2:release=60:level=false,aresample=48000',
+                        f'volume={gain:.2f}dB,alimiter=limit={LIMIT}:attack=2:release=60:level=false,aresample=48000',
                         '-ar', '48000', '-c:a', 'pcm_s16le', OUT], check=True)
         i1, _ = measure(OUT)
         if abs(i1 + 14.0) < 0.15: break

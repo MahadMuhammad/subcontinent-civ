@@ -43,6 +43,9 @@ export interface DriftView { x: number; y: number; s: number }
 export interface DriftRenderOptions {
   /** map-style names (Africa, India, Asia, seas); default true */
   labels?: boolean;
+  /** automation only (trailer capture): reframe the film camera — zoom by `zoom` about the screen centre, then move the
+   *  picture `dx` CSS px right and `dy` CSS px down. Default: the film's own framing. */
+  view?: { zoom?: number; dx?: number; dy?: number };
 }
 export interface Drift {
   /** seconds; the last second is the still home view */
@@ -909,7 +912,9 @@ class DriftFilm implements Drift {
     this.prepare(W, H, dpr);
     const c0 = this.cache!;
     const Wd = Math.round(W * dpr), Hd = Math.round(H * dpr);
-    const cam = this.cameraAt(t, W, H);
+    const cam0 = this.cameraAt(t, W, H), v = opts.view;
+    const vs = cam0.s * (v?.zoom || 1);
+    const cam: DriftView = v ? { x: cam0.x - (v.dx || 0) / vs, y: cam0.y + (v.dy || 0) / vs, s: vs } : cam0;
     const [shx, shy] = this.shake(t);
     const sd = cam.s * dpr;
     const Ex = Wd / 2 + shx * dpr - cam.x * sd, Ey = Hd / 2 + shy * dpr + cam.y * sd;

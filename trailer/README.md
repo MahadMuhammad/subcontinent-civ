@@ -1,6 +1,6 @@
 # Trailer tooling
 
-Four cuts of the Subcontinent Civ trailer are rendered from the real app. Playwright drives the app frame by frame
+Five cuts of the Subcontinent Civ trailer are rendered from the real app. Playwright drives the app frame by frame
 under a fake clock, so every render is deterministic. The soundtrack is edited on the music's beats.
 
 | Cut | Command | Shot list | Length | Music | Output (`trailer/out/`) |
@@ -9,6 +9,7 @@ under a fake clock, so every render is deterministic. The soundtrack is edited o
 | **Suspense** | `TRAILER_CUT=suspense bash trailer/make_trailer.sh` | `shots_suspense.cjs` | ~67 s | Dhaka, Vadodora, Discovery Hit (+ recorded one-shots from `trailer/sfx/`: a swell, thumps, a boom, the Dhaka drone) | the same names with a `_suspense` suffix |
 | **Challenge** | `TRAILER_CUT=challenge bash trailer/make_trailer.sh` | `shots_challenge.cjs` | ~73 s | Jalandhar, Discovery Hit (+ recorded one-shots from `trailer/sfx/`: ticks, whooshes, risers, booms, thumps, the Dhaka drone) | the same names with a `_challenge` suffix |
 | **Hook** | `TRAILER_CUT=hook bash trailer/make_trailer.sh` | `shots_hook.cjs` | ~76 s | Jalandhar (from its first note, all the way through), Discovery Hit; recorded hits from `trailer/sfx/` on the story beats only | the same names with a `_hook` suffix |
+| **Rewind / Play** | `TRAILER_CUT=rewind bash trailer/make_trailer.sh` | `shots_rewind.cjs` | 98 s | Jalandhar → its own last chord → Dhaka (drone, sarod) → Naraina to its natural final hit; recorded hits on the story beats only | the same names with a `_rewind` suffix, plus `subcontinent_civ_trailer_rewind_vertical.mp4` (9:16) |
 
 The main cut is a fast montage: hook, title, set pieces, a quiet stretch, then the drop. The suspense cut opens in
 near darkness on Dhaka, ticks history backwards, and then reveals the whole map on Vadodora's drop. The challenge
@@ -34,7 +35,28 @@ the card, a beat-to-beat splice jumps to the breath before its big closing hit (
 a second sheen across the title), and that chord rings out and decays to silence while the picture fades to black with it
 over the last 2.5 s, under a slow push-in.
 
-All cuts end on the Discovery Hit end card with the call to action and the music credits.
+The rewind cut has one time axis as its spine. It opens on 1.94 billion people (the card is already landing in frame 0),
+the seven countries building up into "One map.", the game board, and "You think… you know… this land?". The premise and
+the rewind to the Mauryas are kept from the hook cut (with no second line under the Mauryas). Then Jalandhar stops dead
+on its own final chord, the picture goes letterboxed and keeps going back in three stops, each held in black: a big
+counter runs time backwards in near silence ("Older" · 250 BCE → 2600 BCE), then the land fades up on the stop and goes
+back to black before the next roll: 2600 BCE Mohenjo-daro & Harappa (a script no one can read), 7000 BCE Mehrgarh (they
+drilled teeth), 100,000+ years ago at Bhimbetka (people sheltered here). "Older still." on black: the app's own
+continental drift fades up playing **backwards** (`civ.driftFrame` with a negative rate) under a rising "million years
+ago" counter until "This land was joined to Africa." (the film held at 140 million years, reframed with
+`civ.driftFrame(t, view)` so Africa, Madagascar and India fill the frame). "Now play it forward.": India races north on
+the last two bars of Naraina's break, and its crash into Asia lands on Naraina's drop; the Himalayas rise and the drift
+hands over to the game board. One card per bar: Everest (its top was once seabed), Bhutan's never-climbed Gangkhar
+Puensum, the Maldives (the lowest country on Earth), the "boson" (Bose, Dhaka, 1924). Back to today: 1.94 billion,
+Naraina's own drop-out for "Your city is on this map.", a city of every country pinned on the drum fills ("Lahore,
+Delhi, Kathmandu, Thimphu, Dhaka, Colombo, Malé"), "And the one you've heard the most about." over a strobe of the
+map's views, and on Naraina's own final hit: "Your turn. Share what surprised you. Subcontinent Civ · maps.mmahad.com",
+fading to black with the hit's natural decay. Every text card is on screen for at least max(1.1 s, 0.5 s + 0.32 s per
+word); `shots_rewind.cjs` exports that table as `reading`. Shot options only this cut uses: `bars` (letterbox, 0–1
+keyframes), `driftView` (`[t, zoom, dx, dy]` keyframes that reframe the drift film), and the overlay items `roll` (words
+that build up and stay) and `pins` (gold markers with names at map coordinates, projected with the frame's camera).
+
+All other cuts end on the Discovery Hit end card with the call to action and the music credits.
 
 ### What the challenge and hook cuts claim, and where each claim comes from
 
@@ -58,8 +80,15 @@ All cuts end on the Discovery Hit end card with the call to action and the music
 | *Hook cut only:* Bangladesh: 37.3 million in one city, Dhaka, bigger than Delhi · the "boson" in Higgs boson is named after Bose, at Dhaka in 1924 | `cities.json`, `facts.json` ("Higgs boson" is general knowledge) |
 | *Hook cut only:* Pakistan: 58,675 people per km² in Karachi Central, twice as crowded as Manhattan | `facts.json` (Manhattan ≈ 28,000 per km² is general knowledge) |
 | *Hook cut only:* Sri Lanka: 98.9 % can read in Gampaha, the most literate on the map · Maldives: 82.3 years, the longest lives on the map | `facts.json` |
+| *Rewind cut:* 1.94 billion, nearly 1 in 4 on Earth · the seven countries | `meta.json` (`totals.ALL.pop`, `countries`; world population ~8.2 billion is general knowledge) |
+| *Rewind cut:* 2600 BCE Mohenjo-daro & Harappa, a script no one can read · 7000 BCE Mehrgarh, they drilled teeth | `eras.json` timeline ("its script remains undeciphered"; "evidence of drilled teeth (early dentistry)") |
+| *Rewind cut:* Bhimbetka, 100,000+ years ago people sheltered here | the verified rewind intro film (`app/src/ui/intro/variants-a.ts`, citing Wikipedia: "inhabited more than 100,000 years ago"); position from `wonders.json` |
+| *Rewind cut:* about 140 million years ago this land was joined to Africa; it raced north; volcanoes erupted as the dinosaurs died; it hit Asia; the Himalayas rose | general geology knowledge, as in the hook cut; the counter follows `drift.ts` (`MA_KEYS`) |
+| *Rewind cut:* Everest, its top was once seabed · the Maldives, the lowest country on Earth | the verified intro films (`variants-a.ts`: Wikipedia Mount Everest#Geology; `cityinfo.json` Malé 2.4 m and Wikipedia Maldives) |
+| *Rewind cut:* Bhutan's Gangkhar Puensum, 7,570 m, never climbed · the "boson", named after Bose, Dhaka 1924 | `facts.json` |
+| *Rewind cut:* Lahore, Delhi, Kathmandu, Thimphu, Dhaka, Colombo, Malé (one city per country) | `cities.json` |
 
-`shots_challenge.cjs` and `shots_hook.cjs` check each of these against the data when they load and stop with an error if one no
+`shots_challenge.cjs`, `shots_hook.cjs` and `shots_rewind.cjs` check each of these against the data when they load and stop with an error if one no
 longer holds.
 
 ## Requirements
@@ -81,8 +110,8 @@ longer holds.
    Cinzel and Cormorant fonts into it.
 2. **Music.** Downloads any missing tracks from incompetech.com into `data/raw/incompetech/`. `analyze_music.py`
    then finds the beat grid and the hits with librosa and writes them to `build/music.json`. This step runs once;
-   set `REANALYSE=1` to run it again. The challenge and hook cuts also download Jalandhar and adds its beat grid to `music.json`
-   (`analyze_music.py --extra`) the first time it runs.
+   set `REANALYSE=1` to run it again. The challenge, hook and rewind cuts also download Jalandhar and add its beat grid to
+   `music.json` (`analyze_music.py --extra`) the first time they run; the rewind cut adds Naraina's the same way.
 3. **Serve.** Serves `build/app` on `127.0.0.1:$TRAILER_PORT`, or reuses a server already running there.
 4. **Capture.** `capture.cjs` loads the app in headless Chromium at 1920×1080 with a fake clock. For every frame at
    30 fps it sets the camera (`civ.flyTo`), the lens and layers, and the overlay, advances the clock by 1/30 s and
@@ -94,14 +123,15 @@ longer holds.
    the loudness the old synthesised versions had; the hook cut places named samples directly. Only with
    `TRAILER_SYNTH_FX=1`, or when the library is missing, does it fall back to synthesis.
 6. **Encode.** Encodes H.264 High at 1080p30: a master at CRF 18 and a web copy at CRF 25, both with AAC audio and
-   `+faststart`. The music credit is written into the file metadata.
+   `+faststart`. The music credit is written into the file metadata. The rewind cut also gets a 9:16 vertical copy
+   (1080×1920: the middle 1600 px of the frame over a blurred, darkened fill).
 7. **Poster and contact sheet.** Exports the end card as a PNG and a contact sheet with one frame per second.
 
 ## Options (environment variables)
 
 | Variable | Default | Effect |
 |---|---|---|
-| `TRAILER_CUT` | `main` | `suspense` renders the suspense cut, `challenge` the quiz cut, `hook` the hook cut |
+| `TRAILER_CUT` | `main` | `suspense` renders the suspense cut, `challenge` the quiz cut, `hook` the hook cut, `rewind` the rewind / play cut |
 | `TRAILER_PORT` | `5180` | port of the local static server |
 | `TRAILER_OUT` | `out` | output folder for the mp4 files, poster and contact sheet (relative to `trailer/`, or absolute) |
 | `TRAILER_MUSIC_DIR` | `data/raw/incompetech` | folder with `Vadodora.mp3`, `Discovery Hit.mp3`, `Dhaka.mp3` (and `Jalandhar.mp3` for the challenge and hook cuts) |
@@ -158,6 +188,14 @@ Two scripts here also build the site's audio. Their outputs are committed; rerun
   "Dhaka"; the challenge cut from "Mountain Emperor", "Naraina", "Gustav Sting", "Western Streets", "Redletter",
   "Sneak 'n Get Caught", "Discovery Hit" and "Dhaka". The main cut uses none. `trailer/sfx/sfx.json` lists every
   sample's source and timestamp.
+- The rewind cut's score is "Jalandhar", "Dhaka" and "Naraina" (Kevin MacLeod), edited on bar lines only: Jalandhar from its
+  first note to the Mauryas, cut on a downbeat to its own last chord (the track's ending, high-cut, ringing out), Dhaka's
+  drone and sarod under the deep past (its D is the dominant of Naraina's G), then Naraina (the same tempo as Jalandhar, a
+  whole tone up) from the last two bars of its break, through its drop (the impact), a one-bar splice holding its own
+  drop-out, and its drum fills to its natural final hit and decay. Its hits: "braam-4" ("Ambush") into "Time to go back",
+  on the Mauryas and on the impact; a low-passed "boom-2" ("Naraina") under the title and the Mauryas; "riser-2" ("Sneak 'n
+  Get Caught") into the Mauryas; and "thump-1", the opening taiko stroke of "Mountain Emperor", on the stop, the oldest
+  places and as India docks against Africa. Nothing is layered on the final hit.
 - Licensed under **Creative Commons: By Attribution 4.0**: <https://creativecommons.org/licenses/by/4.0/>.
 
 The credit appears on the end card of every cut and in the metadata of every encoded file. If you publish a

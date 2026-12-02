@@ -36,7 +36,8 @@ const EASE = {
   sine: (u) => (1 - Math.cos(Math.PI * clamp(u))) / 2,
 };
 function camAt(shot, t) {
-  const c = shot.cam; const u0 = (t - shot.t0) / (shot.t1 - shot.t0);
+  const c = shot.cam; const c0 = c.t0 ?? shot.t0, c1 = c.t1 ?? shot.t1;   // rewind cut: a move may start later (cam.t0)
+  const u0 = c.t0 != null || c.t1 != null ? clamp((t - c0) / (c1 - c0)) : (t - shot.t0) / (shot.t1 - shot.t0);
   const u = c.ease === 'linear' ? u0 : EASE[c.ease || 'inOut'](clamp(u0));
   const [x0, y0, z0] = c.from, [x1, y1, z1] = c.to;
   const z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * u);
@@ -51,6 +52,11 @@ function keyed(arr, t, dflt = 0) { // piecewise-linear [[t,v],...]
     const [ta, va] = arr[i - 1], [tb, vb] = arr[i]; return va + (vb - va) * (t - ta) / (tb - ta);
   }
   return arr[arr.length - 1][1];
+}
+function keyedV(arr, t) { // piecewise-linear [[t, a, b, ...], ...] -> [a, b, ...] (rewind cut: driftView)
+  if (!arr || !arr.length) return null;
+  const n = arr[0].length - 1;
+  return Array.from({ length: n }, (_, i) => keyed(arr.map((k) => [k[0], k[i + 1]]), t));
 }
 function stateAt(shot, t) { // desired app state (lens / worldview / yields / layers) at time t
   const st = { lens: shot.setup.lens ?? null, era: shot.setup.era ?? null, monsoon: shot.setup.monsoon ?? null, worldview: shot.setup.worldview || 'defacto', yields: !!shot.setup.yields, layers: { ...(shot.setup.layers || {}) } };
@@ -173,10 +179,13 @@ const allItems = S.shots.flatMap((s) => s.items || []);
       flash: opts.bare ? 0 : keyed(shot.flash, t, 0), dim: opts.bare ? 0 : keyed(shot.dim, t, 0), vig: shot.setup.ui ? 0.35 : 1, xf: opts.xf || null,
     };
     if (shot.tilt) { ov.tilt = keyed(shot.tilt, t, 0); ov.tiltZ = keyed(shot.tiltZ, t, 0); } // challenge cut: 3D tabletop tilt of the map
+    if (shot.bars && !opts.bare) ov.bars = keyed(shot.bars, t, 0);   // rewind cut: letterbox (0..1)
+    ov.cam = cam;                                                  // rewind cut: 'pins' items project map points with it
     const sc = scrollAt(shot, t);
     if (shot.appDrift && !opts.bare) { // hook cut: the app draws the continental-drift frame itself (civ.driftFrame)
-      const td = Math.max(0, shot.appDrift.from + (t - shot.t0) * shot.appDrift.rate);
-      await page.evaluate((td) => window.civ.driftFrame(td), td);
+      const td = Math.max(0, shot.appDrift.from + (t - shot.t0) * shot.appDrift.rate);   // a negative rate plays it backwards
+      const v = keyedV(shot.driftView, t);   // rewind cut: [zoom, dx, dy] reframing of the film camera
+      await page.evaluate(([td, v]) => window.civ.driftFrame(td, v ? { zoom: v[0], dx: v[1], dy: v[2] } : undefined), [td, v]);
     }
     await page.evaluate(async ({ cam, t, ov, sc }) => {
       civ.flyTo(cam[0], cam[1], cam[2], 0);
