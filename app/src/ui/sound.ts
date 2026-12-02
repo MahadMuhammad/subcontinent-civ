@@ -34,6 +34,9 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-naraina.mp3', title: 'Naraina' },
     { file: 'intro-vadodara.mp3', title: 'Vadodora' },
     { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
+    // the flagship films: Jalandhar re-cut so its breakdown sits under their black cards (trailer/make_intro_recuts.py)
+    { file: 'intro-rewind.mp3', title: 'Jalandhar' },
+    { file: 'intro-seven.mp3', title: 'Jalandhar' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
