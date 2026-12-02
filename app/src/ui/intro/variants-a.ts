@@ -25,42 +25,49 @@ const BHIMBETKA: [number, number] = [77.614, 22.939];      // wonders.json "Bhim
 const DHOLAVIRA: [number, number] = [70.217, 23.886];      // wonders.json "Dholavira"
 
 export const VARIANTS_A: IntroVariant[] = [
-  // ───────────────────────────────────────────────────────────────── 1. one surprise for every nation
-  // (the drift prologue ends on "You think you know this land?", so this film opens on its own line)
+  // ───────────────────────────────────────────────────────────────── 1. one moment of pride for every nation
+  // (the drift prologue ends on "You think you know this land?"; this film answers: giants, every one.) A record for each
+  // nation on the groove, the camera crossing the map, three of them in a rush on the beat; then the music falls away
+  // under one held black card (intro-seven.mp3: Jalandhar re-cut so its breakdown lands here, see
+  // trailer/make_intro_recuts.py) and the holiest moment, a tree planted 2,300 years ago and still alive, comes in on
+  // the re-entry. Every nation gets its own line.
   {
     id: 'seven-nations',
-    name: 'Seven nations, seven surprises',
-    music: 'intro-jalandhar',
+    name: 'Seven nations: giants, every one',
+    music: 'intro-seven',
     scenes: [
-      { kind: 'title', text: 'Seven nations. Seven surprises.', hit: 'tick', ms: 2400 },
-      // https://en.wikipedia.org/wiki/Pakicetus — "meaning 'whale from Pakistan'… about 48.5 million years ago…
-      // most palaeontologists regard it as the most basal whale"; first skull found west of Islamabad (hedge: "oldest known")
-      { kind: 'fact', kicker: 'Pakistan · 48 million years ago', text: 'The oldest known whale walked here.',
-        at: { city: 'Islamabad' }, hit: 'boom', ms: 4650 },
-      // https://en.wikipedia.org/wiki/Neville_Chamberlain_(police_officer) — "credited with having invented the game of
-      // snooker while serving in Jubbulpore (Jabalpur), India, in 1875" in the officers' mess (accepted by the governing body)
-      { kind: 'fact', kicker: 'India · Jabalpur, 1875', text: 'Snooker was invented here.', sub: 'By British officers.',
-        at: { city: 'Jabalpur', zoom: 1.4 }, ms: 4300 },
-      // https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan — born in Dhaka; "designer of the Sears Tower… the tallest
-      // building in the world from 1973 until 1998"
-      { kind: 'fact', kicker: 'Bangladesh', text: 'A Dhaka-born engineer designed the Sears Tower.', sub: 'Tallest on Earth, 1973–98.',
-        at: { city: 'Dhaka' }, hit: 'boom', ms: 4950 },
-      // https://en.wikipedia.org/wiki/Vikram_Samvat — "an official calendar of Nepal… a civil calendar for general use";
-      // "usually 57 years ahead of the Gregorian calendar, except… January to March/April, when it is ahead by 56"
-      { kind: 'fact', kicker: 'Nepal', text: 'Its calendar runs about 57 years ahead.',
-        at: { city: 'Kathmandu' }, ms: 3700 },
-      // https://en.wikipedia.org/wiki/Suspension_bridge — "In 1433, Gyalpo built eight bridges in eastern Bhutan"
-      // (iron chains); "The first iron chain suspension bridge in the Western world was the Jacob's Creek Bridge (1801)"
-      { kind: 'fact', kicker: 'Bhutan · 1433', text: 'Iron-chain bridges.', sub: "The West's first came in 1801.",
-        at: { lonlat: TRASHIYANGTSE, zoom: 1.4 }, hit: 'boom', ms: 4300 },
-      // https://en.wikipedia.org/wiki/The_Three_Princes_of_Serendip — "Serendip is the Classical Persian name for Sri
-      // Lanka"; https://en.wikipedia.org/wiki/Serendipity (Walpole coined the word from the tale, 1754)
-      { kind: 'fact', kicker: 'Sri Lanka', text: "'Serendipity' comes from this island's old name.",
-        at: { country: 'LKA' }, ms: 4000 },
-      // https://en.wikipedia.org/wiki/Atoll — "The word atoll comes from the Dhivehi word atholhu… spoken in the Maldives"
-      { kind: 'fact', kicker: 'Maldives', text: "'Atoll' is a Maldivian word.", sub: 'From Dhivehi atholhu.',
-        at: { country: 'MDV' }, hit: 'shimmer', ms: 4000 },
-      { kind: 'cta', kicker: 'Your turn', text: 'Find your city.', ms: 2700 },
+      { kind: 'title', kicker: 'Seven nations', text: 'Giants, every one.', ms: 2100 },
+      // https://en.wikipedia.org/wiki/2024_Indian_general_election — "For the 2024 election, 968 million people were
+      // eligible to vote"; "This was the largest-ever election" (scratchpad reviews2 facts-history in-election, high)
+      { kind: 'fact', kicker: 'India · 2024', count: { to: 968, suffix: ' million' }, text: 'voters. One election.',
+        sub: 'The largest election ever held.', at: { country: 'IND', tilt: true }, hit: 'boom', ms: 4450 },
+      // https://en.wikipedia.org/wiki/Edhi_Foundation — founded by Abdul Sattar Edhi in 1951; a Guinness World Record since
+      // 1997 as the "largest volunteer ambulance service" (facts-nature pk-edhi, high)
+      { kind: 'fact', kicker: 'Pakistan · Karachi', text: "World's largest volunteer ambulance service.",
+        sub: 'Started by Abdul Sattar Edhi.', at: { city: 'Karachi', zoom: 1.6 }, ms: 4350 },
+      // https://en.wikipedia.org/wiki/Kami_Rita — "on 17 May 2026 … scaling Everest for the 32nd time"; the record holder
+      // since May 2018 (facts-nature np-kami-rita, high; true as of May 2026)
+      { kind: 'fact', kicker: 'Nepal · Kami Rita Sherpa', count: { to: 32 }, text: 'times atop Everest. A record.',
+        at: { country: 'NPL' }, hit: 'boom', ms: 4100 },
+      // the rush: one nation per eight beats of the groove (2.97 s), the camera jumping east, then far south-west
+      { kind: 'burst', beatMs: 2970, hit: 'whoosh', facts: [
+        // https://en.wikipedia.org/wiki/Gross_National_Happiness — the 4th King, Jigme Singye Wangchuck, "in 1972" declared it
+        // "more important than Gross Domestic Product" (facts-history bt-gnh, high)
+        { text: 'Bhutan put happiness first.', sub: 'Since 1972', at: { country: 'BTN' } },
+        // https://en.wikipedia.org/wiki/Fazlur_Rahman_Khan — born in Dhaka; "designer of the Sears Tower… the tallest building
+        // in the world from 1973 until 1998" (facts-history bd-fazlur, high)
+        { text: "Designed the world's tallest building.", sub: 'Fazlur Khan, Dhaka-born', at: { city: 'Dhaka', zoom: 1.6 } },
+        // https://en.wikipedia.org/wiki/Atoll — "The word atoll comes from the Dhivehi word atholhu" (facts-history mv-atoll, high)
+        { text: "'Atoll' is a Maldivian word.", sub: 'From Dhivehi atholhu', at: { country: 'MDV' } },
+      ] },
+      // the held black beat, in the music's near silence, before the holiest moment. https://en.wikipedia.org/wiki/Bodhi_tree
+      // and https://en.wikipedia.org/wiki/Jaya_Sri_Maha_Bodhi — planted in 288 BCE (the date is from the Mahavamsa chronicle),
+      // "the oldest living human-planted tree in the world with a known planting date" (facts-nature lk-bodhi-tree, high);
+      // 288 BCE to 2026 CE is 2,313 years
+      { kind: 'title', kicker: 'Sri Lanka · 288 BCE', text: 'Someone planted a sacred fig.', ms: 4600 },
+      { kind: 'fact', kicker: 'Anuradhapura', count: { to: 2313, suffix: ' years' }, text: 'and still alive.',
+        sub: 'The oldest planted tree with a known date.', at: { city: 'Anuradhapura', zoom: 1.6, tilt: true }, hit: 'braam', ms: 5200 },
+      { kind: 'cta', kicker: 'One of them is yours', text: 'Find your city.', ms: 3100 },
     ],
   },
 
@@ -115,42 +122,54 @@ export const VARIANTS_A: IntroVariant[] = [
   },
 
   // ───────────────────────────────────────────────────────────────── 3. history, played backwards
-  // The year counter falls from 2024 through the history snapshots to 2200 BCE, then the deep end is told on cards:
-  // the Indus cities, Mehrgarh's first farmers, the bows of Fa-Hien Lena and, deepest, Bhimbetka. The hand-over (cta)
-  // resets the map to today, so there is no sweep back.
+  // The spine is black screens and the land's whole life running backwards. Two black cards pose the riddle over the
+  // music's breakdown (intro-rewind.mp3: Jalandhar re-cut so its breakdown starts as the film does, see
+  // trailer/make_intro_recuts.py); the year counter runs back from 2024 in near silence and speeds up; THE MAURYAS
+  // land on the music's re-entry. Then deeper: the counter rolls on to the Indus cities, and past the oldest year the
+  // map can show, every older stop is a held black card with its age before the land comes back at that place.
+  // The hand-over (cta) resets the map to today.
   {
     id: 'rewind',
-    name: 'Rewind: 2024 to the first people',
-    music: 'intro-dhaka',
+    name: "Rewind: the land's whole life, backwards",
+    music: 'intro-rewind',
     scenes: [
-      { kind: 'title', text: 'Now play it backwards.', hit: 'tick', ms: 2400 },
-      // eras.json years 2024 → 250 BCE (29 snapshots); label 1700 Mughal Empire
-      { kind: 'history', from: 2024, to: -250, dwell: 80, kicker: 'Rewind', text: 'Back past the Mughals.' },
-      // facts.json #124 Maurya Empire 86% in 250 BCE, its largest extent (the history legend shows 86% too);
-      // eras.json polity "Maurya Empire" capital "Pataliputra (Patna)"
-      { kind: 'fact', kicker: '250 BCE · The Mauryas', count: { to: 86, suffix: '%' }, text: 'of this land, at their height',
-        at: { city: 'Patna' }, hit: 'boom', ms: 4650 },
-      // eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 → -2200 (Indus Valley)
-      { kind: 'history', from: -250, to: -2200, dwell: 235, kicker: 'Deeper', text: 'Past Alexander.' },
-      // eras.json timeline "Mature Harappan cities" (2600–1900 BCE): "Mohenjo-daro, Harappa… have planned streets, drains and
-      // granaries; its script remains undeciphered"; polity "Indus Valley (Harappan) Civilisation" (baked-brick drains);
-      // https://en.wikipedia.org/wiki/Indus_Valley_Civilisation ("the Indus script has remained undeciphered")
-      { kind: 'fact', kicker: '2600 BCE · Mohenjo-daro, Harappa', text: 'Planned streets. Brick drains.', sub: 'A script nobody can read.',
-        at: { lonlat: MOHENJO_DARO, zoom: 1.6, tilt: true }, hit: 'boom', ms: 5300 },
-      // eras.json timeline "Mehrgarh: early farming village" (c. 7000 BCE, "one of the earliest known farming and herding
-      // settlements in South Asia"); https://en.wikipedia.org/wiki/Cotton — the earliest cotton in the Old World: mineralised
-      // thread in copper beads at Mehrgarh, "dated to the sixth millennium BC" (hence "later")
-      { kind: 'fact', kicker: '7000 BCE · Mehrgarh', text: "Among South Asia's first farmers.", sub: "Later, the Old World's oldest known cotton.",
-        at: { lonlat: MEHRGARH, zoom: 1.8 }, hit: 'tick', ms: 5900 },
+      // facts.json #124 "At its largest extent in our snapshots (250 BCE), the Maurya Empire covered 86% of the land
+      // hexes of today's seven countries"; the British Raj came later (#123: 92% in 1946), hence "before the British"
+      { kind: 'title', text: 'Before the British…', ms: 1900 },
+      { kind: 'title', kicker: 'One empire ruled', text: '86% of this land.', ms: 2800 },
+      // eras.json years 2024 → 1700 (12 snapshots: independence, the Raj, the Company, the Marathas, the Mughals)
+      { kind: 'history', from: 2024, to: 1700, dwell: 220, kicker: 'Rewind', text: 'Past the British.' },
+      // eras.json years 1700 → 250 BCE (18 snapshots: the Mughals, the Sultanate, the Cholas, the Guptas, the Kushans)
+      { kind: 'history', from: 1700, to: -250, dwell: 100, kicker: 'Faster', text: 'Past the Mughals.' },
+      // facts.json #124 (above); eras.json polity "Maurya Empire", capital "Pataliputra (Patna)". The map shows the
+      // whole empire at once (home view), so the 86% is seen, not just read.
+      { kind: 'fact', kicker: '250 BCE · One empire', count: { to: 86, suffix: '%' }, text: 'The Mauryas.',
+        sub: "Ruled from Pataliputra, today's Patna.", at: { home: true }, hit: 'boom', ms: 4600 },
+      // eras.json years -250 → -320 (Macedonian Empire) → -500 → -1000 → -2200 (Indus Valley (Harappan) Civilisation)
+      { kind: 'history', from: -250, to: -2200, dwell: 300, kicker: 'Deeper', text: 'Past Alexander.' },
+      // https://en.wikipedia.org/wiki/Mohenjo-daro — "was built around 2500 BCE" (≈ 4,500 years ago); "Waste water was
+      // channeled to covered drains that lined the major streets"; "the script has not been deciphered yet";
+      // eras.json timeline "Mature Harappan cities" (Mohenjo-daro, Harappa: planned streets, drains; script undeciphered)
+      { kind: 'fact', kicker: 'Mohenjo-daro · Harappa', count: { to: 4500, suffix: ' years ago' }, text: 'Planned cities. Covered drains.',
+        sub: 'Their script is unread.', at: { country: 'PAK', tilt: true }, hit: 'boom', ms: 4700 },
+      // https://en.wikipedia.org/wiki/Mehrgarh — "a small farming village dated from 7000 BCE or 5250 BCE" (both are over
+      // 7,000 years ago); "one of the earliest known sites" in South Asia "showing evidence of farming and herding";
+      // Nature (2006), quoted there: the "oldest (and first early Neolithic) evidence for the drilling of human teeth",
+      // "evidence for a long tradition of a type of proto-dentistry in early farming culture" (hence "early dentists")
+      // (no black card here: the Indus map stays on and the camera moves a little west, to an older place)
+      { kind: 'fact', kicker: 'Mehrgarh, Pakistan · 7,000+ years ago', text: 'Early farmers. Early dentists.',
+        at: { lonlat: MEHRGARH, zoom: 1.3 }, ms: 3700 },
       // https://en.wikipedia.org/wiki/Fa_Hien_Cave — "occupants of the Fa-Hien Lena cave had developed bow and arrow technology
-      // 48,000 BP. This is the oldest use of this technology outside of Africa" (as of the 2020 study)
-      { kind: 'fact', kicker: 'Sri Lanka', count: { to: 48000, suffix: ' years ago' }, text: 'the oldest bows outside Africa',
-        at: { lonlat: FA_HIEN, zoom: 2, tilt: true }, hit: 'boom', ms: 4300 },
+      // 48,000 BP. This is the oldest use of this technology outside of Africa" (as of the 2020 study: "oldest known")
+      { kind: 'title', text: '48,000 years ago.', ms: 1500 },
+      { kind: 'fact', kicker: 'Sri Lanka · Fa-Hien Lena', text: 'The oldest known bows outside Africa.',
+        at: { lonlat: FA_HIEN, zoom: 1.8, tilt: true }, ms: 3700 },
       // https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters — "At least some of the shelters were inhabited more than 100,000
-      // years ago"; encyclopedia.json wonders "Bhimbetka rock shelters" (World Heritage, Madhya Pradesh)
-      { kind: 'fact', kicker: 'The deepest point · Bhimbetka', count: { to: 100000, suffix: '+ years ago' }, text: 'people sheltered here',
-        at: { lonlat: BHIMBETKA, zoom: 2, tilt: true }, hit: 'braam', ms: 4300 },
-      { kind: 'cta', kicker: 'Your turn', text: 'Rewind your city.', ms: 2700 },
+      // years ago"; its paintings are later ("the earliest are dated to 10,000 BCE"); wonders.json "Bhimbetka rock shelters"
+      { kind: 'title', kicker: 'The deepest point', text: '100,000 years ago.', hit: 'braam', ms: 2200 },
+      { kind: 'fact', kicker: 'India · Bhimbetka', text: 'People sheltered in these rocks.', sub: 'Later, they painted them.',
+        at: { lonlat: BHIMBETKA, zoom: 1.8, tilt: true }, ms: 4050 },
+      { kind: 'cta', kicker: 'Your land saw it all', text: 'Rewind your own city.', ms: 3400 },
     ],
   },
 

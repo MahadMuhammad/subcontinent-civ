@@ -44,6 +44,9 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     // ~59 s cues that hold their breath for two bars where a film cuts to black (trailer/make_intro_cues_b.py)
     { file: 'intro-megacities.mp3', title: 'Jalandhar' },
     { file: 'intro-faiths.mp3', title: 'Vadodora' },
+    // the flagship films: Jalandhar re-cut so its breakdown sits under their black cards (trailer/make_intro_recuts.py)
+    { file: 'intro-rewind.mp3', title: 'Jalandhar' },
+    { file: 'intro-seven.mp3', title: 'Jalandhar' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
