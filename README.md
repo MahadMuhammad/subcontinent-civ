@@ -203,8 +203,8 @@ enabled for the site. Details: [app/README.md](app/README.md#analytics).
 ## Licence
 
 The data, imagery, music and sound effects keep their own licences, listed in [`DATA_LICENSE.md`](DATA_LICENSE.md).
-No licence has been chosen for the source code yet. Until one is added, the code is published for reading and
-reference with all rights reserved.
+The source code is released under the [MIT License](LICENSE). That covers the code only: the data, imagery, music
+and sound effects are not MIT-licensed, and some of the data is share-alike or non-commercial.
 
 ## Contributing
 

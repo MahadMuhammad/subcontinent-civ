@@ -5,8 +5,8 @@ keeps its own licence. The complete list, with the licence, publisher, year and 
 `app/public/data/sources.json`. The map shows it under **Civilopedia → Sources**, and
 [`docs/HOW_IT_WAS_BUILT.md`](docs/HOW_IT_WAS_BUILT.md) lists it in tables.
 
-This notice covers the data, imagery, music and sound effects only. It does not set a licence for the source code
-(see "Licence" in [README.md](README.md#licence)).
+This notice covers the data, imagery, music and sound effects only. The source code is under the MIT License
+([LICENSE](LICENSE)), which does not extend to anything listed here.
 
 ## Share-alike and attribution terms that apply to the published data
 
