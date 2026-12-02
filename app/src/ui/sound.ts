@@ -36,6 +36,8 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
     // Hidden Wonders bars 16-144: groove, four bars of santur and strings alone, groove (trailer/make_intro_audio_wonders.py)
     { file: 'intro-wonders.mp3', title: 'Hidden Wonders' },
+    // Jalandhar beats 68–148: groove, soft section, near-silent breakdown, drop (the roof-of-the-world film)
+    { file: 'intro-summit.mp3', title: 'Jalandhar' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
