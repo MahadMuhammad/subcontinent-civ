@@ -202,9 +202,13 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   Begins” while History mode is open and “Vadodora” (published title; the site's labels spell it “Vadodara”)
   during the guided tour. Context changes crossfade in
   ~1.5 s. Each file loads only when first needed (`preload="none"`); a file that fails to load is skipped.
-- **Intro music** (the first-screen films): `intro-dhaka`, `intro-jalandhar`, `intro-naraina`, `intro-vadodara`
-  and `intro-discovery` (“Discovery Hit” into “Vadodora”), 40–47 s excerpts (a few seconds of suspense, then the
-  groove) cut on bar lines so they loop seamlessly, levelled to −20 LUFS like the other tracks. `sound.playIntro(key)`
+- **Intro music** (the first-screen films; the `IntroMusic` keys in `src/ui/intro/types.ts`): `intro-dhaka`,
+  `intro-jalandhar`, `intro-naraina`, `intro-vadodara` and `intro-discovery` (“Discovery Hit” into “Vadodora”), plus
+  the per-film cuts `intro-wonders` (“Hidden Wonders”), `intro-summit`, `intro-monsoon`, `intro-megacities`,
+  `intro-rewind` and `intro-seven` (“Jalandhar”), `intro-coasts` (“Dhaka”) and `intro-faiths` (“Vadodora”):
+  40–59 s excerpts (suspense or a breakdown that a film's black cards sit in, then the groove) cut on bar lines so
+  they loop seamlessly, levelled to −20 LUFS like the other tracks. A film locks to its track's clock: each scene
+  starts at its planned track time (`cue`, `musicStart`), and `hush` ducks the music under a black card. `sound.playIntro(key)`
   crossfades to one (0.8 s) and holds it over the mode's music until `sound.stopIntro(sec)` crossfades back;
   `sound.unlockNow()` unlocks audio inside the intro's tap. `sound.hit(kind)` adds a cinematic accent on the
   effects bus, under the music (braam, boom, riser, whoosh; `tick` and `shimmer` play nothing; off with Effects).
@@ -245,7 +249,9 @@ visitors land straight on the map (see "Returning visitors" below):
   `monsoon`, `ancient-cities`, `firsts-and-wonders`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
   `islands-and-coasts`. Each drives the real map through a few scenes (cities, lenses, the monsoon, history) with one
   caption each. `registry.ts` falls back to a `classic` demo only if no variant is registered.
-- **Selection.** The first visit gets a random film. Films seen are kept in
+- **Selection.** The first visit gets one of four films, drawn by weight (`FIRST_VISIT` in `director.ts`: `rewind`
+  30, `wild` 25, `gifts-to-the-world` 25, `megacities` 20; `faiths-and-festivals` and `ancient-cities` never open a
+  first visit). Films seen are kept in
   `localStorage['scc.intro.seen.v1']` (oldest first; falls back to sessionStorage, then the page load); a film
   counts as seen when it starts, so skipping at the gate uses none up. `?intro=<id>` or `civ.startOnboarding(id)`
   forces one on any visit; `?intro=any` forces the gate and a film not seen yet.
