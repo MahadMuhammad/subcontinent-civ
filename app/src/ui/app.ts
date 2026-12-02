@@ -31,6 +31,8 @@ import './prod.css';
 import './ux.css';
 import { Sound } from './sound';
 import { Onboarding } from './onboarding';
+import { Today } from './today';
+import { installSheet } from './sheet';
 import { trackEvent, trackLens } from '../analytics';
 
 type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
@@ -69,6 +71,8 @@ export class App {
   /** music, UI effects, narration (ui/sound.ts) */
   sound = new Sound();
   onboarding!: Onboarding;
+  /** returning visitors: the "Today" card (fact of the day, an unseen film) */
+  today!: Today;
   /** resolves once the History and Monsoon dock buttons are settled (eras.json / monsoon.json checked) */
   dockReady: Promise<void>;
 
@@ -81,6 +85,7 @@ export class App {
     this.tour = new Tour(this);
     this.facts = new Facts(this);
     this.compare = new Compare(this);
+    this.today = new Today(this);
     this.explorer = new Explorer({
       d,
       goDistrict: (di) => this.flyToDistrict(di),
@@ -99,8 +104,8 @@ export class App {
     this.renderDock();
     $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.fx('click'); void this.selectLens(b.dataset.lens || null); } };
     if (d.fixtures) $('#fixture-ribbon').hidden = false;
-    $('#welcome-go').onclick = () => { this.hideWelcome(); this.tour.start(0, true); };
-    $('#welcome-skip').onclick = () => { this.hideWelcome(); };
+    // phones: the side panel is a bottom sheet that can be dragged between snap points (ui/sheet.ts)
+    installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
     // a transient failure (offline, 5xx) is retried when the connection returns or after a pause
     const tryHistory = (): Promise<void> => loadEras().then((e) => {
@@ -181,21 +186,9 @@ export class App {
     if (f) f.hidden = !this.facts.available;
   }
 
-  /** first-visit "Take the tour" call to action (main.ts shows it) */
-  showWelcome() {
-    const el = $('#welcome');
-    if (!el || !this.tour.available) return;
-    el.hidden = false;
-    el.style.opacity = '0';
-    tween(500, (t) => { el.style.opacity = String(t); el.style.transform = `translate(-50%, ${(1 - t) * 18}px)`; }).then(() => { el.style.transform = 'translate(-50%, 0)'; });
-    const off = (e: Event) => { if (!(e.target as HTMLElement).closest('#welcome')) { this.hideWelcome(); window.removeEventListener('pointerdown', off, true); } };
-    window.addEventListener('pointerdown', off, true);
-  }
-
+  /** the returning visitor's "Today" card (#welcome) goes away: something else takes the screen */
   hideWelcome() {
-    const el = document.getElementById('welcome');
-    if (!el || el.hidden) return;
-    tween(220, (t) => { el.style.opacity = String(1 - t); }).then(() => { el.hidden = true; });
+    this.today?.hide(false);
   }
 
   closeCompare() { this.compare.close(); }
@@ -314,8 +307,7 @@ export class App {
   markAutomated() {
     if (this.automated) return;
     this.automated = true;
-    const w = document.getElementById('welcome');
-    if (w) w.hidden = true;
+    this.today.hide(false);
     this.facts.hide(false);
     this.onboarding.finish(false);
     this.sound.suppress();
@@ -548,15 +540,46 @@ export class App {
     return Number.isFinite(x0) ? [x0, x1, y0, y1] : [this.d.meta.bounds.minx, this.d.meta.bounds.maxx, this.d.meta.bounds.miny, this.d.meta.bounds.maxy];
   }
 
-  home(ms?: number) {
-    // fit the mainland + Sri Lanka (Maldives stay reachable by panning)
+  /** px at the bottom of the map hidden by the History / Monsoon bar (and the dock under it), 0 without a bar */
+  private barInset(): number {
+    const b = document.body.classList;
+    if (!b.contains('era-on') && !b.contains('monsoon-on')) return 0;
+    // the lens area holds the bar (and the dock under it); hidden (a phone's open panel): nothing to clear
+    const bar = document.querySelector('#era-bar, #monsoon-bar') as HTMLElement | null;
+    const r = bar && bar.getClientRects().length ? bar.getBoundingClientRect() : null;
+    // not drawn (an intro film hides the controls with visibility: hidden): the map keeps its usual frame
+    if (!r || !r.height || getComputedStyle(bar!).visibility === 'hidden') return 0;
+    const top = r.top;
+    const mr = this.map.canvas.getBoundingClientRect();
+    return Math.max(0, Math.round(mr.bottom - top));
+  }
+
+  /** the overview: mainland + Sri Lanka (the Maldives stay reachable by panning), framed in the part of the map
+   *  the top bar, search and the bottom controls leave free; with the History or Monsoon bar open, above it */
+  homeView(): { x: number; y: number; s: number } {
     const [x0, x1, yb, y1] = this.scopeBox(true);
-    const narrow = this.map.W < 820;
-    const topPad = narrow ? 112 : 70, botPad = narrow ? 70 : 64;
+    const W = this.map.W, H = this.map.H;
+    const narrow = W < 820;
+    const topPad = narrow ? 112 : 70;
+    let botPad = narrow ? 70 : 64;
+    // the bar's top edge plus a little air; never squeeze the map below 45 % of the screen height
+    const bar = this.barInset();
+    if (bar) botPad = Math.max(botPad, Math.min(bar + 10, H * 0.55 - topPad));
     const sidePad = narrow ? 8 : 40;
-    const s = Math.min((this.map.W - 2 * sidePad) / (x1 - x0 + 20), (this.map.H - topPad - botPad) / (y1 - yb + 20));
+    const s = Math.min((W - 2 * sidePad) / (x1 - x0 + 20), (H - topPad - botPad) / (y1 - yb + 20));
     const cy = (yb + y1) / 2 + ((topPad - botPad) / 2) / s;
-    return this.map.flyTo((x0 + x1) / 2, cy, s, ms ?? 700);
+    return { x: (x0 + x1) / 2, y: cy, s };
+  }
+
+  /** the camera is (about) at the overview */
+  atHome(): boolean {
+    const v = this.homeView(), c = this.map.cam;
+    return Math.abs(c.s / v.s - 1) < 0.04 && Math.hypot(c.x - v.x, c.y - v.y) * c.s < 24;
+  }
+
+  home(ms?: number) {
+    const v = this.homeView();
+    return this.map.flyTo(v.x, v.y, v.s, ms ?? 700);
   }
 
   // ------------------------------------------------------------------ panels
@@ -883,8 +906,11 @@ export class App {
   /** Apply a choice from the UI and track it once the requested lens is active. */
   async selectLens(key: string | null): Promise<void> {
     const previous = this.selectedLens;
+    // at the overview, opening or closing the History / Monsoon bar re-frames it above the bar
+    const wasHome = !this.onboarding.active && !this.tour.active && this.atHome();
     const switching = this.setLens(key);
     const transition = this.lensTransition;
+    if (wasHome) void Promise.resolve(switching).then(() => { if (transition === this.lensTransition && !this.onboarding.active && !this.tour.active && !this.atHome()) void this.home(600); });
     if (switching) await switching;
     if (!key || key === previous || transition !== this.lensTransition || state.lens !== key) return;
     trackLens(key);

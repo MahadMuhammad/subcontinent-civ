@@ -5,9 +5,10 @@
 //   node app/tests/smoke.mjs [root=out/pages]        (from the repository root, after scripts/pages/build.sh)
 //   SMOKE_VERBOSE=1 for per-step timings.
 //
-// Covers: load → civ.ready, the first-screen intro (first visit, a different one on a return visit, a forced
-// ?intro=<id>, the "Enter · best with sound" gate and the drift prologue in cinematic mode, hand-over on a key, Skip / Esc, the calm version
-// under reduced motion),
+// Covers: load → civ.ready, the first-screen intro (first visit; a forced ?intro=<id>; the "Enter · best with
+// sound" gate and the drift prologue in cinematic mode; hand-over on a key, Skip / Esc; the calm version under
+// reduced motion), the returning visit (no gate and no film, the "Today" card, its opt-in unseen film, a tap on a
+// city through it on a phone, the draggable bottom sheet),
 // sound toggle (button + M) and menu, City View (Lahore), a lens, History (setEra 1650), Civilopedia
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
 // (390×844) and tablet (768×1024) layouts, and graceful failure when data files are missing.
@@ -201,14 +202,27 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   const lt = s.longtasks;
   notes.push(`long tasks during load + walkthrough: ${lt.length} (max ${lt.length ? Math.max(...lt) : 0} ms, ≥ 200 ms: ${lt.filter((x) => x >= 200).length})`);
 
-  // every visit opens with an intro, a different one each time
-  await step('returning visitor: a different intro, Esc ends it on a clean map', async () => {
+  // a returning visitor lands on the map with the Today card; its opt-in film is one not seen yet
+  await step('returning visitor: no intro, the Today card; its film is a new one and Esc ends it on a clean map', async () => {
     const p2 = await open(ctx);
     await ready(p2.page);
+    const today = p2.page.getByRole('region', { name: /^Today/ });
+    await today.waitFor({ state: 'visible', timeout: 15000 });
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'no intro on a return visit');
+    check(!(await p2.page.locator('.ix-gate, .ob-cap:not([hidden]), canvas.ix-drift').count()), 'no gate, caption or prologue on a return visit');
+    check(((await today.locator('.td-fact').textContent()) || '').trim().length > 20, 'Today card shows a fact');
+    const film = today.getByRole('button', { name: /Watch a film you haven.t seen/ });
+    check(await film.isVisible(), '"Watch a film you haven\'t seen" on the Today card');
+    check(new RegExp(`1 of ${intros.length} seen`).test(await film.textContent()), `film button counts the films seen (${(await film.textContent()).trim()})`);
+    check(await p2.page.evaluate(() => !document.activeElement || document.activeElement === document.body), 'the Today card does not take focus');
+    await p2.page.keyboard.press('Tab');
+    check(await p2.page.evaluate(() => !!document.activeElement?.closest('#welcome')), 'the first Tab reaches the Today card');
+    await film.click();
     await p2.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    check(!(await visible(p2.page, '#welcome')), 'the Today card goes when the film starts');
     const st = await p2.page.evaluate(() => window.civ.onboardingState());
-    check(st.active && st.seen, 'an intro plays on a return visit too');
-    check(intros.length < 2 || (st.intro && st.intro !== firstIntro), `return visit shows another intro (${firstIntro} → ${st.intro})`);
+    check(st.active && st.seen, 'the opt-in film plays');
+    check(intros.length < 2 || (st.intro && st.intro !== firstIntro), `the opt-in film is one not seen yet (${firstIntro} → ${st.intro})`);
     await p2.page.waitForTimeout(1500);
     await p2.page.keyboard.press('Escape');
     await p2.page.waitForTimeout(400);
@@ -266,6 +280,33 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     check(await visible(page, '#topbar'), 'the app controls are back');
   });
   await collect(page, problems, 'gate');
+  await step('cinematic return visit: no gate; "Watch a film you haven\'t seen" plays an unseen film and hands over', async () => {
+    const p2 = await open(ctx);
+    await p2.page.evaluate(() => localStorage.setItem('scc.intro.seen.v1', JSON.stringify(['seven-nations'])));
+    await p2.page.reload({ waitUntil: 'domcontentloaded' });
+    await ready(p2.page);
+    const today = p2.page.getByRole('region', { name: /^Today/ });
+    await today.waitFor({ state: 'visible', timeout: 15000 });
+    check(!(await p2.page.locator('.ix-gate').count()), 'no gate for a returning visitor, even in cinematic mode');
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'no film for a returning visitor');
+    const t = Date.now();
+    await today.getByRole('button', { name: /Watch a film you haven.t seen/ }).click();
+    await p2.page.waitForFunction(() => window.civ.onboardingState().active, null, { timeout: 5000 });
+    check(!(await p2.page.locator('.ix-gate, canvas.ix-drift').count()), 'the opt-in film has no gate and no drift prologue');
+    await p2.page.locator('.ob-cap:not([hidden]), .ix-title').first().waitFor({ state: 'visible', timeout: 15000 });
+    notes.push(`opt-in film: first title or caption ${Date.now() - t} ms after the click`);
+    const st = await p2.page.evaluate(() => window.civ.onboardingState());
+    check(st.intro && st.intro !== 'seven-nations', `the opt-in film is unseen (${st.intro})`);
+    await p2.page.waitForTimeout(2500);
+    await p2.page.keyboard.press('ArrowRight');
+    await p2.page.waitForTimeout(400);
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'a key hands the opt-in film over');
+    check(!(await p2.page.locator('.ix-gate, .ix-title, .ob-cap, .ix-ctl').count()), 'no intro overlay left after the hand-over');
+    const seen = await p2.page.evaluate(() => JSON.parse(localStorage.getItem('scc.intro.seen.v1') || '[]'));
+    check(seen.length === 2 && seen[1] === st.intro, `the opt-in film is added to the seen list (${seen.join(', ')})`);
+    await collect(p2.page, p2.problems, 'cinematic return visit');
+    await p2.page.close();
+  });
   await ctx.close();
 }
 
@@ -325,6 +366,56 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await page.evaluate(() => window.civ.stopTour());
   });
   await collect(page, problems, vp.name);
+  await step(`${vp.name}: returning visit — Today card, a tap on a city opens it, the sheet drags`, async () => {
+    const p2 = await open(ctx);
+    await ready(p2.page);
+    await p2.page.locator('#welcome:not([hidden])').waitFor({ state: 'visible', timeout: 15000 });
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: no intro on a return visit`);
+    const box = await p2.page.locator('#welcome').boundingBox();
+    check(box && box.x >= 0 && box.x + box.width <= vp.width + 1 && box.height < vp.height * 0.5, `${vp.name}: the Today card fits and covers under half the screen (${JSON.stringify(box)})`);
+    // a city banner above the card (read through the app object: a civ.* call would retire the card)
+    const pt = await p2.page.evaluate(() => {
+      const a = window.__civApp, top = document.querySelector('#welcome').getBoundingClientRect().top;
+      for (const n of ['Delhi', 'Lahore', 'Karachi', 'Dhaka', 'Mumbai', 'Islamabad']) {
+        const c = a.findCity(n); if (!c) continue;
+        const [x, y] = a.map.toScreen(c.x, c.y);
+        if (y > 130 && y < top - 20 && x > 30 && x < innerWidth - 30) return { n, id: c.id, x, y };
+      }
+      return null;
+    });
+    check(!!pt, `${vp.name}: a city banner is on screen above the card`);
+    if (pt) {
+      await p2.page.touchscreen.tap(pt.x, pt.y);
+      await p2.page.locator('#panel:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
+      const open1 = await p2.page.evaluate(() => ({ panel: window.__civApp.panel, key: window.__civApp.panelKey }));
+      check(open1.panel === 'city' && open1.key === pt.id, `${vp.name}: tapping ${pt.n} opens it (${JSON.stringify(open1)})`);
+      check(!(await visible(p2.page, '#welcome')), `${vp.name}: the first touch on the map retires the Today card`);
+      await p2.page.waitForTimeout(500);
+      // the grip drags the sheet: up to full height, down past the peek to close
+      const cdp = await ctx.newCDPSession(p2.page);
+      const drag = async (x, y0, y1) => {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0 }] });
+        for (let k = 1; k <= 10; k++) { await p2.page.waitForTimeout(16); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 + (y1 - y0) * k / 10 }] }); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await p2.page.waitForTimeout(450);
+      };
+      const g = await p2.page.locator('.sheet-grip').boundingBox();
+      check(!!g && g.height >= 30, `${vp.name}: the sheet has a grip`);
+      const h0 = (await p2.page.locator('#panel').boundingBox()).height;
+      await drag(g.x + g.width / 2, g.y + g.height / 2, g.y + g.height / 2 - 260);
+      const h1 = (await p2.page.locator('#panel').boundingBox()).height;
+      check(h1 > h0 + 100 && (await p2.page.locator('#panel').getAttribute('data-snap')) === 'full', `${vp.name}: dragging the grip up expands the sheet (${Math.round(h0)} → ${Math.round(h1)} px)`);
+      const b = await p2.page.locator('#panel-body').boundingBox();
+      await drag(b.x + b.width / 2, b.y + b.height * 0.7, b.y + b.height * 0.3);
+      check((await p2.page.evaluate(() => document.querySelector('#panel-body').scrollTop)) > 50 && Math.abs((await p2.page.locator('#panel').boundingBox()).height - h1) < 2, `${vp.name}: a swipe in the content scrolls it, the sheet stays`);
+      const g2 = await p2.page.locator('.sheet-grip').boundingBox();
+      await drag(g2.x + g2.width / 2, g2.y + g2.height / 2, vp.height - 4);
+      check(await p2.page.evaluate(() => document.getElementById('panel').hidden), `${vp.name}: dragging the grip to the bottom closes the sheet`);
+      await cdp.detach();
+    }
+    await collect(p2.page, p2.problems, `${vp.name} return visit`);
+    await p2.page.close();
+  });
   await ctx.close();
 }
 

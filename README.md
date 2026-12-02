@@ -29,13 +29,14 @@ in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built-a-lead-agent-plus-a-f
   - Cities: districts come from each city's real specialisations, and epithets from its census workforce.
     Bengaluru is "Silicon City"; Firozabad is "Glass City", with 20× the national share of glassworkers.
   - Great People: notable people from Wikidata, placed by birthplace.
-- **Intro films.** Every visit without a deep link opens with a "Tap to enter" gate and one of ten short films
+- **Intro films.** A first visit without a deep link opens with a "Tap to enter" gate and one of eleven short films
   played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the oldest living
-  cities, megacities, gifts to the world, faiths and festivals, the wild, and islands and coasts. Each begins with a
-  **continental-drift prologue** drawn in the map's own hex style: India breaks away from Africa, races north and
-  crashes into Asia, and the Himalaya rise. The first click, drag, scroll, touch or key hands the map over; Skip or
-  `Esc` ends the film; a different film plays on each visit; `?intro=<id>` picks one; `I` replays. A calm version
-  plays under reduced motion.
+  cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and islands and coasts.
+  It begins with a **continental-drift prologue** drawn in the map's own hex style: India breaks away from Africa,
+  races north and crashes into Asia, and the Himalaya rise. The first click, drag, scroll, touch or key hands the map
+  over; Skip or `Esc` ends the film. Returning visitors go straight to the map with a small **Today** card (a fact
+  of the day and, when the year is a round anniversary of a timeline event, that event) and an opt-in "Watch a film
+  you haven't seen"; `?intro=<id>` picks a film; `I` replays. A calm version plays under reduced motion.
 - **Cities and City View.** The city counter opens a sortable, filterable list of all 577 cities (over 100,000
   people). Selecting a city puts it in a spotlight: its territory is lit with a gold border, the rest of the map
   dims, and City View shows its districts, epithet, workforce, chronicle and Great People.

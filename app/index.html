@@ -33,6 +33,9 @@
   <div id="app">
     <div id="map"></div>
 
+    <!-- returning visitors: the "Today" card (src/ui/today.ts fills it). First in the tab order, so one Tab reaches it -->
+    <section id="welcome" class="today card ui" hidden aria-labelledby="td-h"></section>
+
     <header id="topbar" class="ui">
       <div class="brand" title="Subcontinent Civ">
         <span class="brand-hex"></span>
@@ -88,12 +91,6 @@
     <div id="toast" class="toast" hidden></div>
     <div id="share-pop" class="share-pop card ui" hidden></div>
     <div id="fixture-ribbon" class="fixture-ribbon" hidden>DEV FIXTURES — synthetic data</div>
-
-    <div id="welcome" class="welcome card ui" hidden role="dialog" aria-label="Welcome">
-      <div class="wl-k">Seven nations · one Civ map</div>
-      <div class="wl-tips">Open any city · ⏳ History · 🌧️ Monsoon · 📜 Civilopedia</div>
-      <div class="wl-row"><button class="wl-go" id="welcome-go">▶ Take the tour</button><button class="wl-skip" id="welcome-skip">Explore on my own</button></div>
-    </div>
 
     <div id="loading">
       <div class="loading-bg"></div>

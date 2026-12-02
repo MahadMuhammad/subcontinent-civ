@@ -7,12 +7,19 @@ All notable changes to this project are documented here. The format follows
 ## Unreleased
 
 ### Added
-- **Ten intro films** played on the live map, one per visit (`app/src/ui/intro/`): seven nations, the roof of the
-  world, rewind to Bhimbetka, the monsoon, the oldest living cities, megacities, gifts to the world, faiths and
-  festivals, the wild, islands and coasts. A "Tap to enter" gate unlocks sound; the first visit gets a random film,
-  later visits one not yet seen; `?intro=<id>` forces one; the first click, drag, scroll, touch or key hands the map
-  over; Skip or Esc ends it; a calm version plays under reduced motion; `I` replays.
-- **Continental-drift prologue** before every film, drawn in the map's own hex style: India leaves Africa, races
+- **Eleven intro films** played on the live map (`app/src/ui/intro/`): seven nations, the roof of the
+  world, rewind to Bhimbetka, the monsoon, the oldest living cities, firsts and wonders, megacities, gifts to the
+  world, faiths and festivals, the wild, islands and coasts. A first visit gets a "Tap to enter" gate (it unlocks
+  sound) and a random film; `?intro=<id>` forces one (`?intro=any`: an unseen one); the first click, drag, scroll,
+  touch or key hands the map over; Skip or Esc ends it; a calm version plays under reduced motion; `I` replays.
+- **Returning visitors skip the intro**: no gate and no film, straight to the map with a small, dismissible
+  **Today** card (`app/src/ui/today.ts`): a fact of the day from `facts.json`, a round-number anniversary from the
+  `eras.json` timeline when there is one this year, and an opt-in "Watch a film you haven't seen" that plays an
+  unseen film without the gate or the prologue, cycling through all eleven. It never takes focus, is first in the
+  tab order, and goes away on the first touch of the map, on ✕ / Esc or after 20 s.
+- **Draggable bottom sheet on phones**: a grip drags the panel between peek, half and full height or down to close
+  (a tap toggles); a pull-down at the top of the content does the same, every other touch scrolls the content.
+- **Continental-drift prologue** before the first film, drawn in the map's own hex style: India leaves Africa, races
   north, hits Asia and the Himalaya rise, then the film resolves into the real map. Data in
   `app/public/intro/drift.json`, built by `pipeline/80_drift/make_drift_hexes.py` (Natural Earth outlines, NASA Blue
   Marble terrain colours); new `drift` stage in `pipeline/run_all.sh`.
@@ -47,6 +54,10 @@ All notable changes to this project are documented here. The format follows
 - Race conditions in History, the tour and Compare; on-demand data is retried after transient failures; stalled
   loads time out into the retry screen.
 - The map tile cache holds every visible tile on large HiDPI screens.
+- With the History or Monsoon bar open, the home view (`0`, ⌂) frames the map above the bar instead of behind it;
+  opening or closing a bar at the home view re-frames it.
+- History timeline markers are readable and tappable: 24 px markers with a mouse, 44 px targets on touch screens
+  (now also on portrait phones); events too close together share one marker with a count that opens a list.
 
 ### Documentation
 - Credits match what ships (site and trailer sound effects, NASA Blue Marble, Natural Earth); corrected CSP, cache

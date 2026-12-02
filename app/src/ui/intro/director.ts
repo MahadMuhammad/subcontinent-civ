@@ -14,10 +14,12 @@
 // hidden (body.ix-film) except Skip and the sound button; they fade back in at the hand-over.
 //
 // Selection: localStorage 'scc.intro.seen.v1' = ids already shown (oldest first). First visit: a random
-// intro; later visits: a random one not seen yet; once all have been seen the list starts over (never with
-// the one just shown). An intro counts as seen when its film starts (skipping at the gate burns nothing).
+// intro. Returning visitors get no intro on load (main.ts); the "Today" card (ui/today.ts) offers "Watch a
+// film you haven't seen", which plays a random one not seen yet, straight away and without the gate or the
+// drift prologue (the click is the gesture sound needs); once all have been seen the list starts over (never
+// with the one just shown). An intro counts as seen when its film starts (skipping at the gate burns nothing).
 // Intros whose data failed to load (History: eras.json, Monsoon: monsoon.json) are not picked.
-// `?intro=<id>` (main.ts) or civ.startOnboarding(id) force one.
+// `?intro=<id>` (main.ts) or civ.startOnboarding(id) force one; `?intro=any` forces the gate and an unseen one.
 //
 // No gate (no sound is possible anyway) in automated browsers unless window.__sccCine is set. Under
 // prefers-reduced-motion a calm version runs instead: no gate, no prologue, no camera moves, a few captions.
@@ -95,6 +97,13 @@ export function pickIntro(force?: string | null, ok: (v: IntroVariant) => boolea
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+/** how many of the registered films this browser has seen in the current round (for "3 of 11 seen") */
+export function introProgress(): { seen: number; total: number } {
+  const all = allIntros();
+  const seen = new Set(seenIntros().filter((x) => all.some((v) => v.id === x)));
+  return { seen: seen.size, total: all.length };
+}
+
 /** remember an intro as shown (moves it to the end). Showing one again after every intro has been seen
  *  starts a new round. */
 export function markIntroSeen(id: string) {
@@ -165,6 +174,8 @@ export class IntroDirector {
   private entered: Promise<void> | null = null;
   private enter: (() => void) | null = null;
   private prologueP: Promise<void> | null = null;
+  /** play the continental-drift prologue before the film (off for an opt-in film from the Today card) */
+  private withPrologue = true;
   /** ends the continental-drift prologue at once (skip / hand-over); null when it is not playing */
   private driftEnd: (() => void) | null = null;
   /** the drift film: loading (resolves null when it failed), the loaded film, when it was first asked for */
@@ -201,14 +212,17 @@ export class IntroDirector {
    *  is no gate (reduced motion, automation): start() then plays without one. */
   prelude(force?: string | null): boolean {
     if (this.active || !this.cinematic()) return false;
+    this.withPrologue = true;
     this.begin(force);
     this.showGate();
     return true;
   }
 
-  /** play an intro (continues from prelude()); resolves when it is finished, skipped or handed over */
-  start(force?: string | null): Promise<void> {
+  /** play an intro (continues from prelude()); resolves when it is finished, skipped or handed over.
+   *  `prologue: false` goes straight to the film (no drift prologue), e.g. "Watch a film you haven't seen". */
+  start(force?: string | null, opts: { prologue?: boolean } = {}): Promise<void> {
     if (this.active && this.filmStarted) return this.doneP || Promise.resolve();
+    if (!this.active) this.withPrologue = opts.prologue !== false;
     const a = this.app;
     a.hideWelcome();
     a.facts.hide(false);
@@ -330,7 +344,8 @@ export class IntroDirector {
     this.graceUntil = performance.now() + GRACE_MS;
     this.phase = 'prologue';
     document.body.classList.add('ix-film');
-    if (this.gate) {
+    if (!this.withPrologue) this.dropGate(true); // straight into the film: nothing to wait for
+    else if (this.gate) {
       // the gate stays up (pulsing) until the film's first frame is under it
       this.gate.classList.add('ix-wait');
       this.gate.setAttribute('aria-busy', 'true');
@@ -340,7 +355,7 @@ export class IntroDirector {
     this.buildCaption();
     this.showCtl();
     if (!this.entered) this.entered = Promise.resolve();
-    this.prologueP = this.playPrologue(this.token);
+    this.prologueP = this.withPrologue ? this.playPrologue(this.token) : Promise.resolve();
     this.enter?.();
     this.enter = null;
   }

@@ -12,6 +12,7 @@ import { parseColor, mix, desaturate, scale, type RGB } from '../color';
 import { CORNERS, S, clamp } from '../map/geom';
 import { DISPLAY_FONT } from '../map/map';
 import { $ } from './dom';
+import { coarsePointer } from './prefs';
 import { cites } from './panels';
 import { loadEras, loadPedia, fmtYear, fmtRange, parseYear, lonLatToXY, type ErasData, type Polity, type TimelineEvent } from './v2data';
 import './pedia.css';
@@ -38,6 +39,10 @@ export class Eras {
   private thumbPos = 0;
   private bar: HTMLElement | null = null;
   private legend: HTMLElement | null = null;
+  /** timeline markers on the era bar: event indices per slot (a slot is one tappable marker) */
+  private evSlots: number[][] = [];
+  /** the open list of a marker that holds several events */
+  private evList: { el: HTMLElement; slot: number; off: () => void } | null = null;
   private loading: Promise<ErasData> | null = null;
   private valToIdx: (v: number) => number = (v) => v;
   private playToken = 0;
@@ -190,6 +195,7 @@ export class Eras {
     this.enterToken++;
     this.playing = false;
     this.playToken++;
+    this.closeEvList(false);
     document.body.classList.remove('era-on', 'era-playing');
     this.app.syncSoundMode();
     this.bar?.remove(); this.bar = null;
@@ -497,7 +503,9 @@ export class Eras {
       const st = t.closest('[data-step]') as HTMLElement | null;
       if (st) { this.step(+st.dataset.step!); return; }
       const ev = t.closest('[data-ev]') as HTMLElement | null;
-      if (ev) { this.openEvent(+ev.dataset.ev!); return; }
+      if (ev) { this.closeEvList(false); this.openEvent(+ev.dataset.ev!); return; }
+      const evs = t.closest('[data-evs]') as HTMLElement | null;
+      if (evs) { this.toggleEvList(+evs.dataset.evs!, evs); return; }
       const tk = t.closest('[data-k]') as HTMLElement | null;
       if (tk) { this.stop(); this.setIndex(+tk.dataset.k!); }
     });
@@ -566,8 +574,9 @@ export class Eras {
       tk.dataset.n = String(ys.length);
       tk.innerHTML = ys.map((v, j) => `<span data-k="${j}" style="left:${(j / n) * 100}%">${esc(this.yl(v).replace(' CE', ''))}</span>`).join('');
       stops.innerHTML = ys.map((_, j) => `<i data-k="${j}" style="left:${(j / n) * 100}%"></i>`).join('');
-      $('.era-events', el).innerHTML = this.events.map((e, j) => `<button class="ev k-${esc(e.kind || 'event')}" data-ev="${j}" style="left:${(this.posOfYear(e.year) * 100).toFixed(2)}%" title="${esc(fmtYear(e.year))} — ${esc(e.title)}">${KIND_ICON[e.kind || 'event'] || '◆'}</button>`).join('');
+      ($('.era-events', el) as HTMLElement).dataset.sig = '';
     }
+    this.renderEvents();
     // thin out tick labels to fit the track (about 62 px per label)
     const every = Math.max(1, Math.ceil(ys.length * 62 / Math.max(120, tk.clientWidth || 800)));
     for (const s of tk.children) {
@@ -584,8 +593,88 @@ export class Eras {
     rail.setAttribute('aria-valuetext', this.yl(y, { era: true }));
     // events of the current era glow
     const lo = k > 0 ? (ys[k - 1] + y) / 2 : -Infinity, hi = k < ys.length - 1 ? (ys[k + 1] + y) / 2 : Infinity;
-    $('.era-events', el).querySelectorAll<HTMLElement>('[data-ev]').forEach((b) => { const e = this.events[+b.dataset.ev!]; b.classList.toggle('now', e.year >= lo && e.year < hi); });
+    $('.era-events', el).querySelectorAll<HTMLElement>('[data-slot]').forEach((b) => {
+      const js = this.evSlots[+b.dataset.slot!] || [];
+      b.classList.toggle('now', js.some((j) => { const e = this.events[j]; return e.year >= lo && e.year < hi; }));
+    });
     this.moveThumb();
+  }
+
+  /** the timeline markers above the rail. Events that would sit closer than one marker apart share a marker
+   *  (it shows their number instead of an icon) that opens a short list, so every marker keeps a full target: 44 px slots on touch
+   *  screens, 26 px (a 24 px marker) with a mouse. Re-laid out when the bar's width changes. */
+  private renderEvents() {
+    const row = this.bar ? $('.era-events', this.bar) as HTMLElement : null;
+    if (!row || !this.years.length) return;
+    const W = row.clientWidth;
+    if (!W) return; // hidden (one-row bar on landscape phones)
+    const coarse = coarsePointer();
+    const n = Math.max(1, Math.floor(W / (coarse ? 44 : 26)));
+    const sig = `${n}|${coarse ? 1 : 0}|${this.events.length}|${this.years.length}`;
+    if (row.dataset.sig === sig) return;
+    row.dataset.sig = sig;
+    this.closeEvList(false);
+    row.classList.toggle('coarse', coarse);
+    const slots: number[][] = Array.from({ length: n }, () => []);
+    this.events.forEach((e, j) => { slots[Math.min(n - 1, Math.floor(this.posOfYear(e.year) * n))].push(j); });
+    this.evSlots = slots;
+    const icon = (e: Ev) => KIND_ICON[e.kind || 'event'] || '◆';
+    row.innerHTML = slots.map((js, k) => {
+      if (!js.length) return '';
+      const left = `left:${(((k + 0.5) / n) * 100).toFixed(3)}%`;
+      const e = this.events[js[0]];
+      if (js.length === 1) {
+        const lab = `${fmtYear(e.year)}: ${e.title}`;
+        return `<button type="button" class="ev k-${esc(e.kind || 'event')}" data-ev="${js[0]}" data-slot="${k}" style="${left}" title="${esc(lab)}" aria-label="${esc(lab)}">${icon(e)}</button>`;
+      }
+      const z = this.events[js[js.length - 1]];
+      const span = e.year === z.year ? fmtYear(e.year) : `${fmtYear(e.year)} to ${fmtYear(z.year)}`;
+      return `<button type="button" class="ev many k-${esc(e.kind || 'event')}" data-evs="${k}" data-slot="${k}" style="${left}" title="${js.length} events · ${esc(span)}"
+        aria-label="${js.length} events, ${esc(span)}" aria-haspopup="true" aria-expanded="false"><b class="ev-n" aria-hidden="true">${js.length}</b></button>`;
+    }).join('');
+  }
+
+  /** the list behind a shared marker (opens above the bar; Esc or a press outside closes it) */
+  private toggleEvList(slot: number, btn: HTMLElement) {
+    const open = this.evList?.slot === slot;
+    this.closeEvList(false);
+    if (open || !this.bar) return;
+    const js = this.evSlots[slot] || [];
+    const track = $('.era-track', this.bar) as HTMLElement;
+    const list = document.createElement('div');
+    list.className = 'ev-list';
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', btn.getAttribute('aria-label') || 'Events');
+    list.innerHTML = js.map((j) => { const e = this.events[j]; return `<button type="button" data-ev="${j}"><span class="ic" aria-hidden="true">${KIND_ICON[e.kind || 'event'] || '◆'}</span><span class="yr">${esc(fmtYear(e.year))}</span><span class="tt">${esc(e.title)}</span></button>`; }).join('');
+    track.appendChild(list);
+    // centred on the marker, kept inside the bar
+    const tr = track.getBoundingClientRect(), br = btn.getBoundingClientRect();
+    const w = list.offsetWidth;
+    list.style.left = `${clamp(br.left + br.width / 2 - tr.left - w / 2, -6, Math.max(-6, tr.width - w + 6))}px`;
+    btn.setAttribute('aria-expanded', 'true');
+    const onDown = (e: Event) => { if (!list.contains(e.target as Node) && !btn.contains(e.target as Node)) this.closeEvList(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); this.closeEvList(true); } };
+    window.addEventListener('pointerdown', onDown, true);
+    list.addEventListener('keydown', onKey);
+    this.evList = { el: list, slot, off: () => { window.removeEventListener('pointerdown', onDown, true); btn.setAttribute('aria-expanded', 'false'); } };
+    (list.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  private closeEvList(refocus: boolean) {
+    const l = this.evList;
+    if (!l) return;
+    this.evList = null;
+    l.off();
+    l.el.remove();
+    if (refocus) (this.bar?.querySelector(`[data-evs="${l.slot}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
+  }
+
+  /** History at `year`, then that timeline event's card on the map (the Today card's anniversary) */
+  async showEvent(year: number, title: string): Promise<void> {
+    await this.setYear(year, true);
+    if (!this.active) return;
+    const j = this.events.findIndex((e) => e.year === year && e.title === title);
+    if (j >= 0) this.openEvent(j);
   }
 
   private openEvent(j: number) {

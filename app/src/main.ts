@@ -237,10 +237,15 @@ async function boot() {
   ld.classList.add('done');
   const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
   const hideUI = params.get('ui') === '0';
-  // every visit (not deep links, not ?ui=0) opens with an intro — a different one each time (ui/intro/);
-  // ?intro=<id> forces one. Its "Tap to enter" gate takes over straight from the loading screen.
-  const intro = !deep && !hideUI;
-  const forced = params.get('intro');
+  // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
+  // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
+  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
+  // ?intro=any (or any other value) forces the gate and a film not seen yet.
+  const introParam = params.get('intro');
+  const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
+  const returning = introParam == null && app.onboarding.returning;
+  const intro = !deep && !hideUI && !returning;
+  const today = !deep && !hideUI && returning;
   const gated = intro && app.onboarding.prelude(forced);
   if (gated) ld.style.opacity = '0';
   else if (!deep && !hideUI && !reducedMotion()) await reveal(app, ld);
@@ -270,6 +275,12 @@ async function boot() {
     await A.onboarding.start(forced);
     if (A.facts.available && !A.automated && !A.tour.active) setTimeout(() => { if (!A.automated && !A.tour.active && !A.onboarding.active) A.facts.show(); }, 1200);
     return;
+  }
+  if (today) {
+    // a moment after the map is theirs; "Did you know?" waits until the Today card has gone (facts.ts)
+    await new Promise((r) => setTimeout(r, reducedMotion() ? 300 : 900));
+    if (A.automated || A.tour.active || A.onboarding.active) return;
+    await A.today.show();
   }
   if (A.facts.available) setTimeout(() => { if (!A.automated && !A.tour.active) A.facts.show(); }, 1500);
 }

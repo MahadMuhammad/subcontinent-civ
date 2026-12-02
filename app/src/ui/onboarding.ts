@@ -1,13 +1,15 @@
-// First-screen intro on every visit ("onboarding"): one of several self-running films (ui/intro/), played by
+// First-screen intro on a first visit ("onboarding"): one of several self-running films (ui/intro/), played by
 // the IntroDirector — an "Enter · best with sound" gate, the continental-drift prologue, suspense music and
 // hits, then scenes that drive the real map with one caption each, ending on the search box ("Find your
 // city"). The visitor's first touch, click, scroll or key hands the map over at once; Esc or "Skip" end it and
 // return to a clean map. Which intro: see ui/intro/director.ts.
+// Returning visitors (seen-flag set, or a film in the seen list) land straight on the map with the "Today"
+// card (ui/today.ts), whose "Watch a film you haven't seen" calls playUnseen().
 // Seen-flag (has seen at least one): localStorage 'scc.onboarded.v1' (falls back to sessionStorage, then to
 // this page load). "Replay intro": Civilopedia → About, key I, civ.startOnboarding(id?).
 import type { App } from './app';
 import { storeGet, storeSet } from './prefs';
-import { IntroDirector, forgetIntros } from './intro/director';
+import { IntroDirector, forgetIntros, introProgress, seenIntros } from './intro/director';
 import { allIntros } from './intro/registry';
 import './onboarding.css';
 
@@ -37,6 +39,19 @@ export class Onboarding {
   get seen(): boolean {
     if (sessionSeen || storeGet(KEY) === '1') return true;
     try { return window.sessionStorage.getItem(KEY) === '1'; } catch { return false; }
+  }
+
+  /** this browser has been here before: it saw (or skipped) an intro, or has films in its seen list */
+  get returning(): boolean { return this.seen || seenIntros().length > 0; }
+
+  /** films seen in the current round, of all registered films */
+  get progress(): { seen: number; total: number } { return introProgress(); }
+
+  /** "Watch a film you haven't seen": an unseen film (a new round once all are seen), no gate and no drift
+   *  prologue. Call it from a click or key press, so the music may start. */
+  playUnseen(): Promise<void> {
+    if (this.app.tour.active || this.director.active) return Promise.resolve();
+    return this.director.start(null, { prologue: false });
   }
 
   private markSeen() {

@@ -1,5 +1,6 @@
-// All first-screen intros. The director (ui/intro/director.ts) picks one per visit: a random one on the
-// first visit, then one not seen yet (the list resets once all have been seen). `?intro=<id>` forces one.
+// All first-screen intros. The director (ui/intro/director.ts) picks a random one for a first visit; later,
+// "Watch a film you haven't seen" on the Today card picks one not seen yet (the list resets once all have been
+// seen). `?intro=<id>` forces one.
 import type { IntroVariant } from './types';
 import { VARIANTS_A } from './variants-a';
 import { VARIANTS_B } from './variants-b';

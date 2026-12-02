@@ -1,5 +1,6 @@
 // "Did you know?" (facts.json): a small dismissible card with a random fact. The first card of a visit
-// waits until the visitor has had the map to themselves for a while (≥ 5 s after the intro hands over,
+// waits until the visitor has had the map to themselves for a while (≥ 5 s after the intro hands over or the
+// returning visitor's "Today" card has gone,
 // and only while nothing is being typed, opened or touched); then it cycles every ~12 s, paused while
 // hovered, focused or touched, during the tour, while a panel covers it, while the search is in use, or
 // while the tab is hidden. Only its "Show …" button moves the map. Screen readers hear a fact once when
@@ -156,7 +157,7 @@ export class Facts {
     const sr = document.getElementById('search-results');
     const menu = document.getElementById('menu');
     return this.app.automated || this.app.onboarding?.active || !!this.app.tour?.active || typing || (!!sr && !sr.hidden) || (!!menu && !menu.hidden)
-      || b.contains('panel-open') || b.contains('pedia-open') || b.contains('cmp-open') || b.contains('cmp-picking') || b.contains('ob-on') || b.contains('tour-on') || document.hidden;
+      || b.contains('today-on') || b.contains('panel-open') || b.contains('pedia-open') || b.contains('cmp-open') || b.contains('cmp-picking') || b.contains('ob-on') || b.contains('tour-on') || document.hidden;
   }
 
   private autoShow() {

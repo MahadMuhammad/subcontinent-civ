@@ -231,8 +231,9 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
 
 ## Intro films
 
-Every visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel`, `pedia`, `era`, `compare`, `tour`,
-`lens`) and without `?ui=0` opens with an intro film (`src/ui/intro/`, played by `IntroDirector`):
+A first visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel`, `pedia`, `era`, `compare`, `tour`,
+`lens`) and without `?ui=0` opens with an intro film (`src/ui/intro/`, played by `IntroDirector`). Returning
+visitors land straight on the map (see "Returning visitors" below):
 
 - **Gate.** A "Tap to enter" screen takes over from the loading screen (`onboarding.prelude`), because browsers
   allow sound only after a gesture. The tap unlocks the audio and starts the intro music.
@@ -240,14 +241,24 @@ Every visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel`,
   `public/intro/drift.json`): India breaks from Africa, races north, hits Asia and the Himalaya rise, with a falling
   "million years ago" caption and hits on its story beats. It ends exactly on the map's home view, so the real map
   takes over without a jump. Any key or touch skips it.
-- **Films.** Ten variants (`variants-a.ts`, `variants-b.ts`): `seven-nations`, `roof-of-the-world`, `rewind`,
-  `monsoon`, `ancient-cities`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
+- **Films.** Eleven variants (`variants-a.ts`, `variants-b.ts`): `seven-nations`, `roof-of-the-world`, `rewind`,
+  `monsoon`, `ancient-cities`, `firsts-and-wonders`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
   `islands-and-coasts`. Each drives the real map through a few scenes (cities, lenses, the monsoon, history) with one
   caption each. `registry.ts` falls back to a `classic` demo only if no variant is registered.
-- **Selection.** The first visit gets a random film; later visits a random one not seen yet, from
-  `localStorage['scc.intro.seen.v1']` (oldest first; falls back to sessionStorage, then the page load). Once all
-  have been seen the list starts over, never with the one just shown. `?intro=<id>` or `civ.startOnboarding(id)`
-  forces one.
+- **Selection.** The first visit gets a random film. Films seen are kept in
+  `localStorage['scc.intro.seen.v1']` (oldest first; falls back to sessionStorage, then the page load); a film
+  counts as seen when it starts, so skipping at the gate uses none up. `?intro=<id>` or `civ.startOnboarding(id)`
+  forces one on any visit; `?intro=any` forces the gate and a film not seen yet.
+- **Returning visitors.** A browser that has seen (or skipped) an intro before (`scc.onboarded.v1`, or a non-empty
+  seen list) gets no gate and no film: the title reveal, then the map with the **Today** card (`src/ui/today.ts`,
+  in the `#welcome` slot). It shows one fact of the day from `facts.json` (the same for everyone on a local date,
+  no repeats until the deck is used up), a "N years ago this year" timeline event from `eras.json` when one falls
+  on a round anniversary (years only, so it never claims a date), and **Watch a film you haven't seen** (N of 11
+  seen), which plays a random unseen film straight away, without the gate or the drift prologue (the click is the
+  gesture sound needs; the sound setting applies). Once all have been seen the list starts over, never with the
+  one just shown. The card is a labelled region first in the tab order, never takes focus, and goes away on the
+  first touch, click, scroll or key on the map, when anything opens, on ✕ / Esc, or after 20 s on screen (paused
+  while hovered, focused or touched). "Did you know?" waits until it has gone.
 - **Hand-over.** The visitor's first click, drag, scroll, touch or key hands the map over where it is; Skip or Esc
   end the film and return to a clean map.
 - **Reduced motion.** Under `prefers-reduced-motion` a calm version runs: no gate, no 3D, no camera moves, a few
