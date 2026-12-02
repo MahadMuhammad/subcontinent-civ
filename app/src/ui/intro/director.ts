@@ -13,6 +13,15 @@
 // are queued so each stays up long enough to read. While the prologue and the film play, the app's controls are
 // hidden (body.ix-film) except Skip and the sound button; they fade back in at the hand-over.
 //
+// Music lock: while the intro track audibly plays, the film runs on the track's own clock (Sound.introTime). The
+// prologue follows it (a little faster or slower, or the track is moved when far apart) and ends where the film's
+// first scene sits in the music (IntroVariant.musicStart, default 12.6 s); every scene then starts at its planned
+// track time (the previous scene's planned length, or its own `cue`), whatever the device's load: a late scene is
+// caught up by the ones after it, never by cutting one below its reading time. On a slow device the map pauses
+// for a frame around each cut, so the cut is not held up behind a frame. Without the music (muted, "Enter without
+// sound", blocked or failed audio) the film runs on its timers as before. `hush` ducks the music under a black
+// card; `black` history runs time backwards on full black; deep time takes today's cities off the map.
+//
 // Selection: localStorage 'scc.intro.seen.v1' = ids already shown (oldest first). First visit: a random
 // intro. Returning visitors get no intro on load (main.ts); the "Today" card (ui/today.ts) offers "Watch a
 // film you haven't seen", which plays a random one not seen yet, straight away and without the gate or the
@@ -136,6 +145,19 @@ const PROLOGUE_MIN_WAIT_MS = 1500;
 /** the most film time (s) one frame may advance: 1/12 s keeps the film at full speed down to 12 fps and
  *  makes a long stall cost only a frame's worth of film */
 const FILM_STEP = 1 / 12;
+/** the track time (s) at which a film's first scene starts while its music plays (IntroVariant.musicStart):
+ *  the drift prologue is timed to end there */
+const MUSIC_START = 12.6;
+/** a wait on the music clock never lasts more than its wall-clock length plus this (ms): a stalled track never
+ *  stalls the film */
+const HOLD_SLACK = 1500;
+/** the music came back out of step with the film by more than this (ms; unmuted, after buffering): the music is
+ *  moved to the film, not the film to the music */
+const RESYNC_MS = 400;
+/** history before this year is deep time: today's cities leave the map */
+const DEEP_YEAR = 1950;
+/** a City View closes this long (ms) before its scene ends, so its clean-up is not on the next beat */
+const CLOSE_EARLY = 450;
 const sleepMs = { title: 2200, fact: 2600, beat: 900, city: 4200, lens: 3200, monsoon: 4400, dwell: 420, fly: 1600, cta: 2600 };
 
 const words = (s?: string) => (s ? s.trim().split(/\s+/).filter(Boolean).length : 0);
@@ -160,6 +182,19 @@ const whenIdle = (f: () => void) => {
 };
 
 interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean }
+
+/** the months a monsoon scene steps through (`from > to`: backwards) */
+function monsoonMonths(sc: Extract<Scene, { kind: 'monsoon' }>): number[] {
+  const from = Math.max(1, Math.min(12, Math.round(sc.from ?? 5))), to = Math.max(1, Math.min(12, Math.round(sc.to ?? 9)));
+  const out: number[] = [];
+  const dir = from > to ? -1 : 1;
+  for (let m = from; ; m += dir) { out.push(m); if (m === to) break; }
+  return out;
+}
+
+/** the scene now playing: its planned start and end on the film clock, whether the music leads, and the next
+ *  scene's music cue */
+interface Now { t0: number; end: number; sync: boolean; nextCue: number | null }
 
 export class IntroDirector {
   active = false;
@@ -200,6 +235,21 @@ export class IntroDirector {
   private backTimer = 0;
   private urlHeld = false;
   private onInput = (e: Event) => this.input(e);
+  /** the film clock = performance.now() + clkOff (ms); while the music plays it is the track's own position */
+  private clkOff = 0;
+  private clkInit = false;
+  private clkMusic = false;
+  private sc: Now = { t0: 0, end: NaN, sync: false, nextCue: null };
+  /** the caption's text, when (film clock) it first appeared and the kicker it came with (monsoon runs) */
+  private capText = '';
+  private capSince = 0;
+  private capKick: string | undefined = undefined;
+  /** full black over the map while time runs back (history `black`) */
+  private black: HTMLElement | null = null;
+  /** a country's land extent (x0, x1, y0, y1), computed once */
+  private boxes = new Map<string, [number, number, number, number]>();
+  /** a lens is being painted in one go (the map must not pause for a cut meanwhile) */
+  private painting = false;
 
   constructor(private app: App, private hooks: DirectorHooks) {}
 
@@ -245,6 +295,8 @@ export class IntroDirector {
     this.filmStarted = false;
     this.graceUntil = 0;
     this.token++;
+    this.clkInit = false;
+    this.clkMusic = false;
     this.doneP = new Promise<void>((r) => { this.done = r; });
     document.body.classList.add('ob-on');
     this.holdURL(true);
@@ -270,14 +322,60 @@ export class IntroDirector {
     this.dropGate(true); // only still up when the prologue was skipped or failed
     this.showCtl();
     markIntroSeen(v.id);
-    await this.plain(tok); // a replay starts from the plain map, whatever the visitor had open
-    for (let k = 0; k < v.scenes.length; k++) {
-      if (!this.alive(tok)) return;
-      await this.scene(v.scenes[k], tok, v.scenes[k + 1], v.scenes[k - 1]);
-    }
+    // a replay starts from the plain map, whatever the visitor had open (a first lens painted under the
+    // prologue's last frame stays)
+    const s0 = v.scenes[0];
+    await this.plain(tok, s0?.kind === 'lens' ? s0.lens : undefined);
     if (!this.alive(tok)) return;
-    // every film ends with the hand-over, even if its author forgot the CTA
-    if (v.scenes[v.scenes.length - 1]?.kind !== 'cta') await this.scene({ kind: 'cta', kicker: 'Your turn', text: 'Click anything. Explore.' }, tok, undefined, v.scenes[v.scenes.length - 1]);
+    const scenes: Scene[] = v.scenes[v.scenes.length - 1]?.kind === 'cta' ? v.scenes
+      // every film ends with the hand-over, even if its author forgot the CTA
+      : [...v.scenes, { kind: 'cta', kicker: 'Your turn', text: 'Click anything. Explore.' }];
+    // the film locks to its music: scene 0 starts at musicStart on the track, each later one where the previous
+    // one's planned length (or its own cue) puts it. A prologue that was skipped or did not play leaves the
+    // music early: it is moved to where the film starts. Without the music the film runs on its timers.
+    let plan = (v.musicStart ?? MUSIC_START) * 1000;
+    // (a track that cannot be moved: the whole plan moves to the music instead, still locked to it)
+    let shift = 0;
+    if (this.synced()) {
+      const c = this.clock();
+      if ((c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
+    } else this.setClock(plan);
+    plan += shift;
+    const cueOf = (x?: Scene) => (x?.cue != null && Number.isFinite(x.cue) ? x.cue * 1000 + shift : null);
+    for (let k = 0; k < scenes.length; k++) {
+      if (!this.alive(tok)) return;
+      const sc = scenes[k], nx = scenes[k + 1];
+      const sync = this.synced();
+      const cue = cueOf(sc);
+      if (sync && cue != null) plan = cue;
+      if (sync && this.clock() < plan - 2) { await this.holdTo(plan); if (!this.alive(tok)) return; }
+      const t0 = sync ? plan : this.clock();
+      // a lens scene that nothing painted ahead (no black card before it) is painted just before its beat, so its
+      // hit comes with its colours
+      const lead = sync && nx?.kind === 'lens' && sc.kind !== 'title' && this.lensKnown(nx.lens) ? Math.min(1500, Math.max(400, 8 * this.app.map.frameGap)) : 0;
+      this.sc = { t0, end: NaN, sync, nextCue: cueOf(nx) };
+      this.endAt(this.nominal(sc, k, scenes));
+      // a hush (black cards in a quiet passage) comes and goes with its scene; the black of a time-run lifts
+      // onto the next scene
+      this.app.sound.hush(!!sc.hush);
+      if (!(sc.kind === 'history' && sc.black)) this.liftBlack();
+      this.trace(k, sc, t0, sync);
+      // (the next scene's lens is painted `lead` before its beat, under this scene's caption)
+      const pre = lead && nx?.kind === 'lens' ? this.holdTo(this.sc.end - lead).then(() => (this.alive(tok) ? this.paintLens(nx.lens) : undefined)) : null;
+      await this.scene(sc, tok, nx, scenes[k - 1], k, scenes);
+      plan = Number.isFinite(this.sc.end) ? this.sc.end : this.clock();
+      if (pre) await pre;
+    }
+  }
+
+  /** synced with the music right now */
+  private synced(): boolean { this.clock(); return this.clkMusic; }
+
+  /** test hook (window.__sccCine only): every scene's planned and actual start on the film clock */
+  private trace(k: number, sc: Scene, plan: number, sync: boolean) {
+    const w = window as unknown as { __sccCine?: boolean; __sccIntroLog?: unknown[] };
+    if (!w.__sccCine) return;
+    (w.__sccIntroLog ||= []).push({ k, kind: sc.kind, plan: Math.round(plan), at: Math.round(this.clock()), sync, w: Math.round(performance.now()) });
   }
 
   // ------------------------------------------------------------------ gate
@@ -338,7 +436,8 @@ export class IntroDirector {
     const s = this.app.sound;
     if (muted) s.setSession(false);
     s.unlockNow();
-    s.playIntro(v.music);
+    // without the prologue the music starts where the film's first scene sits in it
+    s.playIntro(v.music, this.withPrologue ? 0 : (v.musicStart ?? MUSIC_START));
     this.music = true;
     s.hit('braam');
     this.graceUntil = performance.now() + GRACE_MS;
@@ -436,6 +535,12 @@ export class IntroDirector {
     this.card = null;
     this.yearEl?.remove();
     this.yearEl = null;
+    this.liftBlack(fade && !clean);
+    this.setAncient(false);
+    this.app.map.holdUntil = 0;
+    this.app.sound.hush(false);
+    // a music credit held back for the last caption may show once the caption has gone
+    this.app.sound.holdCredit(fade ? 500 : 0);
     document.querySelectorAll('.ix-sting, canvas.ix-drift').forEach((el) => el.remove());
     this.untilt(false);
     const a = this.app;
@@ -610,12 +715,26 @@ export class IntroDirector {
         const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
         return ma > 0 ? `About ${ma} million years ago` : 'Today';
       };
+      // On the music, the film follows the track: it ends (its last line read) exactly at the film's musicStart,
+      // so the first scene lands on its phrase whatever the device's load. closeT: when, in film time, the last
+      // line has been read (the captions queue one after another at reading pace)
+      let closeT = handoff, capEnd = 0;
+      for (const q of cues) if (q.text) { capEnd = Math.max(q.at, capEnd) + readMs(q.text) / 1000; }
+      closeT = Math.max(closeT, capEnd);
+      const mStart = (this.variant?.musicStart ?? MUSIC_START) * 1000;
+      // film time t plays at track time t + off(): 0.3 s of slack for captions that queue a frame or two late, more
+      // on a slow device (each caption waits for a frame to change), so the last line is read by mStart
+      let gap = 16;
+      let adj = 0; // (a track that cannot be moved: the film's mapping moves to it)
+      const off = () => mStart / 1000 - closeT - 0.3 - Math.min(1.5, (3 * gap) / 1000) + adj;
+      const first = this.variant?.scenes[0];
+      let wasSync = false, rolled = false, waitFrom = 0;
       await new Promise<void>((resolve) => {
         let t = 0, last: number | null = null, k = 0, done = false;
         const queue: (Cue & { ms: number })[] = [];
         let cur: (Cue & { ms: number }) | null = null, shownAt = 0;
         let sting: HTMLElement | null = null;
-        const close = (fade: boolean) => {
+        const close = (fade: boolean, keepCaption = false) => {
           if (done) return;
           done = true;
           closer = null;
@@ -624,7 +743,7 @@ export class IntroDirector {
             sting?.classList.add('out');
             window.setTimeout(() => { c.remove(); sting?.remove(); }, 700);
           } else { c.remove(); sting?.remove(); }
-          this.clearCaption();
+          if (!keepCaption) this.clearCaption();
           resolve();
         };
         closer = () => close(false);
@@ -635,12 +754,29 @@ export class IntroDirector {
           // the film clock advances by capped steps: a long frame (jank, a background tab) costs at most
           // FILM_STEP of film, so nothing is skipped; and a step never crosses two cues, so hits never stack.
           // (Captions are queued below, so a slow device never loses a line either.)
+          const clk = this.clock(), sync = this.clkMusic;
           if (last !== null) {
-            let nt = t + Math.min((now - last) / 1000, FILM_STEP);
+            const dt = (now - last) / 1000;
+            gap += (Math.min(1000, now - last) - gap) * 0.3;
+            let nt = t + Math.min(dt, FILM_STEP);
+            if (sync) {
+              // follow the music: small gaps are closed by playing a little faster or slower, a large one (the
+              // track started late, a long stall) by moving the music to the film
+              const err = clk / 1000 - off() - t;
+              if (Math.abs(err) > (wasSync ? 1.5 : 0.6)) {
+                if (!this.setClock(Math.max(0, t + off()) * 1000, true)) adj += err;
+                nt = t + Math.min(dt, FILM_STEP);
+              }
+              else if (Math.abs(err) < 0.04) nt = Math.max(t, clk / 1000 - off());
+              else nt = t + Math.min(dt, 0.25) * Math.max(0.4, Math.min(2.5, 1 + err / 0.8));
+            }
             if (k + 1 < cues.length && nt >= cues[k + 1].at) nt = Math.max(t, cues[k + 1].at - 1e-3);
             t = nt;
           }
+          wasSync = sync;
           last = now;
+          // the first scene's lens is painted under the film's last (home-view) frame
+          if (!rolled && t >= handoff) { rolled = true; this.preRoll(first); }
           // rotation / resize: re-size the canvas (never stretch the film)
           const W2 = window.innerWidth, H2 = window.innerHeight, d2 = filmDpr();
           if (W2 !== W || H2 !== H || d2 !== dpr) {
@@ -667,8 +803,14 @@ export class IntroDirector {
             const kt = kicker(t);
             if (kEl.textContent !== kt) kEl.textContent = kt;
           }
-          // the film holds its last (home-view) frame until the last line has been read
-          if (t >= handoff && k >= cues.length && !queue.length && (!cur || now - shownAt >= cur.ms)) { close(true); return false; }
+          // the film holds its last (home-view) frame until the last line has been read (and, on the music, until
+          // the track reaches the film's first scene; never more than a few seconds)
+          if (t >= handoff && k >= cues.length && !queue.length && (!cur || now - shownAt >= cur.ms - (sync ? 250 : 0))) {
+            if (!waitFrom) waitFrom = now;
+            // (closing a little early leaves the film's setup time: the first scene then waits for its beat, the last
+            // line staying up until it comes)
+            if (!sync || clk >= mStart - 250 - 2 * gap || now - waitFrom > 3000) { close(true, sync); return false; }
+          }
           return true;
         });
       });
@@ -691,6 +833,81 @@ export class IntroDirector {
   // ------------------------------------------------------------------ helpers
   private wait(ms: number): Promise<void> {
     return new Promise((r) => { this.timers.push(window.setTimeout(r, ms)); });
+  }
+
+  /** the film clock (ms). While the intro music audibly plays it is the track's position (Sound.introTime), so
+   *  scenes land on the music whatever the device's load; otherwise wall time, carrying on from it. When the
+   *  music comes back out of step (unmuted mid-film, after buffering) it is moved to the film. */
+  private clock(): number {
+    const w = performance.now();
+    const m = this.music ? this.app.sound.introTime() : null;
+    if (m == null) { this.clkMusic = false; return w + this.clkOff; }
+    const mt = m * 1000;
+    if (this.clkInit && !this.clkMusic && Math.abs(mt - (w + this.clkOff)) > RESYNC_MS) {
+      // (until the track can be moved, e.g. before its length is known, the film stays on its own clock)
+      this.app.sound.seekIntro(Math.max(0, w + this.clkOff) / 1000);
+      return w + this.clkOff;
+    }
+    this.clkOff = mt - w;
+    this.clkInit = true;
+    this.clkMusic = true;
+    return mt;
+  }
+
+  /** set the film clock to `ms` now; with `music`, move the music there too (false: the music could not be
+   *  moved, the clock stays on it) */
+  private setClock(ms: number, music = false): boolean {
+    if (music && !this.app.sound.seekIntro(ms / 1000)) return false;
+    this.clkOff = ms - performance.now();
+    this.clkInit = true;
+    if (music) this.clkMusic = false;
+    return true;
+  }
+
+  /** wait until the film clock reaches `until` (ms). On the music it is re-checked as it nears; it never waits
+   *  more than its wall-clock length + HOLD_SLACK */
+  private holdTo(until: number): Promise<void> {
+    return new Promise((resolve) => {
+      const w0 = performance.now();
+      const budget = Math.max(0, until - this.clock()) + HOLD_SLACK;
+      const m = this.app.map;
+      let done = false;
+      const check = (frame: boolean): number => {
+        if (done) return -1;
+        const rem = until - this.clock();
+        // (a busy main thread starves timers but still draws frames: a frame may end the wait a moment early,
+        // rather than leave it to a timer that fires frames late)
+        if (rem <= 2 || (frame && rem <= Math.min(40, m.frameGap / 2)) || performance.now() - w0 >= budget) { done = true; resolve(); return -1; }
+        // a slow device (frames of tens of ms or more): the map pauses just before the cut and for its first
+        // frame, so the cut is not held up behind a frame and shows at once
+        const slow = m.frameGap > 40, lead = slow ? Math.min(900, 2 * m.frameGap + 60) : 0;
+        if (this.clkMusic && slow && rem < lead && !this.painting) m.holdUntil = Math.max(m.holdUntil, performance.now() + rem + Math.min(150, m.frameGap / 2));
+        return rem > lead && lead ? rem - lead : Math.min(rem - 1, 200);
+      };
+      const tick = () => { const ms = check(false); if (ms >= 0) this.timers.push(window.setTimeout(tick, Math.max(1, ms))); };
+      tick();
+      if (!done) this.frames(() => check(true) >= 0);
+    });
+  }
+
+  /** the full black of a history `black` scene (made once, kept until the next scene lifts it) */
+  private blackout(): HTMLElement {
+    if (this.black) return this.black;
+    const el = document.createElement('div');
+    el.className = 'ix-black';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="ix-black-y"></div>';
+    $('#app').appendChild(el);
+    this.black = el;
+    return el;
+  }
+
+  /** the black lifts (fades) onto the map underneath */
+  private liftBlack(fade = true) {
+    const el = this.black;
+    if (!el) return;
+    this.black = null;
+    if (fade && !reducedMotion()) { el.classList.add('out'); window.setTimeout(() => el.remove(), 700); } else el.remove();
   }
 
   /** p, or undefined after `ms` (a hung optional file never stalls the film) */
@@ -753,6 +970,7 @@ export class IntroDirector {
     const cap = this.cap;
     if (!cap) return;
     const fresh = cap.hidden || cap.classList.contains('ix-blank');
+    if (fresh || text !== this.capText) { this.capText = text; this.capSince = this.clock(); this.capKick = kicker; }
     cap.hidden = false;
     cap.classList.remove('ix-blank', 'out');
     const set = (sel: string, v?: string) => { const el = $(sel, cap) as HTMLElement; el.textContent = v || ''; el.hidden = !v; };
@@ -774,20 +992,23 @@ export class IntroDirector {
     for (const sel of ['.ob-cap-k', '.ob-cap-n', '.ob-cap-t', '.ob-cap-s']) { const el = $(sel, cap) as HTMLElement; el.textContent = ''; el.hidden = true; }
     $('.ob-cap-in', cap).classList.remove('in', 'swap');
     cap.classList.add('ix-blank');
+    this.capText = '';
   }
 
   /** odometer: roll the caption number up to `to` */
-  private roll(to: number, prefix: string, suffix: string, ms: number): Promise<void> {
+  private roll(to: number, prefix: string, suffix: string, ms: number, from: number | null = null): Promise<void> {
     const el = this.cap ? $('.ob-cap-n', this.cap) as HTMLElement : null;
     const fmt = (n: number) => `${prefix}${Math.round(n).toLocaleString('en-US')}${suffix}`;
     if (!el) return Promise.resolve();
     if (reducedMotion() || ms <= 0) { el.textContent = fmt(to); return Promise.resolve(); }
     el.classList.add('rolling');
     return new Promise((resolve) => {
-      let t0: number | null = null;
+      // on the music the roll runs on its clock (from the scene's planned start), so the number lands on the beat
+      let t0: number | null = from;
       this.frames((now) => {
-        if (t0 === null) t0 = now;
-        const u = Math.min(1, (now - t0) / ms);
+        const c = from === null ? now : this.clock();
+        if (t0 === null) t0 = c;
+        const u = Math.min(1, Math.max(0, (c - t0) / ms));
         el.textContent = fmt(to * (1 - Math.pow(1 - u, 4)));
         if (u >= 1) { el.classList.remove('rolling'); resolve(); return false; }
         return true;
@@ -810,55 +1031,97 @@ export class IntroDirector {
     else window.setTimeout(() => { if (!m.classList.contains('ix-tilt')) m.classList.remove('ix-tilting'); }, 1500);
   }
 
-  /** fly the camera to a target; the target sits a little above the caption */
-  private goTo(t: Target, ms: number): Promise<void> {
+  /** where a target puts the camera: world x, y and zoom (null: the home view, or unknown) */
+  private view(t: Target): [number, number, number] | null {
     const a = this.app, m = a.map, d = a.d;
-    this.tilt(!!t.tilt);
     const lift = (z: number) => (m.H * 0.07) / z;
-    if ('home' in t) return a.home(ms);
     if ('city' in t) {
       const c = a.findCity(t.city);
-      if (!c) return Promise.resolve();
+      if (!c) return null;
       const z = t.zoom ?? 2.6;
-      return m.flyTo(c.x, c.y - lift(z), z, ms);
+      return [c.x, c.y - lift(z), z];
     }
     if ('lonlat' in t) {
       const [x, y] = lonLatToXY(d, t.lonlat[0], t.lonlat[1]);
       const z = t.zoom ?? 1.6;
-      return m.flyTo(x, y - lift(z), z, ms);
+      return [x, y - lift(z), z];
     }
     if ('country' in t) {
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (let i = 0; i < d.n; i++) if (d.scope[i] && !d.water[i] && d.countryOf(i) === t.country) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
-      if (!Number.isFinite(x0)) return Promise.resolve();
+      let b = this.boxes.get(t.country);
+      if (!b) {
+        b = [Infinity, -Infinity, Infinity, -Infinity];
+        for (let i = 0; i < d.n; i++) if (d.scope[i] && !d.water[i] && d.countryOf(i) === t.country) { b[0] = Math.min(b[0], d.x[i]); b[1] = Math.max(b[1], d.x[i]); b[2] = Math.min(b[2], d.y[i]); b[3] = Math.max(b[3], d.y[i]); }
+        this.boxes.set(t.country, b);
+      }
+      const [x0, x1, y0, y1] = b;
+      if (!Number.isFinite(x0)) return null;
       const freeH = Math.max(200, m.H - (m.W <= 820 ? 300 : 240));
       const z = Math.max(m.minS, Math.min(4, (m.W * 0.8) / (x1 - x0 + 80), (freeH * 0.85) / (y1 - y0 + 80)));
-      return m.flyTo((x0 + x1) / 2, (y0 + y1) / 2 - lift(z), z, ms);
+      return [(x0 + x1) / 2, (y0 + y1) / 2 - lift(z), z];
     }
-    return Promise.resolve();
+    return null;
+  }
+
+  /** fly the camera to a target; the target sits a little above the caption */
+  private goTo(t: Target, ms: number): Promise<void> {
+    this.tilt(!!t.tilt);
+    if ('home' in t) return this.app.home(ms);
+    const v = this.view(t);
+    return v ? this.app.map.flyTo(v[0], v[1], v[2], ms) : Promise.resolve();
   }
 
   /** back to the plain political map (no lens, no history, no monsoon, no panel, no Compare / Civilopedia) */
-  private async plain(tok: number) {
+  private async plain(tok: number, keepLens?: string) {
     const a = this.app;
     if (a.pedia.isOpen) a.pedia.close();
     if (a.compare.isOpen || a.compare.picking) a.compare.close();
     if (a.panel) a.closePanels();
-    if (state.lens || a.eras.active || a.monsoon.active) await this.within(a.setLens(null), 2500);
+    if ((state.lens && state.lens !== keepLens) || a.eras.active || a.monsoon.active) await this.within(a.setLens(null), 2500);
     if (!this.alive(tok)) return;
   }
 
-  /** under a black title card: put the map where the next scene starts (no wrong year / place flashes) */
-  private async prime(next: Scene) {
+  /** under a black title card: put the map where the next scene starts (no wrong year / place flashes), with
+   *  its lens or monsoon month already painted */
+  private async prime(next: Scene, card?: Extract<Scene, { kind: 'title' }>) {
     const a = this.app;
+    this.setAncient(!!card?.ancient || ('ancient' in next && !!next.ancient) || (next.kind === 'history' && next.from < DEEP_YEAR) || (!!card?.keep && this.erasDeep()));
     const at = 'at' in next && next.at ? next.at : next.kind === 'fly' ? next.to : null;
-    if (at) { void this.goTo({ ...at, tilt: false } as Target, 0); return; }
-    if (next.kind === 'history' && a.historyAvailable) {
+    if (at) void this.goTo({ ...at, tilt: false } as Target, 0);
+    if (next.kind === 'lens' && this.lensKnown(next.lens)) { await this.within(a.setLens(next.lens), 2500); return; }
+    if (at) return;
+    if (next.kind === 'history' && a.historyAvailable && !card?.keep) {
       void a.home(0);
       await this.within(a.eras.setYear(next.from), 2500);
       return;
     }
+    if (next.kind === 'monsoon' && (await this.within(a.monsoon.ensure(), 2500))) {
+      void a.home(0);
+      a.monsoon.setMonth(monsoonMonths(next)[0], 0);
+      await this.within(a.setLens(MONSOON_LENS_KEY), 2500);
+      return;
+    }
     if (next.kind === 'monsoon' || next.kind === 'cta') void a.home(0);
+  }
+
+  /** repaint the map with a lens now, the whole view in one frame (a short freeze beats a hit over the old colours) */
+  private async paintLens(key: string) {
+    const a = this.app, m = a.map;
+    if (a.panel) a.closePanels();
+    await this.within(a.setLens(key), 3000);
+    const was = m.syncTiles;
+    m.syncTiles = true;
+    m.holdUntil = 0;
+    this.painting = true;
+    await Promise.race([m.painted(), new Promise<void>((r) => window.setTimeout(r, 1500))]);
+    this.painting = false;
+    m.syncTiles = was;
+  }
+
+  /** the first scene's lens, painted under the prologue's last (opaque) frame, so it is on screen with its hit */
+  private preRoll(sc: Scene | undefined) {
+    if (!sc || sc.kind !== 'lens' || !this.lensKnown(sc.lens) || state.lens === sc.lens) return;
+    if (sc.at && !('home' in sc.at)) return; // the camera move belongs to the scene
+    void this.app.setLens(sc.lens);
   }
 
   private lensKnown(key: string) {
@@ -866,11 +1129,86 @@ export class IntroDirector {
   }
 
   // ------------------------------------------------------------------ scenes
-  private async scene(sc: Scene, tok: number, next?: Scene, prev?: Scene): Promise<void> {
+  /** a scene's planned length (ms) at its reading-time floor (history: once its years are known) */
+  private nominal(sc: Scene, k: number, scenes: Scene[]): number {
+    switch (sc.kind) {
+      case 'title': return Math.max(sc.ms ?? sleepMs.title, readMs(sc.kicker, sc.text));
+      case 'fact': return Math.max(sc.ms ?? sleepMs.fact, factMs(sc.text, sc.sub) + (sc.count ? 400 : 0));
+      case 'burst': { const beat = sc.beatMs ?? sleepMs.beat; return sc.facts.reduce((n, f) => n + burstMs(beat, f.text), 0); }
+      case 'city': return Math.max(sc.ms ?? sleepMs.city, 1300);
+      case 'lens': return Math.max(sc.ms ?? sleepMs.lens, readMs(sc.kicker, sc.text));
+      case 'monsoon': {
+        const n = monsoonMonths(sc).length;
+        let ms = Math.max(sc.ms ?? sleepMs.monsoon, 250 * n);
+        // a run of monsoon scenes with one caption is read once: its last scene makes up the reading time
+        const nx = scenes[k + 1];
+        if (nx?.kind === 'monsoon' && nx.text === sc.text) return ms;
+        let j = k, before = 0;
+        while (j > 0) { const pv = scenes[j - 1]; if (pv.kind !== 'monsoon' || pv.text !== sc.text) break; j--; before += this.nominal(pv, j, scenes); }
+        const first = scenes[j] as Extract<Scene, { kind: 'monsoon' }>;
+        ms = Math.max(ms, readMs(first.kicker, sc.text) - before);
+        return ms;
+      }
+      case 'history': {
+        const dwell = Math.max(60, sc.dwell ?? sleepMs.dwell);
+        const n = this.historySeq(sc)?.length ?? 6;
+        return (n - 1) * dwell + Math.max(900, dwell * 2, readMs(sc.kicker, sc.text) - n * dwell);
+      }
+      case 'fly': return (sc.ms ?? sleepMs.fly) + (sc.to.tilt ? 300 : 0);
+      case 'cta': return Math.max(sc.ms ?? sleepMs.cta, readMs(sc.kicker ?? 'Your turn', sc.text));
+    }
+  }
+
+  /** the snapshot years a history scene steps through (null until eras.json is in) */
+  private historySeq(sc: Extract<Scene, { kind: 'history' }>): number[] | null {
+    const e = this.app.eras, ys = e.years;
+    if (!ys.length) return null;
+    const kFrom = e.nearest(sc.from), kTo = e.nearest(sc.to ?? ys[ys.length - 1]);
+    const dir = kTo >= kFrom ? 1 : -1;
+    const seq: number[] = [];
+    for (let k = kFrom; ; k += dir) { seq.push(ys[k]); if (k === kTo) break; }
+    return seq;
+  }
+
+  /** where the scene now playing ends on the film clock, given its length: the next scene's music cue when the
+   *  music leads, else start + length */
+  private endAt(ms: number): number {
+    const c = this.sc;
+    c.end = c.sync && c.nextCue != null ? c.nextCue : c.t0 + ms;
+    return c.end;
+  }
+
+  /** deep time: today's cities and country names leave the map */
+  private setAncient(on: boolean) {
+    const m = this.app.map;
+    if (m.ancient === on) return;
+    m.ancient = on;
+    m.invalidate();
+  }
+
+  /** the history map shows a year before today's cities (≈ 1950) */
+  private erasDeep(): boolean {
+    const e = this.app.eras;
+    return e.active && (e.year ?? Infinity) < DEEP_YEAR;
+  }
+
+  /** a burst's camera: a quick move (it lands well inside the beat), or a cut for a hop across the map */
+  private burstMove(at: Target, ms: number) {
+    const m = this.app.map, v = this.view(at);
+    const dur = ms < 1500 ? 450 : Math.min(900, Math.max(450, ms * 0.3));
+    if (v) {
+      const px = Math.hypot(v[0] - m.cam.x, v[1] - m.cam.y) * Math.min(m.cam.s, v[2]);
+      if (px > 2 * Math.hypot(m.W, m.H)) { void this.goTo(at, 0); return; }
+    }
+    void this.goTo(at, dur);
+  }
+
+  private async scene(sc: Scene, tok: number, next?: Scene, prev?: Scene, k = 0, scenes: Scene[] = []): Promise<void> {
     const a = this.app;
     // monsoon and history show the whole land, unless the scene before framed a place on purpose
     const framed = prev?.kind === 'fly';
     const alive = () => this.alive(tok);
+    const sync = this.sc.sync;
     switch (sc.kind) {
       case 'title': {
         // cut to black, one huge line; under the black the map gets ready for the next scene
@@ -884,13 +1222,17 @@ export class IntroDirector {
         this.card?.remove();
         this.card = card;
         this.hit(sc.hit);
-        const ms = Math.max(sc.ms ?? sleepMs.title, readMs(sc.kicker, sc.text));
+        const shown = this.clock();
+        const end = this.endAt(this.nominal(sc, k, scenes));
         const ready = (async () => {
-          await this.plain(tok); if (!alive()) return;
+          await nextFrame(); // the black is on screen first; the map's heavy changes happen under it
+          if (!alive()) return;
+          // `keep`: the history year (or lens) on screen stays under the black, for a reveal straight onto it
+          if (!sc.keep) { await this.plain(tok); if (!alive()) return; }
           this.untilt();
-          if (next) await this.prime(next);
+          if (next) await this.prime(next, sc);
         })();
-        await this.wait(ms); if (!alive()) return;
+        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text))); if (!alive()) return;
         await this.within(ready, 2500); if (!alive()) return;
         card.classList.add('out');
         document.body.classList.remove('ix-title-on');
@@ -900,8 +1242,12 @@ export class IntroDirector {
       case 'fact': {
         // facts and bursts keep the map as the previous scene left it (a lens, a year, a month)
         if (a.panel) a.closePanels();
-        const ms = Math.max(sc.ms ?? sleepMs.fact, factMs(sc.text, sc.sub) + (sc.count ? 400 : 0));
+        this.setAncient(!!sc.ancient || (prev?.kind === 'title' && !!prev.ancient) || this.erasDeep());
+        const ms = this.nominal(sc, k, scenes);
+        const end = this.endAt(ms);
+        const floor = factMs(sc.text, sc.sub) + (sc.count ? 400 : 0);
         const fly = sc.at ? this.goTo(sc.at, Math.max(700, Math.min(1800, ms * 0.55))) : Promise.resolve();
+        const shown = this.clock();
         if (sc.count) {
           const c = sc.count;
           this.say(sc.kicker, sc.text, sc.sub, `${c.prefix || ''}0${c.suffix || ''}`);
@@ -909,145 +1255,209 @@ export class IntroDirector {
           const lead = sc.hit === 'riser' || sc.hit === 'whoosh';
           if (lead) this.hit(sc.hit);
           const rollMs = Math.min(1500, ms * 0.5);
-          await this.roll(c.to, c.prefix || '', c.suffix || '', rollMs); if (!alive()) return;
+          await this.roll(c.to, c.prefix || '', c.suffix || '', rollMs, sync ? Math.max(this.sc.t0, shown) : null); if (!alive()) return;
           if (!lead) this.hit(sc.hit);
-          await this.wait(Math.max(400, ms - rollMs));
+          await this.holdTo(Math.max(end, shown + floor, this.clock() + 400));
         } else {
           this.say(sc.kicker, sc.text, sc.sub);
           this.hit(sc.hit);
-          await this.wait(ms);
+          await this.holdTo(Math.max(end, shown + floor));
         }
         if (!alive()) return;
-        await Promise.race([fly, this.wait(1200)]);
-        if (!alive()) return;
+        // on timers the camera gets a moment to land; on the music the next scene keeps the beat
+        if (!sync) { await Promise.race([fly, this.wait(1200)]); if (!alive()) return; }
         if (sc.at?.tilt) this.untilt();
         return;
       }
       case 'burst': {
         if (a.panel) a.closePanels();
+        this.setAncient(false);
         const beat = sc.beatMs ?? sleepMs.beat;
-        for (let k = 0; k < sc.facts.length; k++) {
-          const f = sc.facts[k];
+        const end = this.endAt(this.nominal(sc, k, scenes));
+        // each fact on its own beat of the plan (a long one never pushes the rest late)
+        let at = sync ? this.sc.t0 : this.clock();
+        for (let j = 0; j < sc.facts.length; j++) {
+          const f = sc.facts[j];
           const ms = burstMs(beat, f.text);
+          if (j) await this.holdTo(at);
+          if (!alive()) return;
+          const shown = this.clock();
           this.say(undefined, f.text, f.sub);
-          this.hit(k === 0 ? sc.hit : 'tick');
-          if (f.at) void this.goTo(f.at, Math.max(300, Math.min(1200, ms * 0.8)));
-          await this.wait(ms); if (!alive()) return;
+          this.hit(j === 0 ? sc.hit : 'tick');
+          if (f.at) this.burstMove(f.at, ms);
+          at += ms;
+          // the floor: long enough to read the headline (the place under it is a glance)
+          const floor = Math.min(ms, Math.max(800, 250 + 230 * words(f.text)));
+          if (j === sc.facts.length - 1) at = end;
+          at = Math.max(at, shown + floor);
         }
+        await this.holdTo(at); if (!alive()) return;
         this.untilt();
         return;
       }
       case 'city': {
         const c = a.findCity(sc.city);
         if (!c) return;
+        this.setAncient(false);
+        const end = this.endAt(this.nominal(sc, k, scenes));
+        const shown = this.clock();
+        const text = sc.text || c.name + (c.epithet ? ` · ${c.epithet}` : '');
+        // the caption on the beat; the map goes back to plain (heavy on a slow device) a frame later
+        this.say(sc.kicker, text);
+        this.hit(sc.hit);
+        await nextFrame(); if (!alive()) return;
         await this.plain(tok); if (!alive()) return;
         this.untilt();
-        this.say(sc.kicker, sc.text || c.name + (c.epithet ? ` · ${c.epithet}` : ''));
-        this.hit(sc.hit);
         void a.spotlightCity(c, 1600);
         await this.wait(500); if (!alive()) return;
         await this.within(a.openCity(c.id), 3000); if (!alive()) return;
-        await this.wait(Math.max(800, (sc.ms ?? sleepMs.city) - 500)); if (!alive()) return;
+        // the City View closes a little before the next scene: its clean-up (banners redrawn, the spotlight off)
+        // is done before the next beat, not on it
+        const floor = shown + readMs(sc.kicker, text);
+        await this.holdTo(Math.max(end - CLOSE_EARLY, floor, this.clock() + 800)); if (!alive()) return;
         a.closePanels();
+        await this.holdTo(Math.max(end, floor)); if (!alive()) return;
         return;
       }
       case 'lens': {
         if (!this.lensKnown(sc.lens)) return;
         if (a.panel) a.closePanels();
+        this.setAncient(false);
+        const end = this.endAt(this.nominal(sc, k, scenes));
+        const ready = state.lens === sc.lens; // painted ahead (under a black card or the prologue's last frame)
+        // the caption and the hit come with the new colours, not before them: not painted ahead, the whole view
+        // is painted in one frame (a short freeze on the beat beats a hit over the old colours), then the camera moves
+        if (!ready) { await this.paintLens(sc.lens); if (!alive()) return; }
+        const fly = sc.at ? this.goTo(sc.at, 1100) : Promise.resolve();
+        const shown = this.clock();
         this.say(sc.kicker, sc.text);
         this.hit(sc.hit);
-        const fly = sc.at ? this.goTo(sc.at, 1100) : Promise.resolve();
-        await this.within(a.setLens(sc.lens), 3000); if (!alive()) return;
-        await this.wait(Math.max(sc.ms ?? sleepMs.lens, readMs(sc.kicker, sc.text))); if (!alive()) return;
-        await Promise.race([fly, this.wait(1000)]); if (!alive()) return;
+        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text))); if (!alive()) return;
+        if (!sync) { await Promise.race([fly, this.wait(1000)]); if (!alive()) return; }
         if (sc.at?.tilt) this.untilt();
         return;
       }
       case 'monsoon': {
         if (!(await this.within(a.monsoon.ensure(), 2500)) || !alive()) return;
         if (a.panel) a.closePanels();
+        this.setAncient(false);
         this.untilt();
-        const from = Math.max(1, Math.min(12, Math.round(sc.from ?? 5))), to = Math.max(1, Math.min(12, Math.round(sc.to ?? 9)));
-        const months: number[] = [];
-        for (let m = from; months.length < 12; m = (m % 12) + 1) { months.push(m); if (m === to) break; }
+        const months = monsoonMonths(sc);
+        const ms = this.nominal(sc, k, scenes);
+        const end = this.endAt(ms);
         this.say(sc.kicker, sc.text);
         this.hit(sc.hit);
         if (!framed) void a.home(1000);
-        a.monsoon.setMonth(months[0], 0);
+        if (a.monsoon.month !== months[0] || !a.monsoon.active) {
+          // the caption is drawn first: the new month's colours (heavy on a slow device) follow a frame later
+          await nextFrame(); if (!alive()) return;
+          a.monsoon.setMonth(months[0], 0);
+        }
         await this.within(a.setLens(MONSOON_LENS_KEY), 3000); if (!alive()) return;
         if (!a.monsoon.active) return;
-        const per = Math.max(250, (sc.ms ?? sleepMs.monsoon) / months.length);
-        for (let k = 0; k < months.length; k++) {
-          if (k) a.monsoon.setMonth(months[k], Math.min(320, per * 0.45));
-          await this.wait(per); if (!alive()) return;
+        const per = ms / months.length;
+        const t0 = sync ? this.sc.t0 : this.clock();
+        for (let j = 1; j < months.length; j++) {
+          await this.holdTo(t0 + per * j); if (!alive()) return;
+          a.monsoon.setMonth(months[j], Math.min(320, per * 0.45));
         }
+        // the caption is read once over a run of monsoon scenes: the run's last scene holds it long enough
+        const nx = next?.kind === 'monsoon' && next.text === sc.text;
+        await this.holdTo(Math.max(end, nx ? 0 : this.capSince + readMs(this.capKick, sc.text))); if (!alive()) return;
         return;
       }
       case 'history': {
         if (!a.historyAvailable) return;
         if (a.panel) a.closePanels();
         this.untilt();
+        // on full black (or carrying on from the year on screen) the caption is on the beat and the map catches
+        // up unseen; otherwise the map shows the first year before the caption names it
+        const early = !!sc.black || (a.eras.active && a.eras.year === a.eras.years[a.eras.nearest(sc.from)]);
+        if (sc.black) { const y = $('.ix-black-y', this.blackout()) as HTMLElement; if (!y.textContent) y.textContent = fmtYear(sc.from, { era: true }); }
+        if (early) { this.say(sc.kicker, sc.text); this.hit(sc.hit); }
         await this.within(a.eras.setYear(sc.from), 4000); if (!alive()) return;
-        const ys = a.eras.years;
-        if (!a.eras.active || !ys.length) return;
-        const kFrom = a.eras.nearest(sc.from), kTo = a.eras.nearest(sc.to ?? ys[ys.length - 1]);
-        const dir = kTo >= kFrom ? 1 : -1;
-        const seq: number[] = [];
-        for (let k = kFrom; ; k += dir) { seq.push(ys[k]); if (k === kTo) break; }
-        this.say(sc.kicker, sc.text);
-        this.hit(sc.hit);
-        if (!framed) void a.home(900);
+        const seq = this.historySeq(sc);
+        if (!a.eras.active || !seq) return;
+        const end = this.endAt(this.nominal(sc, k, scenes));
+        const shown = early ? Math.min(this.clock(), this.capSince) : this.clock();
+        this.setAncient(seq[0] < DEEP_YEAR);
+        if (!early) { this.say(sc.kicker, sc.text); this.hit(sc.hit); }
+        if (!framed) void a.home(sc.black ? 0 : 900);
         const dwell = Math.max(60, sc.dwell ?? sleepMs.dwell);
-        // the big year counter (a slate, top left) rolls between snapshot years
-        const yel = document.createElement('div');
-        yel.className = 'ix-year';
-        yel.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(yel);
-        this.yearEl?.remove();
-        this.yearEl = yel;
-        const show = (y: number) => { yel.textContent = fmtYear(Math.round(y), { era: true }); };
+        // the year counter: a slate at the top left over the map, or (`black`) huge and centred on full black, the
+        // land stepping back unseen underneath (it fades back in with the next scene)
+        let yel: HTMLElement;
+        if (sc.black) {
+          const bl = this.blackout();
+          yel = $('.ix-black-y', bl) as HTMLElement;
+          this.yearEl?.remove();
+          this.yearEl = null;
+        } else {
+          yel = document.createElement('div');
+          yel.className = 'ix-year';
+          yel.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(yel);
+          this.yearEl?.remove();
+          this.yearEl = yel;
+        }
+        const show = (y: number) => {
+          const t = fmtYear(Math.round(y), { era: true });
+          if (!sc.black) { yel.textContent = t; return; }
+          const m = /^(.*?)\s*(BCE|CE)$/.exec(t);
+          yel.innerHTML = m ? `${esc(m[1])}<small>${m[2]}</small>` : esc(t);
+        };
         show(seq[0]);
-        // one clock for the map and the counter: snapshots are skipped when the frame rate drops, so the
-        // scene keeps its length; the counter rolls to the next year during the last third of each dwell
+        // one clock for the map and the counter (the music's, when it plays): snapshots are skipped when the frame
+        // rate drops, so the scene keeps its length; the counter rolls to the next year during the last third of
+        // each dwell
         await new Promise<void>((resolve) => {
-          let t0: number | null = null, shown = 0;
-          this.frames((now) => {
-            if (t0 === null) t0 = now;
-            const f = (now - t0) / dwell;
-            const k = Math.min(seq.length - 1, Math.floor(f));
-            if (k !== shown) { shown = k; void a.eras.setYear(seq[k]); }
-            if (k >= seq.length - 1) { show(seq[k]); resolve(); return false; }
-            const u = f - k, e = u < 0.66 ? 0 : (u - 0.66) / 0.34;
-            show(seq[k] + (seq[k + 1] - seq[k]) * e * e * (3 - 2 * e));
+          // on the music the counter runs from the scene's beat (a slow first year is caught up, not added on)
+          const t0 = sync ? Math.max(this.sc.t0, this.clock() - 400) : this.clock();
+          let shownK = 0;
+          this.frames(() => {
+            const f = (this.clock() - t0) / dwell;
+            const j = Math.min(seq.length - 1, Math.max(0, Math.floor(f)));
+            if (j !== shownK) { shownK = j; void a.eras.setYear(seq[j]); this.setAncient(seq[j] < DEEP_YEAR); }
+            if (j >= seq.length - 1) { show(seq[j]); resolve(); return false; }
+            const u = f - j, e = u < 0.66 ? 0 : (u - 0.66) / 0.34;
+            show(seq[j] + (seq[j + 1] - seq[j]) * e * e * (3 - 2 * e));
             return true;
           });
         });
         if (!alive()) return;
-        await this.wait(Math.max(900, dwell * 2, readMs(sc.kicker, sc.text) - seq.length * dwell)); if (!alive()) return;
+        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text), this.clock() + 400)); if (!alive()) return;
+        if (sc.black) return; // the black stays until the next scene lifts it
         yel.classList.add('out');
         this.timers.push(window.setTimeout(() => { yel.remove(); if (this.yearEl === yel) this.yearEl = null; }, 500));
         return;
       }
       case 'fly': {
         const ms = sc.ms ?? sleepMs.fly;
-        await Promise.race([this.goTo(sc.to, ms), this.wait(ms + 400)]); if (!alive()) return;
-        if (sc.to.tilt) { await this.wait(300); if (!alive()) return; this.untilt(); }
+        const end = this.endAt(this.nominal(sc, k, scenes));
+        void this.goTo(sc.to, ms);
+        await this.holdTo(end); if (!alive()) return;
+        if (sc.to.tilt) this.untilt();
         return;
       }
       case 'cta': {
+        this.setAncient(false);
         await this.plain(tok); if (!alive()) return;
         this.untilt();
         // after a title card: let the card go before the last line comes in (no double exposure)
         if (prev?.kind === 'title') { await this.wait(450); if (!alive()) return; }
         void a.home(1100);
-        this.say(sc.kicker ?? 'Your turn', sc.text);
+        const kicker = sc.kicker ?? 'Your turn';
+        const ms = Math.max(sc.ms ?? sleepMs.cta, readMs(kicker, sc.text));
+        this.say(kicker, sc.text);
+        // the next track's "now playing" credit waits until this last line has gone (it would cover it on phones)
+        this.app.sound.holdCredit(ms + 900);
         this.stopMusic(2.5);
         // the top bar and the search box come back and the search box lights up: the film ends on a door,
         // not a wall (the rest of the controls follow at the hand-over)
         document.body.classList.add('ix-cta');
         const r = this.door(finePointer());
         if (!reducedMotion()) this.hooks.burst(r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + r.height / 2 : window.innerHeight * 0.5);
-        await this.wait(Math.max(sc.ms ?? sleepMs.cta, readMs(sc.kicker, sc.text))); if (!alive()) return;
+        await this.wait(ms); if (!alive()) return;
         this.finish(true, false, true);
         return;
       }

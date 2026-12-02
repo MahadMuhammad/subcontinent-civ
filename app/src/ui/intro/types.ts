@@ -30,27 +30,43 @@ export type Target =
   | { country: string; tilt?: boolean }
   | { home: true; tilt?: boolean };
 
-export type Scene =
-  /** cut to black, one huge line (Nolan-style title card). `ms` default 2200 */
-  | { kind: 'title'; text: string; kicker?: string; hit?: Hit; ms?: number }
+/** music timing every scene may carry (only used while the intro music is audibly playing):
+ *  `cue`: the track time (s) this scene starts at, e.g. a reveal on the music's re-entry; later scenes follow on
+ *  from it. Without one, a scene starts where the previous one's planned length ends (IntroVariant.musicStart for
+ *  the first). A scene never gets less than its reading time, whatever the plan.
+ *  `hush`: the music ducks (~13 dB, a gentle low-pass) while this scene is up and comes back on the next one:
+ *  for black cards that sit in a quiet passage of the track. */
+export interface SceneTiming { cue?: number; hush?: boolean }
+
+export type Scene = SceneTiming & (
+  /** cut to black, one huge line (Nolan-style title card). `ms` default 2200. Under the black the map resets to
+   *  the plain map, unless `keep` (the history year / lens on screen stays, e.g. a reveal straight out of black
+   *  onto an empire). `ancient`: the scene after it is deep time (see fact) */
+  | { kind: 'title'; text: string; kicker?: string; hit?: Hit; ms?: number; keep?: boolean; ancient?: boolean }
   /** one jaw-dropping fact: card flips in over the map at `at`; `count` rolls a number up (odometer) and
-   *  is shown before `text` (e.g. count 37307160 + text "people in one city"); `ms` default 2600 */
-  | { kind: 'fact'; text: string; kicker?: string; sub?: string; at?: Target; count?: { to: number; suffix?: string; prefix?: string }; hit?: Hit; ms?: number }
+   *  is shown before `text` (e.g. count 37307160 + text "people in one city"); `ms` default 2600.
+   *  `ancient`: deep time, so today's city names and populations leave the map while it is up */
+  | { kind: 'fact'; text: string; kicker?: string; sub?: string; at?: Target; count?: { to: number; suffix?: string; prefix?: string }; hit?: Hit; ms?: number; ancient?: boolean }
   /** rapid-fire facts on a tempo (one per `beatMs`, default 900), camera jumping to each `at` */
   | { kind: 'burst'; facts: { text: string; sub?: string; at?: Target }[]; beatMs?: number; hit?: Hit }
   /** a city steps into the spotlight (territory lit, rest dimmed) and its City View opens */
   | { kind: 'city'; city: string | number; kicker: string; text?: string; ms?: number; hit?: Hit }
   /** repaint the map with a lens key from lenses.json (e.g. 'religion', 'language', 'lights', 'elevation') */
   | { kind: 'lens'; lens: string; kicker: string; text: string; at?: Target; ms?: number; hit?: Hit }
-  /** the monsoon sweeps in (months `from`..`to`, 1–12; defaults 5..9) */
+  /** the monsoon sweeps in (months `from`..`to`, 1–12; defaults 5..9; `from > to` runs the months backwards).
+   *  Consecutive monsoon scenes with the same `text` read as one caption (their `kicker` ticks like a counter) */
   | { kind: 'monsoon'; kicker: string; text: string; from?: number; to?: number; ms?: number; hit?: Hit }
   /** history time-lapse between snapshot years (years from eras.json; `to` default = today). The year
-   *  counter shows big. `dwell` ms per snapshot (default 420); `from > to` plays it backwards (rewind) */
-  | { kind: 'history'; from: number; to?: number; dwell?: number; kicker: string; text: string; hit?: Hit }
+   *  counter shows big. `dwell` ms per snapshot (default 420); `from > to` plays it backwards (rewind).
+   *  Before ~1950, today's city names and populations leave the map. `black`: time runs back on full black, a
+   *  huge year counter in the middle and the land stepping back unseen underneath; the next scene lifts the black
+   *  straight onto the year it reached (consecutive `black` history scenes share one black) */
+  | { kind: 'history'; from: number; to?: number; dwell?: number; kicker: string; text: string; hit?: Hit; black?: boolean }
   /** camera move only (with an optional caption kept from the previous scene) */
   | { kind: 'fly'; to: Target; ms?: number }
   /** the hand-over: last caption ("Your turn"), gold burst, then the map is the visitor's */
-  | { kind: 'cta'; text: string; kicker?: string; ms?: number };
+  | { kind: 'cta'; text: string; kicker?: string; ms?: number }
+);
 
 export interface IntroVariant {
   /** stable id, kebab-case, unique across all variants (stored in the visitor's seen-list) */
@@ -58,5 +74,8 @@ export interface IntroVariant {
   /** short internal name */
   name: string;
   music: IntroMusic;
+  /** track time (s) at which the first scene starts when the music plays: the drift prologue is timed to end
+   *  there (default 12.6). Each film's music is cut so its phrases fall on the scenes from this point on. */
+  musicStart?: number;
   scenes: Scene[];
 }
