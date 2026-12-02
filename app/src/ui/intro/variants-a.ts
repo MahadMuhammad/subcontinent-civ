@@ -179,9 +179,10 @@ export const VARIANTS_A: IntroVariant[] = [
       // https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters — "At least some of the shelters were inhabited more than 100,000
       // years ago" (hence "100,000+" and "early humans": the first occupants were archaic humans); its paintings are later
       // ("the earliest are dated to 10,000 BCE"; wonders.json "Bhimbetka rock shelters": "30,000+ years old" rock art).
+      // ("ago" is in the line, not the number: "100,000+ years ago" wraps on a phone.)
       // (cue: the track loops to its quiet opening at 45.93 s; the count rolls in the quiet and lands, braam, on its lone
       // low accent at 45.93 + 1.46 = 47.39 s)
-      { kind: 'fact', kicker: 'India · Bhimbetka', count: { to: 100000, suffix: '+ years ago' }, text: 'early humans sheltered here',
+      { kind: 'fact', kicker: 'India · Bhimbetka', count: { to: 100000, suffix: '+ years' }, text: 'ago, early humans sheltered here',
         sub: 'Later, they painted them.', at: { lonlat: BHIMBETKA, zoom: 1.8, tilt: true }, hit: 'braam', ms: 4300, cue: 45.9, ancient: true },
       // every city has a chronicle (cityinfo.json): the hand-over asks for the visitor's own
       { kind: 'cta', kicker: 'Your land saw it all', text: 'What did your city see?', ms: 3400 },
@@ -335,7 +336,7 @@ export const VARIANTS_A: IntroVariant[] = [
       // Pradesh, India"; https://en.wikipedia.org/wiki/Diamond — "Diamonds are thought to have been first recognized and mined
       // in India" (hence "probably"); Kollur Mine coord 16°43′N 80°02′E (https://en.wikipedia.org/wiki/Kollur_Mine)
       // (ends on the half bar at 27.42 s, so the next boom stays on the beat)
-      { kind: 'fact', kicker: 'The Hope diamond · 1600s', text: 'It was dug up here.', sub: 'Kollur. India probably mined the first diamonds.',
+      { kind: 'fact', kicker: 'The Hope diamond · 17th century', text: 'It was dug up here.', sub: 'Kollur. India probably mined the first diamonds.',
         at: { lonlat: KOLLUR, zoom: 1.8, tilt: true }, hit: 'boom', ms: 4520 },
       // https://en.wikipedia.org/wiki/Damascus_steel — "Originally, it came from India and Sri Lanka, where the steel-making
       // techniques used were first developed"; the blades were "forged using the wootz process in the Near East" (so the

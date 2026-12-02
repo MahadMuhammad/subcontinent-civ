@@ -160,7 +160,7 @@ export const VARIANTS_B: IntroVariant[] = [
           { text: 'A mosque of coral, 1658', sub: 'Malé, Maldives', at: { city: 'Malé', zoom: 0.6 } },
           // https://en.wikipedia.org/wiki/Paro_Taktsang — "clings to a cliff about 900 m above the Paro valley" (facts-nature
           // bt-taktsang, high)
-          { text: 'A monastery on a cliff', sub: "Tiger's Nest, Bhutan", at: { lonlat: TAKTSANG, zoom: 0.8 } },
+          { text: 'A monastery on a cliff', sub: "Tiger's Nest, Bhutan", at: { lonlat: TAKTSANG, zoom: 1.4 } },
         ],
       },
       // PEAK: unity. https://en.wikipedia.org/wiki/Adam%27s_Peak — "revered as a holy site by Buddhists, Sri Lankan Hindus, and
@@ -184,9 +184,10 @@ export const VARIANTS_B: IntroVariant[] = [
     scenes: [
       { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 2400 },
       // https://en.wikipedia.org/wiki/Sundarbans — "the world's largest mangrove forest" (Bangladesh's Khulna Division and
-      // West Bengal); "tigers live here and swim among the mangrove islands"; lenses.json "protected" lights the wild places
-      // (the Sundarbans glow dark green; the lens stays on through the rush of animals)
-      { kind: 'lens', lens: 'protected', kicker: "Sundarbans · Earth's largest mangroves", text: 'Here, tigers swim between islands.',
+      // West Bengal); "tigers live here and swim among the mangrove islands"; lenses.json "forest" (tree cover) lights the
+      // mangroves dark green against the farmed delta, and stays on through the rush of animals. (Not "protected": that
+      // lens is WDPA-derived and the public build leaves it out, so the scene would play with no caption.)
+      { kind: 'lens', lens: 'forest', kicker: "Sundarbans · Earth's largest mangroves", text: 'Here, tigers swim between islands.',
         at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, hit: 'braam', ms: 3300 },
       // https://en.wikipedia.org/wiki/Bengal_tiger — "As of 2022, the Bengal tiger population was estimated at 3,167–3,682
       // individuals in India"; "It is the national animal of India and Bangladesh" (facts.json #34); encyclopedia.json

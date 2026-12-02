@@ -1056,6 +1056,14 @@ export class IntroDirector {
   }
 
   /** where a target puts the camera: world x, y and zoom (null: the home view, or unknown) */
+  /** the map point (km) of a city or lon/lat target, else null */
+  private focusOf(t?: Target): [number, number] | null {
+    if (!t) return null;
+    if ('lonlat' in t) { const [x, y] = lonLatToXY(this.app.d, t.lonlat[0], t.lonlat[1]); return [x, y]; }
+    if ('city' in t) { const c = this.app.findCity(t.city); return c ? [c.x, c.y] : null; }
+    return null;
+  }
+
   private view(t: Target): [number, number, number] | null {
     const a = this.app, m = a.map, d = a.d;
     const lift = (z: number) => (m.H * 0.07) / z;
@@ -1205,6 +1213,7 @@ export class IntroDirector {
   /** deep time: today's cities and country names leave the map */
   private setAncient(on: boolean) {
     const m = this.app.map;
+    if (!on) m.ancientFocus = null;
     if (m.ancient === on) return;
     m.ancient = on;
     m.invalidate();
@@ -1266,6 +1275,9 @@ export class IntroDirector {
       case 'fact': {
         // facts and bursts keep the map as the previous scene left it (a lens, a year, a month)
         if (a.panel) a.closePanels();
+        // (in deep time only the wonder at the scene's own place keeps its medallion)
+        const focus = this.focusOf(sc.at);
+        if (String(focus) !== String(a.map.ancientFocus)) { a.map.ancientFocus = focus; a.map.invalidate(); }
         this.setAncient(!!sc.ancient || (prev?.kind === 'title' && !!prev.ancient) || this.erasDeep());
         const ms = this.nominal(sc, k, scenes);
         const end = this.endAt(ms);

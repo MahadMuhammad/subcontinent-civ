@@ -74,9 +74,11 @@ export class MapView {
   dv: Derived;
   labels: MapLabels;
   showLabels = true;
-  /** deep time (an intro film far before today): today's cities (banners, district medallions) and country /
-   *  state names stay off the map */
+  /** deep time (an intro film far before today): today's cities (banners, district medallions), country /
+   *  state names, feature icons and every wonder but the one at `ancientFocus` stay off the map */
   ancient = false;
+  /** deep time: the map point (km) of the place the scene is about; a wonder within 25 km of it stays */
+  ancientFocus: [number, number] | null = null;
   /** no map frames are drawn before this time (performance.now): an intro film keeps a slow device's main thread
    *  free for a moment around a cut on the music. Camera moves are timed, so they simply catch up. */
   holdUntil = 0;
@@ -514,10 +516,12 @@ export class MapView {
     const banners = this.ancient ? [] : this.layoutCities();
     const rects = banners.map((b) => b.rect);
     // wonders appear from regional zoom (at national zoom they would bury the country & city names)
+    // (deep time: no feature icons, and only the wonder the scene is about: the others' names are of today, e.g. a
+    // 16th-century fort next to a 48,000-year-old cave)
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
     const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects]) : [];
-    this.drawFeatures();
+    if (!this.ancient) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
   }
@@ -734,8 +738,10 @@ export class MapView {
     if (!this.wondersByFame) this.wondersByFame = this.d.wonders.slice().sort((a, b) => wonderFame(b) - wonderFame(a));
     const ring = [[0, 0], [1, 0], [-1, 0], [0.5, 0.87], [-0.5, 0.87], [0.5, -0.87], [-0.5, -0.87]];
     const step = Math.max(sz * 1.08, Math.min(R * 1.6, sz * 2.2));
+    const f = this.ancient ? this.ancientFocus : null;
     for (const w of this.wondersByFame) {
       if (typeof w.x !== 'number' || typeof w.y !== 'number') continue;
+      if (this.ancient && !(f && Math.hypot(w.x - f[0], w.y - f[1]) < 25)) continue;
       const [cx, cy] = this.toScreen(w.x, w.y);
       if (cx < -40 || cy < -40 || cx > this.W + 40 || cy > this.H + 40) continue;
       for (const [ox, oy] of this.cam.s >= 1 ? ring : ring.slice(0, 1)) {
