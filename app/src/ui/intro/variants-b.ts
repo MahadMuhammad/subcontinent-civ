@@ -54,9 +54,11 @@ export const VARIANTS_B: IntroVariant[] = [
       },
       // REWIND (black, near silence): cityinfo.json Karachi founded_text "1729 (fortified village of Kolachi-jo-Goth)";
       // https://en.wikipedia.org/wiki/Karachi — "formally founded as the fortified village of Kolachi only in 1729"
-      { kind: 'title', kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', ms: 4400 },
+      // (intro-megacities holds its breath 35.4–41.45 s: the card sits in it, hushed; the count lands on the return,
+      // cue 40.0 + 1.5 s of roll)
+      { kind: 'title', kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', ms: 4400, cue: 35.45, hush: true },
       // PEAK: cities.json Karachi pop 21,031,703 (2025); 2025 − 1729 = 296 years
-      { kind: 'fact', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.', at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300 },
+      { kind: 'fact', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.', at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300, cue: 40.0 },
       // HAND-OVER. meta.json totals.ALL.pop 1.94 billion (no city count on screen: the map's cities are the large
       // urban centres only, and visitors read a count as "all the cities")
       { kind: 'cta', kicker: 'Seven nations. 1.9 billion people.', text: 'One of them is yours.', ms: 3400 },
@@ -114,7 +116,7 @@ export const VARIANTS_B: IntroVariant[] = [
     music: 'intro-faiths',
     scenes: [
       // HOOK: black, one line, near silence
-      { kind: 'title', text: 'First, one lamp.', ms: 4700 },
+      { kind: 'title', text: 'First, one lamp.', ms: 4700, hush: true },
       // AWE. lenses.json "lights" (night lights seen from space); encyclopedia.json arts "Diwali / Deepavali"
       // (festival of lights of Hindus, Jains and Sikhs) and "Tihar" (Nepal's five-day festival of lights)
       { kind: 'lens', lens: 'lights', kicker: 'Diwali · Deepavali · Tihar', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400 },
@@ -162,6 +164,7 @@ export const VARIANTS_B: IntroVariant[] = [
     id: 'wild',
     name: 'The wild: tigers, mangroves, rhinos, lions',
     music: 'intro-naraina',
+    musicStart: 12.4,
     scenes: [
       { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 2400 },
       // https://en.wikipedia.org/wiki/Sundarbans — "the world's largest mangrove forest" (Bangladesh's Khulna Division and
@@ -198,11 +201,12 @@ export const VARIANTS_B: IntroVariant[] = [
       // the count played backwards, then forwards. https://en.wikipedia.org/wiki/Asiatic_lion — "By 1880, no lion survived
       // in Guna, Deesa and Palanpur districts, and only about a dozen lions were left in Junagadh district"; "By the turn of
       // the century, the Gir forest held the only Asiatic lion population in India" (no number on screen)
-      { kind: 'title', kicker: 'Around 1900', text: "India's lions: almost gone.", ms: 2500 },
+      // (cue: the card's reading time ends as intro-naraina's stop, 33.05–34.85 s, ends)
+      { kind: 'title', kicker: 'Around 1900', text: "India's lions: almost gone.", ms: 2450, cue: 32.45, hush: true },
       // site data (coordinator) and https://en.wikipedia.org/wiki/Asiatic_lion — "an estimated 891 lions in the wild" (May
       // 2025); encyclopedia.json wildlife "Asiatic lion": the only wild lions outside Africa, in and around Gir
       { kind: 'fact', kicker: 'Gir, Gujarat · 2025', count: { to: 891 }, text: 'wild lions today', sub: 'The only wild lions outside Africa.',
-        at: { city: 'Junagadh', zoom: 1.8, tilt: true }, hit: 'braam', ms: 4600 },
+        at: { city: 'Junagadh', zoom: 1.8, tilt: true }, hit: 'braam', ms: 4600, cue: 34.9 }, // (the groove's return)
       { kind: 'cta', kicker: 'Seven nations, one wild land', text: 'What lives near your city?', ms: 3400 },
     ],
   },
@@ -240,12 +244,13 @@ export const VARIANTS_B: IntroVariant[] = [
       },
       // HOLY: black, near silence, the origin. eras.json -2400 "Lothal's brick basin… often interpreted as one of the world's
       // earliest dockyards (c. 2400 BCE)"; https://en.wikipedia.org/wiki/Lothal — city begun "around 2300 BCE"
-      { kind: 'title', kicker: 'Over 4,000 years ago', text: 'Who sailed here first?', ms: 3900 },
+      // (intro-coasts' breakdown, 23.7–29.45 s: the card sits in it, hushed; Lothal lands on the groove's return)
+      { kind: 'title', kicker: 'Over 4,000 years ago', text: 'Who sailed here first?', ms: 3900, cue: 26.4, hush: true },
       // https://en.wikipedia.org/wiki/Lothal — "Lothal may have had one of the world's earliest known dock[s]… on the trade
       // route… between Harappan cities in Sindh and the Kathiawar Peninsula" (hedged: some read the basin as a tank)
       { kind: 'fact', kicker: 'Lothal · Gujarat, India', text: "Perhaps one of Earth's first docks.",
         sub: 'On a trade route linking the Indus cities of Sindh and Gujarat.',
-        at: { lonlat: [72.249, 22.522], zoom: 1.6, tilt: true }, hit: 'braam', ms: 4600 },
+        at: { lonlat: [72.249, 22.522], zoom: 1.6, tilt: true }, hit: 'braam', ms: 4600, cue: 29.5, ancient: true },
       // RUSH back to today, one coast per two beats
       {
         kind: 'burst', beatMs: 1151, hit: 'whoosh',
