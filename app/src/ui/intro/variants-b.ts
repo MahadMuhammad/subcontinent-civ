@@ -57,8 +57,9 @@ export const VARIANTS_B: IntroVariant[] = [
       { kind: 'title', kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', ms: 4400 },
       // PEAK: cities.json Karachi pop 21,031,703 (2025); 2025 − 1729 = 296 years
       { kind: 'fact', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.', at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300 },
-      // HAND-OVER. cities.json has 577 cities; meta.json totals.ALL.pop 1.94 billion
-      { kind: 'cta', kicker: '577 cities. 1.9 billion people.', text: 'One of them is yours.', ms: 3400 },
+      // HAND-OVER. meta.json totals.ALL.pop 1.94 billion (no city count on screen: the map's cities are the large
+      // urban centres only, and visitors read a count as "all the cities")
+      { kind: 'cta', kicker: 'Seven nations. 1.9 billion people.', text: 'One of them is yours.', ms: 3400 },
     ],
   },
 
