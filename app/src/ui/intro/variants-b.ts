@@ -14,6 +14,8 @@ const SOUTH_ARI: [number, number] = [72.709, 3.551];     // features.json wildli
 const GWADAR: [number, number] = [62.33, 25.13];         // Gwadar, Balochistan coast
 const KITULGALA: [number, number] = [80.42, 6.99];       // Kitulgala, on the Kelani River, Sri Lanka
 const SRIHARIKOTA: [number, number] = [80.222, 13.717];  // wonders.json "Satish Dhawan Space Centre"
+const MOHENJO_DARO: [number, number] = [68.138, 27.329];  // wonders.json "Mohenjo-daro"
+const NALANDA: [number, number] = [85.443, 25.137];      // wonders.json "Nalanda Mahavihara" (Wikipedia coord)
 
 export const VARIANTS_B: IntroVariant[] = [
   // ───────────────────────────── 1. MEGACITIES ─────────────────────────────
@@ -51,32 +53,46 @@ export const VARIANTS_B: IntroVariant[] = [
   },
 
   // ───────────────────────────── 2. GIFTS TO THE WORLD ─────────────────────────────
+  // Spine: pride and belonging: things the whole world uses every day, and where they started. Opens on black ("Every number
+  // you've ever written…") and the land surfaces under "It started here." Music: intro-discovery, which is in the
+  // Vadodora groove (97 bpm, bar 2.5 s) by the time the film starts; scenes are cut to bars and half bars, and
+  // the hand-over begins ~35 s into the track so the music has faded before it loops back to its opening sting.
   {
     id: 'gifts-to-the-world',
     name: 'Gifts to the world: ideas, games, science',
     music: 'intro-discovery',
     scenes: [
-      { kind: 'title', text: 'Gifts the whole world uses.', hit: 'braam', ms: 2700 },
-      // encyclopedia.json impact "Decimal place-value numerals and zero"; facts.json #167 Brahmagupta (Bhinmal);
-      // https://en.wikipedia.org/wiki/Brahmagupta — "credited as the first person to understand and formalize the concept of
-      // the number zero", Brāhmasphuṭasiddhānta "composed in 628 CE". Kicker says South Asia, not a modern state.
-      { kind: 'fact', kicker: 'South Asia · 628 CE', text: 'Zero became a number.', sub: 'Brahmagupta wrote down its rules.', at: { country: 'IND' }, hit: 'boom', ms: 5300 },
-      {
-        kind: 'burst', beatMs: 3700, hit: 'tick',
-        facts: [
-          { text: 'Chess', sub: 'Born here as chaturanga' }, // encyclopedia.json impact "Chess (chaturanga)"; facts.json #188
-          // https://en.wikipedia.org/wiki/Fibonacci_sequence — "first described in Indian mathematics as early as 200 BC in
-          // work by Pingala on enumerating possible patterns of Sanskrit poetry"
-          { text: "Fibonacci's numbers", sub: 'Sanskrit poets counted them first' },
-          // encyclopedia.json impact "Ornamental buttons" (Mohenjo-daro, among the oldest known); cities.json Larkana wonders: Mohenjo-daro
-          { text: 'Buttons', sub: 'Carved from shell in the Indus Valley', at: { city: 'Larkana' } },
-        ],
-      },
-      // encyclopedia.json impact "Bose-Einstein statistics" (Dhaka, 1924; bosons named after him); facts.json #195
-      { kind: 'fact', kicker: 'Dhaka · 1924', text: 'Every boson is named after him.', sub: 'Satyendra Nath Bose, at Dhaka University.', at: { city: 'Dhaka' }, hit: 'boom', ms: 5600 },
-      // encyclopedia.json impact "Oral rehydration therapy" (Dhaka and Kolkata, saved tens of millions of lives); facts.json #196
-      { kind: 'fact', kicker: 'Dhaka and Kolkata', text: 'Salt, sugar, water.', sub: 'Oral rehydration has saved tens of millions.', at: { city: 'Kolkata' }, hit: 'tick', ms: 5300 },
-      { kind: 'cta', kicker: 'Your turn', text: 'Who was born in your city?', ms: 3700 },
+      { kind: 'title', text: "Every number you've ever written…", hit: 'braam', ms: 2400 },
+      // https://en.wikipedia.org/wiki/0 — "A decimal place value grapheme for zero was developed in India"; "Rules governing the
+      // use of zero appeared in Brahmagupta's Brahmasputha Siddhanta (7th century)"; https://en.wikipedia.org/wiki/Brahmagupta
+      // (composed 628 CE); encyclopedia.json impact "Decimal place-value numerals and zero" (reached Europe as 'Hindu-Arabic
+      // numerals'). Framed on the whole land, not one modern state.
+      { kind: 'fact', kicker: 'Zero · the decimal system', text: 'It started here.', sub: "Brahmagupta wrote its rules down in 628 CE.",
+        at: { home: true, tilt: true }, hit: 'boom', ms: 3750 },
+      // the rush: one gift every half bar, across four countries (wide shots, so each place is on screen as its line lands)
+      { kind: 'burst', beatMs: 1250, hit: 'boom', facts: [
+        // https://en.wikipedia.org/wiki/Chaturanga — "first known from India around the seventh century CE"; "the prevailing view
+        // among chess historians is that chaturanga is the common ancestor" of chess; encyclopedia.json impact "Chess (chaturanga)"
+        { text: 'Chess', sub: 'From chaturanga, first known in India', at: { country: 'IND' } },
+        // https://en.wikipedia.org/wiki/Button — "the earliest known being found at Mohenjo-daro" (McNeil), seashell buttons used
+        // "for ornamental purposes by 2000 BC"; encyclopedia.json impact "Ornamental buttons… among the oldest known"
+        { text: 'Buttons', sub: 'Mohenjo-daro: among the oldest known', at: { lonlat: MOHENJO_DARO, zoom: 1.1 } },
+        // https://en.wikipedia.org/wiki/Cinnamomum_verum — "true cinnamon or Ceylon cinnamon… native to Sri Lanka"
+        { text: 'True cinnamon', sub: 'Native to Sri Lanka', at: { country: 'LKA' } },
+        // https://en.wikipedia.org/wiki/Gross_National_Happiness — 1972, "more important than Gross Domestic Product"; 2011 UN
+        // resolution 65/309 urged "member nations to follow the example of Bhutan and measure happiness"
+        { text: 'Happiness before GDP', sub: 'Bhutan, 1972. The UN followed.', at: { city: 'Thimphu', zoom: 1.1 } },
+      ] },
+      // https://en.wikipedia.org/wiki/Nalanda_mahavihara — "Widely considered to be among the greatest centres of learning in the
+      // ancient world and often referred to as 'the world's first residential university'"; students and pilgrims came from
+      // China (Xuanzang, Yijing) and Korea; wonders.json "Nalanda Mahavihara" (coord 25.137 N, 85.443 E)
+      { kind: 'fact', kicker: 'India · Nalanda', text: 'Students crossed Asia to learn here.', sub: "Often called the world's first residential university.",
+        at: { lonlat: NALANDA, zoom: 2, tilt: true }, ms: 3750 },
+      // encyclopedia.json impact "Oral rehydration therapy": "Clinical trials in Dhaka (Cholera Research Laboratory, now
+      // icddr,b) and Kolkata established ORS, which has saved tens of millions of lives"; facts.json #196
+      { kind: 'fact', kicker: 'Bangladesh · Dhaka', text: 'Salt, sugar, water.', sub: 'Proven in Dhaka and Kolkata. Tens of millions saved.',
+        at: { city: 'Dhaka', zoom: 2 }, hit: 'boom', ms: 5000 },
+      { kind: 'cta', kicker: 'This is your inheritance', text: 'Find your city.', ms: 3200 },
     ],
   },
 
