@@ -14,7 +14,8 @@
 // plain, punchy, readable on a phone (title ≤ 6 words, sub ≤ 12 words); balanced across the seven nations.
 
 /** suspense / cinematic intro music (South Asian flavour), registered in ui/sound.ts */
-export type IntroMusic = 'intro-dhaka' | 'intro-jalandhar' | 'intro-naraina' | 'intro-vadodara' | 'intro-discovery';
+export type IntroMusic = 'intro-dhaka' | 'intro-jalandhar' | 'intro-naraina' | 'intro-vadodara' | 'intro-discovery'
+  | 'intro-megacities' | 'intro-faiths';
 
 /** cinematic accents: real recorded one-shots cut from Kevin MacLeod tracks (app/public/audio/hits, built by trailer/make_sfx.py) */
 export type Hit = 'braam' | 'boom' | 'tick' | 'riser' | 'whoosh' | 'shimmer' | 'none';

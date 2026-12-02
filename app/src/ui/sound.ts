@@ -34,6 +34,9 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-naraina.mp3', title: 'Naraina' },
     { file: 'intro-vadodara.mp3', title: 'Vadodora' },
     { file: 'intro-discovery.mp3', title: 'Discovery Hit', with: 'Vadodora' },
+    // ~59 s cues that hold their breath for two bars where a film cuts to black (trailer/make_intro_cues_b.py)
+    { file: 'intro-megacities.mp3', title: 'Jalandhar' },
+    { file: 'intro-faiths.mp3', title: 'Vadodora' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];
