@@ -22,8 +22,9 @@
 // sound", blocked or failed audio) the film runs on its timers as before. `hush` ducks the music under a black
 // card; `black` history runs time backwards on full black; deep time takes today's cities off the map.
 //
-// Selection: localStorage 'scc.intro.seen.v1' = ids already shown (oldest first). First visit: a random
-// intro. Returning visitors get no intro on load (main.ts); the "Today" card (ui/today.ts) offers "Watch a
+// Selection: localStorage 'scc.intro.seen.v1' = ids already shown (oldest first). First visit: a weighted draw
+// from FIRST_VISIT (rewind 30, wild 25, gifts-to-the-world 25, megacities 20; never faiths-and-festivals or
+// ancient-cities; see firstVisitPick). Returning visitors get no intro on load (main.ts); the "Today" card (ui/today.ts) offers "Watch a
 // film you haven't seen", which plays a random one not seen yet, straight away and without the gate or the
 // drift prologue (the click is the gesture sound needs); once all have been seen the list starts over (never
 // with the one just shown). An intro counts as seen when its film starts (skipping at the gate burns nothing).
@@ -87,15 +88,38 @@ export function introPlayable(app: App, v: IntroVariant): boolean {
   return !(n.history && app.historyAvailable === false) && !(n.monsoon && app.monsoon.available === false);
 }
 
-/** choose the intro for this visit (`ok` filters out ones that cannot play). Nothing is remembered here:
- *  markIntroSeen() does that once the film really starts. */
-export function pickIntro(force?: string | null, ok: (v: IntroVariant) => boolean = () => true): IntroVariant {
+/** the films a first visit may open with, and their weights: each has a hook inside 3 s and a peak that needs no
+ *  context. Faith (the most sensitive first impression) and ancient-cities are never a first film. */
+export const FIRST_VISIT: readonly (readonly [id: string, weight: number])[] = [
+  ['rewind', 30], ['wild', 25], ['gifts-to-the-world', 25], ['megacities', 20],
+];
+/** never the film of a first visit, even when none of FIRST_VISIT can play */
+const NEVER_FIRST = ['faiths-and-festivals', 'ancient-cities'];
+
+/** a first visit's film: a weighted draw over the FIRST_VISIT films found in `cands` (those that cannot play are left
+ *  out and the rest keep their weights), `r` a random number in [0, 1). Pure. Without any of them: an even draw over
+ *  `cands` without the NEVER_FIRST films (undefined when nothing is left). */
+export function firstVisitPick<T extends { id: string }>(cands: readonly T[], r: number, weights = FIRST_VISIT): T | undefined {
+  const w: [T, number][] = [];
+  for (const [id, n] of weights) { const v = cands.find((c) => c.id === id); if (v && n > 0) w.push([v, n]); }
+  const u = Math.min(Math.max(Number.isFinite(r) ? r : 0, 0), 1 - 1e-9);
+  if (!w.length) { const rest = cands.filter((c) => !NEVER_FIRST.includes(c.id)); return rest[Math.floor(u * rest.length)]; }
+  let x = u * w.reduce((a, [, n]) => a + n, 0);
+  for (const [v, n] of w) { if (x < n) return v; x -= n; }
+  return w[w.length - 1][0];
+}
+
+/** choose the intro for this visit (`ok` filters out ones that cannot play). `first`: the gate's film (a first visit,
+ *  or ?intro=any): with nothing seen yet it is drawn by firstVisitPick. Nothing is remembered here: markIntroSeen()
+ *  does that once the film really starts. */
+export function pickIntro(force?: string | null, ok: (v: IntroVariant) => boolean = () => true, first = false, rand: () => number = Math.random): IntroVariant {
   const all = allIntros();
   const forced = force ? all.find((v) => v.id === force) : undefined;
   if (forced) return forced;
   const playable = all.filter(ok);
   const cands = playable.length ? playable : all;
-  const seen = seenIntros();
+  const seen = seenIntros().filter((x) => all.some((v) => v.id === x));
+  if (first && !seen.length) { const v = firstVisitPick(cands, rand()); if (v) return v; }
   let pool = cands.filter((x) => !seen.includes(x.id));
   if (!pool.length) {
     // all seen: start over, but never with the one just shown
@@ -103,7 +127,7 @@ export function pickIntro(force?: string | null, ok: (v: IntroVariant) => boolea
     pool = cands.filter((x) => x.id !== last);
     if (!pool.length) pool = cands;
   }
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pool[Math.floor(rand() * pool.length)];
 }
 
 /** how many of the registered films this browser has seen in the current round (for "3 of 11 seen") */
@@ -280,7 +304,7 @@ export class IntroDirector {
     if (!this.active) this.begin(force);
     else if (force && this.variant?.id !== force) this.variant = pickIntro(force);
     // the data an intro needs is known by now (main.ts waits for the dock); never play one whose file failed
-    else if (!force && this.variant && !introPlayable(a, this.variant)) this.variant = pickIntro(null, (v) => introPlayable(a, v));
+    else if (!force && this.variant && !introPlayable(a, this.variant)) this.variant = pickIntro(null, (v) => introPlayable(a, v), this.withPrologue);
     this.filmStarted = true;
     const tok = this.token;
     this.buildCaption();
@@ -290,7 +314,7 @@ export class IntroDirector {
 
   private begin(force?: string | null) {
     this.closeDoor();
-    this.variant = pickIntro(force, (v) => introPlayable(this.app, v));
+    this.variant = pickIntro(force, (v) => introPlayable(this.app, v), this.withPrologue);
     this.active = true;
     this.filmStarted = false;
     this.graceUntil = 0;

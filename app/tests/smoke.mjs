@@ -93,6 +93,9 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     check(st.active, 'intro active');
     check(intros.includes(st.intro), `intro "${st.intro}" is one of ${intros.length}`);
     firstIntro = st.intro;
+    // a first visit opens with one of four films (weighted: rewind, wild, gifts-to-the-world, megacities), never faith or
+    // ancient-cities (ui/intro/director.ts FIRST_VISIT)
+    check(['rewind', 'wild', 'gifts-to-the-world', 'megacities'].includes(st.intro), `a first visit opens with one of the four first films ("${st.intro}")`);
     check(!(await visible(page, '#welcome')), 'welcome card not shown together with the intro');
     check((await page.locator('.ob-cap').getAttribute('role')) === 'status', 'captions are a status region');
     check(await page.getByRole('button', { name: 'Skip intro' }).isVisible(), 'Skip intro button');

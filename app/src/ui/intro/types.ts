@@ -1,5 +1,5 @@
 // Shared contract for the first-screen intros ("onboardings"). A first-time visitor gets the gate, the drift
-// prologue and a random intro. Returning visitors land straight on the map (no gate, no film) with the "Today"
+// prologue and one of four opening films, drawn by weight (director.ts FIRST_VISIT). Returning visitors land straight on the map (no gate, no film) with the "Today"
 // card (ui/today.ts), whose opt-in "Watch a film you haven't seen" plays one they have not seen yet, without the
 // gate or the prologue (the list resets once all have been seen). `?intro=<id>` still forces one on any visit.
 // Each intro is a short (~20–35 s) self-running film made of scenes that drive the real map; the visitor's first
