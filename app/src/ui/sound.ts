@@ -38,6 +38,9 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-wonders.mp3', title: 'Hidden Wonders' },
     // Jalandhar beats 68–148: groove, soft section, near-silent breakdown, drop (the roof-of-the-world film)
     { file: 'intro-summit.mp3', title: 'Jalandhar' },
+    // breakdown-then-drop excerpts: the track's quiet passage carries a film's held silence, the band's return its reveal
+    { file: 'intro-monsoon.mp3', title: 'Jalandhar' },
+    { file: 'intro-coasts.mp3', title: 'Dhaka' },
   ],
 };
 const ALL_TRACKS = [...MUSIC.explore, ...MUSIC.history, ...MUSIC.tour, ...MUSIC.intro];

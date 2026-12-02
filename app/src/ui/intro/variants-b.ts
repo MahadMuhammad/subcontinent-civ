@@ -187,34 +187,66 @@ export const VARIANTS_B: IntroVariant[] = [
   },
 
   // ───────────────────────────── 5. ISLANDS & COASTS ─────────────────────────────
+  // Music: intro-coasts (Dhaka, ~82.3-130.7 s). Groove under the prologue and the Maldives; the track's breakdown
+  // (~24-29.5 s into the music) falls on the rewind to the ancient ports and the black "Over 4,000 years ago" card,
+  // and the groove comes back on the Lothal reveal (braam). The burst steps on two beats (1.15 s) of Dhaka.
   {
     id: 'islands-and-coasts',
-    name: 'Islands and coasts: the Maldives, the Bengal coast, the ports',
-    music: 'intro-dhaka',
+    name: 'Islands and coasts: from a 4,000-year-old dock to the Moon',
+    music: 'intro-coasts',
     scenes: [
-      // cities.json/meta: Nepal and Bhutan have no coast; IND, PAK, BGD, LKA, MDV do (hexes.json coast per country)
-      { kind: 'title', kicker: 'Seven nations', text: 'Only five touch the sea.', hit: 'tick', ms: 3400 },
-      // https://en.wikipedia.org/wiki/Cowrie — "The cowrie was the shell most widely used worldwide as shell money… collected
-      // near the Maldive Islands"; "huge numbers of Maldivian cowries in Africa… accepted for tax payments until the early 20th century"
-      { kind: 'fact', kicker: 'The Maldives', text: 'Its shells were once money.', sub: 'Shipped as far as West Africa.', at: { country: 'MDV' }, hit: 'braam', ms: 5300 },
-      // districts.json Malé density 33,065.7 per km² (2022); cityinfo.json Malé: central island, airport island and five others
-      { kind: 'fact', kicker: 'Malé', count: { to: 33066 }, text: 'people per km²', sub: 'A capital packed onto tiny islands.', at: { city: 'Malé' }, hit: 'boom', ms: 4700 },
-      // https://en.wikipedia.org/wiki/Chittagong — "Chinese admiral Zheng He's treasure fleet anchored in Chittagong during
-      // imperial missions to the Sultanate of Bengal"; cities.json Chattogram epithet "Port City"
-      { kind: 'city', city: 'Chattogram', kicker: 'Port City', text: "Ming China's treasure fleet anchored here.", hit: 'boom', ms: 4000 },
+      // HOOK. https://en.wikipedia.org/wiki/Maldives — 298 km² of land "spread over roughly 90,000 square kilometres
+      // of the sea" (land ≈ 0.3%); research facts-nature.json mv-99-sea (high) "The Maldives is over 99% sea"
+      { kind: 'title', kicker: 'One nation', text: 'Over 99% of it is sea.', hit: 'boom', ms: 3100 },
+      // https://en.wikipedia.org/wiki/Maldives — "The Maldives consists of 1,192 coral islands grouped in a double chain of 26 atolls"
+      { kind: 'fact', kicker: 'The Maldives', count: { to: 1192 }, text: 'coral islands', sub: 'In 26 atolls, across 90,000 km² of ocean.',
+        at: { country: 'MDV', tilt: true }, hit: 'braam', ms: 4000 },
+      // https://en.wikipedia.org/wiki/Maldives — cowries "widely used as a form of currency throughout Asia and parts of the
+      // East African coast"; research facts-history.json mv-cowrieafrica (high)
+      { kind: 'fact', kicker: 'Maldivian cowries', text: 'Its shells were once money.', sub: 'Across Asia and down the coast of Africa.',
+        at: { city: 'Malé', zoom: 2.0 }, ms: 3400 },
+      // THE REWIND: back through the ports, toward the origin (the music drains away under it)
       {
-        kind: 'burst', beatMs: 4000, hit: 'tick',
+        kind: 'burst', beatMs: 1730,
         facts: [
-          // https://en.wikipedia.org/wiki/Gwadar — "an overseas possession of the Sultanate of Muscat and Oman from 1783 to 1958,
-          // when it was purchased by Pakistan"
-          { text: 'Gwadar belonged to Oman', sub: 'Until Pakistan bought it, 1958', at: { lonlat: GWADAR, zoom: 1.6 } },
-          // https://en.wikipedia.org/wiki/Kitulgala — "The Bridge on the River Kwai was filmed on the Kelani River near Kitulgala"
-          { text: "'River Kwai' was filmed here", sub: 'Kitulgala, Sri Lanka', at: { lonlat: KITULGALA, zoom: 1.6 } },
-          // encyclopedia.json impact "Lunar and Mars missions" (Sriharikota); wonders.json "Satish Dhawan Space Centre"
-          { text: 'Moon and Mars missions', sub: 'Launched from Sriharikota', at: { lonlat: SRIHARIKOTA, zoom: 1.6 } },
+          // https://en.wikipedia.org/wiki/Chittagong — "Chinese admiral Zheng He's treasure fleet anchored in Chittagong during
+          // imperial missions to the Sultanate of Bengal" (the voyages ran 1405–1433); research bd-zhenghe (high)
+          { text: "1400s: Ming China's fleet", sub: 'Treasure ships at Chittagong, Bangladesh', at: { city: 'Chattogram', zoom: 1.5 } },
+          // encyclopedia.json "Indo-Roman trade" (1 CE–200 CE): "Roman ships use the monsoon winds to reach Muziris, Arikamedu
+          // and other Indian ports for pepper"; Muziris ≈ Kodungallur, Kerala (76.21 E, 10.22 N)
+          { text: '2,000 years ago: Roman ships', sub: 'Riding the monsoon to Kerala, for pepper', at: { lonlat: [76.21, 10.22], zoom: 1.5 } },
         ],
       },
-      { kind: 'cta', kicker: 'Coast to coast', text: 'Find your city.', ms: 3100 },
+      // HOLY: black, near silence, the origin. eras.json -2400 "Lothal's brick basin… often interpreted as one of the world's
+      // earliest dockyards (c. 2400 BCE)"; https://en.wikipedia.org/wiki/Lothal — city begun "around 2300 BCE"
+      { kind: 'title', kicker: 'Over 4,000 years ago', text: 'Who sailed here first?', ms: 3900 },
+      // https://en.wikipedia.org/wiki/Lothal — "Lothal may have had one of the world's earliest known dock[s]… on the trade
+      // route… between Harappan cities in Sindh and the Kathiawar Peninsula" (hedged: some read the basin as a tank)
+      { kind: 'fact', kicker: 'Lothal · Gujarat, India', text: "Perhaps one of Earth's first docks.",
+        sub: 'On a trade route linking the Indus cities of Sindh and Gujarat.',
+        at: { lonlat: [72.249, 22.522], zoom: 1.6, tilt: true }, hit: 'braam', ms: 4600 },
+      // RUSH back to today, one coast per two beats
+      {
+        kind: 'burst', beatMs: 1151, hit: 'whoosh',
+        facts: [
+          // https://en.wikipedia.org/wiki/Sundarbans — "tigers live here and swim among the mangrove islands"
+          { text: 'Tigers that swim', sub: 'Between the mangrove islands of the Sundarbans', at: { lonlat: SUNDARBANS, zoom: 1.4 } },
+          // https://en.wikipedia.org/wiki/Rehbar-I — first launched "in Sonmiani on 7 June 1962", making Pakistan the "first
+          // country in South Asia" to launch a rocket into space; research pk-rehbar (high). Sonmiani launch site 66.74 E 25.19 N
+          { text: "South Asia's first space rocket", sub: 'Sonmiani beach, Pakistan · 1962', at: { lonlat: [66.74, 25.19], zoom: 1.4 } },
+          // https://en.wikipedia.org/wiki/Trincomalee — Nelson called it "the finest harbour in the world"
+          { text: "'The finest harbour'", sub: "Trincomalee, Sri Lanka, in Nelson's words", at: { city: 'Trincomalee', zoom: 1.6 } },
+          // https://en.wikipedia.org/wiki/Cox%27s_Bazar — an unbroken sandy sea beach of about 120 km (the article also gives 150 km,
+          // so "about" stays on screen); research facts-nature.json bd-coxs-bazar (medium)
+          { text: 'About 120 km of beach', sub: "Cox's Bazar, Bangladesh: one unbroken sea beach", at: { city: "Cox's Bazar", zoom: 1.4 } },
+        ],
+      },
+      // AWE + PRIDE, the peak: from a 4,000-year-old dock to the Moon. https://en.wikipedia.org/wiki/Sriharikota — "a barrier
+      // island off the Bay of Bengal coast"; encyclopedia.json impact "Lunar and Mars missions"; wonders.json "Satish Dhawan Space Centre"
+      { kind: 'fact', kicker: 'Sriharikota island, India', text: 'From this island, to the Moon.', sub: "India's Moon and Mars missions launched here.",
+        at: { lonlat: SRIHARIKOTA, zoom: 1.2, tilt: true }, hit: 'boom', ms: 3800 },
+      { kind: 'cta', kicker: 'From a dock to the Moon', text: 'Now find your city.', ms: 3400 },
     ],
   },
+
 ];
