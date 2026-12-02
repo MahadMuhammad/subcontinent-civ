@@ -519,8 +519,13 @@ export class Sound {
     if (!this.intro || !t || t.file !== this.intro || t.failed || t.el.paused) return false;
     const d = t.el.duration;
     if (!Number.isFinite(d) || d <= 0 || !Number.isFinite(sec) || sec < 0) return false;
-    const loops = Math.floor(sec / d);
-    try { t.el.currentTime = sec - loops * d; } catch { return false; }
+    const loops = Math.floor(sec / d), to = sec - loops * d;
+    // only where the track can go (a server without range requests leaves most of it unseekable)
+    const r = t.el.seekable;
+    let ok = false;
+    for (let i = 0; i < r.length; i++) if (to >= r.start(i) && to <= r.end(i)) ok = true;
+    if (!ok) return false;
+    try { t.el.currentTime = to; } catch { return false; }
     this.introLoops = loops * d;
     this.introLast = sec - loops * d;
     return true;
