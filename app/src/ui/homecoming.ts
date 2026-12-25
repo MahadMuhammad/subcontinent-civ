@@ -89,7 +89,7 @@ export class Homecoming {
         m.cancelAnim();
         show();
         // the words go first, then the map's own names come back in their place
-        if (this.el && !reducedMotion()) { this.el.classList.add('out'); await wait(260); }
+        if (this.el && !reducedMotion()) { this.el.classList.add('hush'); await wait(260); }
         if (live()) { this.keepPicture(); this.leave(); }
       }
     }
