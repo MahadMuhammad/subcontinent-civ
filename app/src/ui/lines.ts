@@ -102,7 +102,7 @@ export function warmLine(info: InfoLike | null | undefined): string | null {
   const k = knownFor(info);
   if (k) return k;
   const s = sight(info);
-  if (s) return `Home of ${s}.`;
+  if (s) return `Home of ${/^National /.test(s) ? 'the ' : ''}${s}.`;
   // the published order puts the everyday language first (Shikarpur's does not)
   const l = info?.name === 'Shikarpur' ? [] : list(info?.languages).filter((x) => x !== 'English' && /^[A-Z][a-zé]+$/.test(x));
   return l.length > 1 ? `You will hear ${l[0]} and ${l[1]} here.` : null;
