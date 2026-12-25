@@ -7,6 +7,7 @@ import type { City, FeatureLayer, Wonder } from '../types';
 import { parseColor, rgb, scale as scaleC, lighten } from '../color';
 import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
+import { Daylight } from './daylight';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
@@ -132,6 +133,7 @@ export class MapView {
     const p = new Painter(this.d);
     this.dv = derive(this.d);
     p.dv = this.dv;
+    p.sky = this.painter.sky;
     this.painter = p;
     this.districtAt = this.dv.districtAt;
     this.cityCentres = this.dv.cityCentres;
@@ -228,6 +230,15 @@ export class MapView {
   }
 
   invalidate() { this.dirty = true; }
+
+  // ------------------------------------------------------------------ daylight (see daylight.ts)
+  private light = new Daylight(this);
+  /** 'auto' = the real time of day (always day during films, tours and automation), 'day', or a fixed moment:
+   *  an hour of Indian time (0 to 24) or a time stamp in ms */
+  get daylight() { return this.light.mode; }
+  set daylight(v: 'auto' | 'day' | number) { this.light.mode = v; }
+  /** how dark the painted land is at a point of the map: 0 day .. 1 night (0 in the data-coloured views) */
+  darkAt(x: number, y: number) { return this.light.darkAt(x, y); }
 
   /** cross-dissolve: snapshot the current frame and fade it out over `ms` while the new style paints
    *  underneath (hides tile re-render latency for animated lenses such as the monsoon). Dropped as soon

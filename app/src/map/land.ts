@@ -300,7 +300,7 @@ export function fields(g: Ctx, R: number, v: number, group: number, amt: number)
     if (wet || paddy) { for (let q = 1; q <= 2; q++) { const yy = y0 + H * q / 3; sheen.moveTo(x0 + W * (0.12 + 0.2 * c), yy); sheen.lineTo(x0 + W * (0.55 + 0.3 * c), yy); } if (!wet && big) for (let q = 1; q < 5; q++) { furrow.moveTo(x0 + W * q / 5, y0 + 2); furrow.lineTo(x0 + W * q / 5, y0 + H - 2); } }
     else if (group === 3) for (let q = 0; q < (big ? 16 : 7); q++) { const px = x0 + W * (0.1 + 0.8 * hash01(k, q, 5)), py = y0 + H * (0.15 + 0.7 * hash01(k, q, 6)), rr = R * (big ? 0.011 : 0.017); dot.moveTo(px + rr, py); dot.arc(px, py, rr, 0, TAU); }
     else if (group === 9) { const sp = R * 0.12; for (let py = y0 + sp / 2; py < y0 + H; py += sp) for (let px = x0 + sp / 2; px < x0 + W; px += sp) { dot.moveTo(px + R * 0.042, py); dot.arc(px, py, R * 0.042, 0, TAU); } }
-    else { const sp = R * (big ? 0.036 : 0.062), across = c < 0.4; if (across) for (let px = x0 + sp; px < x0 + W - 1; px += sp) { furrow.moveTo(px, y0 + 1); furrow.lineTo(px, y0 + H - 1); } else for (let py = y0 + sp; py < y0 + H - 1; py += sp) { furrow.moveTo(x0 + 1, py); furrow.lineTo(x0 + W - 1, py); } }
+    else { const sp = R * (big ? 0.05 : 0.062), across = c < 0.4; if (across) for (let px = x0 + sp; px < x0 + W - 1; px += sp) { furrow.moveTo(px, y0 + 1); furrow.lineTo(px, y0 + H - 1); } else for (let py = y0 + sp; py < y0 + H - 1; py += sp) { furrow.moveTo(x0 + 1, py); furrow.lineTo(x0 + W - 1, py); } }
   };
   split(-R * 1.35, -R * 1.35, R * 2.7, R * 2.7, 0);
   if (detail) {
@@ -422,7 +422,7 @@ export function city(g: Ctx, R: number, v: number, size: number, style: number, 
   for (const [x, y, h, r, mid] of b) {
     if (mid < 0) { crown(g, x, y, R * 0.12, LEAF[style === 2 ? 1 : 0]); continue; }
     const tower = h > R * 0.34, w = tower ? GLASS[(r * 97) % 3 | 0] : S.walls[(r * 53) % 1 < 0.62 ? main : (r * 89) % S.walls.length | 0];
-    block(g, x, y, a * (tower ? 0.74 : 0.86), h, w, !tower && h < R * 0.15 && (r * 53) % 1 < S.pitched ? S.roofs[(r * 71) % S.roofs.length | 0] : null, R >= 22 && h > a ? Math.max(R * 0.032, 2.2) : 0);
+    block(g, x, y, a * (tower ? 0.74 : 0.86), h, w, !tower && h < R * 0.15 && (r * 53) % 1 < S.pitched ? S.roofs[(r * 71) % S.roofs.length | 0] : null, R >= 22 && h > a ? Math.max(R * (R > 60 ? 0.044 : 0.034), 2.2) : 0);
     if (y - h < top[1]) top = [x, y - h];
   }
   if (R >= 14) { // a pennant in the country's colour on the tallest roof
