@@ -10,6 +10,7 @@ import { Painter, FOG_BG, type PaintStyle } from './painter';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
+import { cameraFor, measureInsets, type FrameOptions, type FrameTarget } from './frame';
 import { reducedMotion } from '../ui/prefs';
 import { districtStyle } from '../ui/icons';
 
@@ -120,7 +121,7 @@ export class MapView {
     new ResizeObserver(() => this.resize()).observe(host);
     this.watchDpr();
     this.bindInput();
-    const loop = (ts: number) => { this.frame(ts); requestAnimationFrame(loop); };
+    const loop = (ts: number) => { this.tick(ts); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
 
@@ -204,7 +205,13 @@ export class MapView {
     const s1 = clamp(s ?? this.cam.s, this.minS, this.maxS);
     if (this.anim) { this.anim.resolve(); this.anim = null; }
     // prefers-reduced-motion: every flight is an instant jump
-    if ((ms !== undefined && ms <= 0) || reducedMotion()) { this.setView(x, y, s1); return Promise.resolve(); }
+    if ((ms !== undefined && ms <= 0) || reducedMotion()) {
+      // not clamped, like the end of a flight: a place framed above a phone's sheet may need the camera past the coast
+      this.cam.x = x; this.cam.y = y; this.cam.s = s1;
+      this.dirty = true;
+      this.onView();
+      return Promise.resolve();
+    }
     const from: [number, number, number] = [this.cam.x, this.cam.y, this.W / this.cam.s];
     const to: [number, number, number] = [x, y, this.W / s1];
     const interp = ((interpolateZoom as any).rho ? (interpolateZoom as any).rho(1.3) : interpolateZoom)(from, to);
@@ -213,6 +220,15 @@ export class MapView {
       this.anim = { from, to, interp: interp as unknown as (t: number) => number[], dur, start: null, resolve };
       this.dirty = true;
     });
+  }
+
+  /** Bring a city, district, set of hexes (a realm, a state), box or point into the middle of the part of the
+   *  map that the bars and panels leave free. The one framing function: see frame.ts for the options.
+   *  Resolves when the camera lands (or something else takes the camera). */
+  frame(target: FrameTarget, opts: FrameOptions = {}): Promise<void> {
+    const ins = { ...measureInsets(this.canvas, opts.panel), ...opts.insets };
+    const v = cameraFor(this.d, target, this.W, this.H, ins, opts.maxZoom);
+    return v ? this.flyTo(v.x, v.y, v.s, opts.ms) : Promise.resolve();
   }
 
   cancelAnim() {
@@ -265,7 +281,7 @@ export class MapView {
     return clamp(Math.ceil(Math.log2(sDev / BASE) - 0.15), 0, MAX_LEVEL);
   }
 
-  frame(ts: number) {
+  private tick(ts: number) {
     if (this.holdUntil && performance.now() < this.holdUntil) { this.gapTs = 0; return; }
     if (this.gapTs && this.dirty) this.frameGap += (Math.min(1000, ts - this.gapTs) - this.frameGap) * 0.25;
     this.gapTs = ts;
