@@ -31,29 +31,30 @@ export function shortSourceName(d: Data, id: string): string {
 }
 
 /** The deck, by the opening words of each fact. The order keeps every subject (the word on the left) at least a week
- *  apart, also where the deck starts again. Chess and the cholera drink are left to ui/places.ts, which asks
- *  about them. */
+ *  apart, also where the deck starts again. For the first sixty days (from PLACE_EPOCH) no card is about what a place
+ *  asked within a week of it is about; chess and the cholera drink are left to ui/places.ts. */
 const DECK: readonly (readonly [subject: string, starts: string])[] = [
-  ['food', 'Crystallised sugar'],
-  ['metal', 'Wootz crucible steel'],
-  ['peak', 'Mount Everest is'],
-  ['name', 'Delhi is nicknamed'],
-  ['maths', 'Kerala school infinite series'],
-  ['script', 'District main languages here'],
-  ['prize', 'Subrahmanyan Chandrasekhar'],
   ['rain', 'The rainiest single month'],
-  ['ancient', 'Ornamental buttons'],
-  ['food', 'Darjeeling Tea was'],
-  ['forest', 'The most forested district'],
-  ['film', 'The map marks 19 film industries'],
-  ['metal', 'Zinc distillation'],
   ['prize', 'Abdus Salam'],
+  ['city', 'Islamabad is one of'],
+  ['maths', 'Kerala school infinite series'],
   ['name', 'Dhaka is nicknamed'],
-  ['maths', 'Decimal place-value'],
-  ['heritage', '30 traditions from'],
+  ['script', 'District main languages here'],
+  ['peak', 'Mount Everest is'],
+  ['animal', 'The Markhor is an official'],
+  ['film', 'The map marks 19 film industries'],
   ['physics', 'Bose-Einstein statistics'],
+  ['metal', 'Wootz crucible steel'],
+  ['name', 'Delhi is nicknamed'],
+  ['forest', 'The most forested district'],
+  ['prize', 'Chandrasekhara Venkata Raman'],
+  ['animal', 'The Bengal tiger is an official'],
+  ['ancient', 'Ornamental buttons'],
+  ['heritage', '30 traditions from'],
+  ['metal', 'Zinc distillation'],
+  ['food', 'Crystallised sugar'],
 ];
-/** facts that shame a place, rank faiths or rest on people who died: left out of the Civilopedia's list too */
+/** facts that shame a place, rank faiths, rest on people who died, or are out of date (Khorana, Tarbela): left out of the Civilopedia's list too */
 const UNKIND = /\blitera(te|cy)\b|\blowest (share|sex)|sex ratio|\bshare\b.* is \w+.*(Hindu|Muslim|Christian|Sikh|Buddhist|Jain)|(Hindu|Muslim|Christian|Sikh|Buddhist|Jain) share|Largest faith|Faith yield|widely documented (Hindu|Islamic|Buddhist|Sikh|Jain|Bahai|Christian) site|region counts .* Hindus|deadliest|killed|born in Raipur|3,478 MW/i;
 export const kindFacts = (facts: Fact[]): Fact[] => facts.filter((f) => !UNKIND.test(f.text));
 
