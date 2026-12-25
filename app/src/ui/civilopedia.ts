@@ -17,7 +17,7 @@ import {
   type PediaTopic, type PediaItem, type PediaSection, type ErasData,
 } from './v2data';
 import './pedia.css';
-import { factIcon } from './facts';
+import { factIcon, kindFacts } from './facts';
 
 const yr = (v: unknown) => (typeof v === 'number' && v < 0 ? fmtYear(v) : String(v));
 const GROUP_ORDER = ['The Story', 'History', 'The Land', 'Places', 'Nature', 'The People', 'Culture', 'Society', 'Economy', 'This map'];
@@ -231,9 +231,10 @@ export class Civilopedia {
   }
 
   private async assemble(): Promise<PediaTopic[]> {
-    const [file, eras, , facts, marked] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts(), loadMarkdown().catch(() => null)]);
+    const [file, eras, , allFacts, marked] = await Promise.all([loadPedia(), loadEras(), loadCityInfo(), loadFacts(), loadMarkdown().catch(() => null)]);
     this.missing = [...v2Failed('encyclopedia.json', 'eras.json', 'cityinfo.json', 'facts.json'), ...(marked ? [] : ['markdown'])];
     this.eras = eras;
+    const facts = kindFacts(allFacts);
     const d = this.app.d;
     // a great person's "Show on map" opens their birth city (encyclopedia.json points at a bare hex)
     const topics: PediaTopic[] = file.map((t) => ({ ...t, sections: t.key === 'great_people' ? t.sections.map((s) => ({ ...s, items: s.items?.map((it) => ({ ...it, ref: this.personRef(it) })) })) : [...t.sections] }));

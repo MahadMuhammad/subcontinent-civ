@@ -1,18 +1,18 @@
-// "Did you know?" (facts.json): a small dismissible card with a random fact. The first card of a visit
-// waits until the visitor has had the map to themselves for a while (≥ 5 s after the intro hands over or the
-// returning visitor's "Today" card has gone,
-// and only while nothing is being typed, opened or touched); then it cycles every ~12 s, paused while
-// hovered, focused or touched, during the tour, while a panel covers it, while the search is in use, or
-// while the tab is hidden. Only its "Show …" button moves the map. Screen readers hear a fact once when
-// the card appears or when one is asked for (🎲), never on the automatic rotation.
-// Timing runs on requestAnimationFrame timestamps.
+// "Did you know?" (facts.json): a small dismissible card with one fact. Only the facts named in DECK below are
+// shown, in that order, one a day; the die (🎲) goes on to the next. facts.json itself holds many more (the
+// Civilopedia lists them), but most are counts and records, and some would shame a place or rank a faith.
+//
+// By itself the card comes at most once a day, and only after the visitor has opened one place and closed it again,
+// when nothing else is on screen and nothing has been touched for a while. It leaves on its own and does not
+// rotate. Only its "Show …" button moves the map. Screen readers hear the fact once, when the card appears.
 import type { App } from './app';
 import type { Ref } from '../types';
 import type { Data } from '../data';
 import { esc } from '../format';
 import { $, tween } from './dom';
-import { reducedMotion } from './prefs';
+import { storeGet, storeSet } from './prefs';
 import { loadFacts, type Fact } from './v2data';
+import { localDay } from './places';
 
 const CAT_ICON: Record<string, string> = {
   geography: '🗺️', land: '🏔️', faith: '🛕', history: '📜', people: '👥', culture: '🎭', nature: '🐅', economy: '💰', science: '🔭', religion: '🛕', language: '🗣️',
@@ -30,15 +30,47 @@ export function shortSourceName(d: Data, id: string): string {
   return n;
 }
 
-/** ms of quiet (no pointer, key or wheel input) before the first card may appear on its own */
-const IDLE_MS = 3000;
-/** the first automatic card waits at least this long after it was asked for (main.ts asks ~1 s after the intro) */
-const FIRST_DELAY_MS = 4500;
+/** The deck, by the opening words of each fact. The order keeps every subject (the word on the left) at least a week
+ *  apart, also where the deck starts again. Chess and the cholera drink are left to ui/places.ts, which asks
+ *  about them. */
+const DECK: readonly (readonly [subject: string, starts: string])[] = [
+  ['food', 'Crystallised sugar'],
+  ['metal', 'Wootz crucible steel'],
+  ['peak', 'Mount Everest is'],
+  ['name', 'Delhi is nicknamed'],
+  ['maths', 'Kerala school infinite series'],
+  ['script', 'District main languages here'],
+  ['prize', 'Subrahmanyan Chandrasekhar'],
+  ['rain', 'The rainiest single month'],
+  ['ancient', 'Ornamental buttons'],
+  ['food', 'Darjeeling Tea was'],
+  ['forest', 'The most forested district'],
+  ['film', 'The map marks 19 film industries'],
+  ['metal', 'Zinc distillation'],
+  ['prize', 'Abdus Salam'],
+  ['name', 'Dhaka is nicknamed'],
+  ['maths', 'Decimal place-value'],
+  ['heritage', '30 traditions from'],
+  ['physics', 'Bose-Einstein statistics'],
+];
+/** facts that shame a place, rank faiths or rest on people who died: left out of the Civilopedia's list too */
+const UNKIND = /\blitera(te|cy)\b|\blowest (share|sex)|sex ratio|\bshare\b.* is \w+.*(Hindu|Muslim|Christian|Sikh|Buddhist|Jain)|(Hindu|Muslim|Christian|Sikh|Buddhist|Jain) share|Largest faith|Faith yield|widely documented (Hindu|Islamic|Buddhist|Sikh|Jain|Bahai|Christian) site|region counts .* Hindus|deadliest|killed|born in Raipur|3,478 MW/i;
+export const kindFacts = (facts: Fact[]): Fact[] => facts.filter((f) => !UNKIND.test(f.text));
+
+/** the deck in its order */
+export function deckOf(facts: Fact[]): Fact[] {
+  return DECK.map(([, s]) => facts.find((f) => f.text.startsWith(s))).filter((f): f is Fact => !!f);
+}
+
+/** ms of quiet (no pointer, key or wheel input) before the card may appear on its own */
+const IDLE_MS = 6000;
+/** how long a card that came by itself stays (not while hovered, focused or just touched) */
+const STAY_MS = 20000;
+const DAY_KEY = 'scc.fact.day.v1';
 
 export class Facts {
   facts: Fact[] = [];
   cur = -1;
-  private deck: number[] = [];
   private el: HTMLElement | null = null;
   private hovered = false;
   private focused = false;
@@ -48,26 +80,30 @@ export class Facts {
   private elapsed = 0;
   private lastTs: number | null = null;
   private loop = false;
-  /** an automatic first card is waiting for a quiet moment */
+  /** the card on screen came by itself, so it leaves by itself */
+  private byItself = false;
+  /** an automatic card is waiting for its moment */
   private autoTimer = 0;
+  /** the visitor has opened a place in this visit */
+  private opened = false;
   private lastInput = performance.now();
   private watching = false;
-  period = 12000;
 
   constructor(private app: App) {}
 
   async ensure(): Promise<Fact[]> {
-    this.facts = await loadFacts();
+    this.facts = deckOf(await loadFacts());
     return this.facts;
   }
 
   get available() { return this.facts.length > 0; }
 
-  /** show a fact (index, else the next card of a shuffled deck). `user`: asked for by the visitor (🎲) —
-   *  shown at once and read out. A call without an index and without `user` before any card was shown
-   *  is the automatic first card (main.ts): it waits for a quiet moment (see `autoShow`). */
+  /** show a fact (an index into the deck, else today's and then the next one). `user`: asked for by the visitor
+   *  (🎲): shown at once and read out. A call without an index and without `user` is the automatic card (main.ts):
+   *  it waits for its moment (see `autoShow`). */
   async show(i?: number, user = false): Promise<void> {
     if (i == null && !user && this.cur < 0 && !this.app.automated) { this.autoShow(); return; }
+    this.byItself = false;
     return this.present(i, user);
   }
 
@@ -76,15 +112,7 @@ export class Facts {
     if (!this.facts.length) await this.ensure();
     if (!this.facts.length) return;
     this.dismissed = false;
-    if (i == null || !(i >= 0 && i < this.facts.length)) {
-      if (!this.deck.length) {
-        this.deck = this.facts.map((_, k) => k);
-        // deterministic-enough shuffle (Math.random is fine for the UI; tests pick an index)
-        for (let k = this.deck.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [this.deck[k], this.deck[j]] = [this.deck[j], this.deck[k]]; }
-        if (this.deck[this.deck.length - 1] === this.cur && this.deck.length > 1) this.deck.unshift(this.deck.pop()!);
-      }
-      i = this.deck.pop()!;
-    }
+    if (i == null || !(i >= 0 && i < this.facts.length)) i = (this.cur < 0 ? localDay() : this.cur + 1) % this.facts.length;
     this.cur = i;
     this.elapsed = 0;
     const el = this.build();
@@ -133,7 +161,7 @@ export class Facts {
     if (this.el) this.el.hidden = true;
   }
 
-  /** pause cycling (tour) */
+  /** step aside (tour) */
   pause(p: boolean) {
     this.paused = p;
     if (this.el) this.el.classList.toggle('tour-hidden', p);
@@ -161,14 +189,18 @@ export class Facts {
   }
 
   private autoShow() {
-    if (this.autoTimer || this.dismissed) return;
+    if (this.autoTimer || this.dismissed || storeGet(DAY_KEY) === String(localDay())) return;
     this.watchInput();
-    const asked = performance.now();
     const check = () => {
       this.autoTimer = 0;
       if (this.dismissed || this.cur >= 0 || this.app.automated) return;
-      const now = performance.now();
-      if (now - asked >= FIRST_DELAY_MS && now - this.lastInput >= IDLE_MS && !this.busy()) { void this.present(undefined, false).catch(() => {}); return; }
+      if (document.body.classList.contains('panel-open')) this.opened = true;
+      if (this.opened && performance.now() - this.lastInput >= IDLE_MS && !this.busy()) {
+        storeSet(DAY_KEY, String(localDay()));
+        this.byItself = true;
+        void this.present(undefined, false).catch(() => {});
+        return;
+      }
       this.autoTimer = window.setTimeout(check, 700);
     };
     this.autoTimer = window.setTimeout(check, 700);
@@ -185,11 +217,11 @@ export class Facts {
     el.id = 'fact-card';
     el.className = 'fact-card card ui';
     el.hidden = true;
-    // no aria-live here: a rotating card would talk every 12 s (facts are announced once, via app.announce)
+    // no aria-live here: a fact is announced once, via app.announce
     el.setAttribute('aria-label', 'Did you know?');
     el.innerHTML = `<div class="fc-head"><span class="fc-t">Did you know?</span><span class="fc-cat"></span><span class="fc-sp"></span>
       <button class="fc-dice" type="button" title="Another fact" aria-label="Another fact">🎲</button><button class="fc-x" type="button" title="Dismiss" aria-label="Dismiss the fact">✕</button></div>
-      <div class="fc-body"></div><div class="fc-timer"><i></i></div>`;
+      <div class="fc-body"></div>`;
     $('#app').appendChild(el);
     this.el = el;
     el.addEventListener('mouseenter', () => { this.hovered = true; });
@@ -232,11 +264,9 @@ export class Facts {
       el.classList.toggle('fc-yield', yieldToSearch);
       const touched = performance.now() - this.touchedAt < 20000;
       el.classList.toggle('hold', this.hovered || this.focused || touched);
-      // prefers-reduced-motion: no auto-cycling (🎲 still shows the next fact)
-      const hold = this.hovered || this.focused || touched || yieldToSearch || this.paused || document.hidden || reducedMotion() || document.body.classList.contains('panel-open') || document.body.classList.contains('pedia-open') || document.body.classList.contains('ob-on') || document.body.classList.contains('cmp-open');
+      const hold = this.hovered || this.focused || touched || yieldToSearch || this.paused || document.hidden || document.body.classList.contains('panel-open') || document.body.classList.contains('pedia-open') || document.body.classList.contains('ob-on') || document.body.classList.contains('cmp-open');
       if (!hold) this.elapsed += dt;
-      ($('.fc-timer i', el) as HTMLElement).style.width = `${Math.min(100, this.elapsed / this.period * 100).toFixed(1)}%`;
-      if (this.elapsed >= this.period) { this.elapsed = 0; void this.present(undefined, false); }
+      if (this.byItself && this.elapsed >= STAY_MS) { this.hide(false); this.loop = false; this.lastTs = null; return; }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
