@@ -52,6 +52,7 @@ export class MapView {
   private tapsOffUntil = 0;
   private touchDown = false;
   private tileCap = MAX_TILES;
+  private onScreen = 0;
   /** tile cache size for this device and screen (tileBudget()); tileCap = this or every visible tile + margin */
   private budget = MAX_TILES;
   minS = 0.05; maxS = 14;
@@ -263,6 +264,19 @@ export class MapView {
     return new Promise((r) => this.idleWaiters.push(r));
   }
 
+  /** tiles of a view a film is about to cut to, painted one a frame while the picture stands still */
+  private ahead: string[] = [];
+  /** a film cuts to this view next (km, px per km): have it ready, as far as the tile cache has room beside this one */
+  warm(x: number, y: number, s: number) {
+    const sl = BASE * 2 ** this.level(s * this.dpr), k = (s * this.dpr) / sl;
+    const hw = this.canvas.width / 2 / k, hh = this.canvas.height / 2 / k, cx = x * sl, cy = -y * sl;
+    const L = this.level(s * this.dpr), out: { key: string; d: number }[] = [];
+    for (let j = Math.floor((cy - hh) / T); j <= Math.floor((cy + hh) / T); j++) for (let i = Math.floor((cx - hw) / T); i <= Math.floor((cx + hw) / T); i++) {
+      out.push({ key: this.tileKey(L, i, j), d: ((i + 0.5) * T - cx) ** 2 + ((j + 0.5) * T - cy) ** 2 });
+    }
+    this.ahead = out.sort((a, b) => a.d - b.d).slice(0, Math.max(0, this.tileCap - this.onScreen)).map((t) => t.key);
+  }
+
   // ------------------------------------------------------------------ frame
   private level(sDev: number) {
     return clamp(Math.ceil(Math.log2(sDev / BASE) - 0.15), 0, MAX_LEVEL);
@@ -296,7 +310,15 @@ export class MapView {
       this.dirty = true;
       this.onView();
     }
-    if (!this.dirty && !this.queue.length) return;
+    if (!this.dirty && !this.queue.length) {
+      for (let key = this.ahead.shift(); key; key = this.ahead.shift()) {
+        const t = this.tiles.get(key);
+        if (t && t.gen === this.gen) { t.used = this.frameNo; continue; }
+        this.renderTile(key);
+        break;
+      }
+      return;
+    }
     this.draw();
   }
 
@@ -352,7 +374,8 @@ export class MapView {
     const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
-    this.tileCap = Math.max(this.budget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
+    this.onScreen = (i1 - i0 + 1) * (j1 - j0 + 1);
+    this.tileCap = Math.max(this.budget, this.onScreen + 12);
     if (this.tiles.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)

@@ -438,6 +438,8 @@ export class IntroDirector {
       this.trace(k, sc, t0, sync);
       // (the next scene's lens is painted `lead` before its beat, under this scene's caption)
       const pre = lead && nx?.kind === 'lens' ? this.holdTo(this.sc.end - lead).then(() => (this.alive(tok) ? this.paintLens(nx.lens) : undefined)) : null;
+      const place = nx?.kind === 'burst' ? nx.facts[0]?.at : nx?.kind === 'fact' ? nx.at : undefined;
+      if (sc.kind !== 'burst') this.ready(place);
       await this.scene(sc, tok, nx, scenes[k - 1], k, scenes);
       plan = Number.isFinite(this.sc.end) ? this.sc.end : this.clock();
       if (pre) await pre;
@@ -1026,6 +1028,12 @@ export class IntroDirector {
     m.invalidate();
   }
 
+  /** the map gets the place it will cut to ready while this picture stands (nothing to do if it is a whole-land view) */
+  private ready(at: Target | undefined) {
+    const v = at && !('home' in at) && !this.app.monsoon.active ? this.view(at) : null;
+    if (v) this.app.map.warm(v[0], v[1], v[2]);
+  }
+
   private layer(cls: string, html = ''): HTMLElement {
     const el = document.createElement('div');
     el.className = cls;
@@ -1528,15 +1536,19 @@ export class IntroDirector {
         // painted holds it shut a moment longer)
         let at = sync ? this.sc.t0 : this.clock();
         const wet = a.monsoon.active; // never over the rain
-        let paint = 110;
+        let paint = 110, slip = 0; // (slip: how late the last picture opened: a slow device closes that much earlier)
         for (let j = 0; j < sc.facts.length; j++) {
           const f = sc.facts[j];
           const ms = burstMs(beat, f.text);
           // (closed early enough for the last view's painting time, so it opens on the beat)
-          const lead = j ? Math.min(SHUT_MAX, SHUT + paint * 1.15) : 0;
+          const lead = j ? Math.min(SHUT_MAX + Math.min(slip, 150), SHUT + paint * 1.15 + slip) : 0;
           if (j) await this.holdTo(at - lead);
           if (!alive()) return;
           const place = !!f.at && ('city' in f.at || 'lonlat' in f.at);
+          let shown = 0;
+          const speak = () => { shown = this.clock(); this.say(undefined, f.text, f.sub); this.hit(j === 0 ? sc.hit : 'tick'); };
+          // (the first line and its hit are on the beat, over the dark: there was no time to make its picture ready)
+          if (!j) speak();
           if (f.at && !wet) {
             this.shut(true);
             await this.wait(SHUT); if (!alive()) return;
@@ -1548,16 +1560,15 @@ export class IntroDirector {
             paint = Math.max(60, this.live() - cut);
             if (j) { await this.holdTo(at); if (!alive()) return; }
             this.shut(false);
+            const after = sc.facts[j + 1] ?? (next?.kind === 'fact' ? next : undefined);
+            this.ready(after?.at);
           } else if (j) { await this.holdTo(at); if (!alive()) return; }
-          const shown = this.clock();
-          this.say(undefined, f.text, f.sub);
-          this.hit(j === 0 ? sc.hit : 'tick');
+          if (j) speak();
           if (f.at && wet) this.burstMove(f.at, ms);
-          at += ms;
-          // the floor: long enough to read the headline (the place under it is a glance)
-          const floor = Math.min(ms, Math.max(800, 250 + 230 * words(f.text)));
-          if (j === sc.facts.length - 1) at = end;
-          at = Math.max(at, shown + floor);
+          slip = Math.min(500, Math.max(0, shown - at + slip * 0.5));
+          // the beats hold: a picture that opened late gives its time back (its line stays up while the next one is made
+          // ready), but none goes before its line can be read at a glance
+          at = Math.max(j === sc.facts.length - 1 ? end : at + ms, shown + Math.min(ms, 600));
         }
         await this.holdTo(at); if (!alive()) return;
         this.untilt();
@@ -1682,7 +1693,7 @@ export class IntroDirector {
         // each dwell
         await new Promise<void>((resolve) => {
           // on the music the counter runs from the scene's beat (a slow first year is caught up, not added on)
-          const t0 = sync ? Math.max(this.sc.t0, this.clock() - 400) : this.clock();
+          const t0 = sync ? (sc.black ? this.sc.t0 : Math.max(this.sc.t0, this.clock() - 400)) : this.clock();
           let shownK = 0;
           this.frames(() => {
             const f = (this.clock() - t0) / dwell;
@@ -1696,7 +1707,7 @@ export class IntroDirector {
         });
         if (!alive()) return;
         if (sc.clear) this.clearCaption(); // the last year stands alone
-        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text), this.clock() + 400)); if (!alive()) return;
+        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text), this.clock() + (sc.black ? 150 : 400))); if (!alive()) return;
         if (sc.black) return; // the black stays until the next scene lifts it
         yel.classList.add('out');
         this.timers.push(window.setTimeout(() => { yel.remove(); if (this.yearEl === yel) this.yearEl = null; }, 500));
