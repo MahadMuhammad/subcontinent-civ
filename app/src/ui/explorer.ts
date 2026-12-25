@@ -88,17 +88,17 @@ export class Explorer {
       return;
     }
     const cs = [...new Set((d.districts.cols.country || []) as string[])].filter(Boolean);
-    el.innerHTML = `<div class="ph"><div class="sub">${d.districts.n} districts · any column vs any column</div><h2>Explorer</h2></div>
-      <div class="ex-controls"><div><label>X axis</label><div class="combo" data-axis="x"></div></div><div><label>Y axis</label><div class="combo" data-axis="y"></div></div></div>
+    el.innerHTML = `<div class="ph"><div class="sub">${d.districts.n} districts · pick two things and see where they go together</div><h2>Explorer</h2></div>
+      <div class="ex-controls"><div><label>From left to right</label><div class="combo" data-axis="x"></div></div><div><label>From bottom to top</label><div class="combo" data-axis="y"></div></div></div>
       <div class="ex-opts">
-        <label><input type="checkbox" data-o="logX"${this.logX ? ' checked' : ''}> log X</label>
-        <label><input type="checkbox" data-o="logY"${this.logY ? ' checked' : ''}> log Y</label>
-        <label><input type="checkbox" data-o="sizeByPop"${this.sizeByPop ? ' checked' : ''}> size by population</label>
-        <button class="ctl" data-o="swap" title="Swap axes">⇄ swap</button>
-        <span class="muted small">Drag on the plot to brush · map shows X</span>
+        <label><input type="checkbox" data-o="logX"${this.logX ? ' checked' : ''}> Spread out small numbers, left to right</label>
+        <label><input type="checkbox" data-o="logY"${this.logY ? ' checked' : ''}> Spread out small numbers, bottom to top</label>
+        <label><input type="checkbox" data-o="sizeByPop"${this.sizeByPop ? ' checked' : ''}> Bigger dots for more people</label>
+        <button class="ctl" data-o="swap" title="Swap the two">⇄ Swap</button>
+        <span class="muted small">Draw a box around some dots to pick them. The map shows the first choice.</span>
       </div>
-      <div class="cfilter">${cs.map((c) => `<span class="cbtn${this.countries.has(c) ? '' : ' off'}" data-c="${esc(c)}" style="border-color:${d.meta.countries[c]?.color || '#888'}"><i style="background:${d.meta.countries[c]?.color || '#888'}"></i>${esc(d.countryName(c))}</span>`).join('')}</div>
-      <svg class="scatter" viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="cfilter">${cs.map((c) => `<button type="button" aria-pressed="${this.countries.has(c)}" class="cbtn${this.countries.has(c) ? '' : ' off'}" data-c="${esc(c)}" style="border-color:${d.meta.countries[c]?.color || '#888'}"><i style="background:${d.meta.countries[c]?.color || '#888'}"></i>${esc(d.countryName(c))}</button>`).join('')}</div>
+      <svg class="scatter" role="img" aria-label="One dot for each district. The table below has the same numbers." viewBox="0 0 ${this.W} ${this.H}" preserveAspectRatio="xMidYMid meet"></svg>
       <div class="ex-stats"></div>
       <div class="ex-table"><div class="ex-scroll"><table></table></div></div>`;
     for (const c of $$('.combo', el)) this.combo(c, c.dataset.axis as 'x' | 'y');
@@ -113,7 +113,7 @@ export class Explorer {
       if (cb) {
         const c = cb.dataset.c!;
         if (this.countries.has(c)) this.countries.delete(c); else this.countries.add(c);
-        cb.classList.toggle('off', !this.countries.has(c));
+        cb.classList.toggle('off', !this.countries.has(c)); cb.setAttribute('aria-pressed', String(this.countries.has(c)));
         this.update();
         return;
       }
@@ -134,7 +134,7 @@ export class Explorer {
 
   private combo(el: HTMLElement, axis: 'x' | 'y') {
     const cur = () => (axis === 'x' ? this.x : this.y);
-    el.innerHTML = `<button class="combo-btn">${esc(this.label(cur()))}</button>`;
+    el.innerHTML = `<button type="button" class="combo-btn" aria-label="${axis === 'x' ? 'From left to right' : 'From bottom to top'}: ${esc(this.label(cur()))}. Change">${esc(this.label(cur()))}</button>`;
     const btn = $('.combo-btn', el);
     btn.onclick = (ev) => {
       ev.stopPropagation();
@@ -142,7 +142,7 @@ export class Explorer {
       $$('.combo-pop').forEach((p) => p.remove());
       const pop = document.createElement('div');
       pop.className = 'combo-pop';
-      pop.innerHTML = `<input placeholder="Search ${this.opts.length} columns…"><div class="combo-list"></div>`;
+      pop.innerHTML = `<input aria-label="Search the things to show" placeholder="Search ${this.opts.length} things to show…"><div class="combo-list"></div>`;
       el.appendChild(pop);
       const inp = $('input', pop) as HTMLInputElement;
       const list = $('.combo-list', pop);
@@ -249,8 +249,8 @@ export class Explorer {
     }
     svg.innerHTML = `<g class="axis">${xt.map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${t}" y2="${this.H - b}"/><text x="${sx(v)}" y="${this.H - b + 14}" text-anchor="middle">${tf(+v, xi)}</text>`).join('')}
       ${yt.map((v) => `<line x1="${l}" x2="${this.W - r}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${l - 6}" y="${sy(v) + 3}" text-anchor="end">${tf(+v, yi)}</text>`).join('')}</g>
-      <text class="lab" x="${(l + this.W - r) / 2}" y="${this.H - 6}" text-anchor="middle">${esc(this.label(this.x))}${unitOf(xi) ? ` (${esc(unitOf(xi))})` : ''}${this.logX ? ' · log' : ''}</text>
-      <text class="lab" transform="translate(13,${(t + this.H - b) / 2}) rotate(-90)" text-anchor="middle">${esc(this.label(this.y))}${unitOf(yi) ? ` (${esc(unitOf(yi))})` : ''}${this.logY ? ' · log' : ''}</text>
+      <text class="lab" x="${(l + this.W - r) / 2}" y="${this.H - 6}" text-anchor="middle">${esc(this.label(this.x))}${unitOf(xi) ? ` (${esc(unitOf(xi))})` : ''}${''}</text>
+      <text class="lab" transform="translate(13,${(t + this.H - b) / 2}) rotate(-90)" text-anchor="middle">${esc(this.label(this.y))}${unitOf(yi) ? ` (${esc(unitOf(yi))})` : ''}${''}</text>
       <g class="pts">${circles.join('')}</g>${brush}<g class="hlg"></g>`;
     // stats
     const sl = [...sel];
@@ -264,7 +264,7 @@ export class Explorer {
       for (const i of sl) { const a = tx(X[i]) - mx, c = ty(Y[i]) - my; sxy += a * c; sxx += a * a; syy += c * c; }
       rr = sxy / Math.sqrt(sxx * syy);
     }
-    $('.ex-stats', this.root!).innerHTML = `<span><b>${sl.length}</b> district${sl.length === 1 ? '' : 's'}${this.brush ? ' (brushed)' : ''}</span>${Number.isFinite(rr) ? `<span>Pearson r${this.logX || this.logY ? ' (on log)' : ''}: <b>${rr.toFixed(2)}</b></span>` : ''}${this.nFiltered ? `<span>${this.nFiltered} hidden by the country filter</span>` : ''}`;
+    $('.ex-stats', this.root!).innerHTML = `<span><b>${sl.length}</b> district${sl.length === 1 ? '' : 's'}${this.brush ? ' in your box' : ''}</span>${Number.isFinite(rr) ? `<span title="${rr.toFixed(2)}, where 0 is no link and 1 or −1 is a perfect one">${together(rr)}</span>` : ''}${this.nFiltered ? `<span>${this.nFiltered} hidden by the country filter</span>` : ''}`;
     this.host.setHighlightHexes(this.brush ? sl.flatMap((i) => d.districtHexes.get(i) || []) : null);
     this.drawHl();
   }
@@ -356,10 +356,17 @@ export class Explorer {
     const lim = rows.slice(0, 400);
     const C = (d.districts.cols.country || []) as string[];
     const arrow = (k: string) => (this.sortKey === k ? (this.sortDir > 0 ? ' ▲' : ' ▼') : '');
-    $('table', $('.ex-table', this.root)).innerHTML = `<thead><tr><th data-k="name">District${arrow('name')}</th><th data-k="admin1">State / province${arrow('admin1')}</th><th class="num" data-k="x">${esc(this.label(this.x))}${arrow('x')}</th><th class="num" data-k="y">${esc(this.label(this.y))}${arrow('y')}</th></tr></thead><tbody>
-      ${lim.map((i) => `<tr data-i="${i}"><td><span class="dot" style="background:${d.meta.countries[C[i]]?.color || '#888'}"></span>${esc(d.districtName(i))}</td><td class="muted">${esc(d.districtValue('admin1', i) ?? '')}</td><td class="num">${esc(fmt(d.districtValue(this.x, i), this.info(this.x)))}</td><td class="num">${esc(fmt(d.districtValue(this.y, i), this.info(this.y)))}</td></tr>`).join('')}
-      ${rows.length > lim.length ? `<tr><td colspan="4" class="muted small">… ${rows.length - lim.length} more (sort or brush to narrow)</td></tr>` : ''}</tbody>`;
+    $('table', $('.ex-table', this.root)).innerHTML = `<thead><tr><th tabindex="0" data-k="name">District${arrow('name')}</th><th tabindex="0" data-k="admin1">State / province${arrow('admin1')}</th><th tabindex="0" class="num" data-k="x">${esc(this.label(this.x))}${arrow('x')}</th><th tabindex="0" class="num" data-k="y">${esc(this.label(this.y))}${arrow('y')}</th></tr></thead><tbody>
+      ${lim.map((i) => `<tr data-i="${i}"><td><span class="dot" style="background:${d.meta.countries[C[i]]?.color || '#888'}"></span><span data-tap role="link" tabindex="0">${esc(d.districtName(i))}</span></td><td class="muted">${esc(d.districtValue('admin1', i) ?? '')}</td><td class="num">${esc(fmt(d.districtValue(this.x, i), this.info(this.x)))}</td><td class="num">${esc(fmt(d.districtValue(this.y, i), this.info(this.y)))}</td></tr>`).join('')}
+      ${rows.length > lim.length ? `<tr><td colspan="4" class="muted small">… ${rows.length - lim.length} more (sort them, or draw a box, to see fewer)</td></tr>` : ''}</tbody>`;
   }
+}
+
+/** how two things go together, in words */
+function together(r: number): string {
+  const a = Math.abs(r);
+  if (a < 0.2) return 'They have <b>little to do with each other</b>';
+  return `Where one is high, the other is ${a < 0.4 ? 'a little more often' : a < 0.7 ? 'often' : 'nearly always'} <b>${r > 0 ? 'high too' : 'low'}</b>`;
 }
 
 function autoLog(d: Data, k: string): boolean {

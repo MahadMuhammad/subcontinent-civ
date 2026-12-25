@@ -12,7 +12,7 @@ import { clamp } from '../map/geom';
 import { $, leave, tween } from './dom';
 import { loadTour, type TourData, type TourStop } from './v2data';
 import { MONSOON_LENS_KEY } from './monsoon';
-import { tourDoorHTML } from './door';
+import { tourAsked, tourDoorHTML } from './door';
 
 interface Saved {
   x: number; y: number; s: number; lens: string | null; era: number | null; month: number; monsoonMode: 'rain' | 'onset';
@@ -93,7 +93,7 @@ export class Tour {
       this.build();
       this.startLoop();
       this.app.syncSoundMode();
-      if (fromUser) trackEvent('tour_start');
+      if (fromUser) { trackEvent('tour_start'); tourAsked(); }
     }
     if (!fromUser) this.trackCompletion = false;
     await this.moveTo(from);

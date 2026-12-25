@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Subcontinent Civ — a Civilization-style map of the Indian subcontinent</title>
-  <meta name="description" content="Seven nations, two billion people, one map: a Civilization-style hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka built from 110+ real public data sources." />
+  <meta name="description" content="Seven nations, 1.9 billion people, one map. Find your city in Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan or Sri Lanka, and see what stands around it." />
   <link rel="canonical" href="https://maps.mmahad.com/" />
   <meta name="theme-color" content="#0b1822" />
   <meta name="color-scheme" content="dark" />
@@ -12,7 +12,7 @@
   <meta property="og:site_name" content="Subcontinent Civ" />
   <meta property="og:url" content="https://maps.mmahad.com/" />
   <meta property="og:title" content="Subcontinent Civ" />
-  <meta property="og:description" content="Seven nations. Two billion people. One map. A Civilization-style hex map of the Indian subcontinent built from 110+ real public data sources." />
+  <meta property="og:description" content="Seven nations. 1.9 billion people. One map. Where are you from?" />
   <meta property="og:image" content="https://maps.mmahad.com/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -73,17 +73,17 @@
         </div>
         <div class="scalebar"><div id="scale-line"></div><span id="scale-label"></span><span id="worldview-badge" class="wv-badge"></span></div>
       </div>
-      <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" title="Roads, rail, power, ports, places of worship, universities and stadiums: OpenStreetMap data, ODbL">© OpenStreetMap contributors</a>
+      <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" title="Roads, rail, power, ports, places of worship, universities and stadiums come from OpenStreetMap, under its open licence (ODbL)">© OpenStreetMap contributors</a>
     </div>
 
     <div id="lens-area" class="ui lens-area">
       <div id="menu" class="menu card" hidden></div>
-      <div id="lens-dock" class="lens-dock card" role="toolbar" aria-label="Map lenses">
+      <div id="lens-dock" class="lens-dock card" role="toolbar" aria-label="Ways to see the land">
         <div id="lens-quick" class="lens-quick"></div>
-        <button id="btn-lens" class="ctl more" title="All lenses (L)"><span class="ic">◈</span><span class="lbl">More</span><span class="car">▴</span></button>
+        <button id="btn-lens" class="ctl more" title="More ways to see the land (L)"><span class="ic">◈</span><span class="lbl">More</span><span class="car">▴</span></button>
         <span class="dock-sep"></span>
-        <button id="btn-layers" class="ctl" title="Map layers, borders &amp; worldview"><span class="ic">🗺️</span><span class="lbl">Layers</span></button>
-        <button id="btn-yields" class="ctl toggle on" title="Yield icons on hexes (Y)"><span class="ic">🌾</span><span class="lbl">Yields</span></button>
+        <button id="btn-layers" class="ctl" title="What the map shows, and whose borders"><span class="ic">🗺️</span><span class="lbl">Show</span></button>
+        <button id="btn-yields" class="ctl toggle on" title="What each piece of land gives: food, work, wealth, learning, culture (Y)"><span class="ic">🌾</span><span class="lbl">Riches</span></button>
       </div>
     </div>
 
@@ -98,7 +98,7 @@
       <div class="loading-inner">
         <div class="loading-hex"></div>
         <h1>Subcontinent <b>Civ</b></h1>
-        <p class="loading-sub">Seven nations · two billion citizens · one hex grid</p>
+        <p class="loading-sub">Seven nations · 1.9 billion people · one map</p>
         <div class="bar"><div id="load-bar"></div></div>
         <p id="load-label" class="loading-label">Loading…</p>
         <p class="loading-old">Still nothing? This map needs a recent browser (Chrome, Edge, Firefox or Safari 14+) with JavaScript turned on.</p>

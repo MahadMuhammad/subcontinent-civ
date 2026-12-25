@@ -273,7 +273,7 @@ export class Civilopedia {
     if (facts.length) {
       const t = get('didyouknow', 'Did you know?');
       t.group = t.group || 'The Story'; t.icon = t.icon || '💡';
-      t.intro = t.intro || `${facts.length} surprising facts drawn from the map's data. Click one to fly there.`;
+      t.intro = t.intro || `${facts.length} surprising facts from the map. Click one to fly there.`;
       const cats = new Map<string, typeof facts>();
       for (const f of facts) { const c = f.category || 'More'; if (!cats.has(c)) cats.set(c, []); cats.get(c)!.push(f); }
       for (const [c, fs] of [...cats].sort((a, b) => b[1].length - a[1].length)) {
@@ -287,12 +287,12 @@ export class Civilopedia {
     const meta = (key: string, title: string, tab: string, intro: string) => { const t = get(key, title); t.intro = t.intro || intro; t.sections.push({ html: helpBody(d, tab) }); };
     meta('about', 'About this map', 'about', '');
     get('about', 'About this map').sections.push({ title: 'Music & intro', html: `<div class="md pedia-credits"><p>${musicCreditsHTML()}</p>
-      <p>Sound effects are synthesized in the browser. Press <kbd>M</kbd> to mute, or use the 🔊 menu in the top bar for music, effects, narration and volume.</p>
+      <p>Press <kbd>M</kbd> to mute, or use the 🔊 menu in the top bar for music, effects, narration and volume.</p>
       <p><button type="button" class="pi-btn" data-intro>↺ Replay the intro</button> <span class="small muted">(key <kbd>I</kbd>)</span></p></div>` });
-    meta('sources', `Sources (${d.sources.length})`, 'sources', 'Every dataset behind the map, with licences. Citations like [id] anywhere link here.');
-    meta('rules', 'Civ rules', 'rules', 'How real data becomes yields, terrain and districts.');
+    meta('sources', `Sources (${d.sources.length})`, 'sources', 'Where every number comes from, and the terms it is shared under. The small numbers beside a fact lead here.');
+    meta('rules', 'The rules', 'rules', 'How real numbers become the land, its riches and its districts.');
     meta('borders', 'Borders', 'borders', '');
-    meta('keys', 'Shortcuts & API', 'keys', '');
+    meta('keys', 'Shortcuts', 'keys', '');
     for (const t of topics) {
       t.group = t.group || DEFAULT_GROUP[t.key] || 'More';
       t.icon = t.icon || DEFAULT_ICON[t.key] || '📖';
@@ -327,7 +327,7 @@ export class Civilopedia {
         ${p.summary ? `<div class="pi-text">${esc(p.summary)}</div>` : ''}
         ${rulers.length ? `<div class="pi-rulers">${rulers.slice(0, 6).map((r) => `<span><b>${esc(r.name)}</b>${r.reign ? ` <i>${esc(r.reign)}</i>` : ''}</span>`).join('')}${rulers.length > 6 ? `<span class="muted">+${rulers.length - 6} more</span>` : ''}</div>` : ''}
         ${p.impact ? `<div class="pi-impact">🌍 ${esc(p.impact)}</div>` : ''}
-        <div class="pi-act"><button class="pi-btn" data-go="polity:${k}">⏳ Show on the history map</button>${wikidataUrl(p.wikidata) ? `<a class="pi-btn ghost" href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Wikidata ↗</a>` : ''}${cites(this.app.d, p.sources || undefined)}</div></article>`;
+        <div class="pi-act"><button class="pi-btn" data-go="polity:${k}">⏳ Show on the history map</button>${wikidataUrl(p.wikidata) ? `<a class="pi-btn ghost" href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Read more ↗</a>` : ''}${cites(this.app.d, p.sources || undefined)}</div></article>`;
     }).join('')}</div>`;
   }
 
@@ -464,7 +464,7 @@ export class Civilopedia {
       const url = safeUrl(it.url);
       const acts = [
         ref ? `<button class="pi-btn" data-go="${esc(ref.type)}:${esc(ref.id)}">${city ? `🏙 ${t.key === 'great_people' ? 'Birthplace: ' : ''}${esc(city.name)}` : '📍 Show on map'}</button>` : '',
-        url ? `<a class="pi-btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${/wikidata\.org/.test(url) ? 'Wikidata' : /wikipedia\.org/.test(url) ? 'Wikipedia' : 'Read more'} ↗</a>` : '',
+        url ? `<a class="pi-btn ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${/wikipedia\.org/.test(url) ? 'Wikipedia' : 'Read more'} ↗</a>` : '',
       ].join('');
       return { name: it.name, html: `<div class="pi-grid"><article class="pi-card flash"><div class="kicker">${esc(s.title || t.title)}</div><div class="pi-name">${esc(it.name)}</div>${it.sub ? `<div class="pi-sub">${esc(it.sub)}</div>` : ''}${it.text ? `<div class="pi-text">${esc(it.text)}</div>` : ''}${acts ? `<div class="pi-act">${acts}</div>` : ''}</article></div>` };
     }
