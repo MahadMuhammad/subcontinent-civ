@@ -12,11 +12,11 @@ import { townKey } from './towns';
 import './share.css';
 
 /** the site's own root, wherever it is served from */
-const root = () => new URL(document.baseURI).href.replace(/[^/]*$/, '');
+export const siteRoot = () => new URL(document.baseURI).href.replace(/[^/]*$/, '');
 
 /** the one form of a link that is sent: /c/sylhet?sent=1, or ?place=Phagwara@-402,1268&sent=1 */
 export function linkOf(s: Spot, cities: City[]): string {
-  const base = location.hostname === SITE || location.protocol.startsWith('http') ? root() : `https://${SITE}/`;
+  const base = location.hostname === SITE || location.protocol.startsWith('http') ? siteRoot() : `https://${SITE}/`;
   if (s.city) return `${base}c/${slugOf(s.city, cities)}?sent=1`;
   return `${base}?place=${encodeURIComponent(townKey(s.town!)).replace(/%40/g, '@').replace(/%2C/g, ',')}&sent=1`;
 }
@@ -27,36 +27,45 @@ export function textOf(s: Spot, o: Opening): string {
   return `${s.name}. ${first ? first + ' ' : ''}${counted ? 'How many has yours seen?' : 'Find yours:'}`;
 }
 
-const fileName = (s: Spot) => `${s.name.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'my-city'}.jpg`;
+const fileName = (name: string) => `${name.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'my-city'}.jpg`;
 
 /** the picture is made ahead of the tap: a share sheet only opens straight from one */
-let ready: { key: string; blob: Promise<Blob | null>; now?: Blob | null } | null = null;
+export interface Made { key: string; blob: Promise<Blob | null>; now?: Blob | null }
+export function making(key: string, blob: Promise<Blob | null>): Made {
+  const r: Made = { key, blob: blob.catch(() => null) };
+  void r.blob.then((b) => { r.now = b; });
+  return r;
+}
+let ready: Made | null = null;
 const keyOf = (s: Spot, o: Opening) => `${s.name}|${s.hex}|${pictureLines(o).join('|')}`;
-export function prepare(app: App, s: Spot, o: Opening): Promise<Blob | null> {
+export function prepare(app: App, s: Spot, o: Opening): Made {
   const key = keyOf(s, o);
-  if (ready?.key !== key) {
-    const r: NonNullable<typeof ready> = { key, blob: placePicture(app, s, o).catch(() => null) };
-    ready = r;
-    void r.blob.then((b) => { r.now = b; });
-  }
-  return ready!.blob;
+  if (ready?.key !== key) ready = making(key, placePicture(app, s, o));
+  return ready!;
 }
 
-export async function send(app: App, s: Spot, o: Opening): Promise<void> {
-  const text = textOf(s, o), url = linkOf(s, app.d.cities);
-  const made = prepare(app, s, o);
+export interface Parcel { name: string; text: string; url: string; made: Made; heading: string }
+
+export function send(app: App, s: Spot, o: Opening): Promise<void> {
+  return deliver({ name: s.name, heading: `Send ${s.name}`, text: textOf(s, o), url: linkOf(s, app.d.cities), made: prepare(app, s, o) });
+}
+
+/** the phone's share sheet, or the card */
+export async function deliver(p: Parcel): Promise<void> {
+  const { name, text, url, made } = p;
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   // laptops have a share dialog too, but the link and the picture are what people want there
   if (typeof nav.share === 'function' && matchMedia('(pointer: coarse)').matches) {
-    const b = ready?.now;
-    const files = b ? [new File([b], fileName(s), { type: 'image/jpeg' })] : [];
-    const full: ShareData = { title: s.name, text, url, ...(files.length && nav.canShare?.({ files, text, url }) ? { files } : {}) };
+    // a tap right after a change: the picture gets a moment to finish, not longer (the sheet must follow the tap)
+    if (made.now === undefined) await Promise.race([made.blob, new Promise((r) => { window.setTimeout(r, 1500); })]);
+    const files = made.now ? [new File([made.now], fileName(name), { type: 'image/jpeg' })] : [];
+    const full: ShareData = { title: name, text, url, ...(files.length && nav.canShare?.({ files, text, url }) ? { files } : {}) };
     try { await nav.share(full); return; } catch (e) {
       if ((e as DOMException)?.name === 'AbortError') return;
-      if (full.files) { try { await nav.share({ title: s.name, text, url }); return; } catch (e2) { if ((e2 as DOMException)?.name === 'AbortError') return; } }
+      if (full.files) { try { await nav.share({ title: name, text, url }); return; } catch (e2) { if ((e2 as DOMException)?.name === 'AbortError') return; } }
     }
   }
-  card(app, s, text, url, made);
+  card(p);
 }
 
 function save(b: Blob, name: string) {
@@ -66,13 +75,13 @@ function save(b: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-function card(app: App, s: Spot, text: string, url: string, made: Promise<Blob | null>) {
+function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   $('#send-card')?.remove();
   const touch = matchMedia('(pointer: coarse)').matches;
   const el = document.createElement('div');
   el.id = 'send-card';
   el.className = 'send-wrap ui';
-  el.innerHTML = `<div class="send-card card" role="dialog" aria-modal="true" aria-label="Send ${esc(s.name)}">
+  el.innerHTML = `<div class="send-card card" role="dialog" aria-modal="true" aria-label="${esc(heading)}">
     <button type="button" class="send-x" aria-label="Close">✕</button>
     <div class="send-pic"><span class="send-wait">Making your picture…</span></div>
     ${touch ? '<p class="send-tip">Press and hold the picture to save or send it.</p>' : ''}
@@ -96,7 +105,7 @@ function card(app: App, s: Spot, text: string, url: string, made: Promise<Blob |
     if (!b) { pic.remove(); $('.send-tip', el)?.remove(); $('[data-save]', el)?.remove(); return; }
     href = URL.createObjectURL(b);
     const img = new Image();
-    img.alt = `${s.name} on the map. ${text}`;
+    img.alt = `${name} on the map. ${text}`;
     img.width = 1080; img.height = 1350;
     img.src = href;
     pic.replaceChildren(img);
@@ -104,7 +113,7 @@ function card(app: App, s: Spot, text: string, url: string, made: Promise<Blob |
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t === el || t.closest('.send-x')) { close(); return; }
-    if (t.closest('[data-save]')) { void made.then((b) => { if (b) { save(b, fileName(s)); said.textContent = 'Saved. Now send it.'; } }); return; }
+    if (t.closest('[data-save]')) { void made.then((b) => { if (b) { save(b, fileName(name)); said.textContent = 'Saved. Now send it.'; } }); return; }
     if (t.closest('[data-copy]')) {
       const refused = () => { said.innerHTML = `Press and hold the link to copy it.<br><a href="${esc(url)}">${esc(url.replace(/^https?:\/\//, ''))}</a>`; };
       if (!navigator.clipboard?.writeText) { refused(); return; }

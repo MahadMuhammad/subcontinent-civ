@@ -1,6 +1,6 @@
 /* The homecoming (ui/homecoming.ts): the place's name and years over the map, the rest of the page steps back. */
-.home-on .ui:not(#panel) { opacity: 0 !important; pointer-events: none; }
-.home-on .ui:not(#panel), .home-back .ui:not(#panel) { transition: opacity 0.35s ease; }
+.home-on .ui:not(#panel):not(#bottom-left), .home-on #bottom-left > :not(.osm-credit) { opacity: 0 !important; pointer-events: none; }
+.home-on .ui:not(#panel), .home-back .ui:not(#panel), .home-on #bottom-left > *, .home-back #bottom-left > * { transition: opacity 0.35s ease; }
 .home-on .osm-credit { opacity: 1; }
 .home-film {
   position: fixed; left: 0; z-index: 17; pointer-events: none; text-align: center; padding: 0 18px; height: 164px;

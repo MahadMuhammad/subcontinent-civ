@@ -497,6 +497,23 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(true, 'the picture is 1080 x 1350');
     await page.keyboard.press('Escape');
   });
+  await step('city: "I\u2019ve been here" and the map of places', async () => {
+    await page.locator('#panel [data-been]').tap();
+    check((await page.locator('#panel [data-been]').getAttribute('aria-pressed')) === 'true', 'the toggle is on');
+    await page.locator('#panel [data-been-map]').tap();
+    await page.locator('.been-card').waitFor({ state: 'visible', timeout: 5000 });
+    check(/been to Dhaka/.test(await page.locator('.been-card h2').innerText()), 'the view names the one place');
+    for (const q of ['Kandy', 'Leh']) { await page.locator('#search-input').fill(q); await page.waitForTimeout(150); await page.keyboard.press('Enter'); }
+    check((await page.evaluate(() => JSON.parse(localStorage.getItem('scc.been.v1')).length)) === 3, 'search marks places and they are kept');
+    check(/3 places$/.test((await page.locator('.been-card h2').innerText()).replace(/\s+/g, ' ').toLowerCase()), 'no country is counted over disputed ground');
+    check(!/kandy|leh|dhaka/i.test(page.url()), 'the address says nothing about the places');
+    await page.locator('[data-bn-send]').tap();
+    await page.waitForFunction(() => document.querySelector('.send-card img')?.naturalWidth === 1080, null, { timeout: 15000 });
+    await page.keyboard.press('Escape');
+    await page.locator('.bn-x').tap();
+    await page.evaluate(() => window.civ.openCity('Leh'));
+    check((await page.locator('#panel .kicker').first().innerText()).toLowerCase() === 'ladakh', 'disputed ground is named by its region alone');
+  });
   await step('city: a panel opened while another is leaving stays open', async () => {
     const b = await page.locator('#panel').boundingBox();
     await page.mouse.move(195, b.y + 10); await page.mouse.down(); await page.mouse.move(195, b.y + 140, { steps: 3 }); await page.mouse.move(195, 838, { steps: 2 }); await page.mouse.up();

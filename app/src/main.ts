@@ -276,6 +276,7 @@ async function boot() {
     if (!A.automated) A.askYours(home.city ?? null);
     return;
   }
+  if (params.has('been') && !A.automated) { A.been.open(!own); return; }
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
   await Promise.all([A.tour.ensure(), A.facts.ensure()]);
   if (A.automated) return;

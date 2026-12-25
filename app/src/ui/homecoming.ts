@@ -366,7 +366,6 @@ export function outline(app: { d: App['d'] }, hexes: number[]): Float32Array[] {
   const d = app.d, own = new Set(hexes);
   const next = new Map<string, [number, number, string][]>();
   const id = (x: number, y: number) => `${Math.round(x * 4)},${Math.round(y * 4)}`;
-  let segs = 0;
   for (const i of hexes) for (let k = 0; k < 6; k++) {
     if (own.has(d.neighbors[i * 6 + k])) continue;
     const a = CORNERS[k], b = CORNERS[(k + 1) % 6];
@@ -374,18 +373,14 @@ export function outline(app: { d: App['d'] }, hexes: number[]): Float32Array[] {
     const ka = id(ax, ay);
     if (!next.has(ka)) next.set(ka, []);
     next.get(ka)!.push([bx, by, id(bx, by)]);
-    segs++;
   }
   const out: Float32Array[] = [];
-  while (segs > 0) {
-    const first = [...next].find(([, v]) => v.length);
-    if (!first) break;
+  for (const [from, left] of next) while (left.length) {
     const pts: number[] = [];
-    let at = first[0];
+    let at = from;
     for (;;) {
       const e = next.get(at)?.pop();
       if (!e) break;
-      segs--;
       pts.push(e[0], e[1]);
       at = e[2];
     }

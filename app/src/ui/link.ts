@@ -2,16 +2,14 @@
 // (scripts/pages/city-pages.mjs): it carries the city's title for the preview, then opens the map on that city.
 // No imports: data.ts reads this before anything else runs.
 
-/** the parameters of this visit; a /c/<slug> page counts as ?city=<id>&sent=1, and the address goes back to
- *  the site's root */
+/** the parameters of this visit; a /c/<slug> page counts as ?city=<id>&sent=1 and /been (the invitation that goes
+ *  with somebody's map) as ?been=1, and the address goes back to the site's root */
 export function openedAddress(): URLSearchParams {
   const p = new URLSearchParams(location.search);
   const el = document.documentElement, city = el.dataset.city;
-  if (!city) return p;
-  p.set('city', city);
-  p.set('sent', '1');
+  if (city) { p.set('city', city); p.set('sent', '1'); } else if (el.dataset.invite) p.set('been', '1'); else return p;
   p.delete('view');
-  const root = document.baseURI.replace(/[?#].*$/, '');
+  const root = new URL('.', document.baseURI).href;
   try {
     const base = document.querySelector('base');
     if (base) base.href = root;

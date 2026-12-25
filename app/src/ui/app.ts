@@ -34,7 +34,8 @@ import { Onboarding } from './onboarding';
 import { Today } from './today';
 import { installSheet, type Sheet } from './sheet';
 import { Homecoming } from './homecoming';
-import { citySpot, townSpot, whereOf, type Spot } from './spot';
+import { Been } from './been';
+import { citySpot, townSpot, whereCity, whereOf, type Spot } from './spot';
 import { cityGround, hexGround } from './ground';
 import { linesHTML, openingHTML, openingOf } from './opening';
 import { goodName, parseTown, spotAt, townKey, townView } from './towns';
@@ -55,7 +56,7 @@ const PANEL_NAMES: Record<string, string> = {
 };
 /** URL parameters that name something opened (a panel, a Civilopedia chapter, a comparison, a History
  *  year): a change of any of them adds a browser-history entry, everything else (camera, lens…) replaces it */
-const NAV_KEYS = ['city', 'place', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era'];
+const NAV_KEYS = ['city', 'place', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era', 'been'];
 
 export class App {
   map: MapView;
@@ -117,6 +118,7 @@ export class App {
     // phones: the side panel is a bottom sheet that can be dragged between snap points (ui/sheet.ts)
     this.sheet = installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
     this.homecoming = new Homecoming(this);
+    this.been = new Been(this);
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
     // a transient failure (offline, 5xx) is retried when the connection returns or after a pause
     const tryHistory = (): Promise<void> => loadEras().then((e) => {
@@ -308,6 +310,7 @@ export class App {
       if (pd) { if (!this.pedia.isOpen || this.pedia.param !== pd) await this.pedia.open(pd); } else if (this.pedia.isOpen) this.pedia.close();
       if (token !== this.navToken) return;
       await this.openPanelFrom(p);
+      if (p.has('been')) this.been.open(); else this.been.close();
       const v = (p.get('view') || '').split(',').map(Number);
       if (v.length === 3 && v.every(Number.isFinite)) void this.map.flyTo(v[0], v[1], v[2], 450);
     } catch (e) {
@@ -323,6 +326,8 @@ export class App {
   sheet!: Sheet;
   /** a place the visitor named is brought in like an arrival (ui/homecoming.ts) */
   homecoming!: Homecoming;
+  /** the visitor's own map: the places they have marked (ui/been.ts) */
+  been!: Been;
   markAutomated() {
     if (this.automated) return;
     this.automated = true;
@@ -345,10 +350,10 @@ export class App {
   // ------------------------------------------------------------------ wiring
   private wire() {
     const m = this.map;
-    m.onHover = (i, ev) => this.tooltip(i, ev);
+    m.onHover = (i, ev) => { if (this.been.on) { state.hover = -1; return; } this.tooltip(i, ev); };
     m.onHoverCity = (c, ev) => this.cityTooltip(c, ev);
-    m.onClickHex = (i) => { $('#popup').hidden = true; if (this.compare.onMapHex(i) || this.placeName(i)) return; this.openHex(i); };
-    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; this.askSpot(null); void this.spotlightCity(c); this.openCity(c.id); };
+    m.onClickHex = (i) => { $('#popup').hidden = true; if (this.compare.onMapHex(i) || this.placeName(i) || this.been.tap()) return; this.openHex(i); };
+    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; if (this.been.on) { if (!this.placeName(this.d.pick(c.x, c.y))) this.been.tap(); return; } this.askSpot(null); void this.spotlightCity(c); this.openCity(c.id); };
     m.onClickWonder = (w) => this.showWonder(w);
     m.onClickFeature = (k, idx) => { const it = this.d.features[k]?.items[idx]; if (it) this.popupAt(featurePopup(this.d, k, idx), it.x, it.y); };
     m.onView = () => {
@@ -400,6 +405,8 @@ export class App {
     const tab = t.closest('[data-tab]') as HTMLElement | null;
     if (tab) { this.openHelp(tab.dataset.tab); return; }
     if (t.closest('[data-send]') && this.spot) { void send(this, this.spot, openingOf(this, this.spot, this.spotGround)); return; }
+    if (t.closest('[data-been]') && this.spot) { this.been.toggleOnPage(this.spot); return; }
+    if (t.closest('[data-been-map]')) { this.been.open(); return; }
     if (t.closest('[data-roll]') && this.spot) { this.rollBack(this.spot); return; }
     if (t.closest('[data-beside]') && this.spot?.city && this.sentCity) { void this.compare.open({ kind: 'city', c: this.sentCity }, { kind: 'city', c: this.spot.city }); return; }
     const cmp = t.closest('[data-compare]') as HTMLElement | null;
@@ -481,13 +488,13 @@ export class App {
     for (const [k, { c, alias }] of this.cityAliases()) {
       const own = k === normName(c.name);
       const p = k === q ? 4 : k.startsWith(q) ? 3 : k.includes(' ' + q) ? 2 : k.includes(q) && q.length >= 3 ? 1 : 0;
-      if (p) put(c, c.name, own ? `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}` : `“${alias}” · ${d.countryName(c.country)}`, p * 100 + (own ? 1 : 0) + c.size / 100);
+      if (p) put(c, c.name, own ? whereCity(d, c) : `“${alias}” · ${whereCity(d, c)}`, p * 100 + (own ? 1 : 0) + c.size / 100);
     }
     if (!best.size && q.length >= 4) {
       const max = q.length <= 6 ? 1 : 2;
       for (const [k, { c }] of this.cityAliases()) {
         const dd = nearMiss(q, k, max);
-        if (dd <= max) put(c, c.name, `Did you mean ${c.name}? · ${d.countryName(c.country)}`, 50 - dd * 10 + c.size / 100);
+        if (dd <= max) put(c, c.name, `Did you mean ${c.name}? · ${whereCity(d, c)}`, 50 - dd * 10 + c.size / 100);
       }
     }
     return [...best.values()].sort((a, b) => b.score - a.score);
@@ -627,6 +634,7 @@ export class App {
     if (!was && ae && ae !== document.body && !p.contains(ae)) this.panelOpener = ae;
     else if (!was && this.nextOpener) this.panelOpener = this.nextOpener;
     this.nextOpener = null;
+    this.been.close();
     this.hideWelcome(); // the returning-visitor card never sits on top of what the visitor opened
     this.panel = kind; this.panelKey = key;
     this.sheet.opened();
@@ -684,6 +692,7 @@ export class App {
   /** close everything the visitor opened: side panel, Civilopedia, Compare (card or pick), menus and popups
    *  (automation, and before an intro replays) */
   closeAll() {
+    this.been.close();
     this.compare.close();
     this.compare.cancelPick();
     this.pedia.close();
@@ -807,6 +816,7 @@ export class App {
     const s = spotAt(this, this.spotAsk.name, this.d.x[i], this.d.y[i]);
     this.askSpot(null);
     if (!s) return false;
+    if (this.been.on) { this.been.mark(s, true); return true; }
     void this.arrive(s);
     return true;
   }
@@ -922,6 +932,7 @@ export class App {
     set('city', this.panel === 'city' && this.panelKey != null ? String(this.panelKey) : null);
     set('place', this.panel === 'town' && this.panelKey != null ? String(this.panelKey) : null);
     set('sent', null);
+    set('been', this.been.on ? '1' : null);
     set('advisor', this.panel === 'advisor' && this.panelKey != null ? String(this.panelKey) : null);
     // panels opened from the URL must not stick in it after they are closed (a shared link would reopen them)
     set('explorer', this.panel === 'explorer' ? `${this.explorer.x},${this.explorer.y}` : null);
@@ -1205,10 +1216,11 @@ export class App {
       for (const l of d.lenses) { const g = l.group || 'Lenses'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(l); }
       const btn = (l: Lens) => `<button class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span>${l.table === 'district' ? '<span class="tag" title="Census district values">D</span>' : ''}<i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
       el.innerHTML = `<div class="lp-head"><h3>Choose a lens</h3><span class="muted small">Each lens recolours every hex by one real measure. <b>D</b> = census-district value.</span><button type="button" class="x" data-close aria-label="Close the lens list">✕</button></div>
-        <div class="lp-grid"><section><h4>Base map</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">Civ map (no lens)</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button></div></section>` +
+        <div class="lp-grid"><section><h4>Base map</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">Civ map (no lens)</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button><button class="lbtn" data-been-view title="The places you have marked, alight on the whole map"><span class="ic">✨</span><span class="nm">Places I’ve been</span><i class="sw" style="background:linear-gradient(90deg,#0a1c29,#ffe08c)"></i></button></div></section>` +
         [...groups.entries()].map(([g, ls]) => `<section><h4>${esc(g)}</h4><div class="lp-btns">${ls.map(btn).join('')}</div></section>`).join('') + '</div>';
       el.onclick = (e) => {
         if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
+        if ((e.target as HTMLElement).closest('[data-been-view]')) { this.closeMenu(); this.been.open(); return; }
         const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
         if (it) { this.sound.fx('click'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
       };
@@ -1399,7 +1411,7 @@ export class App {
     const m = document.createElement('div');
     m.id = 'adv-menu';
     m.className = 'adv-menu card ui';
-    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
+    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button><button data-m="been"><span>✨</span>Places I’ve been</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
     $('#app').appendChild(m);
     const shut = () => { m.hidden = true; m.id = ''; m.parentNode?.removeChild(m); window.removeEventListener('pointerdown', outside, true); };
     const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
@@ -1409,7 +1421,7 @@ export class App {
       if (!b) return;
       shut();
       const k = b.dataset.m;
-      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'fact') void this.facts.show(undefined, true);
+      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
   }
@@ -1477,7 +1489,8 @@ export class App {
     const res = $('#search-results');
     const d = this.d;
     // ARIA 1.2 combobox: the input owns a listbox of options; the highlighted one is its active descendant
-    inp.placeholder = 'Find your city or town…';
+    // built again when more of the map arrives: an invitation in the box stays
+    if (!/^(Now|Add)/.test(inp.placeholder)) inp.placeholder = 'Find your city or town…';
     inp.setAttribute('aria-label', 'Search cities, towns, districts, states, wonders, people, empires and maps, in any script');
     inp.setAttribute('role', 'combobox');
     inp.setAttribute('aria-autocomplete', 'list');
@@ -1490,7 +1503,7 @@ export class App {
     const items: SearchItem[] = [];
     const add = (it: SearchItem) => { it.n = norm(it.name); if (it.alt) it.alt = it.alt.map(norm); items.push(it); };
     // a place known by several names is found by each; the row only says how the map writes it
-    const whereIs = (c: City) => `${c.admin1 && c.admin1 !== c.name ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`;
+    const whereIs = (c: City) => whereCity(d, c);
     const onMap = (c: City) => `on the map as ${c.name} · ${whereIs(c)}`;
     for (const c of d.cities) add({ kind: 'city', name: c.name, sub: whereIs(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     for (let i = 0; i < d.districts.n; i++) {
@@ -1509,7 +1522,7 @@ export class App {
     for (const c of d.cities) {
       // the city itself under another name: ahead of the district that still carries the old one
       for (const n of Array.isArray(c.alt_names) ? c.alt_names as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 1 });
-      for (const n of Array.isArray(c.includes) ? c.includes as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
+      for (const n of Array.isArray(c.includes) ? c.includes as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${whereIs(c)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
     }
     // states / provinces and disputed areas (Kashmir)
     const states = new Map<string, string>();
@@ -1594,6 +1607,8 @@ export class App {
         if (!p && it.alt) for (const a of it.alt) { if (a === q) { p = 3; break; } if (q.length >= 3 && (a.startsWith(q) || a.includes(' ' + q))) p = Math.max(p, 1.5); }
         return { it, p };
       }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || home(b) - home(a) || b.it.rank - a.it.rank)
+        // adding places to one's own map: only places are offered
+        .filter((x) => !this.been.on || x.it.kind === 'city' || x.it.kind === 'town')
         // one row for a city or a state, under the name that fits best
         .filter((x) => { if (x.it.kind !== 'city' && x.it.kind !== 'state') return true; const k = `${x.it.kind}:${x.it.ref.id}`; if (once.has(k)) return false; once.add(k); return true; }).slice(0, 12).map((x) => x.it);
       let head = '';
@@ -1604,7 +1619,7 @@ export class App {
           const max = q.length <= 6 ? 1 : 2;
           const seen = new Set<string>();
           for (const it of items) {
-            if (!FUZZY.has(it.kind)) continue;
+            if (!FUZZY.has(it.kind) || (this.been.on && it.kind !== 'city' && it.kind !== 'town')) continue;
             const dd = nearMiss(q, it.n!, max);
             if (dd > max) continue;
             const key = `${it.ref.type}:${it.ref.id}`;
@@ -1619,7 +1634,7 @@ export class App {
         head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(name || raw)} by name yet.${name ? ' Tap where it is and we’ll show you its story.' : ''}`}</div>`;
         // never a dead end: show us where it is, or look through the stories
         if (name) shown.push({ kind: 'map', name: `Show ${name} on the map`, sub: 'Tap its place and we’ll show you its story', icon: '📍', ref: { type: 'spot', id: name }, rank: 0 });
-        shown.push({ kind: 'search', name: `Look for “${raw}” in the stories`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
+        if (!this.been.on) shown.push({ kind: 'search', name: `Look for “${raw}” in the stories`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
       }
       active = 0;
       res.hidden = false;
@@ -1637,6 +1652,13 @@ export class App {
       const raw0 = inp.value.trim();
       const t = it.ref.type;
       if (t === 'pedia-search') { inp.value = ''; void this.pedia.openSearch(String(it.ref.id)); return; }
+      if (this.been.on && (it.spot || t === 'city')) {
+        // the cursor stays: the next place can be typed at once
+        const c0 = t === 'city' ? this.findCity(it.ref.id) : undefined;
+        inp.value = '';
+        if (c0) this.been.mark(citySpot(d, c0), true); else if (it.spot) this.been.mark(it.spot, true);
+        return;
+      }
       if (t === 'spot') { inp.value = ''; inp.blur(); this.askSpot(String(it.ref.id)); return; }
       if (t === 'lens-menu') { inp.blur(); this.toggleMenu('lens'); window.setTimeout(() => ($('#menu [data-lens]') as HTMLElement | null)?.focus({ preventScroll: true }), 0); return; }
       inp.value = it.name;
@@ -1696,7 +1718,7 @@ export class App {
     const el = $('#tooltip');
     const ys = (d.meta.yields || []).filter((t) => { const v = (c.yields as Record<string, number> | undefined)?.[t.key]; return typeof v === 'number' && v !== 0; });
     el.innerHTML = `<div class="t">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)} <span class="muted" style="font-family:var(--ui);font-size:11px">size ${esc(c.size)}</span></div>
-      <div class="muted">${esc(c.admin1 ? c.admin1 + ' · ' : '')}${esc(d.countryName(c.country))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
+      <div class="muted">${esc(whereCity(d, c, ' · '))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
       ${c.epithet ? `<div class="ep"><b>${esc(c.epithet)}</b>${c.epithet_why ? ` — ${esc(c.epithet_why)}` : ''}</div>` : ''}
       ${ys.length ? `<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${(c.yields as Record<string, number>)[t.key]}</span>`).join('')}</div>` : ''}
       <div class="muted small">Click to open the City View</div>`;
@@ -1870,6 +1892,7 @@ export class App {
         if (!$('#share-pop').hidden) $('#share-pop').hidden = true;
         else if (this.menuKind) { const k = this.menuKind; const inMenu = $('#menu').contains(document.activeElement); this.closeMenu(); if (inMenu) $(k === 'lens' ? '#btn-lens' : '#btn-layers').focus(); }
         else if (!$('#popup').hidden) $('#popup').hidden = true;
+        else if (this.been.on) this.been.close();
         else this.closePanels();
         break;
       case '+': case '=': m.flyTo(m.cam.x, m.cam.y, m.cam.s * 1.8, 300); break;

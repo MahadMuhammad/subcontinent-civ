@@ -48,7 +48,9 @@ function page(c) {
   const url = `${site}c/${main.get(c.id)}`;
   const i = infoOf(c);
   const ground = at.has(c.hex) ? readGround(squares, eras, at.get(c.hex), c.country) : null;
-  const where = [c.admin1 && c.admin1 !== c.name ? c.admin1 : '', LAND[c.country]].filter(Boolean).join(', ');
+  // on ground the map marks as disputed, the region alone (the same rule as app/src/ui/spot.ts)
+  const land = hex.dispute?.[at.get(c.hex)] ? '' : LAND[c.country];
+  const where = [c.admin1 && (c.admin1 !== c.name || !land) ? c.admin1 : '', land].filter(Boolean).join(', ');
   const title = `${c.name}, ${where}: the story of this ground`;
   const said = [pastLine(ground, c), proudLine(c, i, cities), warmLine(i)].filter(Boolean).slice(0, 2).join(' ');
   const text = `${said} Watch the years roll over ${c.name}, then find your own city.`.trim();
@@ -94,6 +96,19 @@ for (const [s, all] of wants) {
   const ids = new Set(all.map((x) => x.c.id));
   const c = own.length ? own[0].c : ids.size === 1 ? all[0].c : null;
   if (c) { write(s, html.get(c.id)); extra++; }
+}
+
+// /been: what goes with "Send my map" (app/src/ui/been.ts). It knows nothing about the sender.
+{
+  const title = 'Where have you been? Light up your own map';
+  const text = 'Tap the cities you know, from Gilgit to Kandy, and watch them light up in gold. Then send your map to somebody.';
+  let h = shell;
+  h = swap(h, /<html lang="en">/, `<html lang="en" data-invite="been" data-title="${homeTitle}">`);
+  h = swap(h, /<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  h = meta(h, 'name', 'description', text);
+  h = meta(h, 'property', 'og:url', `${site}been`);
+  for (const [a, p] of [['property', 'og'], ['name', 'twitter']]) { h = meta(h, a, `${p}:title`, title); h = meta(h, a, `${p}:description`, text); }
+  writeFileSync(join(root, 'been.html'), h);
 }
 
 // the sitemap names each city once, under its main address

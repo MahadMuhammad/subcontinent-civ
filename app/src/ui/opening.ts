@@ -4,7 +4,7 @@ import type { App } from './app';
 import { esc } from '../format';
 import { cityGroundNow, pastLine, realmName, theRealm, type Ground } from './ground';
 import { filmAnswer, proudLine, warmLine } from './lines';
-import { whereOf, type Spot } from './spot';
+import { placeColor, whereOf, type Spot } from './spot';
 import { cityInfoFor, fmtYear } from './v2data';
 
 export interface Opening { view: string | null; proud: string | null; past: string; warm: string | null }
@@ -52,12 +52,12 @@ export function linesHTML(o: Opening): string {
 
 /** the top of a place's page. `ready` false: the lines are on their way, their room is kept */
 export function openingHTML(app: App, s: Spot, o: Opening, ready: boolean, extra = ''): string {
-  const col = app.d.meta.countries[s.country]?.color || '#888';
+  const col = placeColor(app.d, s.country, s.hex);
   return `<div class="ph place-ph"><div class="stripe" style="background:${esc(col)}"></div>
     <div class="ph-main"><div class="kicker">${esc(whereOf(app.d, s))}</div>
     <h2>${esc(s.name)}</h2>${s.native ? `<div class="ol-native">${esc(s.native)}</div>` : ''}
     <div class="ol-lines${ready ? '' : ' waiting'}" id="opening-lines">${linesHTML(o)}</div>
-    <div class="ol-do"><button type="button" class="send-btn" data-send>${sendIcon}<span>Send ${esc(s.name)}</span></button>${s.hexes.length ? '<button type="button" class="roll-btn" data-roll>Roll back time here</button>' : ''}</div>${extra}
+    <div class="ol-do"><button type="button" class="send-btn" data-send>${sendIcon}<span>Send ${esc(s.name)}</span></button>${app.been.button(s)}${s.hexes.length ? '<button type="button" class="roll-btn" data-roll>Roll back time here</button>' : ''}${app.been.row(s)}</div>${extra}
     </div></div>`;
 }
 

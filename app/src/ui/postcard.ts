@@ -20,6 +20,8 @@ export interface LandPicture {
   lit?: ArrayLike<number>;
   /** 0…1: how far the rest steps back */
   shade?: number;
+  /** width of the gold line, when the scale alone would make it too fine or too heavy */
+  line?: number;
 }
 
 /** the painted land alone, without names, cards, markers or borders */
@@ -56,7 +58,7 @@ export function landPicture(app: App, o: LandPicture): HTMLCanvasElement {
   for (const p of outline(app, lit)) for (let k = 0; k < p.length; k += 2) { const x = X(p[k]), y = Y(p[k + 1]); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
   c.lineJoin = c.lineCap = 'round';
   c.shadowColor = 'rgba(255, 206, 100, 0.95)'; c.shadowBlur = Math.max(10, S * s * 0.32);
-  c.strokeStyle = '#ffe08c'; c.lineWidth = Math.max(3, Math.min(9, S * s * 0.085));
+  c.strokeStyle = '#ffe08c'; c.lineWidth = o.line ?? Math.max(3, Math.min(9, S * s * 0.085));
   c.stroke();
   c.shadowBlur = 0;
   return out;

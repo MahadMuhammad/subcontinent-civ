@@ -13,7 +13,7 @@ bash scripts/pages/build.sh
 echo "$DOMAIN" > out/pages/CNAME                      # GitHub Pages custom domain
 touch out/pages/.nojekyll                              # GitHub Pages: serve files as-is
 # canonical / social-preview / sitemap URLs are absolute and name maps.mmahad.com: point them at $DOMAIN
-find out/pages/index.html out/pages/robots.txt out/pages/sitemap.xml out/pages/c -type f -print0 \
+find out/pages/index.html out/pages/robots.txt out/pages/sitemap.xml out/pages/been.html out/pages/c -type f -print0 \
   | xargs -0 sed -i.bak "s|https://maps\.mmahad\.com/|https://$DOMAIN/|g"
 find out/pages -maxdepth 2 -name '*.bak' -delete
 rm -f out/subcontinent-civ-site.zip
