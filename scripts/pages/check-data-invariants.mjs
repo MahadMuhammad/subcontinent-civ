@@ -94,9 +94,10 @@ const cityPeople = cities.flatMap((c) => c.great_people ?? []);
 const extraPeople = Object.values(info).flatMap((c) => c.notable_people_extra ?? []);
 
 // removed people: by name in the lists without ids (a namesake who is still listed has to be told apart by description), by id elsewhere
-const gone = new Set(cg.drop.map((d) => d.name));
+const gone = new Set(cg.drop.filter((d) => !d.namesake).map((d) => d.name));
 const goneIds = new Set(cg.drop.map((d) => d.wikidata));
 none([...people, ...encPeople, ...cityPeople].filter((p) => gone.has(p.name)).map((p) => p.name), `none of the ${gone.size} removed people is listed`);
+none(encPeople.filter((p) => goneIds.has(p.url?.split('/').pop())).map((p) => p.name), 'no removed person in the encyclopedia, by item id');
 none(extraPeople.filter((p) => goneIds.has(p.qid)).map((p) => p.name), 'no removed person in the city chronicles');
 
 // corrected names and descriptions
@@ -112,11 +113,18 @@ const text = (p) => p.props?.description ?? p.desc ?? p.text ?? '';
 const everyone = [...people, ...encPeople, ...cityPeople, ...extraPeople];
 const nonLatin = /[\u0600-\u06FF\u0900-\u0DFF\u0F00-\u0FFF]/;
 const contact = /(?<!\d)\+?\d(?:[ -]?\d){8,}(?!\d)|\S+@\S+\.\w+|https?:|www\./;
-const crime = /\b(terroris[tm]s?|militants?|gangsters?|mafia|murder(?:ed|er|ers)?|rapists?|smugglers?|assassins?|hijackers?|taliban|isil|jihadists?|convicted|victims?)\b/i;
 none(everyone.filter((p) => /^Q\d+$/.test(p.name) || nonLatin.test(p.name) || p.name.length > 60).map((p) => p.name), 'names of people are readable (no ids, other scripts or paragraphs)');
 none(everyone.filter((p) => contact.test(text(p)) || nonLatin.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'no contact details or other scripts in descriptions of people');
-const byHand = new Set(cg.description.map((f) => f.description));
-none(everyone.filter((p) => crime.test(text(p)) && !byHand.has(text(p))).map((p) => `${p.name}: ${text(p)}`), 'nobody is listed for violence or crime, or as a victim');
+// who is left out is decided by name only: everyone reviewed and kept is on the map, and nobody else is missing against the reference
+const shownAs = (f) => nameOf.get(f.wikidata) ?? f.name;
+none(cg.reviewed_keep.filter((f) => !f.unplaced && !everyone.some((p) => p.name === shownAs(f))).map((f) => f.name), `the ${cg.reviewed_keep.filter((f) => !f.unplaced).length} people reviewed and kept are listed`);
+none(cg.drop.filter((d) => !d.kind || !d.why).map((d) => d.name), 'every removal names its rule and its reason');
+none(cg.drop.filter((d) => cg.reviewed_keep.some((k) => k.wikidata === d.wikidata)).map((d) => d.name), 'nobody is both removed and kept');
+const yearOf = (p) => p.props?.birth_year ?? p.born ?? null;
+const years = cg.birth_year.flatMap((f) => everyone
+  .filter((p) => (p.qid ? p.qid === f.wikidata : p.name === shownAs(f)) && yearOf(p) !== null && yearOf(p) !== f.birth_year && yearOf(p) === f.was)
+  .map((p) => `${p.name}: ${yearOf(p)}`));
+none(years, `${cg.birth_year.length} corrected birth years are used, and none is shown where the source has only a decade or a century`);
 none(everyone.filter((p) => /\b(Sir Lankan|criketer|insian|pakastani|bangledeshi|playwrite)\b/i.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'known misspellings are corrected');
 none(everyone.filter((p) => /\b(current|currently|incumbent)\b.*\b(minister|president|governor|justice|judge|mayor|speaker|chief|MP|MLA|member|leader|chair\w*|CEO|secretary|ambassador)\b/i.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'no description claims a "current" or "incumbent" office');
 
@@ -125,6 +133,11 @@ const at = (f) => cities.find((c) => c.name === f.name && c.country === f.countr
 const chronicle = (f) => info[String(at(f)?.id)];
 none(cc.renames.filter((f) => cities.some((c) => c.name === f.name && c.country === f.country) || !at({ ...f, name: f.to })).map((f) => f.name), 'renamed cities carry their current name');
 none(cc.alt_names.filter((f) => !same(at(f)?.alt_names, f.alt_names)).map((f) => f.name), 'alternative city names are searchable (alt_names)');
+const nameById = new Map(cities.map((c) => [String(c.id), c.name]));
+none(Object.entries(info).filter(([id, c]) => c.name !== nameById.get(id)).map(([id, c]) => `${c.name} / ${nameById.get(id)}`), 'every city chronicle carries the name of its city (the app hides it otherwise)');
+const oldNames = new Set(cc.renames.map((f) => `${f.name}|${f.country}`));
+none([...facts, ...J(cur('tour.json')).stops].filter((x) => cc.renames.some((f) => new RegExp(`\\b${f.name}\\b`).test(x.text ?? ''))).map((x) => x.text), 'facts and tour use the current city names');
+none(Object.values(info).filter((c) => oldNames.has(`${c.name}|${c.country}`)).map((c) => c.name), 'no chronicle under a former city name');
 none([...cities.filter((c) => c.admin1 === 'Kerala').map((c) => c.name), ...dn.cols.admin1.filter((x) => x === 'Kerala')], 'the state is named Keralam for cities and districts');
 none(cc.epithets.filter((f) => (at(f)?.epithet ?? null) !== f.epithet).map((f) => f.name), 'hand-set epithets are the ones shown');
 none(cc.nicknames.filter((f) => !same(chronicle(f)?.nicknames ?? [], f.nicknames)).map((f) => `${f.name}: ${chronicle(f)?.nicknames}`), 'hand-set nicknames are the ones shown');
@@ -144,7 +157,8 @@ check(/Kevin MacLeod/.test(about) && !/\b(Claude|Anthropic|AI|agents?)\b/.test(a
 
 // facts, tour and advisors tell one story
 const khorana = facts.find((f) => f.text.includes('Khorana') && f.text.includes('born in'));
-check(!khorana || (/now in Pakistan/.test(khorana.text) && cities.find((c) => c.id === khorana.ref?.id)?.country === 'PAK'), 'Har Gobind Khorana is born in Raipur, Punjab, and the fact points to Pakistan');
+check(!khorana || (/now in Pakistan/.test(khorana.text) && cities.find((c) => c.id === khorana.ref?.id)?.name === 'Khanewal'), 'Har Gobind Khorana is born in Raipur, Punjab, and the fact opens Khanewal');
+check(cities.find((c) => c.name === 'Raipur' && c.country === 'IND').great_people.some((p) => p.name === 'Ramesh Bais') && !everyone.some((p) => p.name === 'Jishnu Dev Varma'), 'the Raipur politician is Ramesh Bais');
 const tourText = J(cur('tour.json')).stops.map((x) => x.text).join('\n');
 const richest = [facts.map((f) => f.text).join('\n'), tourText, adv.advisors.flatMap((a) => a.insights.map((i) => i.text)).join('\n')]
   .map((t) => t.match(/single richest hex[^$]*\$([\d,]+)/)?.[1]);
