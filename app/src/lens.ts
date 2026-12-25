@@ -29,6 +29,8 @@ const NAMED_RAMPS: Record<string, { colors: string[]; scale?: 'sqrt' }> = {
   terrain: { colors: ['#4f7f45', '#8fae5a', '#d8cf8a', '#c9a466', '#9c7549', '#7d6656', '#b9aea6', '#f4f2ee'], scale: 'sqrt' },
   hypsometric: { colors: ['#4f7f45', '#8fae5a', '#d8cf8a', '#c9a466', '#9c7549', '#7d6656', '#b9aea6', '#f4f2ee'], scale: 'sqrt' },
 };
+/** Night lights: the colours of the lamps the map paints for this view, from unlit ground to a white-hot centre */
+const LAMPLIGHT = ['#0a1322', '#1c1a22', '#4a2c18', '#a2591c', '#eb9a3a', '#ffd68c', '#fff6df'];
 const namedRamp = (name: unknown) => (typeof name === 'string' ? NAMED_RAMPS[name.replace(/^(interpolate|scheme)/, '').toLowerCase()] : undefined);
 
 function findInterp(name: string | undefined, kind: string): (t: number) => string {
@@ -107,7 +109,8 @@ export function makeLensScale(data: Data, lens: Lens): LensScale {
     if (!Number.isFinite(lo)) domain = div ? [0, 0.5, 1] : [0, 1];
   }
   let interp: (t: number) => string;
-  if (Array.isArray(lens.palette as unknown)) interp = interpolateRgbBasis(lens.palette as unknown as string[]);
+  if (lens.key === 'lights') interp = interpolateRgbBasis(LAMPLIGHT);
+  else if (Array.isArray(lens.palette as unknown)) interp = interpolateRgbBasis(lens.palette as unknown as string[]);
   else interp = findInterp(lens.palette, div ? 'div' : 'seq');
   const tf = (v: number) => (log ? Math.log10(Math.max(v, 1e-9)) : sqrt ? Math.sqrt(Math.max(v, 0)) : v);
   const d0 = tf(domain[0]), d1 = tf(domain[domain.length - 1]);
