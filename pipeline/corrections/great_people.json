@@ -1,5 +1,5 @@
 {
- "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description (and keeps an entry the exclusion policy would otherwise drop); 'name' replaces a vandalised label. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md).",
+ "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description (and keeps an entry the exclusion policy would otherwise drop); 'name' replaces a vandalised label. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md). Each 'drop' added in December 2026 names its kind; politicians, rulers and revolutionaries who are only controversial are kept. Office-holders carry the date they were checked in 'as_of'.",
  "drop": [
   {
    "wikidata": "Q222815",
@@ -42,6 +42,342 @@
    "name": "Selvarasa Pathmanathan",
    "why": "Living person described only by a criminal label.",
    "source": "https://www.wikidata.org/wiki/Q1400560"
+  },
+  {
+   "wikidata": "Q2442752",
+   "name": "Maulana Fazlullah",
+   "kind": "armed group",
+   "why": "Head of the Tehrik-i-Taliban Pakistan, the group behind the 2014 Peshawar school massacre.",
+   "source": "https://en.wikipedia.org/wiki/Fazlullah_Hayat"
+  },
+  {
+   "wikidata": "Q317426",
+   "name": "Abdul Rashid Ghazi",
+   "kind": "armed group",
+   "why": "Militant cleric who led the armed Lal Masjid (Red Mosque) movement and was killed in the 2007 siege.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rashid_Ghazi"
+  },
+  {
+   "wikidata": "Q308528",
+   "name": "Abdul Aziz Ghazi",
+   "kind": "armed group",
+   "why": "Militant cleric of Lal Masjid (Red Mosque), leader of the armed movement of 2007.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Aziz_Ghazi"
+  },
+  {
+   "wikidata": "Q70794947",
+   "name": "Mufti Noor Mehsud",
+   "kind": "armed group",
+   "why": "Head of the Tehrik-i-Taliban Pakistan since 2018, designated a global terrorist by the UN.",
+   "source": "https://en.wikipedia.org/wiki/Noor_Wali_Mehsud"
+  },
+  {
+   "wikidata": "Q25830902",
+   "name": "Hafiz Saeed Khan",
+   "kind": "armed group",
+   "why": "First leader of the Islamic State's Khorasan branch.",
+   "source": "https://en.wikipedia.org/wiki/Hafiz_Saeed_Khan"
+  },
+  {
+   "wikidata": "Q7961908",
+   "name": "Wali-ur-Rehman",
+   "kind": "armed group",
+   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Wali-ur-Rehman"
+  },
+  {
+   "wikidata": "Q5434469",
+   "name": "Faqir Mohammed",
+   "kind": "armed group",
+   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan and its commander in Bajaur.",
+   "source": "https://en.wikipedia.org/wiki/Faqir_Mohammed"
+  },
+  {
+   "wikidata": "Q732375",
+   "name": "Hakimullah Mehsud",
+   "kind": "armed group",
+   "why": "Second leader of the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Hakimullah_Mehsud"
+  },
+  {
+   "wikidata": "Q3920972",
+   "name": "Zakiur Rehman Lakhvi",
+   "kind": "armed group",
+   "why": "Operations commander of Lashkar-e-Taiba, charged over the 2008 Mumbai attacks.",
+   "source": "https://en.wikipedia.org/wiki/Zakiur_Rehman_Lakhvi"
+  },
+  {
+   "wikidata": "Q18012203",
+   "name": "Asim Umar",
+   "kind": "armed group",
+   "why": "Leader of Al-Qaeda in the Indian Subcontinent.",
+   "source": "https://en.wikipedia.org/wiki/Asim_Umar"
+  },
+  {
+   "wikidata": "Q98957704",
+   "name": "Hafiz Abdul Salam Bhuttavi",
+   "kind": "armed group",
+   "why": "Founding member and deputy leader of Lashkar-e-Taiba, listed by the UN Security Council.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Salam_Bhuttavi"
+  },
+  {
+   "wikidata": "Q16188965",
+   "name": "Muhammad Ahsan Dar",
+   "kind": "armed group",
+   "why": "Founder and first chief of Hizbul Mujahideen.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Ahsan_Dar"
+  },
+  {
+   "wikidata": "Q19898981",
+   "name": "Abdul Majeed Dar",
+   "kind": "armed group",
+   "why": "Operations commander of Hizbul Mujahideen.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Majeed_Dar"
+  },
+  {
+   "wikidata": "Q24302421",
+   "name": "Farooq Ahmed Dar",
+   "kind": "armed group",
+   "why": "Known only as a militant commander of the Jammu Kashmir Liberation Front in 1990.",
+   "source": "https://en.wikipedia.org/wiki/Farooq_Ahmed_Dar"
+  },
+  {
+   "wikidata": "Q7322185",
+   "name": "Riaz Basra",
+   "kind": "armed group",
+   "why": "Founder of Lashkar-e-Jhangvi, a sectarian killing group.",
+   "source": "https://en.wikipedia.org/wiki/Riaz_Basra"
+  },
+  {
+   "wikidata": "Q5653372",
+   "name": "Haq Nawaz Jhangvi",
+   "kind": "armed group",
+   "why": "Founder of the sectarian militant organisation Sipah-e-Sahaba.",
+   "source": "https://en.wikipedia.org/wiki/Haq_Nawaz_Jhangvi"
+  },
+  {
+   "wikidata": "Q6780330",
+   "name": "Ali Sher Hyderi",
+   "kind": "armed group",
+   "why": "Leader of the sectarian militant organisation Sipah-e-Sahaba.",
+   "source": "https://en.wikipedia.org/wiki/Ali_Sher_Hyderi"
+  },
+  {
+   "wikidata": "Q7136848",
+   "name": "Paresh Baruah",
+   "kind": "armed group",
+   "why": "Commander-in-chief of the armed group ULFA (Independent).",
+   "source": "https://en.wikipedia.org/wiki/Paresh_Baruah"
+  },
+  {
+   "wikidata": "Q4076852",
+   "name": "Allah Nazar Baloch",
+   "kind": "armed group",
+   "why": "Commander of the armed group Balochistan Liberation Front.",
+   "source": "https://en.wikipedia.org/wiki/Allah_Nazar_Baloch"
+  },
+  {
+   "wikidata": "Q977233",
+   "name": "S. P. Thamilselvan",
+   "kind": "armed group",
+   "why": "Leader of the political wing of the Liberation Tigers of Tamil Eelam.",
+   "source": "https://en.wikipedia.org/wiki/S._P._Thamilselvan"
+  },
+  {
+   "wikidata": "Q3536190",
+   "name": "Rasaiah Parthipan",
+   "kind": "armed group",
+   "why": "Known as a member of the Liberation Tigers of Tamil Eelam who died on hunger strike.",
+   "source": "https://en.wikipedia.org/wiki/Thileepan"
+  },
+  {
+   "wikidata": "Q6966046",
+   "name": "Narmada Akka",
+   "kind": "armed group",
+   "why": "Central committee member of the CPI (Maoist), an armed group.",
+   "source": "https://en.wikipedia.org/wiki/Narmada_Akka"
+  },
+  {
+   "wikidata": "Q4387230",
+   "name": "Cherukuri Rajkumar",
+   "kind": "armed group",
+   "why": "Spokesman and politburo member of the CPI (Maoist), an armed group.",
+   "source": "https://en.wikipedia.org/wiki/Azad_(Maoist)"
+  },
+  {
+   "wikidata": "Q4133231",
+   "name": "Anuradha Ghandy",
+   "kind": "armed group",
+   "why": "Central committee member of the CPI (Maoist), an armed group.",
+   "source": "https://en.wikipedia.org/wiki/Anuradha_Ghandy"
+  },
+  {
+   "wikidata": "Q560470",
+   "name": "Reginald Dyer",
+   "kind": "crime",
+   "why": "The officer who ordered the Jallianwala Bagh massacre of 1919.",
+   "source": "https://en.wikipedia.org/wiki/Reginald_Dyer"
+  },
+  {
+   "wikidata": "Q6836678",
+   "name": "Chhota Shakeel",
+   "kind": "crime",
+   "why": "Known only as a member of the D-Company crime syndicate.",
+   "source": "https://en.wikipedia.org/wiki/Chhota_Shakeel"
+  },
+  {
+   "wikidata": "Q4724723",
+   "name": "Ali Budesh",
+   "kind": "crime",
+   "why": "Known only as an organised-crime figure.",
+   "source": "https://en.wikipedia.org/wiki/Ali_Budesh"
+  },
+  {
+   "wikidata": "Q7915391",
+   "name": "Varadarajan Mudaliar",
+   "kind": "crime",
+   "why": "Organised-crime figure (Bombay).",
+   "source": "https://en.wikipedia.org/wiki/Varadarajan_Mudaliar"
+  },
+  {
+   "wikidata": "Q4665477",
+   "name": "Abdul Karim Telgi",
+   "kind": "crime",
+   "why": "Known only for the stamp-paper forgery for which he was convicted.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Karim_Telgi"
+  },
+  {
+   "wikidata": "Q5048821",
+   "name": "Casimiro Monteiro",
+   "kind": "crime",
+   "why": "Agent of the Portuguese political police (PIDE), convicted in absentia for the killing of Humberto Delgado.",
+   "source": "https://en.wikipedia.org/wiki/Casimiro_Monteiro"
+  },
+  {
+   "wikidata": "Q27805431",
+   "name": "Shariful Haque Dalim",
+   "kind": "crime",
+   "why": "Convicted of the assassination of Sheikh Mujibur Rahman and his family in 1975.",
+   "source": "https://en.wikipedia.org/wiki/Shariful_Haque_Dalim"
+  },
+  {
+   "wikidata": "Q18571656",
+   "name": "Rampal Das",
+   "kind": "crime",
+   "why": "Sect leader convicted of murder in 2018 and sentenced to life; the entry called him a saint.",
+   "source": "https://en.wikipedia.org/wiki/Rampal_(spiritual_leader)"
+  },
+  {
+   "wikidata": "Q115994",
+   "name": "Ma Anand Sheela",
+   "kind": "crime",
+   "why": "Known for the 1984 Rajneeshee poisoning, for which she was convicted.",
+   "source": "https://en.wikipedia.org/wiki/Ma_Anand_Sheela"
+  },
+  {
+   "wikidata": "Q23664045",
+   "name": "Kulbhushan Jadhav",
+   "kind": "crime",
+   "why": "Known only for a spying case and death sentence that are in dispute between India and Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Kulbhushan_Jadhav"
+  },
+  {
+   "wikidata": "Q3077910",
+   "name": "Shakil Afridi",
+   "kind": "crime",
+   "why": "Known only for the vaccination ruse that preceded the 2011 Abbottabad raid and for his imprisonment.",
+   "source": "https://en.wikipedia.org/wiki/Shakil_Afridi"
+  },
+  {
+   "wikidata": "Q18041671",
+   "name": "Jyoti Singh Pandey",
+   "kind": "victim or private person",
+   "why": "Victim of the 2012 Delhi gang rape and murder; a private person known only for the crime done to her.",
+   "source": "https://www.wikidata.org/wiki/Q18041671"
+  },
+  {
+   "wikidata": "Q3318612",
+   "name": "Mohamed Jawad",
+   "kind": "victim or private person",
+   "why": "Known only for his detention at Guantanamo as a minor.",
+   "source": "https://en.wikipedia.org/wiki/Mohamed_Jawad"
+  },
+  {
+   "wikidata": "Q4802174",
+   "name": "Aruna Shanbaug",
+   "kind": "victim or private person",
+   "why": "Nurse known only for the assault that left her in a coma and the court case that followed.",
+   "source": "https://en.wikipedia.org/wiki/Aruna_Shanbaug_case"
+  },
+  {
+   "wikidata": "Q7851966",
+   "name": "Tulasa Thapa",
+   "kind": "victim or private person",
+   "why": "Known only as a child trafficked from Nepal; the entry called her a sex worker.",
+   "source": "https://en.wikipedia.org/wiki/Tulasa_Thapa"
+  },
+  {
+   "wikidata": "Q2617946",
+   "name": "Lakshmi Tatma",
+   "kind": "victim or private person",
+   "why": "Private person, known only as a child for a medical condition.",
+   "source": "https://en.wikipedia.org/wiki/Lakshmi_Tatma"
+  },
+  {
+   "wikidata": "Q7499340",
+   "name": "Shivani Bhatnagar",
+   "kind": "victim or private person",
+   "why": "Journalist known only for her murder.",
+   "source": "https://en.wikipedia.org/wiki/Shivani_Bhatnagar"
+  },
+  {
+   "wikidata": "Q23907598",
+   "name": "Rohith Vemula",
+   "kind": "victim or private person",
+   "why": "Student known only for his suicide and the dispute that followed.",
+   "source": "https://en.wikipedia.org/wiki/Rohith_Vemula"
+  },
+  {
+   "wikidata": "Q7491736",
+   "name": "Shazia Khalid",
+   "kind": "victim or private person",
+   "why": "Doctor known only for the assault she suffered.",
+   "source": "https://en.wikipedia.org/wiki/Shazia_Khalid"
+  },
+  {
+   "wikidata": "Q6082578",
+   "name": "Islamic Rage Boy",
+   "kind": "victim or private person",
+   "why": "Private man listed under a mocking nickname from the foreign press.",
+   "source": "https://en.wikipedia.org/wiki/Shakeel_Ahmad_Bhat"
+  },
+  {
+   "wikidata": "Q16081757",
+   "name": "Ramjit Raghav",
+   "kind": "victim or private person",
+   "why": "Private person known only for a claim to be the oldest father.",
+   "source": "https://en.wikipedia.org/wiki/Ramjit_Raghav"
+  },
+  {
+   "wikidata": "Q67164872",
+   "name": "Erramatti Mangamma",
+   "kind": "victim or private person",
+   "why": "Private person known only for giving birth at an advanced age.",
+   "source": "https://en.wikipedia.org/wiki/Erramatti_Mangamma"
+  },
+  {
+   "wikidata": "Q137616506",
+   "name": "Virendra Mohan Dar, Maharaja I of the House of Dar",
+   "kind": "unsupported entry",
+   "why": "Self-described title (\"Maharaja I of the House of Dar\") supported only by user-edited pages with contradictory dates.",
+   "source": "https://www.wikidata.org/wiki/Q137616506"
+  },
+  {
+   "wikidata": "Q133867453",
+   "name": "Mohini Mohan Dhar, Maharaja IV of the House of Dar",
+   "kind": "unsupported entry",
+   "why": "Self-described title (\"Maharaja IV of the House of Dar\") supported only by user-edited pages; the royal title has no reliable source.",
+   "source": "https://www.wikidata.org/wiki/Q133867453"
   }
  ],
  "description": [
@@ -177,6 +513,1113 @@
    "description": "Buddhist mahasiddha of the 11th century, teacher of Marpa",
    "why": "'Indian' reads as the modern Republic; Naropa's birthplace is disputed (Bengal or Kashmir/Punjab traditions), so the description names none.",
    "source": "https://en.wikipedia.org/wiki/Naropa"
+  },
+  {
+   "wikidata": "Q16193958",
+   "name": "Bidya Devi Bhandari",
+   "description": "Former President of Nepal",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q16193958",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q470903",
+   "name": "Sher Bahadur Deuba",
+   "description": "Former Prime Minister of Nepal",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q470903",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q41443",
+   "name": "Lobsang Sangay",
+   "description": "Former head of the Tibetan government in exile",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q41443",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q57677",
+   "name": "Jigme Thinley",
+   "description": "Former Prime Minister of Bhutan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q57677",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q374296",
+   "name": "Sangay Ngedup",
+   "description": "Former Prime Minister of Bhutan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q374296",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q441881",
+   "name": "Khandu Wangchuk",
+   "description": "Former Prime Minister of Bhutan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q441881",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q50345548",
+   "name": "Anwar ul Haq Kakar",
+   "description": "Former caretaker Prime Minister of Pakistan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q50345548",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q20820990",
+   "name": "Sivan Kailasavadivoo",
+   "description": "Former chairman of the Indian Space Research Organisation",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q20820990",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q2724184",
+   "name": "Koppillil Radhakrishnan",
+   "description": "Former chairman of the Indian Space Research Organisation",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q2724184",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5268914",
+   "name": "Dhananjaya Yeshwant Chandrachud",
+   "description": "Former Chief Justice of India",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q5268914",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6354410",
+   "name": "Kalraj Mishra",
+   "description": "Indian politician and former Governor of Rajasthan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q6354410",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1177366",
+   "name": "David de Kretser",
+   "description": "Medical researcher and former Governor of Victoria",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q1177366",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4778017",
+   "name": "Anwar Choudhury",
+   "description": "British diplomat and former governor",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q4778017",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16728340",
+   "name": "Dalbir Singh Suhag",
+   "description": "Former Chief of the Army Staff of India",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q16728340",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5266858",
+   "name": "Devendra Kumar Joshi",
+   "description": "Former Chief of the Naval Staff of India",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q5266858",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3229257",
+   "name": "Lekh Raj Bhatta",
+   "description": "Nepali politician and former minister",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q3229257",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q61080600",
+   "name": "Saida Muna Tasneem",
+   "description": "Bangladeshi diplomat, former High Commissioner to the United Kingdom",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q61080600",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q75217980",
+   "name": "Nadeem Raza",
+   "description": "Former chairman of the Joint Chiefs of Staff Committee of Pakistan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q75217980",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q106481418",
+   "name": "Sushil Chandra",
+   "description": "Former Chief Election Commissioner of India",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q106481418",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q23304407",
+   "name": "Fazle Kabir",
+   "description": "Former Governor of Bangladesh Bank",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q23304407",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6073923",
+   "name": "Irshad Hasan Khan",
+   "description": "Former Chief Justice of Pakistan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q6073923",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4746500",
+   "name": "Amir-ul-Mulk Mengal",
+   "description": "Former Chief Justice of the Balochistan High Court",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q4746500",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q101071247",
+   "name": "Muhammad Amjad Khan Niazi",
+   "description": "Former Chief of the Naval Staff of Pakistan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q101071247",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q22005802",
+   "name": "Ghazanfar Ali Khan",
+   "description": "Former Governor of Gilgit-Baltistan",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q22005802",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7461074",
+   "name": "Shafqat Mahmood",
+   "description": "Pakistani politician and former federal minister",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q7461074",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6720488",
+   "name": "M Farid Habib",
+   "description": "Former Chief of the Naval Staff of Bangladesh",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q6720488",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6165147",
+   "name": "Javed Iqbal (judge, born 1924)",
+   "description": "Former Chief Justice of Pakistan (acting)",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q6165147",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4670336",
+   "name": "Abu Saleh Mohammad Nasim",
+   "description": "Former Chief of Army Staff of Bangladesh",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q4670336",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1898849",
+   "name": "Tejendra Khanna",
+   "description": "Former Lieutenant Governor of Delhi",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q1898849",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3318840",
+   "name": "Firdous Ashiq Awan",
+   "description": "Pakistani politician and former federal minister",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q3318840",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7561026",
+   "name": "Naela Chohan",
+   "description": "Pakistani diplomat and artist",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q7561026",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4902181",
+   "name": "Bhupesh Baghel",
+   "description": "Former Chief Minister of Chhattisgarh",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q4902181",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q2017412",
+   "name": "Okram Ibobi Singh",
+   "description": "Former Chief Minister of Manipur",
+   "why": "Former office shown as current; the term has ended (Wikidata, position held, end date).",
+   "source": "https://www.wikidata.org/wiki/Q2017412",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q47388938",
+   "name": "Shaktikanta Das",
+   "description": "Former Governor of the Reserve Bank of India",
+   "why": "Out-of-date office.",
+   "source": "https://www.newsonair.gov.in/sanjay-malhotra-appointed-as-new-rbi-governor",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4913697",
+   "name": "Biman Banerjee",
+   "description": "Former Speaker of the West Bengal Legislative Assembly",
+   "why": "Out-of-date office.",
+   "source": "https://newsonair.gov.in/rathindra-basu-elected-as-new-speaker-of-west-bengal-legislative-assembly/",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q100728314",
+   "name": "Nithya Raman",
+   "description": "Mayor of Los Angeles since 2026",
+   "why": "Out-of-date office.",
+   "source": "https://www.aljazeera.com/news/2026/12/14/nithya-raman-sworn-in-as-los-angeles-mayor",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q2622748",
+   "name": "Shantanu Narayen",
+   "description": "Indian-American business executive; former CEO of Adobe",
+   "why": "Out-of-date office.",
+   "source": "https://www.exchange4media.com/people-movement-news/anil-chakravarthy-takes-charge-as-president-ceo-of-adobe-shantanu-narayen-becomes-executive-chair-160839.html",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q56651268",
+   "name": "Ayesha Malik",
+   "description": "Justice of the Supreme Court of Pakistan since 2022",
+   "why": "Out-of-date office.",
+   "source": "https://www.wikidata.org/wiki/Q56651268",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7267281",
+   "name": "Qazi Faez Isa",
+   "description": "Former Chief Justice of Pakistan (2023-2024)",
+   "why": "Out-of-date office.",
+   "source": "https://www.dawn.com/news/1867767",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q23842116",
+   "name": "Sushila Karki",
+   "description": "Interim prime minister of Nepal, 2025-2026",
+   "why": "Out-of-date office.",
+   "source": "https://kathmandupost.com/politics/2026/03/28/balendra-shah-becomes-40th-prime-minister-of-nepal",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7508046",
+   "name": "Siddaramaiah",
+   "description": "Former Chief Minister of Karnataka",
+   "why": "Out-of-date office.",
+   "source": "https://news.webindia123.com/news/Articles/India/20260603/4458147.html",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q528496",
+   "name": "C. Joseph Vijay",
+   "description": "Actor; Chief Minister of Tamil Nadu since 2026",
+   "why": "Out-of-date office.",
+   "source": "https://newsonair.gov.in/tvk-founder-c-joseph-vijay-to-take-oath-as-tamil-nadu-chief-minister-today/",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6956446",
+   "name": "V. D. Satheesan",
+   "description": "Chief Minister of Keralam since 2026",
+   "why": "Out-of-date office.",
+   "source": "https://newsonair.gov.in/congress-leader-v-d-satheesan-takes-oath-as-keralam-cm-along-with-20-cabinet-ministers/",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16890553",
+   "name": "Dushyant Chautala",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Dushyant_Chautala"
+  },
+  {
+   "wikidata": "Q7499789",
+   "name": "Shobha Karandlaje",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Shobha_Karandlaje"
+  },
+  {
+   "wikidata": "Q15719409",
+   "name": "Pratap Simha",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Pratap_Simha"
+  },
+  {
+   "wikidata": "Q22004534",
+   "name": "Dilip Ghosh",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Dilip_Ghosh_(politician)"
+  },
+  {
+   "wikidata": "Q4935088",
+   "name": "Firhad Hakim",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Firhad_Hakim"
+  },
+  {
+   "wikidata": "Q6319444",
+   "name": "Jyotipriya Mallick",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Jyotipriya_Mallick"
+  },
+  {
+   "wikidata": "Q7396225",
+   "name": "Sabitha Indra Reddy",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Sabitha_Indra_Reddy"
+  },
+  {
+   "wikidata": "Q4764631",
+   "name": "Anil Deshmukh",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Anil_Deshmukh"
+  },
+  {
+   "wikidata": "Q101882775",
+   "name": "Tarkishore Prasad",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Tarkishore_Prasad"
+  },
+  {
+   "wikidata": "Q5006173",
+   "name": "C.N. Ashwath Narayan",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/C._N._Ashwath_Narayan"
+  },
+  {
+   "wikidata": "Q61746756",
+   "name": "Kota Srinivas Poojary",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Kota_Srinivas_Poojary"
+  },
+  {
+   "wikidata": "Q19604752",
+   "name": "Ram Niwas Goel",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Ram_Niwas_Goel"
+  },
+  {
+   "wikidata": "Q28094416",
+   "name": "Hriday Narayan Dikshit",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Hriday_Narayan_Dikshit"
+  },
+  {
+   "wikidata": "Q6815509",
+   "name": "P. S. Sreedharan Pillai",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/P._S._Sreedharan_Pillai"
+  },
+  {
+   "wikidata": "Q27949037",
+   "name": "Md. Shahriar Alam",
+   "description": "Bangladeshi politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Shahriar_Alam"
+  },
+  {
+   "wikidata": "Q130067984",
+   "name": "Mahfuj Alam",
+   "description": "Bangladeshi activist and adviser to the interim government of 2024",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Mahfuj_Alam"
+  },
+  {
+   "wikidata": "Q48880401",
+   "name": "Mohammad Lalbabu Raut",
+   "description": "Nepali politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Lalbabu_Raut"
+  },
+  {
+   "wikidata": "Q107206630",
+   "name": "Krishna Chandra Nepali Pokharel",
+   "description": "Nepali politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Krishna_Chandra_Nepali_Pokharel"
+  },
+  {
+   "wikidata": "Q64112260",
+   "name": "Ram Saroj Yadav",
+   "description": "Nepali politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Ram_Saroj_Yadav"
+  },
+  {
+   "wikidata": "Q19678728",
+   "name": "Tilak Pariyar",
+   "description": "Nepali politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Tilak_Pariyar"
+  },
+  {
+   "wikidata": "Q109593139",
+   "name": "Parshuram Khapung",
+   "description": "Nepali politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Parshuram_Khapung"
+  },
+  {
+   "wikidata": "Q1380143",
+   "name": "Makhdoom Shahabuddin",
+   "description": "Pakistani politician and former federal minister",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Makhdoom_Shahabuddin"
+  },
+  {
+   "wikidata": "Q15633746",
+   "name": "Rowshan Ershad",
+   "description": "Bangladeshi politician and former first lady",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Rowshan_Ershad"
+  },
+  {
+   "wikidata": "Q24565859",
+   "name": "Indira Hridayesh",
+   "description": "Indian politician (1941-2021)",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Indira_Hridayesh"
+  },
+  {
+   "wikidata": "Q2722507",
+   "name": "Zaheer Abbas",
+   "description": "Pakistani cricketer and former ICC president",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Zaheer_Abbas"
+  },
+  {
+   "wikidata": "Q53870588",
+   "name": "Asish Banerjee",
+   "description": "Indian politician and professor",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Asish_Banerjee"
+  },
+  {
+   "wikidata": "Q87665605",
+   "name": "Ajit Kumar Bhuyan",
+   "description": "Indian politician and journalist",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Ajit_Kumar_Bhuyan"
+  },
+  {
+   "wikidata": "Q5088089",
+   "name": "Chaudhry Abid Sher Ali",
+   "description": "Pakistani politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Abid_Sher_Ali"
+  },
+  {
+   "wikidata": "Q23304605",
+   "name": "Rajendra Chhetri",
+   "description": "Former Chief of Army Staff of Nepal",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Rajendra_Chhetri"
+  },
+  {
+   "wikidata": "Q15260068",
+   "name": "Snehlata Shrivastava",
+   "description": "Indian civil servant",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Snehlata_Shrivastava"
+  },
+  {
+   "wikidata": "Q47496502",
+   "name": "Sanjay Mitra",
+   "description": "Indian civil servant",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Sanjay_Mitra_(civil_servant)"
+  },
+  {
+   "wikidata": "Q63108298",
+   "name": "Vikram Nath",
+   "description": "Indian judge",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Vikram_Nath"
+  },
+  {
+   "wikidata": "Q56283784",
+   "name": "Neeru Chadha",
+   "description": "Indian jurist, elected in 2017 to the International Tribunal for the Law of the Sea",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Neeru_Chadha"
+  },
+  {
+   "wikidata": "Q5617947",
+   "name": "Gulzar Banu",
+   "description": "Indian local politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Gulzar_Banu"
+  },
+  {
+   "wikidata": "Q28245866",
+   "name": "Rajesh Gopinathan",
+   "description": "Indian business executive",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Rajesh_Gopinathan"
+  },
+  {
+   "wikidata": "Q15427406",
+   "name": "Aditya Puri",
+   "description": "Indian banker",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Aditya_Puri"
+  },
+  {
+   "wikidata": "Q5250522",
+   "name": "Deepak Parekh",
+   "description": "Indian banker and businessman",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Deepak_Parekh"
+  },
+  {
+   "wikidata": "Q7876966",
+   "name": "Uday Kotak",
+   "description": "Indian banker, founder of Kotak Mahindra Bank",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Uday_Kotak"
+  },
+  {
+   "wikidata": "Q19661733",
+   "name": "Kirthiga Reddy",
+   "description": "Indian businesswoman",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Kirthiga_Reddy"
+  },
+  {
+   "wikidata": "Q111678797",
+   "name": "Nivruti Rai",
+   "description": "Indian business executive",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Nivruti_Rai"
+  },
+  {
+   "wikidata": "Q65550631",
+   "name": "Anshula Kant",
+   "description": "Indian economist and banker",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Anshula_Kant"
+  },
+  {
+   "wikidata": "Q83780224",
+   "name": "Omar Ishrak",
+   "description": "Bangladeshi-American business executive",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Omar_Ishrak"
+  },
+  {
+   "wikidata": "Q4784423",
+   "name": "Arati Prabhakar",
+   "description": "American engineer and former science adviser to the US president",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Arati_Prabhakar"
+  },
+  {
+   "wikidata": "Q16194247",
+   "name": "Sethuraman Panchanathan",
+   "description": "Indian-American computer scientist, former director of the US National Science Foundation",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Sethuraman_Panchanathan"
+  },
+  {
+   "wikidata": "Q45410458",
+   "name": "Jayathma Wickramanayake",
+   "description": "Sri Lankan civil servant, former UN envoy on youth",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Jayathma_Wickramanayake"
+  },
+  {
+   "wikidata": "Q3595914",
+   "name": "Vijay K. Nambiar",
+   "description": "Indian diplomat",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Vijay_K._Nambiar"
+  },
+  {
+   "wikidata": "Q2121969",
+   "name": "A. M. Naik",
+   "description": "Indian business executive",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/A._M._Naik"
+  },
+  {
+   "wikidata": "Q4805785",
+   "name": "Ashok Sekhar Ganguly",
+   "description": "Indian business executive",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Ashok_Sekhar_Ganguly"
+  },
+  {
+   "wikidata": "Q16215695",
+   "name": "Sachin Bansal",
+   "description": "Indian entrepreneur, co-founder of Flipkart",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Sachin_Bansal"
+  },
+  {
+   "wikidata": "Q5512319",
+   "name": "G. Kishan Reddy",
+   "description": "Indian politician",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/G._Kishan_Reddy"
+  },
+  {
+   "wikidata": "Q116172785",
+   "name": "Hikmat Kumar Karki",
+   "description": "Nepali politician, Chief Minister of Koshi Province in 2023 and from 2024",
+   "why": "Office shown as current without a dated source; neutral wording that does not go out of date.",
+   "source": "https://en.wikipedia.org/wiki/Hikmat_Kumar_Karki"
+  },
+  {
+   "wikidata": "Q2639769",
+   "name": "Ravidas",
+   "description": "Bhakti poet-saint; his hymns are in the Guru Granth Sahib",
+   "why": "Religious label corrected: a Bhakti poet-saint, not a Buddhist.",
+   "source": "https://en.wikipedia.org/wiki/Ravidas"
+  },
+  {
+   "wikidata": "Q5556066",
+   "name": "Ghazi Saiyyad Salar Masud",
+   "description": "Semi-legendary warrior-saint, venerated at Bahraich",
+   "why": "Hagiography stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Salar_Mas'ud"
+  },
+  {
+   "wikidata": "Q7398815",
+   "name": "Safiullah Khan",
+   "description": "Pakistani footballer",
+   "why": "Description carried a telephone number.",
+   "source": "https://en.wikipedia.org/wiki/Safiullah_Khan"
+  },
+  {
+   "wikidata": "Q42562665",
+   "name": "Surendra Prasad Yadav",
+   "description": "Indian politician",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Surendra_Prasad_Yadav"
+  },
+  {
+   "wikidata": "Q2130535",
+   "name": "Rana Sanaullah",
+   "description": "Pakistani politician and lawyer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Rana_Sanaullah"
+  },
+  {
+   "wikidata": "Q3519803",
+   "name": "Mani Shankar Aiyar",
+   "description": "Indian politician and former diplomat",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Mani_Shankar_Aiyar"
+  },
+  {
+   "wikidata": "Q5532142",
+   "name": "General Rani",
+   "description": "Pakistani socialite of the Yahya Khan era (1931-2002)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Akleem_Akhtar"
+  },
+  {
+   "wikidata": "Q7240159",
+   "name": "Prem Nath Dogra",
+   "description": "Indian politician from Jammu",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Prem_Nath_Dogra"
+  },
+  {
+   "wikidata": "Q7283054",
+   "name": "Raghuraj Pratap Singh",
+   "description": "Indian politician",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Raghuraj_Pratap_Singh"
+  },
+  {
+   "wikidata": "Q7561677",
+   "name": "Soni Sori",
+   "description": "Indian tribal-rights activist",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Soni_Sori"
+  },
+  {
+   "wikidata": "Q3595576",
+   "name": "Burgula Ramakrishna Rao",
+   "description": "Indian politician (1899-1967)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Burgula_Ramakrishna_Rao"
+  },
+  {
+   "wikidata": "Q3595115",
+   "name": "Somnath Sharma",
+   "description": "Indian Army officer, first recipient of the Param Vir Chakra (1923-1947)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Somnath_Sharma"
+  },
+  {
+   "wikidata": "Q3345102",
+   "name": "Sandeep Unnikrishnan",
+   "description": "Indian Army officer (1977-2008)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Sandeep_Unnikrishnan"
+  },
+  {
+   "wikidata": "Q774847",
+   "name": "Kumārila Bhaṭṭa",
+   "description": "Philosopher of the Mimamsa school",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Kumārila_Bhaṭṭa"
+  },
+  {
+   "wikidata": "Q122841502",
+   "name": "Palak Gulia",
+   "description": "Indian sport shooter",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Palak_Gulia"
+  },
+  {
+   "wikidata": "Q3351003",
+   "name": "Amal Kumar Raychaudhuri",
+   "description": "Indian physicist (1923-2005)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Amal_Kumar_Raychaudhuri"
+  },
+  {
+   "wikidata": "Q5640608",
+   "name": "Haku Shah",
+   "description": "Indian painter and folk-art scholar (1934-2019)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Haku_Shah"
+  },
+  {
+   "wikidata": "Q20563165",
+   "name": "Dhruba Ghosh",
+   "description": "Indian sarangi player (1957-2017)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Dhruba_Ghosh"
+  },
+  {
+   "wikidata": "Q24851442",
+   "name": "Harinie Jeevitha",
+   "description": "Indian Bharatanatyam dancer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Harinie_Jeevitha"
+  },
+  {
+   "wikidata": "Q4796500",
+   "name": "Arshad Ali",
+   "description": "Cricketer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Arshad_Ali_(cricketer)"
+  },
+  {
+   "wikidata": "Q18637098",
+   "name": "Anas Khan",
+   "description": "Cricketer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Anas_Khan"
+  },
+  {
+   "wikidata": "Q4746882",
+   "name": "Amit Sharma",
+   "description": "Cricketer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Amit_Sharma_(cricketer)"
+  },
+  {
+   "wikidata": "Q7420163",
+   "name": "Santhoshi",
+   "description": "Indian actress",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Santhoshi"
+  },
+  {
+   "wikidata": "Q31319995",
+   "name": "Kalicharan Pattnaik",
+   "description": "Odia poet, composer and playwright (1897-1978)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Kalicharan_Pattnaik"
+  },
+  {
+   "wikidata": "Q53568276",
+   "name": "Marya Shakil",
+   "description": "Indian journalist",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Marya_Shakil"
+  },
+  {
+   "wikidata": "Q5512388",
+   "name": "G. P. Pillai",
+   "description": "Indian barrister and journalist (1864-1903)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/G._P._Pillai"
+  },
+  {
+   "wikidata": "Q7505960",
+   "name": "Berki tuncay",
+   "description": "Indian judge and politician",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Shyamal_Kumar_Sen"
+  },
+  {
+   "wikidata": "Q4958676",
+   "name": "Khadija Sultana",
+   "description": "Regent of Bijapur, princess of Golconda",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Khadija_Sultana"
+  },
+  {
+   "wikidata": "Q7499790",
+   "name": "Rofaiad",
+   "description": "Indian devotional singer and composer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Shobha_Raju"
+  },
+  {
+   "wikidata": "Q7562160",
+   "name": "Khair Bakhsh Marri",
+   "description": "Baloch politician (1928-2014)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Khair_Bakhsh_Marri"
+  },
+  {
+   "wikidata": "Q7286037",
+   "name": "Rajendran Christie",
+   "description": "Indian field hockey player",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Rajendran_Christie"
+  },
+  {
+   "wikidata": "Q4901106",
+   "name": "Bharat Chettri",
+   "description": "Indian field hockey player",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Bharat_Chettri"
+  },
+  {
+   "wikidata": "Q5657880",
+   "name": "Harish Kalyan",
+   "description": "Indian actor",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Harish_Kalyan"
+  },
+  {
+   "wikidata": "Q62090864",
+   "name": "Najma Mehboob",
+   "description": "Pakistani actress (1949-1983)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Najma_Mehboob"
+  },
+  {
+   "wikidata": "Q121235",
+   "name": "Sri Krishnadevaraya",
+   "description": "Emperor of Vijayanagara, reigned 1509 to 1529",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Krishnadevaraya"
+  },
+  {
+   "wikidata": "Q18737169",
+   "name": "Malik Munawar Khan Awan",
+   "description": "Pakistani army officer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Malik_Munawar_Khan_Awan"
+  },
+  {
+   "wikidata": "Q11905442",
+   "name": "Anand Rao Gaikwar",
+   "description": "Maharaja of Baroda",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Anand_Rao_Gaekwad"
+  },
+  {
+   "wikidata": "Q16066150",
+   "name": "Ganpat Rao Gaekwad",
+   "description": "Maharaja of Baroda",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Ganpat_Rao_Gaekwad"
+  },
+  {
+   "wikidata": "Q4695968",
+   "name": "Ahmed Pervez",
+   "description": "Pakistani painter (1926-1979)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Ahmed_Parvez"
+  },
+  {
+   "wikidata": "Q809788",
+   "name": "Basava Premanand",
+   "description": "Indian rationalist and magician (1930-2009)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Basava_Premanand"
+  },
+  {
+   "wikidata": "Q7376304",
+   "name": "Ruby Daniel",
+   "description": "Indian writer, of the Cochin Jewish community",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Ruby_Daniel"
+  },
+  {
+   "wikidata": "Q6433797",
+   "name": "Kota Harinarayana",
+   "description": "Indian aeronautical scientist",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Kota_Harinarayana"
+  },
+  {
+   "wikidata": "Q177188",
+   "name": "Sovan Chatterjee",
+   "description": "Indian politician",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Sovan_Chatterjee"
+  },
+  {
+   "wikidata": "Q5269760",
+   "name": "Dhoondia Wao",
+   "description": "Adventurer who fought the East India Company (died 1800)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Dhondia_Wagh"
+  },
+  {
+   "wikidata": "Q4804293",
+   "name": "Asghar Khan",
+   "description": "Pakistani air marshal and politician (1921-2018)",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Asghar_Khan"
+  },
+  {
+   "wikidata": "Q3519840",
+   "name": "Shakeela",
+   "description": "Indian actress",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Shakeela"
+  },
+  {
+   "wikidata": "Q24258797",
+   "name": "Zakir Khan, Comedian",
+   "description": "Indian stand-up comedian, actor and writer",
+   "why": "Vandalised, insulting or unsourced description of a real person.",
+   "source": "https://en.wikipedia.org/wiki/Zakir_Khan_(comedian)"
+  },
+  {
+   "wikidata": "Q6932555",
+   "name": "Muhammad Jaunpuri",
+   "description": "Founder of the Mahdavia movement",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Jaunpuri"
+  },
+  {
+   "wikidata": "Q2719698",
+   "name": "Ayya Vaikundar",
+   "description": "Religious and social reformer; founder figure of Ayyavazhi",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Ayya_Vaikundar"
+  },
+  {
+   "wikidata": "Q3530291",
+   "name": "Vedanta Desika",
+   "description": "Sri Vaishnava philosopher and poet",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Vedanta_Desika"
+  },
+  {
+   "wikidata": "Q2587203",
+   "name": "Ramalinga Swamigal",
+   "description": "Tamil saint and poet (1823-1874)",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Ramalinga_Swamigal"
+  },
+  {
+   "wikidata": "Q3630450",
+   "name": "Guru Ghasidas",
+   "description": "Founder of the Satnami movement in Chhattisgarh",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Ghasidas"
+  },
+  {
+   "wikidata": "Q3696193",
+   "name": "Rashid Ahmad Gangohi",
+   "description": "Islamic scholar",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Rashid_Ahmad_Gangohi"
+  },
+  {
+   "wikidata": "Q6811791",
+   "name": "Maulana Hassan Jan",
+   "description": "Islamic scholar",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Hasan_Jan"
+  },
+  {
+   "wikidata": "Q3630410",
+   "name": "Veer Banda Bairagi",
+   "description": "Sikh military commander (1670-1716)",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Banda_Singh_Bahadur"
+  },
+  {
+   "wikidata": "Q7399623",
+   "name": "Sahibzada Fateh Singh",
+   "description": "Fourth and youngest son of Guru Gobind Singh",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Fateh_Singh_(Sikhism)"
+  },
+  {
+   "wikidata": "Q560055",
+   "name": "Ram Bahadur Bomjon",
+   "description": "Nepalese religious leader",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Ram_Bahadur_Bomjon"
+  },
+  {
+   "wikidata": "Q13117690",
+   "name": "Tantia Bhil",
+   "description": "Bhil leader who resisted British rule",
+   "why": "Religious claim or title stated as fact; neutral wording.",
+   "source": "https://en.wikipedia.org/wiki/Tantia_Bhil"
   }
  ],
  "name": [
@@ -191,6 +1634,258 @@
    "name": "Allama Nasir al-Din Nasir Hunzai",
    "why": "Over-long honorific label shortened to the common name.",
    "source": "https://www.wikidata.org/wiki/Q2886847"
+  },
+  {
+   "wikidata": "Q4777855",
+   "name": "Anura Kumara Dissanayake",
+   "why": "Label misspelled the president's name.",
+   "source": "https://en.wikipedia.org/wiki/Anura_Kumara_Dissanayake"
+  },
+  {
+   "wikidata": "Q3048077",
+   "name": "Ponnambalam Ramanathan",
+   "why": "Label carried the stray word \"sinhala\".",
+   "source": "https://en.wikipedia.org/wiki/Ponnambalam_Ramanathan"
+  },
+  {
+   "wikidata": "Q6932040",
+   "name": "Mufti Mahmud",
+   "why": "Label carried honorifics and a misspelling.",
+   "source": "https://en.wikipedia.org/wiki/Mufti_Mehmood"
+  },
+  {
+   "wikidata": "Q24258797",
+   "name": "Zakir Khan",
+   "why": "Label carried the stray word \"Comedian\".",
+   "source": "https://en.wikipedia.org/wiki/Zakir_Khan_(comedian)"
+  },
+  {
+   "wikidata": "Q7881023",
+   "name": "Uma Padmanabhan",
+   "why": "Label carried a disambiguation note.",
+   "source": "https://en.wikipedia.org/wiki/Uma_Padmanabhan"
+  },
+  {
+   "wikidata": "Q3521977",
+   "name": "Nassar",
+   "why": "Label was the item's own id.",
+   "source": "https://en.wikipedia.org/wiki/Nassar_(actor)"
+  },
+  {
+   "wikidata": "Q30090866",
+   "name": "Sujeeth",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Sujeeth"
+  },
+  {
+   "wikidata": "Q4865910",
+   "name": "Barun Sobti",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Barun_Sobti"
+  },
+  {
+   "wikidata": "Q6961489",
+   "name": "Namdeo Dhasal",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Namdeo_Dhasal"
+  },
+  {
+   "wikidata": "Q7686002",
+   "name": "Tari Khan",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Tari_Khan"
+  },
+  {
+   "wikidata": "Q23304552",
+   "name": "Hariom Yadav",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Hariom_Yadav"
+  },
+  {
+   "wikidata": "Q3695065",
+   "name": "Hanif Ramay",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Hanif_Ramay"
+  },
+  {
+   "wikidata": "Q20988889",
+   "name": "Begum Zaffar Ali",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Begum_Zaffar_Ali"
+  },
+  {
+   "wikidata": "Q5436590",
+   "name": "Farzana Raja",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Farzana_Raja"
+  },
+  {
+   "wikidata": "Q18626075",
+   "name": "Ivan Pereira",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Ivan_Pereira"
+  },
+  {
+   "wikidata": "Q21642742",
+   "name": "Zahid Mahmood",
+   "why": "Label garbled.",
+   "source": "https://en.wikipedia.org/wiki/Zahid_Mahmood"
+  },
+  {
+   "wikidata": "Q27839125",
+   "name": "Imran Pratapgarhi",
+   "why": "Label garbled.",
+   "source": "https://en.wikipedia.org/wiki/Imran_Pratapgarhi"
+  },
+  {
+   "wikidata": "Q7505960",
+   "name": "Shyamal Kumar Sen",
+   "why": "Label replaced with another person's name.",
+   "source": "https://en.wikipedia.org/wiki/Shyamal_Kumar_Sen"
+  },
+  {
+   "wikidata": "Q7499790",
+   "name": "Shobha Raju",
+   "why": "Label replaced with a meaningless word.",
+   "source": "https://en.wikipedia.org/wiki/Shobha_Raju"
+  },
+  {
+   "wikidata": "Q5532142",
+   "name": "Akleem Akhtar",
+   "why": "Label was a nickname.",
+   "source": "https://en.wikipedia.org/wiki/Akleem_Akhtar"
+  },
+  {
+   "wikidata": "Q6165147",
+   "name": "Javed Iqbal",
+   "why": "Label carried a wrong birth year in a disambiguation note.",
+   "source": "https://en.wikipedia.org/wiki/Javed_Iqbal_(judge,_born_1946)"
+  },
+  {
+   "wikidata": "Q18395116",
+   "name": "Ushadevi Bhosle",
+   "why": "Stray punctuation.",
+   "source": "https://en.wikipedia.org/wiki/Ushadevi_Bhosle"
+  },
+  {
+   "wikidata": "Q42897174",
+   "name": "Antony Varghese",
+   "why": "Stray punctuation.",
+   "source": "https://en.wikipedia.org/wiki/Antony_Varghese"
+  },
+  {
+   "wikidata": "Q99733796",
+   "name": "Durdana Butt",
+   "why": "Label carried life years.",
+   "source": "https://en.wikipedia.org/wiki/Durdana_Butt"
+  },
+  {
+   "wikidata": "Q6937288",
+   "name": "Murali Mohan",
+   "why": "Label carried a birth year.",
+   "source": "https://en.wikipedia.org/wiki/Murali_Mohan"
+  },
+  {
+   "wikidata": "Q7387882",
+   "name": "S. Satyamurti",
+   "why": "Label carried the stray words \"IN HINDI\".",
+   "source": "https://en.wikipedia.org/wiki/S._Satyamurti"
+  },
+  {
+   "wikidata": "Q6124055",
+   "name": "Jainendra Kumar",
+   "why": "Label carried a schoolbook joke.",
+   "source": "https://en.wikipedia.org/wiki/Jainendra_Kumar"
+  },
+  {
+   "wikidata": "Q21005610",
+   "name": "M. N. Lakshmi Devi",
+   "why": "Label in capitals.",
+   "source": "https://en.wikipedia.org/wiki/M._N._Lakshmi_Devi"
+  },
+  {
+   "wikidata": "Q13158764",
+   "name": "Kalpana",
+   "why": "Label carried a disambiguation note.",
+   "source": "https://en.wikipedia.org/wiki/Kalpana_(Kannada_actress)"
+  },
+  {
+   "wikidata": "Q1269525",
+   "name": "Dzogchen Ponlop Rinpoche",
+   "why": "Label carried a stray number.",
+   "source": "https://en.wikipedia.org/wiki/Dzogchen_Ponlop_Rinpoche"
+  },
+  {
+   "wikidata": "Q7908860",
+   "name": "Vaishali Made",
+   "why": "Label misspelled the name.",
+   "source": "https://en.wikipedia.org/wiki/Vaishali_Made"
+  },
+  {
+   "wikidata": "Q5276736",
+   "name": "Dileep",
+   "why": "Label carried a note in brackets.",
+   "source": "https://en.wikipedia.org/wiki/Dileep"
+  },
+  {
+   "wikidata": "Q3534361",
+   "name": "Karthi",
+   "why": "Label garbled; the actor's screen name is Karthi.",
+   "source": "https://en.wikipedia.org/wiki/Karthi"
+  },
+  {
+   "wikidata": "Q3595208",
+   "name": "Navya Nair",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Navya_Nair"
+  },
+  {
+   "wikidata": "Q7489091",
+   "name": "Shanthi Priya",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Shantipriya"
+  },
+  {
+   "wikidata": "Q6966033",
+   "name": "Narla Venkateswara Rao",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Narla_Venkateswara_Rao"
+  },
+  {
+   "wikidata": "Q26944790",
+   "name": "Sher Miandad Khan",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Sher_Miandad_Khan"
+  },
+  {
+   "wikidata": "Q7877031",
+   "name": "Udaykumar",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Udaykumar"
+  },
+  {
+   "wikidata": "Q85446982",
+   "name": "Halitha Shameem",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Halitha_Shameem"
+  },
+  {
+   "wikidata": "Q20736469",
+   "name": "Aruna Kori",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Aruna_Kori"
+  },
+  {
+   "wikidata": "Q16200846",
+   "name": "Krishnachandran",
+   "why": "Capitalisation.",
+   "source": "https://en.wikipedia.org/wiki/Krishnachandran"
+  },
+  {
+   "wikidata": "Q3630410",
+   "name": "Banda Singh Bahadur",
+   "why": "Uncommon variant label; the name he is generally known by.",
+   "source": "https://en.wikipedia.org/wiki/Banda_Singh_Bahadur"
   }
  ]
 }

@@ -113,6 +113,11 @@ def label_fixes():
     return {f["qid"]: f["name"] for f in json.loads(_LABEL_CORR.read_text()).get("labels", [])}
 
 
+def city_corrections(key):
+    """One list of pipeline/corrections/cities.json."""
+    return (json.loads(CITY_CORR.read_text()) if CITY_CORR.exists() else {}).get(key, [])
+
+
 def apply_corrections(rel, df):
     """Documented manual corrections of wrong upstream values (pipeline/50_culture/corrections.json), applied
     wherever the culture tables are read (the culture domain's own wonder builder applies them too)."""
@@ -125,6 +130,9 @@ def apply_corrections(rel, df):
         df.loc[m, "name"] = df.loc[m, "wikidata"].map(lf)
     if rel == "culture/points_great_people.parquet":
         df = sanitize_great_people(df)
+    if rel == "society/points_gi.parquet" and "state" in df.columns:  # current state names, as for cities and districts
+        df = df.copy()
+        df["state"] = df["state"].str.replace(r"\bKerala\b", ADMIN1_FIX["Kerala"], regex=True)
     if not str(rel).startswith("culture/") or not _CULTURE_CORR.exists():
         return df
     corr = json.loads(_CULTURE_CORR.read_text())
@@ -170,7 +178,11 @@ _GP_DUMP_YEAR = 2026  # Wikidata query year (Nov 2026): a description year later
 # description in corrections/great_people.json.
 _GP_EXCLUDE = re.compile(r"\b(terroris[tm]s?|militants?|criminals?|gangsters?|mafia|murder(?:s|ed|er|ers)?|rapists?|smugglers?|"
                          r"convicted|accused|alleged(?:ly)?|victims?|blasphemy|assassins?|assassinated|assinator|hijackers?|"
-                         r"killers?|killed by|bombers?|fugitive|traffick\w*|smuggl\w*|separatists?|maoist)\b", re.I)
+                         r"killers?|killed by|bombers?|fugitive|traffick\w*|smuggl\w*|separatists?|maoists?)\b", re.I)
+_GP_SPELLING = [(re.compile(a, re.I), b) for a, b in [
+    (r"\bSir Lankan\b", "Sri Lankan"), (r"\bcriketer\b", "cricketer"), (r"\binsian\b", "Indian"), (r"\bpakastani\b", "Pakistani"),
+    (r"\bbangledeshi\b", "Bangladeshi"), (r"\bactres\b", "actress"), (r"\bplaywrite\b", "playwright"), (r"\bthanrlator\b", "translator")]]
+_GP_PHONE = re.compile(r"(?<!\d)\+?\d(?:[ -]?\d){8,}(?!\d)|\S+@\S+\.\w+|https?://|www\.")  # contact details are never a description
 _GP_MIN_AGE = 18  # living minors are not listed
 _GP_BAD_NAME = re.compile(r"private limited|founder of|\(king of", re.I)
 _GP_NON_LATIN = re.compile(r"[\u0900-\u0DFF\u0600-\u06FF\u0F00-\u0FFF]")  # Indic, Arabic-script and Tibetan blocks
@@ -184,7 +196,8 @@ def sanitize_great_people(df, quiet=False):
       * crime labels for people listed under an arts/science/sport class -> neutral line
       * people described by crimes, violence, accusations or as victims (_GP_EXCLUDE), living minors, and
         self-promotional / overwritten items (very long names, company names) are excluded
-      * descriptions in a non-Latin script or carrying an ORCID id -> neutral line
+      * descriptions in a non-Latin script, or carrying an ORCID id, a telephone number, an address or a link -> neutral line
+      * common misspellings (_GP_SPELLING) are corrected
       * 'of <Middle-Eastern> origin' suffixes (a recurring vandalism pattern) are stripped
       * a '(YYYY–YYYY)' life-span that disagrees with the birth year (P569) by > 1 year: dropped as a wrong-person join
         when the birthplace is only a country, otherwise the parenthetical is removed (career years, not life dates)."""
@@ -219,8 +232,11 @@ def sanitize_great_people(df, quiet=False):
             keep[i] = False; n_excl += 1; out.append(d); continue
         d0 = d
         d = _GP_FOREIGN_ORIGIN.sub("", d).strip()
+        for rx, good in _GP_SPELLING:
+            d = rx.sub(lambda m, g=good: g[0].upper() + g[1:] if m.group(0)[0].isupper() else g, d)
         years = [int(y) for y in re.findall(r"(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)", d)]
         if _GP_INSULT.search(d) or any(y > _GP_DUMP_YEAR for y in years) or _GP_NON_LATIN.search(d) or re.search(r"\bORCID\b", d) \
+                or _GP_PHONE.search(d) \
                 or (_GP_CRIME.search(d) and r.get("gp_class") not in _GP_CRIME_OK_CLASS):
             d = neutral(r)
         m = re.search(r"\s*\((?:born |b\. )?(\d{3,4})\s*[–-]\s*(\d{3,4})?\s*\)", d)
@@ -266,7 +282,10 @@ def screen_people_list(people):
 ADMIN1_FIX = {"K.P.": "Khyber Pakhtunkhwa", "Jammu & Kashmir": "Jammu and Kashmir", "NCT of Delhi": "Delhi",
               "Andaman & Nicobar Islands": "Andaman and Nicobar Islands", "Daman & Diu": "Dadra and Nagar Haveli and Daman and Diu",
               "Dadra & Nagar Haveli": "Dadra and Nagar Haveli and Daman and Diu", "Sudur Paschim Province": "Sudurpashchim Province",
-              "Azad Kashmir": "Azad Jammu and Kashmir", "Islamabad": "Islamabad Capital Territory"}
+              "Azad Kashmir": "Azad Jammu and Kashmir", "Islamabad": "Islamabad Capital Territory",
+              # renamed by Act of Parliament in August 2026 (assent reported 18 August 2026, checked 2026-12-25):
+              # https://www.onmanorama.com/news/kerala/2026/08/18/president-murmu-gives-assent-to-bill-renaming-kerala-as-keralam.html
+              "Kerala": "Keralam"}
 TELANGANA_2011 = {"Adilabad", "Nizamabad", "Karimnagar", "Medak", "Hyderabad", "Rangareddy", "Mahbubnagar", "Nalgonda", "Warangal", "Khammam"}
 CITY_ADMIN1_FIX = {"Inaruwa": "Koshi Province"}  # list gave the neighbouring district name "Bhojpur"
 
@@ -729,6 +748,16 @@ def build_cities(ctx):
     C = C[C.hex_id.notna() & C.country.isin(SCOPE)].copy()
     C["admin1"] = C.admin1.replace(ADMIN1_FIX)
     C["admin1"] = [CITY_ADMIN1_FIX.get(n, a) for n, a in zip(C.name, C.admin1)]
+    # current official city names and the other names the search accepts (pipeline/corrections/cities.json)
+    ren = {(f["name"], f["country"]): f["to"] for f in city_corrections("renames")}
+    miss = set(ren) - set(zip(C.name, C.country))
+    if miss:
+        raise SystemExit(f"city rename: no such city {sorted(miss)}")
+    C["name"] = [ren.get((n, c), n) for n, c in zip(C.name, C.country)]
+    alt_names = {(f["name"], f["country"]): list(f["alt_names"]) for f in city_corrections("alt_names")}
+    miss = set(alt_names) - set(zip(C.name, C.country))
+    if miss:
+        raise SystemExit(f"city alt_names: no such city {sorted(miss)}")
     # Civ size uses the official census population (projected to 2025 when available). GHSL urban-centre
     # population is used instead only when it is the city's own primary centre and within 2.5x of the official
     # figure (big metros whose census city boundary is far smaller than the built-up area).
@@ -788,7 +817,7 @@ def build_cities(ctx):
             "pop_official_year": yr,
             "pop_official_type": otype if pd.notna(r.pop_official) else None,
             "size": civ_city_size(pop), "capital": r.capital if isinstance(r.capital, str) else None,
-            "includes": inc, "wikidata": r.wikidata, "ghsl_id": None if pd.isna(r.ghsl_id) else int(r.ghsl_id),
+            "includes": inc, "alt_names": alt_names.get((r["name"], r.country), []), "wikidata": r.wikidata, "ghsl_id": None if pd.isna(r.ghsl_id) else int(r.ghsl_id),
             "_pop_src": r.pop_src, "pop_estimate": True if r.pop_src in ("ghsl_only", "hex") else None,
             "districts": [], "citizens": [], "yields": {}, "wonders": [], "great_people": {},
             "companies": [], "epithet": None, "facts": [],
@@ -2021,8 +2050,7 @@ def _epithet_postpass(cities):
             c["epithet"] = alt
     # hand corrections where no rule can know a city's identity (pipeline/corrections/cities.json "epithets";
     # "epithet": null removes a misleading one)
-    corr = (json.loads(CITY_CORR.read_text()) if CITY_CORR.exists() else {}).get("epithets", [])
-    for f in corr:
+    for f in city_corrections("epithets"):
         hit = [c for c in cities if c["name"] == f["name"] and c["country"] == f["country"]]
         if not hit:
             print(f"  epithet correction: no city {f['name']} ({f['country']})")

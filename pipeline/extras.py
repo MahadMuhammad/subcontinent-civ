@@ -956,7 +956,11 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
                 if x["name"] in ("Rabindranath Tagore", "Chandrasekhara Venkata Raman", "Abdus Salam", "Muhammad Yunus", "Malala Yousafzai", "Har Gobind Khorana",
                                  "Amartya Sen"):
                     c = city_by_name.get(x.get("birthplace"))
-                    F.add(f"{x['name']} (Nobel Prize in {x['field']}, {x['year']}) was born in {x.get('birthplace')}.", "science", x.get("sources") or ["wikidata"],
+                    where = x.get("birthplace")
+                    if x["name"] == "Har Gobind Khorana":  # Raipur in Punjab, not the capital of Chhattisgarh
+                        # https://nobelprize.org/prizes/medicine/1968/khorana/biographical
+                        c, where = city_by_name.get("Okara"), "Raipur, a village in Punjab, now in Pakistan"
+                    F.add(f"{x['name']} (Nobel Prize in {x['field']}, {x['year']}) was born in {where}.", "science", x.get("sources") or ["wikidata"],
                           cref(c) if c else None)
         for it in (cu.get("world_impact") or []):
             if it["name"] in ("Decimal place-value numerals and zero", "Chess (chaturanga)", "Wootz crucible steel", "Bose-Einstein statistics",

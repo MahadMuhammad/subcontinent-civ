@@ -120,10 +120,10 @@ def make_advisors(ctx, hexes, D, cities, wonders):
     if top_c:
         a, b = top_c[0], top_c[1] if len(top_c) > 1 else None
         ec.append(ins(f"Richest city territory: {a['name']} with ${a['gdp']/1e9:,.0f} B" + (f", ahead of {b['name']} (${b['gdp']/1e9:,.0f} B)." if b else "."), {"type": "city", "id": a["id"]}))
-    top_hex = sc.sort_values("gold", ascending=False).head(1)
+    top_hex = sc.sort_values("gdp", ascending=False).head(1)  # by output, as in the facts and the tour (the Gold yield is capped)
     if len(top_hex):
         h = top_hex.iloc[0]
-        ec.append(ins(f"The single richest hex yields {int(h.gold)} Gold — ${h.gdp/1e9:,.0f} B of output in 346 km².", {"type": "hex", "id": h.id}))
+        ec.append(ins(f"The single richest hex produces ${h.gdp/1e9:,.0f} B a year in 346 km², a yield of {int(h.gold)} Gold.", {"type": "hex", "id": h.id}))
     A.append({"key": "economic", "name": "Economic Advisor", "title": "Treasurer of the Realm", "icon": "💰",
               "intro": "Gold is GDP. Every +1 Gold on a hex means its economy is twice as large. The Indo-Gangetic plain is crowded but poorer per head; the coasts and the southern states punch above their weight.",
               "insights": ec,

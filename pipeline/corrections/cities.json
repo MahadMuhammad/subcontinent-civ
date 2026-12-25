@@ -1,34 +1,3029 @@
 {
-  "_doc": "City-level corrections applied at integration (encyclopedia.build_cityinfo / rules.finalize_cities). data/interim is not edited. Each entry cites its source.",
-  "founding": [
-    {"name": "Kashipur", "country": "IND", "confidence": "tradition (legendary)", "why": "The 3176 BCE date is a legend about the deity Kashi, not a documented founding.", "source": "https://en.wikipedia.org/wiki/Kashipur,_Uttarakhand"},
-    {"name": "Dera Ismail Khan", "country": "PAK", "founded_year": 1469, "founded_text": "1469, founded by Ismail Khan, son of the Baloch chief Malik Sohrab Khan; the Rehman Dheri archaeological site nearby goes back to c. 3300 BCE", "confidence": "documented founding", "why": "3300 BCE is the date of the nearby Rehman Dheri site, not of the town.", "source": "https://en.wikipedia.org/wiki/Dera_Ismail_Khan"},
-    {"name": "Chattogram", "country": "BGD", "confidence": "tradition (port of antiquity, undated)", "why": "Infobox 'Before 4th century BCE' refers to the ancient port in general; there is no documented founding date.", "source": "https://en.wikipedia.org/wiki/Chittagong"},
-    {"name": "Jaffna", "country": "LKA", "founded_year": 1215, "founded_text": "13th century (capital of the Jaffna Kingdom, 1215–1624); the Portuguese took the city in 1619–1621, and the peninsula was settled much earlier", "confidence": "first mention", "why": "1621 is the Portuguese conquest, not the founding.", "source": "https://en.wikipedia.org/wiki/Jaffna_Kingdom"},
-    {"name": "Thimphu", "country": "BTN", "founded_year": 1216, "founded_text": "1216 (the first dzong on the site, forerunner of Tashichho Dzong); seat of government from 1955 and capital from 1961", "confidence": "first mention", "why": "1955 is when Thimphu became the seat of government.", "source": "https://en.wikipedia.org/wiki/Tashichho_Dzong"},
-    {"name": "Dhaka", "country": "BGD", "founded_year": 1454, "founded_text": "1454 (Binat Bibi Mosque, the oldest dated brick building in the city); Mughal provincial capital as Jahangirnagar from 1610", "confidence": "first mention", "why": "1610 is the Mughal capital Jahangirnagar; the city is older.", "source": "https://en.wikipedia.org/wiki/Binat_Bibi_Mosque"},
-    {"name": "Vizianagaram", "country": "IND", "founded_year": 1712, "founded_text": "1712, founded by the Pusapati rulers (coins of c. 900 BCE were found in excavations nearby)", "confidence": "documented founding", "why": "900 BCE is the date of coins found in excavations, not of the city.", "source": "https://en.wikipedia.org/wiki/Vizianagaram"},
-    {"name": "Moga", "country": "IND", "confidence": "tradition (legendary)", "why": "The 1st-century CE founding by 'Raja Mog' is a local tradition.", "source": "https://en.wikipedia.org/wiki/Moga,_Punjab"}
-  ],
-  "nicknames": [
-    {"name": "Kolkata", "country": "IND", "nicknames": ["City of Joy", "City of Palaces", "Cultural Capital of India"], "why": "'City of Castles' is a mistranslation of the historic epithet 'City of Palaces'.", "source": "https://en.wikipedia.org/wiki/Kolkata"},
-    {"name": "Chennai", "country": "IND", "nicknames": ["Gateway to South India", "Detroit of India", "Health Capital of India"], "why": "Duplicate 'Gateway of/to South India'.", "source": "https://en.wikipedia.org/wiki/Chennai"},
-    {"name": "Pune", "country": "IND", "nicknames": ["Oxford of the East", "Queen of the Deccan", "Detroit of the East"], "why": "Upstream split 'Queen of the Deccan' into 'Queen of' and 'Deccan'.", "source": "https://en.wikipedia.org/wiki/Pune"},
-    {"name": "Delhi", "country": "IND", "nicknames": ["Dilli", "City of Djinns"], "why": "'National Capital' and 'Book Capital' are descriptions, not nicknames; 'City of Djinns' is William Dalrymple's widely used title for Delhi.", "source": "https://en.wikipedia.org/wiki/City_of_Djinns"}
-  ],
-  "known_for_strip_quotes": true,
-  "site_traditions": {
-    "_doc": "Display tradition for religious sites sacred to more than one faith, used in city epithets and Holy Site district reasons (the Wikidata class names one).",
-    "Ellora Caves": "Buddhist, Hindu and Jain",
-    "Adam's Peak": "Buddhist, Hindu, Muslim and Christian"
+ "_doc": "City-level corrections applied at integration (encyclopedia.build_cityinfo / rules.finalize_cities). data/interim is not edited. Each entry cites its source. 'renames' changes the city's own name (current official name) before anything else reads it, so every other list here uses the new name; 'alt_names' are other names the search accepts; 'text_edits' repair sentences cut or garbled when the article was reduced to snippets ('find' must match, an empty 'replace' deletes); 'known_for_drop' removes whole lines that start with the given text; 'landmarks_drop' removes links scraped from an article section that are not places in or near the city; 'fields' sets or clears (null) other chronicle fields.",
+ "founding": [
+  {
+   "name": "Kashipur",
+   "country": "IND",
+   "confidence": "tradition (legendary)",
+   "why": "The 3176 BCE date is a legend about the deity Kashi, not a documented founding.",
+   "source": "https://en.wikipedia.org/wiki/Kashipur,_Uttarakhand",
+   "founded_text": "3176 BCE (legend)"
   },
-  "epithets": [
-    {"name": "Prayagraj", "country": "IND", "epithet": "Holy City", "why": "Triveni Sangam, the confluence of the Ganges and Yamuna, and host of the Kumbh Mela (UNESCO Intangible Cultural Heritage, 2017)", "note": "The rule gave 'Food-processing Town' from the census district's industry share; the Sangam is not a mapped religious site.", "source": "https://en.wikipedia.org/wiki/Kumbh_Mela"},
-    {"name": "Ajmer", "country": "IND", "epithet": "Holy City", "why": "Ajmer Sharif Dargah, the shrine of the Sufi saint Moinuddin Chishti (Islamic), and the Hindu pilgrimage town of Pushkar nearby", "note": "The rule credited Ajmer only with Pushkar, a separate town.", "source": "https://en.wikipedia.org/wiki/Ajmer_Sharif_Dargah"},
-    {"name": "Ratnapura", "country": "LKA", "epithet": "City of Gems", "why": "Ratnapura means 'city of gems' in Sinhala; it is the centre of Sri Lanka's gem mining and trade", "note": "The rule gave 'Holy City' via Adam's Peak, which lies outside the town.", "source": "https://en.wikipedia.org/wiki/Ratnapura"},
-    {"name": "Multan", "country": "PAK", "epithet": "City of Saints", "why": "Known as the 'City of Saints' for its Sufi shrines, among them the tombs of Shah Rukn-e-Alam and Bahauddin Zakariya", "note": "The rule gave 'University Town'; its shrines span several traditions, so the temple-town rule does not fire.", "source": "https://en.wikipedia.org/wiki/Multan"},
-    {"name": "Shillong", "country": "IND", "epithet": null, "why": "The 'Mining Town' share (3.7% of non-farm workers) describes East Khasi Hills district, not the city.", "source": "https://en.wikipedia.org/wiki/Shillong"},
-    {"name": "Satara", "country": "IND", "epithet": null, "why": "The 'Banking City' share (2.0x national, at the threshold) is a district-wide figure that does not describe the city.", "source": "https://en.wikipedia.org/wiki/Satara"},
-    {"name": "Vizianagaram", "country": "IND", "epithet": null, "why": "The 'Air Hub' passenger count belongs to the airport that serves Visakhapatnam.", "source": "https://en.wikipedia.org/wiki/Visakhapatnam_International_Airport"}
-  ]
+  {
+   "name": "Dera Ismail Khan",
+   "country": "PAK",
+   "founded_year": 1469,
+   "founded_text": "1469, founded by Ismail Khan, son of the Baloch chief Malik Sohrab Khan; the Rehman Dheri archaeological site nearby goes back to c. 3300 BCE",
+   "confidence": "documented founding",
+   "why": "3300 BCE is the date of the nearby Rehman Dheri site, not of the town.",
+   "source": "https://en.wikipedia.org/wiki/Dera_Ismail_Khan"
+  },
+  {
+   "name": "Chattogram",
+   "country": "BGD",
+   "confidence": "tradition (port of antiquity, undated)",
+   "why": "Infobox 'Before 4th century BCE' refers to the ancient port in general; there is no documented founding date.",
+   "source": "https://en.wikipedia.org/wiki/Chittagong"
+  },
+  {
+   "name": "Jaffna",
+   "country": "LKA",
+   "founded_year": 1215,
+   "founded_text": "13th century (capital of the Jaffna Kingdom, 1215–1624); the Portuguese took the city in 1619–1621, and the peninsula was settled much earlier",
+   "confidence": "first mention",
+   "why": "1621 is the Portuguese conquest, not the founding.",
+   "source": "https://en.wikipedia.org/wiki/Jaffna_Kingdom"
+  },
+  {
+   "name": "Thimphu",
+   "country": "BTN",
+   "founded_year": 1216,
+   "founded_text": "1216 (the first dzong on the site, forerunner of Tashichho Dzong); seat of government from 1955 and capital from 1961",
+   "confidence": "first mention",
+   "why": "1955 is when Thimphu became the seat of government.",
+   "source": "https://en.wikipedia.org/wiki/Tashichho_Dzong"
+  },
+  {
+   "name": "Dhaka",
+   "country": "BGD",
+   "founded_year": 1454,
+   "founded_text": "1454 (Binat Bibi Mosque, the oldest dated brick building in the city); Mughal provincial capital as Jahangirnagar from 1610",
+   "confidence": "first mention",
+   "why": "1610 is the Mughal capital Jahangirnagar; the city is older.",
+   "source": "https://en.wikipedia.org/wiki/Binat_Bibi_Mosque"
+  },
+  {
+   "name": "Vizianagaram",
+   "country": "IND",
+   "founded_year": 1712,
+   "founded_text": "1712, founded by the Pusapati rulers (coins of c. 900 BCE were found in excavations nearby)",
+   "confidence": "documented founding",
+   "why": "900 BCE is the date of coins found in excavations, not of the city.",
+   "source": "https://en.wikipedia.org/wiki/Vizianagaram"
+  },
+  {
+   "name": "Moga",
+   "country": "IND",
+   "confidence": "tradition (legendary)",
+   "why": "The 1st-century CE founding by 'Raja Mog' is a local tradition.",
+   "source": "https://en.wikipedia.org/wiki/Moga,_Punjab",
+   "founded_text": "1st century CE (tradition)"
+  }
+ ],
+ "nicknames": [
+  {
+   "name": "Kolkata",
+   "country": "IND",
+   "nicknames": [
+    "City of Joy",
+    "City of Palaces",
+    "Cultural Capital of India"
+   ],
+   "why": "'City of Castles' is a mistranslation of the historic epithet 'City of Palaces'.",
+   "source": "https://en.wikipedia.org/wiki/Kolkata"
+  },
+  {
+   "name": "Chennai",
+   "country": "IND",
+   "nicknames": [
+    "Gateway to South India",
+    "Detroit of India",
+    "Health Capital of India"
+   ],
+   "why": "Duplicate 'Gateway of/to South India'.",
+   "source": "https://en.wikipedia.org/wiki/Chennai"
+  },
+  {
+   "name": "Pune",
+   "country": "IND",
+   "nicknames": [
+    "Oxford of the East",
+    "Queen of the Deccan",
+    "Detroit of the East"
+   ],
+   "why": "Upstream split 'Queen of the Deccan' into 'Queen of' and 'Deccan'.",
+   "source": "https://en.wikipedia.org/wiki/Pune"
+  },
+  {
+   "name": "Delhi",
+   "country": "IND",
+   "nicknames": [
+    "Dilli",
+    "City of Djinns"
+   ],
+   "why": "'National Capital' and 'Book Capital' are descriptions, not nicknames; 'City of Djinns' is William Dalrymple's widely used title for Delhi.",
+   "source": "https://en.wikipedia.org/wiki/City_of_Djinns"
+  },
+  {
+   "name": "Chattogram",
+   "country": "BGD",
+   "nicknames": [
+    "Port City",
+    "Commercial Capital of Bangladesh",
+    "Land of the Twelve Saints"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Chittagong"
+  },
+  {
+   "name": "Prayagraj",
+   "country": "IND",
+   "nicknames": [
+    "Sangam City",
+    "City of Prime Ministers"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Prayagraj"
+  },
+  {
+   "name": "Aizawl",
+   "country": "IND",
+   "nicknames": [
+    "Zofate Jerusalem",
+    "Zawlkhawpui"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Aizawl"
+  },
+  {
+   "name": "Agartala",
+   "country": "IND",
+   "nicknames": [],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Agartala"
+  },
+  {
+   "name": "Tirunelveli",
+   "country": "IND",
+   "nicknames": [
+    "Oxford of South India"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Tirunelveli"
+  },
+  {
+   "name": "Nabadwip",
+   "country": "IND",
+   "nicknames": [
+    "Oxford of the East"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Nabadwip"
+  },
+  {
+   "name": "Davanagere",
+   "country": "IND",
+   "nicknames": [
+    "Benne Nagari"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Davanagere"
+  },
+  {
+   "name": "Kakinada",
+   "country": "IND",
+   "nicknames": [
+    "Second Madras",
+    "Pensioners' Paradise"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Kakinada"
+  },
+  {
+   "name": "Nizamabad",
+   "country": "IND",
+   "nicknames": [
+    "City of Nizams"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Nizamabad,_Telangana"
+  },
+  {
+   "name": "Jagdalpur",
+   "country": "IND",
+   "nicknames": [
+    "City of Crossroads"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Jagdalpur"
+  },
+  {
+   "name": "Bidar",
+   "country": "IND",
+   "nicknames": [
+    "Crown Town",
+    "City of Whispering Monuments"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Bidar"
+  },
+  {
+   "name": "Rishikesh",
+   "country": "IND",
+   "nicknames": [
+    "Yoganagari"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Rishikesh"
+  },
+  {
+   "name": "Kharian",
+   "country": "PAK",
+   "nicknames": [
+    "Little Norway"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Kharian"
+  },
+  {
+   "name": "Thoothukudi",
+   "country": "IND",
+   "nicknames": [
+    "Pearl City",
+    "Salt Capital of Tamil Nadu",
+    "Sea Gateway of Tamil Nadu"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Thoothukudi"
+  },
+  {
+   "name": "Bathinda",
+   "country": "IND",
+   "nicknames": [
+    "City of Lakes"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Bathinda"
+  },
+  {
+   "name": "Kāmoke",
+   "country": "PAK",
+   "nicknames": [
+    "City of Rice",
+    "City of Mosques"
+   ],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Kamoke"
+  },
+  {
+   "name": "Saharanpur",
+   "country": "IND",
+   "nicknames": [],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Saharanpur"
+  },
+  {
+   "name": "Chandausi",
+   "country": "IND",
+   "nicknames": [],
+   "why": "Parsing scraps of the article (split, truncated or meaningless entries) removed; whole nicknames kept.",
+   "source": "https://en.wikipedia.org/wiki/Chandausi"
+  }
+ ],
+ "known_for_strip_quotes": true,
+ "site_traditions": {
+  "_doc": "Display tradition for religious sites sacred to more than one faith, used in city epithets and Holy Site district reasons (the Wikidata class names one).",
+  "Ellora Caves": "Buddhist, Hindu and Jain",
+  "Adam's Peak": "Buddhist, Hindu, Muslim and Christian"
+ },
+ "epithets": [
+  {
+   "name": "Prayagraj",
+   "country": "IND",
+   "epithet": "Holy City",
+   "why": "Triveni Sangam, the confluence of the Ganges and Yamuna, and host of the Kumbh Mela (UNESCO Intangible Cultural Heritage, 2017)",
+   "note": "The rule gave 'Food-processing Town' from the census district's industry share; the Sangam is not a mapped religious site.",
+   "source": "https://en.wikipedia.org/wiki/Kumbh_Mela"
+  },
+  {
+   "name": "Ajmer",
+   "country": "IND",
+   "epithet": "Holy City",
+   "why": "Ajmer Sharif Dargah, the shrine of the Sufi saint Moinuddin Chishti (Islamic), and the Hindu pilgrimage town of Pushkar nearby",
+   "note": "The rule credited Ajmer only with Pushkar, a separate town.",
+   "source": "https://en.wikipedia.org/wiki/Ajmer_Sharif_Dargah"
+  },
+  {
+   "name": "Ratnapura",
+   "country": "LKA",
+   "epithet": "City of Gems",
+   "why": "Ratnapura means 'city of gems' in Sinhala; it is the centre of Sri Lanka's gem mining and trade",
+   "note": "The rule gave 'Holy City' via Adam's Peak, which lies outside the town.",
+   "source": "https://en.wikipedia.org/wiki/Ratnapura"
+  },
+  {
+   "name": "Multan",
+   "country": "PAK",
+   "epithet": "City of Saints",
+   "why": "Known as the 'City of Saints' for its Sufi shrines, among them the tombs of Shah Rukn-e-Alam and Bahauddin Zakariya",
+   "note": "The rule gave 'University Town'; its shrines span several traditions, so the temple-town rule does not fire.",
+   "source": "https://en.wikipedia.org/wiki/Multan"
+  },
+  {
+   "name": "Shillong",
+   "country": "IND",
+   "epithet": null,
+   "why": "The 'Mining Town' share (3.7% of non-farm workers) describes East Khasi Hills district, not the city.",
+   "source": "https://en.wikipedia.org/wiki/Shillong"
+  },
+  {
+   "name": "Satara",
+   "country": "IND",
+   "epithet": null,
+   "why": "The 'Banking City' share (2.0x national, at the threshold) is a district-wide figure that does not describe the city.",
+   "source": "https://en.wikipedia.org/wiki/Satara"
+  },
+  {
+   "name": "Vizianagaram",
+   "country": "IND",
+   "epithet": null,
+   "why": "The 'Air Hub' passenger count belongs to the airport that serves Visakhapatnam.",
+   "source": "https://en.wikipedia.org/wiki/Visakhapatnam_International_Airport"
+  },
+  {
+   "name": "Tirupati",
+   "country": "IND",
+   "epithet": "Holy City",
+   "why": "Venkateswara Temple at Tirumala, one of the most visited Hindu pilgrimage sites",
+   "note": "The rule gave 'University Town' from publication counts.",
+   "source": "https://en.wikipedia.org/wiki/Venkateswara_Temple,_Tirumala"
+  },
+  {
+   "name": "Nashik",
+   "country": "IND",
+   "epithet": "Holy City",
+   "why": "One of the four Kumbh Mela cities, on the Godavari",
+   "note": "The rule gave 'Factory Town' from mapped industrial land.",
+   "source": "https://en.wikipedia.org/wiki/Nashik-Trimbakeshwar_Simhastha"
+  },
+  {
+   "name": "Srinagar",
+   "country": "IND",
+   "epithet": null,
+   "note": "The rule gave 'University Town', which does not describe what the city is known for; no epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Srinagar"
+  },
+  {
+   "name": "Sialkot",
+   "country": "PAK",
+   "epithet": null,
+   "note": "The rule gave 'University Town', which does not describe what the city is known for; no epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Sialkot"
+  },
+  {
+   "name": "Faisalabad",
+   "country": "PAK",
+   "epithet": null,
+   "note": "The rule gave 'University Town', which does not describe what the city is known for; no epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Faisalabad"
+  },
+  {
+   "name": "Agartala",
+   "country": "IND",
+   "epithet": null,
+   "note": "The rule gave 'Kiln Town', which does not describe what the city is known for; no epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Agartala"
+  },
+  {
+   "name": "Morbi",
+   "country": "IND",
+   "epithet": null,
+   "note": "The rule gave 'Engineering City', which does not describe what the city is known for; no epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Morbi"
+  }
+ ],
+ "renames": [
+  {
+   "name": "Osmanabad",
+   "country": "IND",
+   "to": "Dharashiv",
+   "as_of": "2026-12-25",
+   "why": "Renamed Dharashiv; approved by the Government of India in February 2023 together with Aurangabad (Chhatrapati Sambhajinagar), which already has its new name here.",
+   "source": "https://theprint.in/india/maha-name-change-of-aurangabad-and-osmanabad-cities-gets-centres-nod/1396894"
+  },
+  {
+   "name": "Morvi",
+   "country": "IND",
+   "to": "Morbi",
+   "as_of": "2026-12-25",
+   "why": "Morvi is the colonial spelling; the city corporation and the state use Morbi.",
+   "source": "https://mmcgujarat.in/about"
+  }
+ ],
+ "alt_names": [
+  {
+   "name": "Dharashiv",
+   "country": "IND",
+   "alt_names": [
+    "Osmanabad"
+   ],
+   "why": "Former official name.",
+   "source": "https://theprint.in/india/maha-name-change-of-aurangabad-and-osmanabad-cities-gets-centres-nod/1396894"
+  },
+  {
+   "name": "Morbi",
+   "country": "IND",
+   "alt_names": [
+    "Morvi"
+   ],
+   "why": "Former spelling.",
+   "source": "https://mmcgujarat.in/about"
+  },
+  {
+   "name": "Faizabad",
+   "country": "IND",
+   "alt_names": [
+    "Ayodhya"
+   ],
+   "why": "The municipal corporation covering Faizabad and Ayodhya, and the district, are named Ayodhya; the name shown on the map is left for the owner to decide.",
+   "source": "https://en.wikipedia.org/wiki/Faizabad"
+  },
+  {
+   "name": "Mysore",
+   "country": "IND",
+   "alt_names": [
+    "Mysuru"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Mangalore",
+   "country": "IND",
+   "alt_names": [
+    "Mangaluru"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Belgaum",
+   "country": "IND",
+   "alt_names": [
+    "Belagavi"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Bellary",
+   "country": "IND",
+   "alt_names": [
+    "Ballari"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Bijapur",
+   "country": "IND",
+   "alt_names": [
+    "Vijayapura"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Tumkur",
+   "country": "IND",
+   "alt_names": [
+    "Tumakuru"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Hospet",
+   "country": "IND",
+   "alt_names": [
+    "Hosapete"
+   ],
+   "why": "Official name since 1 November 2014.",
+   "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  }
+ ],
+ "text_edits": [
+  {
+   "name": "Surat",
+   "country": "IND",
+   "field": "history",
+   "find": "1664.r. municipality ",
+   "replace": "1664. "
+  },
+  {
+   "name": "Aligarh",
+   "country": "IND",
+   "field": "history",
+   "find": "Shekha Jheel, Bird Sanctuary Maulana Azad Library, AMU (Estd 1875) Sir Syed Masjid in Aligarh Muslim University's campus ",
+   "replace": ""
+  },
+  {
+   "name": "Jammu",
+   "country": "IND",
+   "field": "history",
+   "find": " Battle of Jammu (1712) Battle of Jammu (1774) Battle of Rumal Battle of Jammu (1808)",
+   "replace": ""
+  },
+  {
+   "name": "Cuttack",
+   "country": "IND",
+   "field": "history",
+   "find": "In 1932 this was the HQ of India’s Freedom Struggle Martyr Legendary revolutionary Shri. Bhagabati Charan Panigrahi. ",
+   "replace": ""
+  },
+  {
+   "name": "Dinajpur",
+   "country": "BGD",
+   "field": "history",
+   "find": " Now present Mayor is Syed Jahangir Alam.",
+   "replace": ""
+  },
+  {
+   "name": "Maunath Bhanjan",
+   "country": "IND",
+   "field": "history",
+   "find": "can be attested by archaeological. Ancient",
+   "replace": "is attested by archaeology. Ancient"
+  },
+  {
+   "name": "Maunath Bhanjan",
+   "country": "IND",
+   "field": "history",
+   "find": "The oldest inhabitants, known as Nuts who used to live along the Tamsa river. ",
+   "replace": ""
+  },
+  {
+   "name": "Bhilwara",
+   "country": "IND",
+   "field": "history",
+   "find": "And another tall story goes like this the original Adivasi tribe known as Bheel helped Maharana Pratap in the war against Mughal Empire king Akbar lived in Bhilwara region that's this area came to be known as Bheel+Bada (Bheel's area) Bhilwara. ",
+   "replace": ""
+  },
+  {
+   "name": "Raebareli",
+   "country": "IND",
+   "field": "history",
+   "find": "Among the Srivastava community, specifically, a certain lineage is distinctively referred to as \"Athhaisa (अट्ठाईसा),\" highlighting a unique cultural or familial heritage associated with the Srivastava lineage. This lineage, known for its special bloodline, signifies both royal heritage and leadership within the region, marking the 'Athhaisa (अट्ठाईसा)' Srivastavas as distinguished historical rulers. ",
+   "replace": ""
+  },
+  {
+   "name": "Tirupati",
+   "country": "IND",
+   "field": "history",
+   "find": "Tirupati was developed by The city became",
+   "replace": "The city became"
+  },
+  {
+   "name": "Rajamahendravaram",
+   "country": "IND",
+   "field": "history",
+   "find": "Rulers: Eastern Chalukyas Cholas Kakatiyas Eastern Ganga Dynasty Reddy Kingdom Gajapati Empire Vijayanagar Empire Bahmani Sultanate Golconda Sultanate Nizam Rule British Empire ",
+   "replace": ""
+  },
+  {
+   "name": "Mathura",
+   "country": "IND",
+   "field": "history",
+   "find": "Vrindavan and Govardhan hill as: Chinese",
+   "replace": "Vrindavan and Govardhan hill. Chinese"
+  },
+  {
+   "name": "Cox's Bazar",
+   "country": "BGD",
+   "field": "history",
+   "find": "T. H. Matthews, the principal of the Dacca Engineering College (1–49~1954), was a friend who had helped him in these fundraising efforts. ",
+   "replace": ""
+  },
+  {
+   "name": "Jalna",
+   "country": "IND",
+   "field": "history",
+   "find": "Jalna (formerly Jalnapur) is one example. ",
+   "replace": ""
+  },
+  {
+   "name": "Sadiqabad",
+   "country": "PAK",
+   "field": "history",
+   "find": " Historically, the village was home to a prominent landowning family, led by the late Sardar Malik Allah Yar Bhutto (d. 1982), which held over 2,000 acres of land.",
+   "replace": ""
+  },
+  {
+   "name": "Mirpur Khas",
+   "country": "PAK",
+   "field": "history",
+   "find": "various hindu temples.The remnants",
+   "replace": "various Hindu temples. The remnants"
+  },
+  {
+   "name": "Mirpur Khas",
+   "country": "PAK",
+   "field": "history",
+   "find": "The famous Bronze of hindu believed god brahma from gupta dynasty (5th or 6th century bronze) has been excavated from here It is",
+   "replace": "The famous bronze of the Hindu god Brahma, from the Gupta period (5th or 6th century), was excavated here. It is"
+  },
+  {
+   "name": "Wah Cantonment",
+   "country": "PAK",
+   "field": "history",
+   "find": " Plausibly at the Wah Cement Company Ltd Plant (erstwhile Associated Cement Company) that was established in 1921. After having completed these two markets, in early 1960s, in light of the view that no major market exists on Quaid Avenue and these two markets were far away from principal road of the city.",
+   "replace": ""
+  },
+  {
+   "name": "Thanesar",
+   "country": "IND",
+   "field": "history",
+   "find": "After his death in 606 CE",
+   "replace": "After Prabhakaravardhana's death in 606 CE"
+  },
+  {
+   "name": "Dehradun",
+   "country": "IND",
+   "field": "history",
+   "find": " Forty years later, after the Second Anglo-Afghan War, his grandson, Mohammad Yaqub Khan, was sent to exile to India in 1879.",
+   "replace": ""
+  },
+  {
+   "name": "Malegaon",
+   "country": "IND",
+   "field": "history",
+   "find": "On the road linking Mumbai and Agra – now National Highway-3 (it used to be a small junction known as Maliwadi (hamlet of gardeners).",
+   "replace": "On the road linking Mumbai and Agra, now National Highway 3, it used to be a small junction known as Maliwadi (hamlet of gardeners)."
+  },
+  {
+   "name": "Kota",
+   "country": "IND",
+   "field": "history",
+   "find": "[Bundi]",
+   "replace": "Bundi"
+  },
+  {
+   "name": "Bhopal",
+   "country": "IND",
+   "field": "history",
+   "find": " The centre is seeking a direction to Union Carbide and other firms for ₹78.44 billion additional amount over and above the earlier settlement amount of US$470 million in 1989 for paying compensation to the gas tragedy victims.",
+   "replace": ""
+  },
+  {
+   "name": "Solapur",
+   "country": "IND",
+   "field": "history",
+   "find": " Subsequently, the British rulers pronounced Solapur as Solapur and hence the name of the district.",
+   "replace": ""
+  },
+  {
+   "name": "Ratlam",
+   "country": "IND",
+   "field": "history",
+   "find": "(impe-rial",
+   "replace": "(imperial"
+  },
+  {
+   "name": "Vizianagaram",
+   "country": "IND",
+   "field": "history",
+   "find": " They are Suryavanshi Kshatriyas. Their ancestors are Udaipur Maharanas.",
+   "replace": ""
+  },
+  {
+   "name": "Khanewal",
+   "country": "PAK",
+   "field": "history",
+   "find": " An experimental train track was built from Bombay to Calcutta in 1843 which ended up being a huge success. First, Government Primary School # 6 was opened in early 1876 in Kohna Khanewal and then MC Primary School # 7B was opened.",
+   "replace": ""
+  },
+  {
+   "name": "Beed",
+   "country": "IND",
+   "field": "history",
+   "find": "The second tradition though have some distortion, appears to be true and in accord with Tārīkh-e-Bīr of Quazi Muhammad Qutubullah (1898). ",
+   "replace": ""
+  },
+  {
+   "name": "Kaithal",
+   "country": "IND",
+   "field": "history",
+   "find": "Sheikh Salah-ud-din of Bhalkh (Balkh? In",
+   "replace": "Sheikh Salah-ud-din of Balkh. In"
+  },
+  {
+   "name": "Gilgit",
+   "country": "PAK",
+   "field": "history",
+   "find": "According to John Biddulph: Until",
+   "replace": "Until"
+  },
+  {
+   "name": "Kharagpur",
+   "country": "IND",
+   "field": "history",
+   "find": "The camp was closed in 1937",
+   "replace": "The Hijli detention camp was closed in 1937"
+  },
+  {
+   "name": "Bharatpur",
+   "country": "IND",
+   "field": "history",
+   "find": "Ancient Period Bharatpur",
+   "replace": "Bharatpur"
+  },
+  {
+   "name": "Satkhira",
+   "country": "BGD",
+   "field": "history",
+   "find": "In the name of Satkhira district, there are some common connotations. In the meantime, during",
+   "replace": "During"
+  },
+  {
+   "name": "Pattoki",
+   "country": "PAK",
+   "field": "history",
+   "find": "the Patwan,a Hindu cast which used to live here in early days.in British era,the city undergone massive changes. After the construction of Railway Station,the city market was shifted",
+   "replace": "the Patwan, a Hindu caste that used to live here. In the British era the city changed greatly: after the railway station was built, the market moved"
+  },
+  {
+   "name": "Pattoki",
+   "country": "PAK",
+   "field": "history",
+   "find": "to north of the station. Still the south part of station is referred to as \"Purani Mandi(old market)\".",
+   "replace": "to the north of the station, and the area to the south is still called Purani Mandi (old market)."
+  },
+  {
+   "name": "Pattoki",
+   "country": "PAK",
+   "field": "history",
+   "find": "in colonial era.After the partiition of india in 1947, massive amount of immigrants settled here.The city shifted its focused from cotton to floral production gradually.",
+   "replace": "in the colonial era. After the partition of India in 1947 many migrants settled here, and the city gradually moved from cotton to growing flowers."
+  },
+  {
+   "name": "Tenali",
+   "country": "IND",
+   "field": "history",
+   "find": "Jainism One such",
+   "replace": "Jainism. One such"
+  },
+  {
+   "name": "Faizabad",
+   "country": "IND",
+   "field": "history",
+   "find": "\"hen Saadat Khan was appointed governor of Oudh he built a hunting lodge 4 miles west of Ayodhya [in 1730], then the head-quarters of the province.",
+   "replace": "when Saadat Khan was appointed governor of Oudh he built a hunting lodge 4 miles west of Ayodhya, in 1730, then the headquarters of the province."
+  },
+  {
+   "name": "Hetauda",
+   "country": "NPL",
+   "field": "history",
+   "find": "The fact that there is a place called Bhimphedi just as the plains of Hetauda meets the mountains can be considered a manifestation of this belief. ",
+   "replace": ""
+  },
+  {
+   "name": "Dipalpur",
+   "country": "PAK",
+   "field": "history",
+   "find": " In the Baburnama, Babur the first Mughal Emperor wrote: referring to his conquest in 1524.",
+   "replace": ""
+  },
+  {
+   "name": "Bettiah",
+   "country": "IND",
+   "field": "history",
+   "find": "a Bhumihar of the Jaitharia clan, Now known as Bhumihar Brahmin. settled",
+   "replace": "a Bhumihar of the Jaitharia clan, settled"
+  },
+  {
+   "name": "Hardoi",
+   "country": "IND",
+   "field": "history",
+   "find": "of the erm Hari",
+   "replace": "of the term Hari"
+  },
+  {
+   "name": "Kohima",
+   "country": "IND",
+   "field": "history",
+   "find": " The incident is widely referred to as the 1995 Kohima Massacre.",
+   "replace": ""
+  },
+  {
+   "name": "Sultanpur",
+   "country": "IND",
+   "field": "history",
+   "find": " with badh(बाध)",
+   "replace": ""
+  },
+  {
+   "name": "Chaman",
+   "country": "PAK",
+   "field": "history",
+   "find": "2017, 2020 Chaman bombing, and 2021",
+   "replace": "2017, 2020 and 2021"
+  },
+  {
+   "name": "Tando Muhammad Khan",
+   "country": "PAK",
+   "field": "history",
+   "find": " Syed, Bukharis, Mirs and Nizamanis are prominent families in Tando Mohammad Khan, highly active in the politics of Tando Mohammad Khan for centuries.",
+   "replace": ""
+  },
+  {
+   "name": "Godawari",
+   "country": "NPL",
+   "field": "history",
+   "find": "Godawari in actual, is believed to be a holy place holding religious importance since early long time. This is a famous pilgrimage spot in far-west. The spot has been situated on the side of holy Godawari river, which is the great faith the point of Hindu people. It is believed that in ancient times one of major rishis of Hindus, Gautama has gone into deep penance and received self-knowledge in this region and in Duaper millennium also Lord Krishna grandfather Bhishma along with five Pandavas with Draupadi during their Forest exile devotion had stayed in this place, had bath in this river and gained knowledge of purity heart and mind. In the memory of these great sages there is held a big religious fair on 1stmagh of every year which is known as Godawari Makar Mela.",
+   "replace": "Godawari is a Hindu pilgrimage place in Nepal's far west, beside the Godawari river. By tradition the sage Gautama did penance here, and the Pandavas, Draupadi and Bhishma bathed in the river during the Pandavas' forest exile. The Godawari Makar Mela is held here every year on 1 Magh."
+  },
+  {
+   "name": "Leh",
+   "country": "IND",
+   "field": "history",
+   "find": "He conquered Western Tibet",
+   "replace": "Nyimagon conquered Western Tibet"
+  },
+  {
+   "name": "Leh",
+   "country": "IND",
+   "field": "history",
+   "find": "said to have been founded by Nyimagon, and he apparently",
+   "replace": "said to have been founded by him, and he apparently"
+  },
+  {
+   "name": "Leh",
+   "country": "IND",
+   "field": "history",
+   "find": " \"In an inscription, he says he had them made for the religious benefit of the Tsenpo (the dynastical name of his father and ancestors), and of all the people of Ngaris (Western Tibet).",
+   "replace": ""
+  },
+  {
+   "name": "Addu City",
+   "country": "MDV",
+   "field": "history",
+   "find": " The first and only mayor of the city is Abdulla Sodiq, who was elected in February 2011 to a three-year term and re-elected in February 2014 to another three-year term.",
+   "replace": ""
+  },
+  {
+   "name": "Fuvahmulah",
+   "country": "MDV",
+   "field": "history",
+   "find": "The island's historical includes a ruins of a Buddhist stupa, which is known locally as Fua Mulaku Havitta.",
+   "replace": "The island has the ruins of a Buddhist stupa, known locally as Fua Mulaku Havitta."
+  },
+  {
+   "name": "Kandy",
+   "country": "LKA",
+   "field": "history",
+   "find": "In 1848 led by Gongalegoda Banda and Puran Appu saw the rebellion known as the Matale Rebellion.",
+   "replace": "The Matale Rebellion of 1848 was led by Gongalegoda Banda and Puran Appu."
+  },
+  {
+   "name": "Darjeeling",
+   "country": "IND",
+   "field": "history",
+   "find": "a 24 x strip of land",
+   "replace": "a strip of land"
+  },
+  {
+   "name": "Thimphu",
+   "country": "BTN",
+   "field": "history",
+   "find": " (see below for district details)",
+   "replace": ""
+  },
+  {
+   "name": "Charsadda",
+   "country": "PAK",
+   "field": "history",
+   "find": " (see below)",
+   "replace": ""
+  },
+  {
+   "name": "Gaya",
+   "country": "IND",
+   "field": "history",
+   "find": " Now 2023 Upgrade Gaya Junction to International Junction official news launched By @PIB_Patna on Twitter",
+   "replace": ""
+  },
+  {
+   "name": "Beawar",
+   "country": "IND",
+   "field": "known_for",
+   "find": "Shree Cement.Beawar is located central region of Rajasthan.",
+   "replace": "Shree Cement."
+  },
+  {
+   "name": "Mailsi",
+   "country": "PAK",
+   "field": "known_for",
+   "find": "Vehari District.Sutlej-Jeemi river flows in the East.",
+   "replace": "Vehari District."
+  },
+  {
+   "name": "Narsingdi",
+   "country": "BGD",
+   "field": "known_for",
+   "find": "industry.The city",
+   "replace": "industry. The city"
+  },
+  {
+   "name": "Gujar Khan",
+   "country": "PAK",
+   "field": "known_for",
+   "find": "Renowned for their martial culture",
+   "replace": "Renowned for its martial culture"
+  },
+  {
+   "name": "Bokaro",
+   "country": "IND",
+   "field": "known_for",
+   "find": "Koylanchal range (Bokaro.",
+   "replace": "Koylanchal range."
+  },
+  {
+   "name": "Gaya",
+   "country": "IND",
+   "field": "known_for",
+   "find": "of the United Nations Educational.",
+   "replace": "of UNESCO."
+  },
+  {
+   "name": "Chakwal",
+   "country": "PAK",
+   "field": "known_for",
+   "find": "(Arachis hypogaea.",
+   "replace": "(Arachis hypogaea)."
+  },
+  {
+   "name": "Gelephu",
+   "country": "BTN",
+   "field": "known_for",
+   "find": "healing power and properties.",
+   "replace": "healing power and properties)."
+  },
+  {
+   "name": "Bilaspur",
+   "country": "IND",
+   "field": "known_for",
+   "find": "Famous for its Rudra Shiva",
+   "replace": "Famous for its Rudra Shiva statue"
+  },
+  {
+   "name": "Dera Ismail Khan",
+   "country": "PAK",
+   "field": "known_for",
+   "find": "Khan, is a city and headquarters",
+   "replace": "Dera Ismail Khan is a city and the headquarters"
+  },
+  {
+   "name": "Medinipur",
+   "country": "IND",
+   "field": "known_for",
+   "find": "Midnapore, is a city",
+   "replace": "Midnapore is a city"
+  },
+  {
+   "name": "Bhalwal",
+   "country": "PAK",
+   "field": "famous_food",
+   "find": "Nagpur oranges",
+   "replace": "Oranges"
+  }
+ ],
+ "known_for_drop": [
+  {
+   "name": "Muridke",
+   "country": "PAK",
+   "lines": [
+    "Muridke is known for being home to the Markaz-e-Taiba"
+   ]
+  },
+  {
+   "name": "Peshawar",
+   "country": "PAK",
+   "lines": [
+    "The most renowned are Arbab"
+   ]
+  },
+  {
+   "name": "Kollam",
+   "country": "IND",
+   "lines": [
+    "Other famous Hindu worship centres"
+   ]
+  },
+  {
+   "name": "Khammam",
+   "country": "IND",
+   "lines": [
+    "For competitive exams"
+   ]
+  },
+  {
+   "name": "Nagercoil",
+   "country": "IND",
+   "lines": [
+    "Known for their national reputation"
+   ]
+  },
+  {
+   "name": "Batala",
+   "country": "IND",
+   "lines": [
+    "It is also famous because of village",
+    "Known for its scholarship"
+   ]
+  },
+  {
+   "name": "Moradabad",
+   "country": "IND",
+   "lines": [
+    "Known for his plays",
+    "The city of Moradabad then became",
+    "Known for his lethal"
+   ]
+  },
+  {
+   "name": "Bhiwani",
+   "country": "IND",
+   "lines": [
+    "Bhiwani is the home town of Renowned"
+   ]
+  },
+  {
+   "name": "Raiganj",
+   "country": "IND",
+   "lines": [
+    "The famous Jain Temples"
+   ]
+  },
+  {
+   "name": "Agra",
+   "country": "IND",
+   "lines": [
+    "Known for its leather goods, the oldest"
+   ]
+  },
+  {
+   "name": "Dindigul",
+   "country": "IND",
+   "lines": [
+    "Known for its vast space"
+   ]
+  },
+  {
+   "name": "Nadiad",
+   "country": "IND",
+   "lines": [
+    "Known for its charity work"
+   ]
+  },
+  {
+   "name": "Bhusawal",
+   "country": "IND",
+   "lines": [
+    "Known for its cultivation of the fruit"
+   ]
+  },
+  {
+   "name": "Arrah",
+   "country": "IND",
+   "lines": [
+    "The famous bhojpuri song"
+   ]
+  },
+  {
+   "name": "Mardan",
+   "country": "PAK",
+   "lines": [
+    "Among them,"
+   ]
+  },
+  {
+   "name": "Hapur",
+   "country": "IND",
+   "lines": [
+    "Similarly, in housing"
+   ]
+  },
+  {
+   "name": "Satara",
+   "country": "IND",
+   "lines": [
+    "Sajjangad Fort (",
+    "The famous tourist points near"
+   ]
+  },
+  {
+   "name": "Burhanpur",
+   "country": "IND",
+   "lines": [
+    "Being the home of a very diverse"
+   ]
+  },
+  {
+   "name": "Kashipur",
+   "country": "IND",
+   "lines": [
+    "Home to four colleges"
+   ]
+  },
+  {
+   "name": "Nagaon",
+   "country": "IND",
+   "lines": [
+    "College (named after"
+   ]
+  },
+  {
+   "name": "Narowal",
+   "country": "PAK",
+   "lines": [
+    "High School Narowal"
+   ]
+  },
+  {
+   "name": "Kharian",
+   "country": "PAK",
+   "lines": [
+    "With a residential population"
+   ]
+  },
+  {
+   "name": "Cox's Bazar",
+   "country": "BGD",
+   "lines": [
+    "It is still home to a limited number of these"
+   ]
+  },
+  {
+   "name": "Siliguri",
+   "country": "IND",
+   "lines": [
+    "It was built between 1879"
+   ]
+  },
+  {
+   "name": "Khulna",
+   "country": "BGD",
+   "lines": [
+    "It is a UNESCO World Heritage Site."
+   ]
+  },
+  {
+   "name": "Bahawalpur",
+   "country": "PAK",
+   "lines": [
+    "It is one of South Asia's largest national parks"
+   ]
+  },
+  {
+   "name": "Bharuch",
+   "country": "IND",
+   "lines": [
+    "Known for this traditional"
+   ]
+  },
+  {
+   "name": "Kaithal",
+   "country": "IND",
+   "lines": [
+    "It is one of the famous temples of city"
+   ]
+  },
+  {
+   "name": "Banda",
+   "country": "IND",
+   "lines": [
+    "This tank was built"
+   ]
+  },
+  {
+   "name": "Quetta",
+   "country": "PAK",
+   "lines": [
+    "The city has a number of government and private colleges"
+   ]
+  },
+  {
+   "name": "Coimbatore",
+   "country": "IND",
+   "lines": [
+    "The first engineering college in the city"
+   ]
+  },
+  {
+   "name": "Haridwar",
+   "country": "IND",
+   "lines": [
+    "Run by Shri"
+   ]
+  },
+  {
+   "name": "Mehsana",
+   "country": "IND",
+   "lines": [
+    "The Mehsana District Cooperative"
+   ]
+  },
+  {
+   "name": "Hyderabad",
+   "country": "IND",
+   "lines": [
+    "Although the city is not particularly noted"
+   ]
+  },
+  {
+   "name": "Hyderabad",
+   "country": "PAK",
+   "lines": [
+    "Known for Pakistani bowler"
+   ]
+  },
+  {
+   "name": "Veraval",
+   "country": "IND",
+   "lines": [
+    "While the city is not a major centre"
+   ]
+  },
+  {
+   "name": "Varanasi",
+   "country": "IND",
+   "lines": [
+    "It belongs to the Digambar"
+   ]
+  },
+  {
+   "name": "Udaipur",
+   "country": "IND",
+   "lines": [
+    "Home to many state-level players"
+   ]
+  },
+  {
+   "name": "Rishikesh",
+   "country": "IND",
+   "lines": [
+    "While efforts are being made"
+   ]
+  },
+  {
+   "name": "Murwara",
+   "country": "IND",
+   "lines": [
+    "It has branches of many world famous schools"
+   ]
+  },
+  {
+   "name": "Machilipatnam",
+   "country": "IND",
+   "lines": [
+    "Muhammad Taqi Khan"
+   ]
+  },
+  {
+   "name": "Tando Allahyar",
+   "country": "PAK",
+   "lines": [
+    "These teachers have"
+   ]
+  },
+  {
+   "name": "Chichawatni",
+   "country": "PAK",
+   "lines": [
+    "Chichawatni city is the headquarters of a Pakistani [["
+   ]
+  },
+  {
+   "name": "Patan",
+   "country": "IND",
+   "lines": [
+    "Known for the fotonVR",
+    "Known for extremely delicate"
+   ]
+  },
+  {
+   "name": "Ambikapur",
+   "country": "IND",
+   "lines": [
+    "Home to a number of small and medium industrial units"
+   ]
+  },
+  {
+   "name": "Silvassa",
+   "country": "IND",
+   "lines": [
+    "Known for various FMCG"
+   ]
+  },
+  {
+   "name": "Darjeeling",
+   "country": "IND",
+   "lines": [
+    "In Notes on Defining"
+   ]
+  },
+  {
+   "name": "Chittorgarh",
+   "country": "IND",
+   "lines": [
+    "It is generally believed that"
+   ]
+  },
+  {
+   "name": "Hajipur",
+   "country": "IND",
+   "lines": [
+    "There are several news programmes"
+   ]
+  },
+  {
+   "name": "Birendranagar",
+   "country": "NPL",
+   "lines": [
+    "The headquarters of the university"
+   ]
+  },
+  {
+   "name": "Shillong",
+   "country": "IND",
+   "lines": [
+    "In 1874, with the formation"
+   ]
+  },
+  {
+   "name": "Itanagar",
+   "country": "IND",
+   "lines": [
+    "This stretches from"
+   ]
+  },
+  {
+   "name": "Kottayam",
+   "country": "IND",
+   "lines": [
+    "On seeing a need"
+   ]
+  },
+  {
+   "name": "Guntakal",
+   "country": "IND",
+   "lines": [
+    "Famous for its \"one-eyed\""
+   ]
+  },
+  {
+   "name": "Taunsa",
+   "country": "PAK",
+   "lines": [
+    "Known for its agricultural and irrigational"
+   ]
+  },
+  {
+   "name": "Ghorahi",
+   "country": "NPL",
+   "lines": [
+    "It is related to the Pandavas"
+   ]
+  },
+  {
+   "name": "Kapurthala",
+   "country": "IND",
+   "lines": [
+    "NJSA Government College"
+   ]
+  },
+  {
+   "name": "Medinipur",
+   "country": "IND",
+   "lines": [
+    "Aligunj Rishi Raj"
+   ]
+  },
+  {
+   "name": "Charsadda",
+   "country": "PAK",
+   "lines": [
+    "Whereas Makli"
+   ]
+  },
+  {
+   "name": "Ahmedabad",
+   "country": "IND",
+   "lines": [
+    "Known for their folk art"
+   ]
+  },
+  {
+   "name": "Lucknow",
+   "country": "IND",
+   "lines": [
+    "Known for their polite"
+   ]
+  },
+  {
+   "name": "Bijapur",
+   "country": "IND",
+   "lines": [
+    "Noted for their historical temples"
+   ]
+  },
+  {
+   "name": "Nizamabad",
+   "country": "IND",
+   "lines": [
+    "Known for their harmony"
+   ]
+  },
+  {
+   "name": "Chiniot",
+   "country": "PAK",
+   "lines": [
+    "Renowned for their skill"
+   ]
+  },
+  {
+   "name": "Addu City",
+   "country": "MDV",
+   "lines": [
+    "Safaath Ahmed Zahir",
+    "Home to the largest population in Addu City"
+   ]
+  },
+  {
+   "name": "Mian Channu",
+   "country": "PAK",
+   "lines": [
+    "Known for their local specialty"
+   ]
+  }
+ ],
+ "fields": [
+  {
+   "name": "Dera Murad Jamali",
+   "country": "PAK",
+   "set": {
+    "founded_year": null,
+    "founded_text": null,
+    "founded_source": null,
+    "founded_evidence": null,
+    "confidence": null
+   },
+   "why": "The \"founding\" was the dates of the district that came before it, not of the town."
+  },
+  {
+   "name": "Amaravati",
+   "country": "IND",
+   "set": {
+    "founded_text": "2014"
+   },
+   "why": "Template residue \"(Years ago)\"."
+  },
+  {
+   "name": "Adoni",
+   "country": "IND",
+   "set": {
+    "demonym": null
+   },
+   "why": "\"N/A\"."
+  },
+  {
+   "name": "Rangpur",
+   "country": "BGD",
+   "set": {
+    "demonym": "Rangpurian, Rangpuria, Rongpuria",
+    "founded_text": "1575 (during the Mughal Empire)"
+   },
+   "why": "Wiki markup and line breaks."
+  },
+  {
+   "name": "Warangal",
+   "country": "IND",
+   "set": {
+    "demonym": "Warangalite, Kakatiyan"
+   },
+   "why": "Line break in the text."
+  },
+  {
+   "name": "Sivakasi",
+   "country": "IND",
+   "set": {
+    "demonym": "Sivakasian, Sivakasikaran"
+   },
+   "why": "Line break in the text."
+  },
+  {
+   "name": "Anand",
+   "country": "IND",
+   "set": {
+    "demonym": null
+   },
+   "why": "The value was the name of a caste group, not a demonym."
+  },
+  {
+   "name": "Ramagundam",
+   "country": "IND",
+   "set": {
+    "demonym": null
+   },
+   "why": "The value refers to Godavarikhani, a different town."
+  }
+ ],
+ "landmarks_drop": [
+  {
+   "name": "Addu City",
+   "country": "MDV",
+   "items": [
+    {
+     "qid": "Q853293",
+     "name": "SriLankan Airlines"
+    }
+   ]
+  },
+  {
+   "name": "Adoni",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q4754395",
+     "name": "APSRTC"
+    },
+    {
+     "qid": "Q17090908",
+     "name": "Solapur-Guntakal line"
+    }
+   ]
+  },
+  {
+   "name": "Arrah",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q105763",
+     "name": "Saracen"
+    },
+    {
+     "qid": "Q2367463",
+     "name": "Mohammedan"
+    }
+   ]
+  },
+  {
+   "name": "Attingal",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7835875",
+     "name": "Travancore royal family"
+    },
+    {
+     "qid": "Q2596305",
+     "name": "Anizham Thirunal Marthanda Varma"
+    },
+    {
+     "qid": "Q7829222",
+     "name": "Tourism in Thiruvananthapuram"
+    }
+   ]
+  },
+  {
+   "name": "Balasore",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q6965420",
+     "name": "Narasingha Deva I"
+    },
+    {
+     "qid": "Q749189",
+     "name": "Konark"
+    }
+   ]
+  },
+  {
+   "name": "Banda",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q468895",
+     "name": "Shivling"
+    },
+    {
+     "qid": "Q85740729",
+     "name": "Ali Bahadur II"
+    },
+    {
+     "qid": "Q8276",
+     "name": "Mahabharata"
+    },
+    {
+     "qid": "Q541235",
+     "name": "Anglo-Catholicism"
+    },
+    {
+     "qid": "Q186363",
+     "name": "Gothic Revival architecture"
+    }
+   ]
+  },
+  {
+   "name": "Batala",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q582779",
+     "name": "Sikh"
+    },
+    {
+     "qid": "Q129286",
+     "name": "British Raj"
+    }
+   ]
+  },
+  {
+   "name": "Berhampur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q24949708",
+     "name": "Baneswara Temple, Balasore"
+    }
+   ]
+  },
+  {
+   "name": "Bettiah",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q6777702",
+     "name": "Shahid Smarak"
+    }
+   ]
+  },
+  {
+   "name": "Bhadrak",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q11378",
+     "name": "Shiva"
+    },
+    {
+     "qid": "Q5475757",
+     "name": "Pana Sankranti"
+    },
+    {
+     "qid": "Q5288819",
+     "name": "Dol Purnima"
+    }
+   ]
+  },
+  {
+   "name": "Bhakkar",
+   "country": "PAK",
+   "items": [
+    {
+     "qid": "Q2429892",
+     "name": "Mughal gardens"
+    },
+    {
+     "qid": "Q8597",
+     "name": "Akbar"
+    },
+    {
+     "qid": "Q34376137",
+     "name": "Zahidi (date)"
+    }
+   ]
+  },
+  {
+   "name": "Bharuch",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q4902075",
+     "name": "Bhrigu Samhita"
+    },
+    {
+     "qid": "Q4410016",
+     "name": "Swayambhu"
+    },
+    {
+     "qid": "Q83322",
+     "name": "Nanak Dev"
+    },
+    {
+     "qid": "Q582779",
+     "name": "Sikh"
+    },
+    {
+     "qid": "Q337986",
+     "name": "Gurudwara"
+    }
+   ]
+  },
+  {
+   "name": "Bhavnagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7678265",
+     "name": "Takhtsinhji"
+    },
+    {
+     "qid": "Q1156",
+     "name": "Bombay"
+    },
+    {
+     "qid": "Q8008597",
+     "name": "William Emerson (British architect)"
+    },
+    {
+     "qid": "Q186363",
+     "name": "Gothic Revival architecture"
+    }
+   ]
+  },
+  {
+   "name": "Bhimdatta",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q842402",
+     "name": "Vishnu Temple"
+    }
+   ]
+  },
+  {
+   "name": "Bhind",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7286403",
+     "name": "Bhadauria"
+    }
+   ]
+  },
+  {
+   "name": "Bihar Sharif",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q4719648",
+     "name": "Alexander Meyrick Broadley"
+    },
+    {
+     "qid": "Q1364900",
+     "name": "Indian Museum"
+    },
+    {
+     "qid": "Q9422",
+     "name": "Mahavira"
+    }
+   ]
+  },
+  {
+   "name": "Bilaspur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7809",
+     "name": "UNESCO"
+    },
+    {
+     "qid": "Q3249509",
+     "name": "Wild Life (Protection) Act, 1972"
+    },
+    {
+     "qid": "Q264770",
+     "name": "Guar"
+    },
+    {
+     "qid": "Q19939",
+     "name": "tiger"
+    },
+    {
+     "qid": "Q34706",
+     "name": "leopard"
+    }
+   ]
+  },
+  {
+   "name": "Biratnagar",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q1165",
+     "name": "Bihar"
+    }
+   ]
+  },
+  {
+   "name": "Birendranagar",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q9441",
+     "name": "Buddha"
+    },
+    {
+     "qid": "Q58838",
+     "name": "Saraswati"
+    },
+    {
+     "qid": "Q1579",
+     "name": "Ganesh"
+    }
+   ]
+  },
+  {
+   "name": "Birgunj",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q19939",
+     "name": "Panthera tigris tigris"
+    },
+    {
+     "qid": "Q133006",
+     "name": "Elephas maximus"
+    },
+    {
+     "qid": "Q47910",
+     "name": "Rhinoceros unicornis"
+    },
+    {
+     "qid": "Q34706",
+     "name": "Panthera pardus"
+    }
+   ]
+  },
+  {
+   "name": "Bulandshahr",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q182688",
+     "name": "Victorian era"
+    },
+    {
+     "qid": "Q9439",
+     "name": "Queen Victoria"
+    },
+    {
+     "qid": "Q1001",
+     "name": "Mahatma Gandhi"
+    }
+   ]
+  },
+  {
+   "name": "Chhindwara",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q542261",
+     "name": "Mughal architecture"
+    },
+    {
+     "qid": "Q179774",
+     "name": "Sahaja Yoga"
+    },
+    {
+     "qid": "Q285456",
+     "name": "Nirmala Srivastava"
+    },
+    {
+     "qid": "Q1157765",
+     "name": "Dakshineswar Kali Temple"
+    }
+   ]
+  },
+  {
+   "name": "Colachel",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1445",
+     "name": "Tamil Nadu"
+    },
+    {
+     "qid": "Q229058",
+     "name": "Indian Space Research Organisation"
+    },
+    {
+     "qid": "Q41291",
+     "name": "rocket"
+    },
+    {
+     "qid": "Q2596305",
+     "name": "Marthanda Varma"
+    }
+   ]
+  },
+  {
+   "name": "Cox's Bazar",
+   "country": "BGD",
+   "items": [
+    {
+     "qid": "Q208491",
+     "name": "BBC World"
+    },
+    {
+     "qid": "Q5412063",
+     "name": "The Europa World Year Book"
+    },
+    {
+     "qid": "Q133006",
+     "name": "Asian elephant"
+    },
+    {
+     "qid": "Q1074977",
+     "name": "Chittagong Hill Tracts"
+    },
+    {
+     "qid": "Q877729",
+     "name": "handicrafts"
+    }
+   ]
+  },
+  {
+   "name": "Dhangadhi",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q390232",
+     "name": "Ghaghara"
+    }
+   ]
+  },
+  {
+   "name": "Dharashiv",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q5584350",
+     "name": "Gora Kumbhar"
+    }
+   ]
+  },
+  {
+   "name": "Etawah",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1061",
+     "name": "Gujarat"
+    },
+    {
+     "qid": "Q28114126",
+     "name": "Sarus Crane"
+    },
+    {
+     "qid": "Q1437",
+     "name": "Rajasthan"
+    },
+    {
+     "qid": "Q9141",
+     "name": "Taj Mahal"
+    }
+   ]
+  },
+  {
+   "name": "Faizabad",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q23017648",
+     "name": "Nawab"
+    },
+    {
+     "qid": "Q248705",
+     "name": "Awadh"
+    },
+    {
+     "qid": "Q642993",
+     "name": "Nawab Shujah-ud-Daulah"
+    },
+    {
+     "qid": "Q34687",
+     "name": "rose"
+    }
+   ]
+  },
+  {
+   "name": "Firozabad",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q2397602",
+     "name": "Bahubali"
+    },
+    {
+     "qid": "Q24938957",
+     "name": "Uttar Pradesh Tourism"
+    }
+   ]
+  },
+  {
+   "name": "Gadag-Betageri",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q14624218",
+     "name": "Western Chalukya"
+    }
+   ]
+  },
+  {
+   "name": "Gelephu",
+   "country": "BTN",
+   "items": [
+    {
+     "qid": "Q298020",
+     "name": "Jigme Dorji Wangchuck"
+    }
+   ]
+  },
+  {
+   "name": "Ghazipur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q132050",
+     "name": "governor"
+    },
+    {
+     "qid": "Q7698769",
+     "name": "Temple tank"
+    },
+    {
+     "qid": "Q2069741",
+     "name": "matha"
+    },
+    {
+     "qid": "Q7155852",
+     "name": "Pavhari Baba"
+    },
+    {
+     "qid": "Q1398386",
+     "name": "faujdar"
+    },
+    {
+     "qid": "Q164723",
+     "name": "Lord Cornwallis"
+    }
+   ]
+  },
+  {
+   "name": "Ghorahi",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q16257775",
+     "name": "Maghe Sankranti"
+    },
+    {
+     "qid": "Q3539698",
+     "name": "trishula"
+    },
+    {
+     "qid": "Q848070",
+     "name": "Maha Shivaratri"
+    }
+   ]
+  },
+  {
+   "name": "Giridih",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q8502",
+     "name": "mountain"
+    },
+    {
+     "qid": "Q1077817",
+     "name": "Tirthankara"
+    },
+    {
+     "qid": "Q1400271",
+     "name": "Parshwanath"
+    },
+    {
+     "qid": "Q2217023",
+     "name": "Samādhi"
+    }
+   ]
+  },
+  {
+   "name": "Hardoi",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q52105",
+     "name": "habitat"
+    }
+   ]
+  },
+  {
+   "name": "Hassan",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q42967",
+     "name": "Monsoon"
+    },
+    {
+     "qid": "Q176483",
+     "name": "Gothic architecture"
+    }
+   ]
+  },
+  {
+   "name": "Hetauda",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q11394",
+     "name": "Endangered species"
+    },
+    {
+     "qid": "Q1367",
+     "name": "monkey"
+    },
+    {
+     "qid": "Q34706",
+     "name": "leopard"
+    }
+   ]
+  },
+  {
+   "name": "Jalgaon",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q2044380",
+     "name": "Guru Purnima"
+    },
+    {
+     "qid": "Q330521",
+     "name": "Vyasa"
+    },
+    {
+     "qid": "Q116954671",
+     "name": "Lomasha"
+    },
+    {
+     "qid": "Q236221",
+     "name": "Pandava"
+    },
+    {
+     "qid": "Q588804",
+     "name": "Badrinath"
+    }
+   ]
+  },
+  {
+   "name": "Jamnagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q2757835",
+     "name": "Ranjitsinhji"
+    },
+    {
+     "qid": "Q1356352",
+     "name": "Victoria Memorial Building in Calcutta"
+    },
+    {
+     "qid": "Q2441400",
+     "name": "2001 Gujarat earthquake"
+    }
+   ]
+  },
+  {
+   "name": "Kaithal",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7882520",
+     "name": "haveli"
+    },
+    {
+     "qid": "Q1473950",
+     "name": "stepwell"
+    },
+    {
+     "qid": "Q48730201",
+     "name": "lakhori bricks"
+    },
+    {
+     "qid": "Q465076",
+     "name": "Razia Sultan"
+    },
+    {
+     "qid": "Q16146862",
+     "name": "Malik Altunia"
+    },
+    {
+     "qid": "Q132050",
+     "name": "governor"
+    },
+    {
+     "qid": "Q709319",
+     "name": "Bhatinda"
+    }
+   ]
+  },
+  {
+   "name": "Kapurthala",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q24737",
+     "name": "Maharaja Jagatjit Singh"
+    }
+   ]
+  },
+  {
+   "name": "Karimnagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1670755",
+     "name": "Chief minister"
+    },
+    {
+     "qid": "Q677037",
+     "name": "Telangana"
+    }
+   ]
+  },
+  {
+   "name": "Kohat",
+   "country": "PAK",
+   "items": [
+    {
+     "qid": "Q183314",
+     "name": "Khyber Pakhtunkhwa"
+    },
+    {
+     "qid": "Q1397298",
+     "name": "Pheasantry"
+    },
+    {
+     "qid": "Q6360474",
+     "name": "Kanal (unit)"
+    }
+   ]
+  },
+  {
+   "name": "Krishnanagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q471036",
+     "name": "Lahiri Mahasaya"
+    },
+    {
+     "qid": "Q180678",
+     "name": "Kriya Yoga school"
+    },
+    {
+     "qid": "Q382973",
+     "name": "Durga"
+    },
+    {
+     "qid": "Q4396737",
+     "name": "Krishnachandra Roy"
+    },
+    {
+     "qid": "Q1006338",
+     "name": "Krishnagar"
+    }
+   ]
+  },
+  {
+   "name": "Latur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7508150",
+     "name": "Siddheshwar"
+    }
+   ]
+  },
+  {
+   "name": "Ludhiana",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q118947244",
+     "name": "Minerva Punjab FC"
+    },
+    {
+     "qid": "Q2347452",
+     "name": "gatka"
+    }
+   ]
+  },
+  {
+   "name": "Machilipatnam",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q926175",
+     "name": "The Hindu"
+    }
+   ]
+  },
+  {
+   "name": "Mainpuri",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q382973",
+     "name": "Durga"
+    },
+    {
+     "qid": "Q28114126",
+     "name": "Grus antigone"
+    },
+    {
+     "qid": "Q21949185",
+     "name": "Siberian crane"
+    }
+   ]
+  },
+  {
+   "name": "Medininagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q470774",
+     "name": "MS Dhoni"
+    },
+    {
+     "qid": "Q19561505",
+     "name": "Medini Ray"
+    },
+    {
+     "qid": "Q8873",
+     "name": "Satyajit Ray"
+    },
+    {
+     "qid": "Q626101",
+     "name": "Days and Nights in the Forest"
+    }
+   ]
+  },
+  {
+   "name": "Medinipur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q11378",
+     "name": "Shiva"
+    },
+    {
+     "qid": "Q13640694",
+     "name": "Kalinga Architecture"
+    },
+    {
+     "qid": "Q178843",
+     "name": "rupees"
+    },
+    {
+     "qid": "Q1370311",
+     "name": "Jagannath"
+    }
+   ]
+  },
+  {
+   "name": "Meerut",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q229107",
+     "name": "Ashtapad"
+    },
+    {
+     "qid": "Q2613100",
+     "name": "Jain temple"
+    },
+    {
+     "qid": "Q10269",
+     "name": "Navaratri"
+    },
+    {
+     "qid": "Q382027",
+     "name": "Mangal Pandey"
+    }
+   ]
+  },
+  {
+   "name": "Morbi",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q114943882",
+     "name": "2022 Morbi bridge collapse"
+    }
+   ]
+  },
+  {
+   "name": "Muridke",
+   "country": "PAK",
+   "items": [
+    {
+     "qid": "Q736955",
+     "name": "Lashkar-e-Taiba"
+    },
+    {
+     "qid": "Q7730237",
+     "name": "The Diplomat (magazine)"
+    },
+    {
+     "qid": "Q2374773",
+     "name": "National Coordinator for Security and Counterterrorism"
+    },
+    {
+     "qid": "Q1206709",
+     "name": "International Institute for Strategic Studies"
+    },
+    {
+     "qid": "Q217595",
+     "name": "Oxford University Press"
+    }
+   ]
+  },
+  {
+   "name": "Muzaffargarh",
+   "country": "PAK",
+   "items": [
+    {
+     "qid": "Q15710847",
+     "name": "Nawab Muzaffar Khan"
+    }
+   ]
+  },
+  {
+   "name": "Nadiad",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q4817032",
+     "name": "Atma Siddhi"
+    },
+    {
+     "qid": "Q16382",
+     "name": "Shrimad Rajchandra"
+    }
+   ]
+  },
+  {
+   "name": "Najibabad",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q3462476",
+     "name": "Najib ad-Dawlah"
+    }
+   ]
+  },
+  {
+   "name": "Nanded Waghala",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q194497",
+     "name": "Vedic rituals"
+    },
+    {
+     "qid": "Q332620",
+     "name": "Ranjit Singh"
+    },
+    {
+     "qid": "Q7131218",
+     "name": "Panj Takht"
+    }
+   ]
+  },
+  {
+   "name": "Narasaraopet",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q11378",
+     "name": "Shiva"
+    }
+   ]
+  },
+  {
+   "name": "Navsari",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q6809479",
+     "name": "Meherji Rana"
+    },
+    {
+     "qid": "Q239344",
+     "name": "Salt March"
+    },
+    {
+     "qid": "Q1001",
+     "name": "Mahatma Gandhi"
+    },
+    {
+     "qid": "Q11254",
+     "name": "Salt"
+    }
+   ]
+  },
+  {
+   "name": "Nepalgunj",
+   "country": "NPL",
+   "items": [
+    {
+     "qid": "Q6152949",
+     "name": "Jane Wilson-Howarth"
+    },
+    {
+     "qid": "Q1277626",
+     "name": "Tharu people"
+    },
+    {
+     "qid": "Q3595565",
+     "name": "Mahendra Rajmarg"
+    }
+   ]
+  },
+  {
+   "name": "Padrauna",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1133636",
+     "name": "terai"
+    },
+    {
+     "qid": "Q5451",
+     "name": "Himalayas"
+    },
+    {
+     "qid": "Q5089",
+     "name": "Ganges"
+    },
+    {
+     "qid": "Q165440",
+     "name": "Dhaulagiri"
+    },
+    {
+     "qid": "Q192305",
+     "name": "Indo-Gangetic Plain"
+    }
+   ]
+  },
+  {
+   "name": "Pathankot",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1177",
+     "name": "Himachal Pradesh"
+    },
+    {
+     "qid": "Q7144695",
+     "name": "Pathania"
+    }
+   ]
+  },
+  {
+   "name": "Patiala",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1781039",
+     "name": "Murti"
+    },
+    {
+     "qid": "Q143319",
+     "name": "Bhupinder Singh of Patiala"
+    },
+    {
+     "qid": "Q842402",
+     "name": "Hindu temple"
+    },
+    {
+     "qid": "Q132127",
+     "name": "Maa Kaali"
+    },
+    {
+     "qid": "Q56139",
+     "name": "liquor"
+    }
+   ]
+  },
+  {
+   "name": "Phuntsholing",
+   "country": "BTN",
+   "items": [
+    {
+     "qid": "Q1356",
+     "name": "West Bengal"
+    }
+   ]
+  },
+  {
+   "name": "Purnia",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1145922",
+     "name": "Durga Puja"
+    },
+    {
+     "qid": "Q42891",
+     "name": "Krishna"
+    },
+    {
+     "qid": "Q237543",
+     "name": "Narasimha"
+    },
+    {
+     "qid": "Q2361316",
+     "name": "Prahlad"
+    },
+    {
+     "qid": "Q3629418",
+     "name": "Kamakhya Temple"
+    }
+   ]
+  },
+  {
+   "name": "Raiganj",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q3635137",
+     "name": "Sri Digambar Jain Lal Mandir"
+    }
+   ]
+  },
+  {
+   "name": "Rajmahal",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q8597",
+     "name": "Akbar"
+    },
+    {
+     "qid": "Q3630505",
+     "name": "Man Singh I"
+    },
+    {
+     "qid": "Q1645415",
+     "name": "Shah Shuja (Mughal prince)"
+    },
+    {
+     "qid": "Q3595321",
+     "name": "Mir Qasim"
+    },
+    {
+     "qid": "Q3241725",
+     "name": "Mir Jafar"
+    },
+    {
+     "qid": "Q110921671",
+     "name": "Jagat Seth"
+    },
+    {
+     "qid": "Q870262",
+     "name": "Chaitanya Mahaprabhu"
+    }
+   ]
+  },
+  {
+   "name": "Rampur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q542261",
+     "name": "Mughal architecture"
+    },
+    {
+     "qid": "Q1568",
+     "name": "Hindi"
+    },
+    {
+     "qid": "Q141140",
+     "name": "Husayniyya"
+    },
+    {
+     "qid": "Q233678",
+     "name": "Jama Mosque, Delhi"
+    },
+    {
+     "qid": "Q5431370",
+     "name": "Faizullah Khan"
+    },
+    {
+     "qid": "Q23017648",
+     "name": "Nawab"
+    }
+   ]
+  },
+  {
+   "name": "Rudrapur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q582779",
+     "name": "Sikh"
+    },
+    {
+     "qid": "Q83322",
+     "name": "Guru Nanak Dev Ji"
+    },
+    {
+     "qid": "Q229107",
+     "name": "Mount Kailash"
+    },
+    {
+     "qid": "Q10269",
+     "name": "Navaratri"
+    }
+   ]
+  },
+  {
+   "name": "Saharanpur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q774306",
+     "name": "Surgeon"
+    },
+    {
+     "qid": "Q157501",
+     "name": "Joseph Dalton Hooker"
+    },
+    {
+     "qid": "Q5451",
+     "name": "Himalaya"
+    },
+    {
+     "qid": "Q1164",
+     "name": "Assam"
+    },
+    {
+     "qid": "Q1348",
+     "name": "Calcutta"
+    },
+    {
+     "qid": "Q441",
+     "name": "botany"
+    },
+    {
+     "qid": "Q131449",
+     "name": "flora"
+    }
+   ]
+  },
+  {
+   "name": "Satara",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q1191",
+     "name": "Maharashtra"
+    },
+    {
+     "qid": "Q9259",
+     "name": "World Heritage Site"
+    }
+   ]
+  },
+  {
+   "name": "Shahjahanpur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q182605",
+     "name": "Buddhadev Das Gupta"
+    },
+    {
+     "qid": "Q2748525",
+     "name": "Amjad Ali Khan"
+    }
+   ]
+  },
+  {
+   "name": "Siliguri",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q9259",
+     "name": "UNESCO World Heritage Site"
+    },
+    {
+     "qid": "Q350495",
+     "name": "Barrage (dam)"
+    }
+   ]
+  },
+  {
+   "name": "Sonipat",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q542261",
+     "name": "Mughal architecture"
+    },
+    {
+     "qid": "Q794",
+     "name": "Iran"
+    },
+    {
+     "qid": "Q1498",
+     "name": "Uttar Pradesh"
+    }
+   ]
+  },
+  {
+   "name": "Sri Ganganagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q979507",
+     "name": "Hindu deity"
+    },
+    {
+     "qid": "Q188618",
+     "name": "Hanuman"
+    }
+   ]
+  },
+  {
+   "name": "Srikakulam",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q511056",
+     "name": "Sun god"
+    }
+   ]
+  },
+  {
+   "name": "Tamluk",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q4519595",
+     "name": "Shakta pithas"
+    },
+    {
+     "qid": "Q188602",
+     "name": "Puranas"
+    },
+    {
+     "qid": "Q1796078",
+     "name": "Dakshayani"
+    },
+    {
+     "qid": "Q170485",
+     "name": "Parvati"
+    },
+    {
+     "qid": "Q11380",
+     "name": "Vishnu"
+    },
+    {
+     "qid": "Q11378",
+     "name": "Shiva"
+    },
+    {
+     "qid": "Q117731",
+     "name": "Tamluk Royal Family"
+    }
+   ]
+  },
+  {
+   "name": "Tando Allahyar",
+   "country": "PAK",
+   "items": [
+    {
+     "qid": "Q3635299",
+     "name": "Ramdev Pir"
+    },
+    {
+     "qid": "Q2355220",
+     "name": "Bhaadra"
+    },
+    {
+     "qid": "Q190552",
+     "name": "Hindu calendar"
+    }
+   ]
+  },
+  {
+   "name": "Tangail",
+   "country": "BGD",
+   "items": [
+    {
+     "qid": "Q46169",
+     "name": "national park"
+    }
+   ]
+  },
+  {
+   "name": "Tirupati",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q7809337",
+     "name": "Tirumala Tirupati Devasthanams"
+    },
+    {
+     "qid": "Q3764632",
+     "name": "Gandikota"
+    },
+    {
+     "qid": "Q8046685",
+     "name": "Yaganti"
+    }
+   ]
+  },
+  {
+   "name": "Tiruppur",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q844910",
+     "name": "Pandyas"
+    },
+    {
+     "qid": "Q926175",
+     "name": "The Hindu"
+    },
+    {
+     "qid": "Q7809411",
+     "name": "Tiruppur Kumaran"
+    }
+   ]
+  },
+  {
+   "name": "Udgir",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q524389",
+     "name": "the Marathas"
+    },
+    {
+     "qid": "Q3632646",
+     "name": "Sadashivrao Bhau"
+    },
+    {
+     "qid": "Q613006",
+     "name": "Nizam of Hyderabad"
+    },
+    {
+     "qid": "Q127807",
+     "name": "Durbar (court)"
+    }
+   ]
+  },
+  {
+   "name": "Yamunanagar",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q613624",
+     "name": "Shivalik Hills"
+    },
+    {
+     "qid": "Q42063",
+     "name": "Hieun Tsang"
+    },
+    {
+     "qid": "Q8589",
+     "name": "King Ashoka"
+    }
+   ]
+  },
+  {
+   "name": "Yavatmal",
+   "country": "IND",
+   "items": [
+    {
+     "qid": "Q109297344",
+     "name": "Jawaharlal Darda"
+    },
+    {
+     "qid": "Q10225",
+     "name": "Indian National Congress"
+    }
+   ]
+  }
+ ]
 }

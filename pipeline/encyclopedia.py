@@ -261,7 +261,56 @@ def fix_city_record(c, rec):
         if not nk:
             rec.pop("nicknames")
     if isinstance(rec.get("known_for"), list):
-        rec["known_for"] = [re.sub(r'^["“”]+|["“”]+$', "", k).strip() if isinstance(k, str) else k for k in rec["known_for"]]
+        rec["known_for"] = [k if k.count('"') % 2 == 0 and k.endswith('"') and " \"" in k else re.sub(r'^["“”]+|["“”]+$', "", k).strip()
+                            if isinstance(k, str) else k for k in rec["known_for"]]
+    _text_corrections(corr, c, rec)
+
+
+_BROKEN_LINE = re.compile(r"\[\[|\]\]|\{\{|\b(are|is|the|of|and|by|from|with|including|includes?)\s*\.?$", re.I)
+
+
+def _text_corrections(corr, c, rec):
+    """Hand repairs of city text (corrections/cities.json: known_for_drop, text_edits, fields, landmarks_drop). Every entry
+    must match, so a changed source text is noticed instead of silently keeping the old fault. Lines of 'known for' that
+    end in a dangling word or carry wiki markup are then dropped by rule (_BROKEN_LINE)."""
+    def mine(key):
+        return [f for f in corr.get(key, []) if f["name"] == c["name"] and f["country"] == c["country"]]
+
+    def fail(what):
+        raise SystemExit(f"city correction for {c['name']} ({c['country']}) does not match: {what}")
+    for f in mine("known_for_drop"):
+        for start in f["lines"]:
+            left = [k for k in rec.get("known_for") or [] if not k.startswith(start)]
+            if len(left) == len(rec.get("known_for") or []):
+                fail(start)
+            rec["known_for"] = left
+    for f in mine("text_edits"):
+        v = rec.get(f["field"])
+        if isinstance(v, list):
+            if not any(f["find"] in k for k in v):
+                fail(f["find"])
+            rec[f["field"]] = [k.replace(f["find"], f["replace"]) for k in v]
+        else:
+            if not isinstance(v, str) or f["find"] not in v:
+                fail(f["find"])
+            rec[f["field"]] = v.replace(f["find"], f["replace"]).strip()
+    for f in mine("fields"):
+        for k, v in f["set"].items():
+            if v is None:
+                rec.pop(k, None)
+            else:
+                rec[k] = v
+    for f in mine("landmarks_drop"):
+        ids = {i["qid"] for i in f["items"]}
+        lost = ids - {p.get("qid") for p in rec.get("landmarks") or []}
+        if lost:
+            fail(f"landmarks {sorted(lost)}")
+        rec["landmarks"] = [p for p in rec["landmarks"] if p.get("qid") not in ids]
+    if rec.get("known_for"):
+        rec["known_for"] = [k for k in rec["known_for"] if not _BROKEN_LINE.search(k)]
+    for k in ("known_for", "landmarks"):
+        if k in rec and not rec[k]:
+            rec.pop(k)
 
 
 def neighbour_cities(ctx, start_id):
