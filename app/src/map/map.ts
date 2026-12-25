@@ -954,7 +954,7 @@ export class MapView {
   /** banner level of detail: 0 name only, 1 + population, 2 + yields row & epithet ribbon */
   private bannerTier() {
     const s = this.cam.s;
-    return s < 0.6 ? 0 : s < 2.2 ? 1 : 2;
+    return s < 0.6 ? 0 : s < 2.2 || this.film ? 1 : 2; // (a film needs the name, not the city's figures)
   }
 
   private overview: Overview;

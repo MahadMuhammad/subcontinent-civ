@@ -155,7 +155,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // subcontinent). Cities from four nations, India's among them
       { kind: 'fact', kicker: 'Eid', count: { to: 550, prefix: 'Over ', suffix: ' million' }, text: 'celebrate Eid here', sub: 'From Lahore and Delhi to Dhaka and Malé.', at: { home: true, tilt: true }, hit: 'whoosh', ms: 4200 },
       // the lights go down: the plain land again, so the holy places are not all one glowing field
-      { kind: 'lens', lens: 'terrain', kicker: 'One land', text: 'Many ways to pray.', at: { home: true }, ms: 2474 },
+      { kind: 'lens', lens: 'land', kicker: 'One land', text: 'Many ways to pray.', at: { home: true }, ms: 2474 },
       // RUSH across six nations, one holy place per two beats
       {
         kind: 'burst', beatMs: 1237, hit: 'whoosh',

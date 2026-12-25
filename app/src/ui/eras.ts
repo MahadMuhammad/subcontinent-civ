@@ -434,11 +434,13 @@ export class Eras {
     }
     // realm names
     const placed: [number, number, number, number][] = [];
+    // on a map tipped toward the viewer (a film's tabletop view, see .ix-tilt) the picture grows down the screen
+    const tipped = !!document.querySelector('#map.ix-tilt');
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const l of this.labelsFor(this.idx)) {
       const p = this.data.polities[l.p];
       if (!p) continue;
-      const size = clamp(Math.sqrt(l.n) * cam.s * 4.2, 10, Math.min(46, W / 16));
+      let size = clamp(Math.sqrt(l.n) * cam.s * 4.2, 10, Math.min(46, W / 16));
       if (size < 11.5 && l.n < 400) continue;
       let x = tx(l.x);
       const y = ty(l.y);
@@ -455,7 +457,16 @@ export class Eras {
         w = Math.max(...lines.map((s) => ctx.measureText(s).width));
       }
       // a name whose place is on screen is never cut off by the edge of a phone
-      if (x > 0 && x < W && w < W - 16) x = clamp(x, w / 2 + 8, W - w / 2 - 8);
+      const seen = tipped ? W / (1.02 / Math.max(0.3, 1 - 0.00044 * y)) : W; // the width of the map that is on screen at this height
+      const left = (W - seen) / 2;
+      if (x > left && x < W - left) {
+        if (w > seen - 20) {
+          size *= (seen - 20) / w; w = seen - 20;
+          ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
+          (ctx as any).letterSpacing = `${size * 0.16}px`;
+        }
+        x = clamp(x, left + w / 2 + 8, W - left - w / 2 - 8);
+      }
       const hh = size * 1.15 * lines.length;
       const box: [number, number, number, number] = [x - w / 2, y - hh / 2, x + w / 2, y + hh / 2];
       if (placed.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;

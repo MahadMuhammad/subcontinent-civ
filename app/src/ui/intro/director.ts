@@ -252,6 +252,9 @@ interface Now { t0: number; end: number; sync: boolean; nextCue: number | null }
 /** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
 export const cinematic = (): boolean => !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
 
+/** a scene may ask for the land itself ('land'), which is the map without any view on it */
+const view = (key: string) => key === 'land' ? null : key;
+
 export class IntroDirector {
   active = false;
   /** the intro playing now (or last played) */
@@ -1400,7 +1403,7 @@ export class IntroDirector {
     const at = 'at' in next && next.at ? next.at : next.kind === 'fly' ? next.to : null;
     if (at) void this.goTo({ ...at, tilt: false } as Target, 0);
     if (next.kind === 'fact' && next.lens && this.lensKnown(next.lens)) { await this.within(a.setLens(next.lens), 2500); return; }
-    if (next.kind === 'lens' && this.lensKnown(next.lens)) { await this.within(a.setLens(next.lens), 2500); return; }
+    if (next.kind === 'lens' && this.lensKnown(next.lens)) { await this.within(a.setLens(view(next.lens)), 2500); return; }
     if (at) return;
     if (next.kind === 'history' && a.historyAvailable && !card?.keep) {
       void a.home(0);
@@ -1420,7 +1423,7 @@ export class IntroDirector {
   private async paintLens(key: string) {
     const a = this.app, m = a.map;
     if (a.panel) a.closePanels();
-    await this.within(a.setLens(key), 3000);
+    await this.within(a.setLens(view(key)), 3000);
     const was = m.syncTiles;
     m.syncTiles = true;
     m.holdUntil = 0;
@@ -1432,13 +1435,13 @@ export class IntroDirector {
 
   /** the first scene's lens, painted under the prologue's last (opaque) frame, so it is on screen with its hit */
   private preRoll(sc: Scene | undefined) {
-    if (!sc || sc.kind !== 'lens' || !this.lensKnown(sc.lens) || state.lens === sc.lens) return;
+    if (!sc || sc.kind !== 'lens' || !this.lensKnown(sc.lens) || state.lens === view(sc.lens)) return;
     if (sc.at && !('home' in sc.at)) return; // the camera move belongs to the scene
-    void this.app.setLens(sc.lens);
+    void this.app.setLens(view(sc.lens));
   }
 
   private lensKnown(key: string) {
-    return key === 'history' || key === MONSOON_LENS_KEY || this.app.d.lenses.some((l) => l.key === key);
+    return key === 'land' || key === 'history' || key === MONSOON_LENS_KEY || this.app.d.lenses.some((l) => l.key === key);
   }
 
   // ------------------------------------------------------------------ scenes
@@ -1700,7 +1703,7 @@ export class IntroDirector {
         if (a.panel) a.closePanels();
         this.setAncient(false);
         const end = this.endAt(this.nominal(sc, k, scenes));
-        const ready = state.lens === sc.lens; // painted ahead (under a black card or the prologue's last frame)
+        const ready = state.lens === view(sc.lens); // painted ahead (under a black card or the prologue's last frame)
         // the caption and the hit come with the new colours, not before them: not painted ahead, the whole view
         // is painted in one frame (a short freeze on the beat beats a hit over the old colours), then the camera moves
         if (!ready) { await this.paintLens(sc.lens); if (!alive()) return; }

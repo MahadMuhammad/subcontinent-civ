@@ -284,7 +284,7 @@ visitors land straight on the map (see "Returning visitors" below):
 - **Replay.** Key `I`, Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`. The "seen at least
   one" flag is `localStorage['scc.onboarded.v1']`.
 
-The films carry no analytics question; the choice is in Civilopedia → About (see below).
+The films carry no analytics question. It is asked once, after the visitor has opened a place (`src/ui/ask.ts`), and the choice stays in Civilopedia → About (see below).
 
 ## Cities list and city spotlight
 
@@ -301,7 +301,8 @@ Set `VITE_GA4_MEASUREMENT_ID` to the public `G-…` measurement ID in the Cloudf
 build environment. The integration runs only on production builds served from `maps.mmahad.com`.
 Disable Enhanced Measurement and Google Signals for the GA4 stream so the map controls its interaction reporting.
 
-Visitors opt in, and change their choice, in **Civilopedia → About**. The tag
+Visitors opt in with a yes to one question (`src/ui/ask.ts`: asked once, never before they have opened a place, never over a
+film), or in **Civilopedia → About**, where they also change their choice. The tag
 loads only with consent. The map sends a single `page_view` per opted-in page load with the canonical
 map URL and, if available, the referring site's origin. Opting out stops future GA4 events.
 

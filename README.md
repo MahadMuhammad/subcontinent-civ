@@ -31,7 +31,7 @@ The full story is in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built).
 - **Intro films.** A first visit without a deep link opens on the land just before sunrise and offers one of eleven
   short films played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the
   oldest living cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and
-  islands and coasts. It begins with a **continental-drift prologue** drawn in the map's own hex style: India breaks
+  islands and coasts. It begins with a **continental-drift prologue** painted like the map itself: India breaks
   away from Africa, races north and crashes into Asia, and the Himalaya rise. Only Skip or `Esc` ends a film; every
   ending returns to the whole land and asks "Where are you from?". Returning visitors go straight to the map with a
   small **Today** card (a fact of the day and, when the year is a round anniversary of a timeline event, that event)
@@ -165,8 +165,8 @@ Details, including GitHub Pages and nginx alternatives, are in
 
 ## Privacy
 
-No ads, no accounts, and no tracking by default. Google Analytics (GA4) loads only if a visitor opts in, on the
-first intro card or in Civilopedia → About; it is off until then, and opting out stops further events. Preferences
+No ads, no accounts, and no tracking by default. Google Analytics (GA4) loads only if a visitor says yes, to one
+question asked once after they have opened a place or in Civilopedia → About; it is off until then, and opting out stops further events. Preferences
 (sound, intros already seen, day or night map, the analytics choice) are kept in the browser's localStorage. The
 Content-Security-Policy also allows Cloudflare Web Analytics, which counts page views without cookies when it is
 enabled for the site. Details: [app/README.md](app/README.md#analytics).

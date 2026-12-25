@@ -240,14 +240,14 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
     soft recorded drum strokes for the map itself ("Western Streets"); and optional tour narration through the Web Speech API (off by default). Nothing plays
     before the first user gesture, the sound button or `M` mutes everything, and preferences persist in
     `localStorage`.
-  * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), one per visit after a
-    "Tap to enter" gate (`src/ui/onboarding.ts` hosts the gate and the replay). Each opens on the
-    continental-drift prologue, drawn in the map's own hex style from `app/public/intro/drift.json`, then drives the
+  * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), the first after the opening
+    picture with its two buttons, which answers before the map is there (`src/ui/early.ts`; `src/ui/onboarding.ts` hosts the gate and the replay). Each opens on the
+    continental-drift prologue, painted like the map and ending in its baked light, from `app/public/intro/drift.json`, then drives the
     real map through a few captioned scenes. One of four films (by weight) on the first visit, then one not yet seen; `?intro=<id>`
-    forces one; the first input hands the map over; a calm version plays under reduced motion.
+    forces one; only Skip or `Esc` ends a film; a calm version plays under reduced motion.
   * Automated browsers (Playwright) start muted and skip the gate and the first-run cards, so trailer capture is
     unaffected.
-  * Privacy: Google Analytics (GA4) loads only after a visitor opts in (first intro card or Civilopedia → About).
+  * Privacy: Google Analytics (GA4) loads only after a visitor says yes, either to one question that is asked once after they have opened a place (`src/ui/ask.ts`), or in Civilopedia → About.
   * Worldview switching, search, a minimap, share links and PNG export.
 * **Hosting files:** `app/public/_headers` (Content-Security-Policy, HSTS and other security headers, cache
   rules), `robots.txt`, `sitemap.xml`, `site.webmanifest`, icons and the `og.jpg` social preview.
