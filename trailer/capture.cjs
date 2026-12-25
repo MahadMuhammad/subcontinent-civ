@@ -79,6 +79,16 @@ function stateAt(shot, t) { // desired app state (lens / worldview / yields / la
 const allItems = S.shots.flatMap((s) => s.items || []);
 allItems.forEach((it, i) => { it.id = i; });
 const { smooth } = require('./films.cjs');
+if (S.gold) { // the gold titles change on the very frame on which the picture changes
+  const snap = (t) => Math.round(t * FPS) / FPS - 1e-4;
+  for (const it of allItems) {
+    if (['title', 'count', 'lamp', 'points', 'iris'].includes(it.type)) continue;
+    it.t0 = snap(it.t0); it.t1 = snap(it.t1);
+    if (it.steps) it.steps = it.steps.map(([t, ...s]) => [snap(t), ...s]);
+    if (it.tw) it.tw = it.tw.map(snap);
+    if (it.pins) for (const p of it.pins) p.t = snap(p.t);
+  }
+}
 
 const nTotal = Math.round(S.T_END * FPS);
 function writeTimeline() {
@@ -106,9 +116,10 @@ function writeTimeline() {
   await page.goto(URL);
   await page.evaluate(() => { const w = () => (window.civ ? window.civ.ready.then(() => (window.__rdy = true)) : setTimeout(w, 30)); w(); });
   for (let i = 0; i < 3000 && !(await page.evaluate(() => window.__rdy === true)); i++) await page.clock.runFor(100);
-  const lay = S.films ? 'films' : 'overlay';
-  await page.addStyleTag({ url: `trailer/${lay}.css` });
-  await page.addScriptTag({ url: `trailer/${lay}.js` });
+  for (const lay of S.films ? (S.gold ? ['films', 'overlay'] : ['films']) : ['overlay']) {   // gold: the big gold titles of the older cuts over the films' picture
+    await page.addStyleTag({ url: `trailer/${lay}.css` });
+    await page.addScriptTag({ url: `trailer/${lay}.js` });
+  }
   if (S.drift) { // hook cut: the continental-drift sequence (overlay/drift.js + drift.json, drawn by the 'drift' item)
     try {
       await page.addScriptTag({ url: 'trailer/drift.js' });
@@ -117,7 +128,7 @@ function writeTimeline() {
     } catch (e) { console.log('[warn] drift.js / drift.json not available, the drift sequence renders empty:', e.message.slice(0, 120)); }
   }
   await page.evaluate(async () => {
-    const specs = window.__flm ? [] : ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
+    const specs = !window.__trl ? [] : ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
     await Promise.all(specs.map((s) => document.fonts.load(s)));
     civ.setSyncTiles(true);
   });
@@ -173,7 +184,8 @@ function writeTimeline() {
       window.__lines ??= [...m.style.lineLayers]; window.__maxS ??= m.maxS;
       const q = m.painter;
       for (const k of ['borders', 'relief', 'disputes', 'calm', 'flat', 'woods']) delete q[k];
-      if (s.plain || s.range) q.borders = () => {};
+      if (s.plain || s.range || s.board) q.borders = () => {};
+      if (s.board) q.disputes = q.calm = () => {};
       // range: the painted mountains alone, their far edge worn soft into the dark instead of ending in steps
       window.__land ??= q.surface.landPath;
       q.surface.landPath = window.__land;
@@ -215,15 +227,22 @@ function writeTimeline() {
         return path;
       }
       m.maxS = bare ? 30 : window.__maxS; civ.setYields(!bare);
-      m.setStyle({ admin: !bare, grid: !bare, improvements: !bare, lineLayers: bare ? window.__lines.filter((k) => /river/.test(k)) : window.__lines });
+      if (s.board) { civ.setYields(false); m.maxS = 30; }   // the game board: fields, woods, towns and squares, but no lines, plates or numbers
+      m.setStyle({ admin: !bare && !s.board, grid: !bare, improvements: !bare, lineLayers: bare || s.board ? window.__lines.filter((k) => /river/.test(k)) : window.__lines });
       window.__bare(s.era == null);
-      civ.setEra(s.era ?? null); if (s.era == null) civ.setLens(null);
+      civ.setEra(s.era ?? null); if (s.era == null) civ.setLens(s.lens ?? null); if (s.month != null) civ.setMonsoonMonth(s.month, 'onset');
     }, s);
     applied.era = s.era ?? null;
+    await page.evaluate(() => { window.__civApp.map.daylight = null; });      // each picture makes its own sky
     await filmPicture(shot, shot.t0);
     await page.clock.runFor(1200);
     await page.waitForTimeout(100);
     if (s.era == null) await page.evaluate(() => window.__bare(true));
+    await page.evaluate((on) => {   // towns: the towns stand on the land as drawn, still without their plates
+      const m = window.__civApp.map;
+      for (const k of ['layoutCities', 'drawFeatures']) delete m[k];
+      if (on) { m.ancient = false; m.film = null; m.layoutCities = () => []; m.drawFeatures = () => {}; m.showLabels = false; m.invalidate(); }
+    }, !!s.towns);
     if (shot.home) await page.evaluate(({ insets: ins, size, bottom }) => {   // the arrival itself is the site's own; the words stand in the middle, as no page opens
       const a = window.__civApp; a.homecoming.insets = () => ins; a.automated = false; document.body.style.setProperty('--flm-home', size || 1); document.body.style.setProperty('--flm-home-b', `${bottom || 0}px`);
     }, shot.home);
@@ -234,15 +253,19 @@ function writeTimeline() {
     if (era !== applied.era) { await page.evaluate((y) => { civ.setEra(y); }, era); applied.era = era; }
     const dl = shot.daylight == null ? 'day' : Array.isArray(shot.daylight) ? smooth(shot.daylight, t) : shot.daylight;
     const free = shot.home && shot._done?.has('home');      // from the frame after the arrival is asked for, the site flies by itself
-    await page.evaluate(({ dl, cam, free, plain }) => {
+    await page.evaluate(({ dl, cam, free, nolamps }) => {
       const m = window.__civApp.map;
+      if (nolamps && dl !== 'day') dl -= .013;      // the map keeps what it drew for an hour: the hour without lamps is another one
       if (m.daylight !== dl) {
         m.daylight = dl; m.invalidate();
-        if (plain && m.painter.sky) m.painter.sky.dark = () => 0;      // low sun without the lights of the towns
+        const sky = m.painter.sky;
+        if (sky) { delete sky.dark; delete sky.sun; }
+        if (nolamps && sky) { const sun = sky.sun.bind(sky); sky.dark = () => 0; sky.sun = (x, y) => Math.max(-8.2, sun(x, y)); }   // dusk or night without the lights of the towns
       }
       if (!free) civ.flyTo(cam[0], cam[1], cam[2], 0);
       if (free) window.__civApp.automated = false;
-    }, { dl, cam: camAt(shot, t), free, plain: !!shot.setup?.range });
+    }, { dl, cam: camAt(shot, t), free, nolamps: !!shot.setup?.range || shot.setup?.lamps === false });
+    if (shot.months) { const m = shot.months.reduce((a, [at, x]) => (fr(t) >= fr(at) ? x : a), null); if (m != null && m !== applied.month) { await page.evaluate((m) => { civ.setMonsoonMonth(m, 'onset'); }, m); applied.month = m; } } else applied.month = null;
     if (shot.drift) {
       const v = keyedV(shot.driftView, t);
       await page.evaluate(([td, v]) => window.civ.driftFrame(td, v ? { zoom: v[0], dx: v[1], dy: v[2] } : undefined), [smooth(shot.drift, t), v]);
@@ -261,7 +284,10 @@ function writeTimeline() {
     }
     if (shot.home) await page.evaluate(() => { const m = window.__civApp.map; if (!m.ancient) window.__bare(true); });   // no plates come back at its end
     const items = allItems.filter((it) => fr(t) >= fr(it.t0) && fr(t) < fr(it.t1));
-    await page.evaluate(([t, st, w]) => window.__flm.set(t, st, w), [t, { items, cam: camAt(shot, t), black: keyed(shot.black, t, 0), dim: keyed(shot.dim, t, 0) }, V.w * V.dpr]);
+    const own = new Set(['title', 'count', 'lamp', 'points', 'iris']), black = keyed(shot.black, t, 0), dim = keyed(shot.dim, t, 0), cam = camAt(shot, t);
+    await page.evaluate(([t, st, w]) => window.__flm.set(t, st, w), [t, { items: items.filter((it) => own.has(it.type)), cam, black: S.gold ? 0 : black, dim: S.gold ? 0 : dim }, V.w * V.dpr]);
+    if (S.gold) await page.evaluate(([t, st]) => window.__trl.set(t, st), [t, { items: items.filter((it) => !own.has(it.type)), cam, black, dim,
+      flash: keyed(shot.flash, t, 0), fog: keyed(shot.fog, t, 0), bars: keyed(shot.bars, t, 0), tilt: keyed(shot.tilt, t, 0), tiltZ: keyed(shot.tiltZ, t, 0), vig: 1 }]);
     await page.clock.runFor(DT * STEP * (shot.home ? shot.home.speed || 1 : 1));
     return page.screenshot({ type: 'jpeg', quality: SCALE < 1 ? 88 : 97 });
   }

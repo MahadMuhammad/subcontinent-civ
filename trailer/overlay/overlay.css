@@ -26,7 +26,7 @@
   background-size: 320% 100%, 100% 100%; background-repeat: no-repeat; }
 
 /* --- centred title card ------------------------------------------------------------ */
-.trl-card { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column;
+.trl-card { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; }
 .trl-card .bd { position: absolute; inset: 0;
   background: radial-gradient(ellipse 50% 38% at 50% 50%, rgba(3,16,21,.88) 0%, rgba(3,16,21,.62) 48%, rgba(3,16,21,0) 100%); }
@@ -60,7 +60,7 @@
 .trl-cap .s b { font-weight: 600; color: #f6e3a1; font-style: normal; }
 
 /* --- end title -------------------------------------------------------------------------- */
-.trl-end { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-end { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .trl-end .bd { position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(3,14,19,0) 72%, rgba(3,14,19,.92) 90%),
     radial-gradient(ellipse 62% 46% at 50% 47%, rgba(3,14,19,.9) 0%, rgba(3,14,19,.72) 50%, rgba(3,14,19,.25) 100%); }
@@ -77,7 +77,7 @@
 .trl-end .credits .lbl { font: 600 15px/1 TrlCinzel, Cinzel, serif; letter-spacing: .3em; color: #e9c46a; margin-right: 12px; }
 
 /* --- re-cut: kinetic typography ------------------------------------------------------------ */
-.trl-hook { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+.trl-hook { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
 .trl-hook .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 58% 46% at 50% 50%, rgba(3,12,16,.9) 0%, rgba(3,12,16,.7) 50%, rgba(3,12,16,.25) 100%); }
 .trl-hook .ln { position: relative; font: 900 88px/1.1 TrlCinzel, Cinzel, serif; color: #fbf5e6; letter-spacing: .06em; text-shadow: 0 4px 24px rgba(0,0,0,.95); white-space: nowrap; }
 .trl-hook .ln .w { display: inline-block; }
@@ -90,7 +90,7 @@
 .trl-word.c { top: 50%; transform: translateY(-50%); }
 .trl-word .wt { display: inline-block; font: 900 132px/1 TrlCinzel, Cinzel, serif; letter-spacing: .12em; white-space: nowrap; }
 .trl-word .ws { font: 700 34px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .3em; color: #cfe3dc; margin-top: 12px; text-shadow: 0 3px 12px rgba(0,0,0,.95); }
-.trl-count { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-count { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .trl-count.l { align-items: flex-start; padding-left: 130px; text-align: left; }
 .trl-count .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 52% 40% at 50% 50%, rgba(3,16,21,.86) 0%, rgba(3,16,21,.55) 55%, rgba(3,16,21,0) 100%); }
 .trl-count.l .bd { background: linear-gradient(90deg, rgba(3,16,21,.9) 0%, rgba(3,16,21,.7) 40%, rgba(3,16,21,0) 75%); }
@@ -109,16 +109,16 @@
 .trl-cap.big .s b { font-family: TrlCinzel, Cinzel, serif; font-weight: 700; letter-spacing: .04em; }
 
 /* --- suspense cut ------------------------------------------------------------------------------ */
-.trl-line { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.trl-line { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
 .trl-line .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 55% 40% at 50% 50%, rgba(2,8,11,.8) 0%, rgba(2,8,11,.5) 55%, rgba(2,8,11,0) 100%); }
 .trl-line .tl { position: relative; font: 700 96px/1.12 TrlCinzel, Cinzel, serif; color: #f4ecd8; text-shadow: 0 4px 26px rgba(0,0,0,.95); white-space: nowrap; }
 .trl-line .tl.gold { font-weight: 900; font-size: 120px; color: transparent; text-shadow: none; }
-.trl-ticker { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-ticker { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .trl-ticker .tk { font: 900 230px/1 TrlCinzel, Cinzel, serif; letter-spacing: .02em; white-space: nowrap; filter: drop-shadow(0 6px 26px rgba(0,0,0,.95)); font-variant-numeric: tabular-nums; }
 .trl-ticker .tkl { font: 700 34px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .5em; color: #cfe3dc; margin-top: 14px; text-shadow: 0 3px 12px rgba(0,0,0,.95); padding-left: .5em; }
 
 /* --- challenge cut (quiz) ------------------------------------------------------------------------ */
-.trl-quiz { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.trl-quiz { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; }
 .trl-quiz .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 48% at 50% 50%, rgba(3,12,16,.92) 0%, rgba(3,12,16,.74) 52%, rgba(3,12,16,.3) 100%); }
 .trl-quiz .qz-hb { position: absolute; left: 0; right: 0; top: 0; height: 360px; opacity: 0;
   background: linear-gradient(180deg, rgba(3,12,16,.97) 0%, rgba(3,12,16,.9) 60%, rgba(3,12,16,0) 100%); }
@@ -135,7 +135,7 @@
 .trl-cand .bd { position: absolute; left: 0; right: 0; bottom: -70px; height: 380px; background: linear-gradient(0deg, rgba(3,12,16,.85) 0%, rgba(3,12,16,.55) 50%, rgba(3,12,16,0) 100%); }
 .trl-cand .qz-ct { position: relative; display: inline-block; font: 900 136px/1 TrlCinzel, Cinzel, serif; letter-spacing: .06em; white-space: nowrap; }
 .trl-cand .qz-cs { position: relative; font: 700 40px/1.2 TrlCinzel, Cinzel, serif; letter-spacing: .24em; color: #cfe3dc; margin-top: 14px; text-shadow: 0 3px 12px rgba(0,0,0,.95); }
-.trl-ans { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; }
+.trl-ans { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; }
 .trl-ans.l { align-items: flex-end; justify-content: flex-start; }
 .trl-ans.l .bd { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(3,12,16,.9) 0%, rgba(3,12,16,.6) 30%, rgba(3,12,16,0) 56%), linear-gradient(90deg, rgba(3,12,16,.55) 0%, rgba(3,12,16,0) 60%); }
 .trl-ans.l .qz-ab { position: relative; margin: 0 0 96px 110px; text-align: left; }
@@ -148,7 +148,7 @@
 .trl-ans .qz-a1 { font: 700 64px/1.15 TrlCinzel, Cinzel, serif; color: #fbf5e6; letter-spacing: .04em; margin-top: 18px; white-space: nowrap; text-shadow: 0 3px 16px rgba(0,0,0,.95); font-variant-numeric: tabular-nums; }
 .trl-ans .qz-a2 { font: italic 600 60px/1.2 TrlCorm, 'Cormorant Garamond', serif; color: #f1e6c8; margin-top: 12px; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.95); }
 .trl-ans .qz-a2 b { font-style: normal; color: #f6e3a1; }
-.trl-rewind { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-rewind { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .trl-rewind .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 52% 38% at 50% 50%, rgba(2,8,11,.88) 0%, rgba(2,8,11,.6) 55%, rgba(2,8,11,0) 100%); }
 .trl-rewind .qz-rk { position: relative; font: 700 40px/1 TrlCinzel, Cinzel, serif; letter-spacing: .5em; padding-left: .5em; color: #9fd0c4; margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
 .trl-rewind .qz-ry { position: relative; font: 900 250px/1 TrlCinzel, Cinzel, serif; letter-spacing: .02em; white-space: nowrap; filter: drop-shadow(0 6px 26px rgba(0,0,0,.95)); font-variant-numeric: tabular-nums; }
@@ -187,8 +187,8 @@
 .trl-ans .qz-a1.odo .qz-big { color: #f6dc92; text-shadow: 0 3px 0 #9c6a26, 0 6px 18px rgba(0,0,0,.9); margin-left: -.15em; }
 
 /* hook cut: the continental-drift sequence (SCCDrift) and a counter that sits above it */
-.trl-drift { left: 0; top: 0; width: 1920px; height: 1080px; }
-.trl-drift canvas { width: 1920px; height: 1080px; display: block; }
+.trl-drift { left: 0; top: 0; width: 100vw; height: 100vh; }
+.trl-drift canvas { width: 100vw; height: 100vh; display: block; }
 .trl-rewind.t { justify-content: flex-start; padding-top: 60px; }
 .trl-rewind.t .bd { background: linear-gradient(180deg, rgba(2,8,11,.72) 0%, rgba(2,8,11,.4) 28%, rgba(2,8,11,0) 45%); }
 .trl-rewind.t .qz-ry { font-size: 170px; }
@@ -200,7 +200,7 @@
 #trl-bars > div { position: absolute; left: 0; right: 0; height: 0; background: #000; }
 #trl-bars .bt { top: 0; }
 #trl-bars .bb { bottom: 0; }
-.trl-roll { left: 0; top: 0; width: 1920px; height: 1080px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.trl-roll { left: 0; top: 0; width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .trl-roll.bc { justify-content: flex-end; padding-bottom: 110px; box-sizing: border-box; }
 .trl-roll .bd { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 44% at 50% 50%, rgba(3,12,16,.86) 0%, rgba(3,12,16,.55) 55%, rgba(3,12,16,0) 100%); }
 .trl-roll.bc .bd { background: linear-gradient(0deg, rgba(3,12,16,.9) 0%, rgba(3,12,16,.55) 26%, rgba(3,12,16,0) 46%); }
@@ -209,7 +209,7 @@
 .trl-roll .rl-w { display: inline-block; }
 .trl-roll .rl-sep { font-size: .42em; color: #e9c46a; }
 .trl-roll .rl-f { position: relative; font: 900 136px/1.1 TrlCinzel, Cinzel, serif; letter-spacing: .06em; margin-top: 26px; white-space: nowrap; filter: drop-shadow(0 6px 22px rgba(0,0,0,.9)); }
-.trl-pins { left: 0; top: 0; width: 1920px; height: 1080px; }
+.trl-pins { left: 0; top: 0; width: 100vw; height: 100vh; }
 .trl-pins .pn-k { position: absolute; left: 200px; top: 470px; width: 500px; font: 900 64px/1.12 TrlCinzel, Cinzel, serif; letter-spacing: .04em; color: #f4ecd8; text-shadow: 0 4px 22px rgba(0,0,0,.95); }
 .trl-pins .pn { position: absolute; width: 0; height: 0; }
 .trl-pins .pn-hex { position: absolute; left: 0; top: 0; width: 34px; height: 39px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
@@ -220,3 +220,14 @@
 .trl-pins .pn-l { padding-top: .22em; }   /* room for accents (MALÉ) inside the gold text's painted box */
 .trl-pins .pn.u .pn-l { left: 0; top: -60px; }
 .trl-pins .pn.d .pn-l { left: 0; top: 58px; }
+/* the seven countries as one column beside the land: every name the same size, the last line under them */
+.trl-roll.col { align-items: flex-start; padding-left: 60vw; box-sizing: border-box; text-align: left; }
+.trl-roll.col .bd { display: none; }
+.trl-roll.col .rl-row { justify-content: flex-start; line-height: 1.32; }
+/* over the films' picture the pins are lights, not tiles */
+body.flm .trl-pins .pn-hex { clip-path: none; border-radius: 50%; width: 22px; height: 22px; background: radial-gradient(circle, #fffbe9 30%, #ffc24d 62%, #b8620f 100%); box-shadow: 0 0 12px 4px rgba(255,190,80,.9), 0 0 60px 22px rgba(255,150,40,.42); }
+body.flm .trl-pins .pn-k { left: 120px; width: 440px; font-size: 58px; }
+/* over the films' picture: the counter stands clear of the upper bar, and a question at the head has dark behind all its lines */
+body.flm .trl-rewind.t { padding-top: 152px; box-sizing: border-box; }
+body.flm .trl-rewind.t .bd { background: linear-gradient(180deg, rgba(2,8,11,.78) 0%, rgba(2,8,11,.55) 34%, rgba(2,8,11,0) 52%); }
+body.flm .trl-quiz .qz-hb { height: 400px; background: linear-gradient(180deg, rgba(2,8,11,.97) 0%, rgba(2,8,11,.92) 62%, rgba(2,8,11,0) 100%); }

@@ -4,8 +4,8 @@
 
 | Film | Command | Shot list | Size | Length | Music |
 |---|---|---|---|---|---|
-| **Feed** (X) | `./make_films.sh feed` | `shots_feed.cjs` | 1080x1350 | 28.6 s | Naraina |
-| **Full** | `./make_films.sh full` | `shots_full.cjs` | 1920x1080 | 78.5 s | Dhaka, Naraina |
+| **Feed** (X) | `./make_films.sh feed` | `shots_feed.cjs` | 1080x1350 | 30 s | Naraina |
+| **Full** | `./make_films.sh full` | `shots_full.cjs` | 1920x1080 | 98 s | Jalandhar, Dhaka, Naraina |
 
 Each command builds the site, records every frame, edits the music, encodes and writes a poster and a contact sheet with
 times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROUGH=1` halves the pixels,
@@ -21,7 +21,14 @@ times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROU
   `[[t, film second, slope?], ...]` plays the drifting land at any pace; `driftView` reframes it; `setup.era` and `eras` set the
   borders; `setup.hide` is a pattern of map names to leave out; `setup.plain` shows the land by itself (no
   borders, squares, roads, towns or numbers); `setup.range` shows the painted mountains alone, with a soft far edge; `home` lets the site bring a visitor to a city by itself.
-- **Words** (`overlay/films.js`): `title`, `count`, `lamp`, `points`, `iris`. Sizes are px of the finished frame.
+- **Words**: with `gold: true` the big gold titles of `overlay/overlay.js` (`fact`, `line`, `quiz`, `rewind`, `ans`, `roll`, `pins`,
+  `end`, `burst`) stand over the picture of `overlay/films.js` (`lamp`, `points`). Sizes are px of the finished frame; `dx`, `dy`
+  move an item, `noBd` takes the shade behind its words away.
+- **Pictures**: `setup.board` is the land with fields, woods and squares but no lines, plates or numbers; `towns` adds the towns;
+  `range` the painted mountains alone; `plain` the bare land; `lamps: false` a night without the lights of the towns; `hide` a
+  pattern of names left out. `tilt`, `tiltZ`, `dim`, `flash`, `bars` and `black` are keyframes `[t, value]`.
+- **Score.** `score.cjs` holds the full film's music: the same edit, bar for bar, as the REWIND / PLAY cut (`mix_audio.py` mixes it; it
+  needs `build/music.json`). `mix_films.py` mixes the feed film.
 - **File.** H.264 High 4.2, yuv420p, 30 fps, a key frame every 2 s, BT.709 (converted and tagged), AAC 48 kHz, faststart.
 
 ## The earlier cuts

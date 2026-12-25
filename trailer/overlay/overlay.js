@@ -107,7 +107,7 @@
         const qb = el.querySelector('.qz-qb');
         const sh = it.ts != null ? eInOut((t - it.ts) / .4) : 0;
         const h = qb.offsetHeight || 300, s = 1 - (1 - (it.small || .58)) * sh;
-        const ty = (36 + h * s / 2 - 540) * sh;
+        const ty = (36 + h * s / 2 - innerHeight / 2) * sh;
         qb.style.transform = `translateY(${ty}px) scale(${s})`;
         el.querySelector('.bd').style.opacity = 1 - sh;
         el.querySelector('.qz-hb').style.opacity = sh;
@@ -201,14 +201,15 @@
         if (ry.dataset.cur !== cur[1]) { ry.textContent = cur[1]; ry.dataset.cur = cur[1]; rn.textContent = cur[2] || ''; const kk = el.querySelector('.qz-rk'); if (kk && cur.length > 3) kk.textContent = cur[3]; }
         const pv = eOut((t - cur[0]) / .1);
         ry.style.transform = `perspective(1000px) rotateX(${(1 - pv) * 70}deg) scale(${1.12 - .12 * pv})`;
-        rn.style.opacity = eOut((t - cur[0]) / .08);
+        const was = it.steps[it.steps.indexOf(cur) - 1];
+        rn.style.opacity = was && was[2] === cur[2] ? 1 : eOut((t - cur[0]) / .08);      // words that stay do not blink with the number
         const k = el.querySelector('.qz-rk'); if (k) k.style.opacity = eOut(u / .3);
       },
     },
     fact: {
       build(el, it) {
         el.className = 'trl-fact ' + (it.pos || 'bc');
-        el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="qz-fk">${esc(it.kick)}</div>` : ''}<div class="qz-fw">${it.count ? '<span class="qz-odo qz-fodo"></span>' : `<div class="qz-ft trl-gold">${esc(it.text)}</div>`}</div>${it.sub ? `<div class="qz-fs">${esc(it.sub)}</div>` : ''}`;
+        el.innerHTML = `<div class="bd"></div>${it.kick ? `<div class="qz-fk">${esc(it.kick)}</div>` : ''}<div class="qz-fw">${it.count ? '<span class="qz-odo qz-fodo"></span>' : esc(it.text).split('<br>').map((l, i, a) => `<div class="qz-ft trl-gold"${a[1] ? ' style="display:table;margin:0 auto"' : ''}>${l}</div>`).join('')}</div>${it.sub ? `<div class="qz-fs">${esc(it.sub)}</div>` : ''}`;
         if (it.size) el.querySelector('.qz-fw').style.fontSize = it.size + 'px';
         if (it.count) odoBuild(el.querySelector('.qz-odo'), it.count.to, it.count.dec);
       },
@@ -218,8 +219,7 @@
         const fw = el.querySelector('.qz-fw');
         fw.style.transform = `perspective(1000px) rotateX(${(1 - v) * -90}deg) scale(${1.3 - .3 * clamp(u / .3)})`;
         fw.style.opacity = clamp(u / .1);
-        const ft = el.querySelector('.qz-ft');
-        if (ft) { ft.style.backgroundPosition = shine(u - .1, .7); ft.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`; }
+        for (const ft of el.querySelectorAll('.qz-ft')) { ft.style.backgroundPosition = shine(u - .1, .7); ft.style.filter = `blur(${(1 - clamp(u / .2)) * 6}px) drop-shadow(0 4px 14px rgba(0,0,0,.9))`; }
         if (it.count) { const c = it.count, t1 = it.t0 + (c.delay || .15); odoSet(el.querySelector('.qz-odo'), countVal(c, t, t1), countVal(c, t - 1 / 30, t1)); }
         const fs = el.querySelector('.qz-fs'); if (fs) { const w = eOut((u - .14) / .25); fs.style.opacity = w; fs.style.transform = `translateY(${(1 - w) * 12}px)`; }
         const fk = el.querySelector('.qz-fk'); if (fk) fk.style.opacity = eOut(u / .2);
@@ -301,7 +301,7 @@
     build(el, it) {
       el.className = 'trl-pins';
       el.innerHTML = `${it.kick ? `<div class="pn-k">${esc(it.kick)}</div>` : ''}` + it.pins.map((p, i) =>
-        `<div class="pn ${p.side || 'r'}" data-i="${i}"><span class="pn-ring"></span><span class="pn-hex"></span><span class="pn-l trl-gold">${esc(p.label)}</span></div>`).join('');
+        `<div class="pn ${p.side || 'r'}" data-i="${i}"><span class="pn-ring"></span><span class="pn-hex"></span><span class="pn-l trl-gold" style="${p.lx ? `margin-left:${p.lx}px;` : ''}${it.size ? `font-size:${it.size}px` : ''}">${esc(p.label)}</span></div>`).join('');
     },
     update(el, it, t) {
       const u = t - it.t0, r = it.t1 - t;
@@ -310,7 +310,7 @@
       const cam = CAM || [0, 0, 1];
       el.querySelectorAll('.pn').forEach((pe) => {
         const p = it.pins[+pe.dataset.i], w = t - p.t;
-        const x = 960 + (p.x - cam[0]) * cam[2], y = 540 - (p.y - cam[1]) * cam[2];
+        const x = innerWidth / 2 + (p.x - cam[0]) * cam[2], y = innerHeight / 2 - (p.y - cam[1]) * cam[2];
         pe.style.left = x + 'px'; pe.style.top = y + 'px';
         pe.style.opacity = clamp(w / .05);
         const v = eBack(w / .35, 2.2);
@@ -401,6 +401,10 @@
       if (it.titlePx) el.querySelector('.title').style.fontSize = it.titlePx + 'px';
       if (it.bdLight) el.querySelector('.bd').style.background = 'radial-gradient(ellipse 46% 22% at 50% 50%, rgba(3,14,19,.72) 0%, rgba(3,14,19,.35) 60%, rgba(3,14,19,0) 100%)';
     } else if (QZ[it.type]) QZ[it.type].build(el, it);
+    if (it.dx || it.dy) el.style.translate = `${it.dx || 0}px ${it.dy || 0}px`;
+    if (it.noBd) { const b = el.querySelector('.bd'); if (b) b.style.display = 'none'; }
+    if (it.bdH) { const b = el.querySelector('.bd'); if (b) b.style.height = it.bdH + 'px'; }
+    if (it.scrim) { const b = el.querySelector('.bd'); if (b) b.style.background = it.scrim; }
     (it.overBlack ? $('trl-top') : items).appendChild(el);   // rewind cut: text that stays visible on a black screen
     return el;
   }
@@ -542,7 +546,7 @@
     drawFog(st.fog || 0, t);
     $('trl-black').style.opacity = st.black || 0;
     $('trl-dim').style.opacity = st.dim || 0;
-    const bars = $('trl-bars'), bh = clamp(st.bars || 0) * 135;   // rewind cut: 2.39:1 letterbox (135 px bars at full)
+    const bars = $('trl-bars'), bh = clamp(st.bars || 0) * innerHeight / 8;   // rewind cut: 2.39:1 letterbox (135 px bars at full)
     bars.style.display = bh > 0.5 ? 'block' : 'none';
     if (bh > 0.5) { bars.firstChild.style.height = bh + 'px'; bars.lastChild.style.height = bh + 'px'; }
     $('trl-vig').style.opacity = st.vig ?? 1;

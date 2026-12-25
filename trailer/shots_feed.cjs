@@ -1,48 +1,57 @@
-// The feed film for X: 4:5, about 28 s, understood without sound. One thought: this land was an island, it hit Asia, and
-// tonight your city is one of its lights. Music: "Naraina" alone; every cut stands on its beat (films.cjs).
-const { BEAT, piece, smooth, reading, facts } = require('./films.cjs');
-const F = facts(), DHAKA = F.at('Dhaka'), EVEREST = F.everest;
-const FPS = 30, T_END = 28.6;
-const HIT = 4 * BEAT, k = (i) => HIT + i * BEAT;       // the strike is four beats in: two of swell, two of silence
-const LAND = [-61, -200, 0.15];                        // the whole land, the seven countries, room for words under it
-const PUSH = [-40, -160, 0.158];
+// The feed film for X: 4:5, 30 s, understood without sound, the same film as the full one in small: gold titles, the years
+// run back on the beat, the drop, the lights, "Your turn." It opens on the island, goes silent, and strikes.
+// Music: "Naraina" alone; every cut stands on its beat (films.cjs). The strike is k(0), its bars start at k(1), k(5), ...
+const { BEAT, piece, facts } = require('./films.cjs');
+const F = facts(), { need, at } = F;
+const FPS = 30, T_END = 30;
+const HIT = 4 * BEAT, k = (i) => HIT + i * BEAT;       // two beats of swell, two of silence
+const LAND = [-61, -600, 0.28];                       // the whole land, room for words under it
+const fact = (t0, t1, text, size, o = {}) => ({ type: 'fact', t0, t1, text, size, bdH: 560, ...o });
+const flashAt = (t, a = 0.4, d = 0.2) => [[t - 0.001, 0], [t, a], [t + d, 0]];
+const burst = (t, y, seed) => ({ type: 'burst', t0: t, t1: t + 1.4, x: 540, y, n: 40, power: 620, seed });
+const NAMES = { hide: '^(?!ASIA$)' }, VIEW = [[0, 1.0, 0, -124]];
+const shots = [], add = (name, t0, t1, setup, from, to, items = [], o = {}) => shots.push({ name, t0, t1, setup, cam: { from, to: to || from, ease: 'linear' }, items, ...o });
 
-const D1 = [[0, 5.6, 0.75], [2 * BEAT, 6.55], [HIT, 7.0, 0.3]];
-const D2 = [[HIT, 7.0, 1], [k(1.6), 8.0], [k(5), 9.0, 0.2]];
-const NIGHT = [[k(9), 17.6], [k(17.2), 20.0]];
-const big = (y) => ({ y, in: 0.12, out: 0.1 });
+add('island', 0, k(0), NAMES, LAND, LAND, [
+  fact(-2, k(0), 'THIS WAS<br>AN ISLAND.', 132, { kick: '65 MILLION YEARS AGO' })], { drift: [[0, 4.8, 0.7], [2 * BEAT, 6.1], [HIT, 7.0, 0.5]], driftView: VIEW });
+add('strike', k(0), k(5), NAMES, LAND, LAND, [
+  fact(k(0), k(3), 'IT HIT ASIA', 132, { kick: '<span style="font-size:36px">ABOUT 50 MILLION YEARS AGO</span>' }), fact(k(3), k(5), 'THE HIMALAYAS<br>ROSE', 98), burst(k(0), 470, 7013),
+], { drift: [[k(0), 7.0], [k(5), 10.6]], driftView: VIEW, flash: [[k(0) - 0.02, 0], [k(0), 0.85], [k(0) + 0.45, 0], [k(3) - 0.001, 0], [k(3), 0.3], [k(3) + 0.2, 0]] });
 
-const shots = [
-  { name: 'island', t0: 0, t1: k(0), cam: { from: LAND, to: LAND }, drift: D1, driftView: [[0, 1.0, 0, -62]], setup: { hide: '^(?!ASIA$)' }, items: [
-    { type: 'title', t0: 0, t1: k(0), y: 0.835, lines: [{ text: '60 MILLION YEARS AGO', size: 40, k: 1 }, { text: 'THIS WAS', size: 116, gap: 10 }, { text: 'AN ISLAND.', size: 116 }] }] },
-  { name: 'strike', t0: k(0), t1: k(5), cam: { from: LAND, to: LAND }, drift: D2, driftView: [[0, 1.0, 0, -62]], setup: { hide: '^(?!ASIA$)' }, items: [
-    { type: 'title', t0: k(1), t1: k(5), y: 0.855, out: 0.1, lines: [{ text: 'IT HIT ASIA.', size: 128 }] }] },
-  // the whole snow line at first light, one lamp on the true summit; a slow push towards it while the sun comes along the range
-  { name: 'everest', t0: k(5), t1: k(9), cam: { from: [EVEREST[0] + -75.6 / 0.86, EVEREST[1] + 135 / 0.86, 0.86], to: [EVEREST[0] + -54 / 0.98, EVEREST[1] + 121.5 / 0.98, 0.98], ease: 'linear' }, daylight: [[k(5), 5.72], [k(9), 6.08]], setup: { range: true }, items: [
-    { type: 'lamp', t0: k(5), t1: k(9), at: EVEREST, r: 300, size: 1.5, room: false },
-    { type: 'title', t0: k(5), t1: k(9), y: 0.19, lines: [{ text: 'THE TOP OF EVEREST', size: 74 }, { text: 'WAS SEABED.', size: 116, gap: 8, at: k(6.5) }] }] },
-  { name: 'dusk', t0: k(9), t1: k(17), cam: { from: LAND, to: LAND }, daylight: NIGHT, items: [
-    { type: 'title', t0: k(12.5), t1: k(17), ...big(0.875), lines: [{ text: 'NEARLY 1 IN 4 HUMANS', size: 70 }, { text: 'LIVES HERE NOW.', size: 70, gap: 6 }] }] },
-  { name: 'lights', t0: k(17), t1: k(21), cam: { from: LAND, to: PUSH, ease: 'linear' }, daylight: 22, items: [
-    { type: 'title', t0: k(17), t1: k(21), y: 0.875, lines: [{ text: 'WHICH LIGHT', size: 100 }, { text: 'IS YOURS?', size: 100 }] }] },
-  { name: 'city', t0: k(21), t1: k(29), cam: { from: PUSH, to: PUSH }, daylight: 22, home: { city: 'Dhaka', at: k(21), size: 1.6, bottom: 14, insets: { top: 50, left: 0, right: 0, bottom: 320 }, speed: 1 } },
-  { name: 'address', t0: k(29), t1: T_END, cam: { from: LAND, to: [-61, -200, 0.146], ease: 'linear' }, daylight: 22, items: [
-    { type: 'title', t0: k(29), t1: T_END, y: 0.865, lines: [{ text: 'FIND YOUR CITY.', size: 92 }, { text: 'maps.mmahad.com', size: 78, i: 1, gap: 4 }, { text: 'Music: Kevin MacLeod, CC BY 4.0 · Map data © OpenStreetMap contributors', size: 25, i: 1, gap: 14 }] }] },
-];
-const short = reading(shots);
-if (short.length) console.log('too short to read:\n  ' + short.join('\n  '));
+// the years run back: 3 on the beat, 6 on the half beat, 8 on the quarter beat; every beat has another empire
+const YEARS = [2024, 1900, 1800, 1700, 1550, 1500, 1400, 1300, 1200, 1000, 1000, 800, 800, 640, 500, 400, 150], steps = [];
+{ let e = 5; YEARS.forEach((y, i) => { need(F.years.includes(y), `borders of ${y}`); steps.push(e); e += i < 3 ? 1 : i < 9 ? 0.5 : 0.25; }); need(Math.abs(e - 13) < 1e-9, 'the run back ends on the bar'); }
+const VIEWS = [[-60, 200, 0.4], [-200, 700, 0.62], [380, 500, 0.7], [-500, 880, 0.7], [-120, 60, 0.62], [560, 380, 0.7], [-700, 760, 0.7], [0, -360, 0.66], [-300, 900, 0.72]];
+steps.forEach((s, i) => {
+  const [cx, cy, z] = VIEWS[i < 3 ? 0 : 1 + (i % 8)];
+  add('rw_' + i, k(s), k(steps[i + 1] ?? 13), { era: YEARS[i], hide: '.' }, [cx, cy, z * 1.05], [cx + 12, cy - 8, z], i ? [] : [
+    { type: 'rewind', t0: k(5), t1: k(13), cutOut: true, kick: 'REWIND', steps: steps.map((s, j) => [k(s), `${YEARS[j]}`, j ? '' : 'SEVEN COUNTRIES']).filter((x, j) => !j || YEARS[j] !== YEARS[j - 1]) }],
+  { tilt: [[k(5), 0], [k(5.6), 30], [k(12.6), 38], [k(13), 0]], tiltZ: [[k(5), 0], [k(9), -6], [k(12.6), 4], [k(13), 0]], flash: i < 3 ? flashAt(k(s), 0.22, 0.15) : null });
+});
+add('mauryas', k(13), k(17), { era: -250, hide: '.' }, [-60, 100, 0.34], [-60, 90, 0.318], [
+  { type: 'ans', pos: 'c', kick: '250 BCE', kickSize: 50, t0: k(13), t1: k(17), cutOut: true, title: 'THE MAURYAS', size: 108, t1a: k(13) + 0.35, count: { from: 0, to: 86, dec: 0, big: '%', suffix: 'OF THIS LAND', tc: 0.9, odo: true } }, burst(k(13), 600, 911),
+], { flash: [[k(13), 1], [k(13) + 0.5, 0]] });
+
+// the quiet bar in the dark; the cities light up one by one; the last hit: all the lights
+const PINS = [['Lahore', 'l'], ['Delhi', 'l'], ['Kathmandu', 'u', 40], ['Thimphu', 'r'], ['Dhaka', 'r'], ['Colombo', 'r'], ['Malé', 'l']];
+add('yourcity', k(17), k(21), { lamps: false }, LAND, LAND, [fact(k(17), k(29), 'YOUR CITY<br>IS ON THIS MAP.', 96)], { daylight: 22, dim: [[k(17), 0.45], [k(21) - 0.05, 0.45], [k(21), 0]] });
+add('pins', k(21), k(29), { lamps: false }, LAND, LAND, [
+  { type: 'pins', t0: k(21), t1: k(29), cutOut: true, size: 38, pins: PINS.map(([n, side, lx], i) => { const p = at(n); return { x: p[0], y: p[1], label: n.toUpperCase(), side, lx, t: k(21 + i) }; }) }], { daylight: 22 });
+add('end', k(29), T_END, {}, LAND, [-61, -600, 0.274], [
+  fact(k(29), T_END + 1, 'YOUR TURN.', 124, { kick: 'SUBCONTINENT CIV', sub: '<span style="font-size:66px;color:#ffe9b0;letter-spacing:.02em">maps.mmahad.com</span><br><span style="font:600 23px/2.2 TrlCinzel;letter-spacing:.04em;opacity:.8">Music: Kevin MacLeod, CC BY 4.0 · Map data © OpenStreetMap contributors</span>', dy: 40 }), burst(k(29), 520, 4021),
+], { daylight: 22, flash: [[k(29) - 0.001, 0], [k(29), 1], [k(29) + 0.6, 0]], black: [[T_END - 0.7, 0], [T_END - 0.05, 1]] });
 
 module.exports = {
-  films: true, FPS, T_END, T_HIT: k(29), shots, poster: 0, clock: '2026-03-21T06:00:00Z', view: { w: 540, h: 675, dpr: 2 },
-  facts: { strike: HIT, last: k(29), short },
+  films: true, gold: true, FPS, T_END, T_HIT: k(29), shots, poster: 0, clock: '2026-03-21T06:00:00Z', view: { w: 1080, h: 1350, dpr: 1 },
+  facts: { strike: HIT, last: k(29) },
   audio: {
     clips: [
       piece(-53, -51, 0, { in: 0.05, out: 0.09 }),
-      piece(-49, -40, k(0), { out: 0.03 }),                 // the great hit and three bars
-      piece(-24, -20, k(9), { tail: 0.55, out: 0.5 }),      // the same bar sixteen beats on: it leads into the track's own drop-out
-      piece(-4, 4, k(13), { in: 0.06, out: 0.03 }),         // the quiet bar, and everything comes back with the lights
-      piece(24, 32, k(21), { tail: 8 }),                    // the last two bars, the last hit, its own decay
-      { sfx: 'boom-1', at: k(0), db: -3, lp: 700 },
+      piece(-49, -36, k(0), { out: 0.03 }),                 // the great hit, three bars of groove under the run back
+      piece(-24, -20, k(13), { tail: 0.55, out: 0.5 }),     // the Mauryas: the bar that leads into the track's own drop-out
+      piece(-4, 4, k(17), { in: 0.06, out: 0.03 }),         // the quiet bar, and everything comes back with the first city
+      piece(28, 32, k(25), { tail: 8 }),                    // the last bar, the last hit, its own decay
+      { sfx: 'boom-1', at: k(0), db: -3, lp: 700 }, { sfx: 'boom-1', at: k(13), db: -8, lp: 600 },
     ],
     still: [[2 * BEAT + 0.14, HIT - 0.03]],
     endFade: 0.8,

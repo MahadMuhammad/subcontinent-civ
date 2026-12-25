@@ -7,7 +7,7 @@
 #   SITE=DIR      record a site that is already built (for example out/pages) instead of building one
 #   SKIP_BUILD=1  use the site built last time
 #   TRAILER_PORT  local port (default 5180)      TRAILER_OUT  output folder (default out)
-#   TRAILER_MUSIC_DIR  folder with Naraina.mp3 and Dhaka.mp3 (default ../data/raw/incompetech)
+#   TRAILER_MUSIC_DIR  folder with Jalandhar.mp3, Dhaka.mp3 and Naraina.mp3 (default ../data/raw/incompetech)
 set -euo pipefail
 cd "$(dirname "$0")"
 CUT=${1:-}; case "$CUT" in feed|full) ;; *) sed -n 2,11p "$0"; exit 2;; esac
@@ -16,13 +16,13 @@ PORT=${TRAILER_PORT:-5180}; OUT=${TRAILER_OUT:-out}; SITE_DIR=$PWD/build/app; mk
 R=""; SCALE=1; ENC=(-preset slow -crf 16 -maxrate 12M -bufsize 24M)
 [[ -n "${ROUGH:-}" ]] && { R=_rough; SCALE=0.5; ENC=(-preset veryfast -crf 23); }
 FR=frames_$CUT$R
-for f in Naraina Dhaka; do [[ -s "$TRAILER_MUSIC_DIR/$f.mp3" ]] || { echo "missing $TRAILER_MUSIC_DIR/$f.mp3 (incompetech.com, CC BY 4.0)" >&2; exit 1; }; done
+for f in Naraina Dhaka Jalandhar; do [[ -s "$TRAILER_MUSIC_DIR/$f.mp3" ]] || { echo "missing $TRAILER_MUSIC_DIR/$f.mp3 (incompetech.com, CC BY 4.0)" >&2; exit 1; }; done
 
 if [[ -n "${SITE:-}" ]]; then rm -rf build/app; cp -r "$SITE" build/app
 elif [[ -z "${SKIP_BUILD:-}" ]]; then (cd ../app && node_modules/.bin/vite build --outDir "$SITE_DIR" --emptyOutDir --logLevel warn); fi
-mkdir -p build/app/trailer/fonts; cp overlay/films.js overlay/films.css build/app/trailer/
+mkdir -p build/app/trailer/fonts; cp overlay/{films,overlay}.{js,css} build/app/trailer/
 F=../app/node_modules/@fontsource
-cp "$F"/cinzel/files/cinzel-latin-{600,700}-normal.woff2 "$F"/cormorant-garamond/files/cormorant-garamond-latin-600-italic.woff2 build/app/trailer/fonts/
+cp "$F"/cinzel/files/cinzel-latin-{400,600,700,900}-normal.woff2 "$F"/cormorant-garamond/files/cormorant-garamond-latin-{500-normal,500-italic,600-italic}.woff2 build/app/trailer/fonts/
 
 python3 -m http.server "$PORT" --bind 127.0.0.1 -d build/app >build/server.log 2>&1 & SRV=$!
 trap 'kill $SRV 2>/dev/null || true' EXIT
@@ -40,16 +40,16 @@ done 3< build/shots_$CUT.txt
 WANT=$(python3 -c "import json;print(json.load(open('build/timeline_$CUT.json'))['frames'])"); HAVE=$(find "$FR" -name 'f*.jpg' | wc -l)
 [[ $WANT -eq $HAVE ]] || { echo "$HAVE of $WANT frames: run again" >&2; exit 1; }
 
-python3 mix_films.py
+python3 $([[ $CUT == feed ]] && echo mix_films.py || echo mix_audio.py)
 MP4=$OUT/subcontinent_civ_$CUT$R.mp4
-MUSIC=$([[ $CUT == feed ]] && echo '"Naraina"' || echo '"Dhaka", "Naraina"')
+MUSIC=$([[ $CUT == feed ]] && echo '"Naraina"' || echo '"Jalandhar", "Dhaka", "Naraina"')
 # the frames are full-range BT.601 JPEGs: they are converted to BT.709 and tagged so. A trace of grain keeps the dark smooth.
 ffmpeg -v error -y -framerate 30 -i "$FR/f%05d.jpg" -i build/music_mix_$CUT.wav -map 0:v -map 1:a \
   -vf "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,crop=trunc(iw/2)*2:trunc(ih/2)*2,noise=c0s=2:c0f=t,format=yuv420p" \
   -c:v libx264 "${ENC[@]}" -profile:v high -level 4.2 -pix_fmt yuv420p -g 60 -keyint_min 30 -flags +cgop \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
   -c:a aac -b:a 320k -ar 48000 -ac 2 -movflags +faststart -shortest \
-  -metadata title="Subcontinent Civ" -metadata comment="Music: $MUSIC by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited. Drum strokes from \"Mountain Emperor\" by the same. Map data (c) OpenStreetMap contributors. maps.mmahad.com" "$MP4"
+  -metadata title="Subcontinent Civ" -metadata comment="Music: $MUSIC by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited. Hits from other recordings by the same. Map data (c) OpenStreetMap contributors. maps.mmahad.com" "$MP4"
 PF=$(python3 -c "import json;print('%05d'%round(json.load(open('build/timeline_$CUT.json'))['poster']*30))")
 ffmpeg -v error -y -i "$FR/f$PF.jpg" "$OUT/subcontinent_civ_${CUT}${R}_poster.png"
 python3 contact_sheet_times.py "$FR" "$OUT/contact_$CUT$R.jpg"
