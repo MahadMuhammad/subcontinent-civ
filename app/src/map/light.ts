@@ -64,9 +64,9 @@ function lay(ctx: Ctx, name: LightName, s: number, ox: number, oy: number, T: nu
   return true;
 }
 
-/** Strength of the day light by tile scale: full from afar, easing off close in, where it is only the lie of
- *  the land under drawn mountains and towns. */
-export const dayAmount = (s: number) => Math.min(1, Math.max(0.5, 1.12 - 0.1 * Math.log2(Math.max(1, s * 2))));
+/** Strength of the day light by tile scale: full until a picture pixel covers four of the tile's, then easing to
+ *  0.3, where it is only a soft unevenness under drawn mountains and towns (the picture holds no finer detail). */
+export const dayAmount = (s: number) => Math.min(1, Math.max(0.3, 1 - 0.27 * Math.log2(Math.max(2, s) / 2)));
 
 /** Day light on land that is already painted (opaque), before rivers, glyphs, borders and names.
  *  Keep the caller's clip to the coast: over nothing this would paint grey. Flat ground stays exactly as it is. */
@@ -91,17 +91,45 @@ export function paintSnow(ctx: Ctx, s: number, ox: number, oy: number, T: number
   return true;
 }
 
-/** Night over whatever the tile holds: the ground sinks into dark blue and the cities light it. Works on land,
- *  sea and the thinning edge of the map alike (it never paints where the tile is empty).
- *  t = 0 day .. 1 full night: the dark comes first, the lamps in the second half. */
+/** Share of the baked glow by tile scale: all of it from afar, none close in, where it would be a haze over the
+ *  streets and drawn pools of light do better. */
+export const glowAmount = (s: number) => Math.min(1, Math.max(0, 1.25 - 0.42 * Math.log2(Math.max(1, s))));
+
+/** The glow of the cities alone, for a tile that is already dark: measured light, spilled over the land and water
+ *  around it. Never paints where the tile is empty. Lay it under any drawn lamps. t = 0 .. 1 how lit the lamps are.
+ *  `mask` is needed only while dusk crosses the tile: it fills the canvas with the opacity wanted at each point. */
+export function paintGlow(ctx: Ctx, s: number, ox: number, oy: number, T: number, t = 1, mask?: (g: Ctx) => void): boolean {
+  if (!sheets.has('night')) return false;
+  const a = t * glowAmount(s);
+  if (a <= 0) return true;
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  ctx.globalAlpha = a;
+  if (!mask) lay(ctx, 'night', s, ox, oy, T);
+  else {
+    scratch ||= document.createElement('canvas');
+    if (scratch.width !== T) scratch.width = scratch.height = T;
+    const g = scratch.getContext('2d')!;
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, T, T);
+    lay(g, 'night', s, ox, oy, T);
+    g.globalCompositeOperation = 'destination-in';
+    mask(g);
+    ctx.drawImage(scratch, 0, 0);
+  }
+  ctx.restore();
+  return true;
+}
+let scratch: HTMLCanvasElement | null = null;
+
+/** Night over whatever the tile holds: the ground sinks into dark blue and the cities light it. For maps without a
+ *  night of their own. t = 0 day .. 1 full night: the dark comes first, the lamps in the second half. */
 export function paintNight(ctx: Ctx, s: number, ox: number, oy: number, T: number, t = 1): boolean {
   if (!sheets.has('night') || t <= 0) return false;
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
   ctx.fillStyle = `rgba(9,15,33,${0.8 * t})`;
   ctx.fillRect(0, 0, T, T);
-  ctx.globalAlpha = Math.min(1, Math.max(0, t * 2 - 1));
-  if (ctx.globalAlpha > 0) lay(ctx, 'night', s, ox, oy, T);
   ctx.restore();
+  if (t > 0.5) paintGlow(ctx, s, ox, oy, T, t * 2 - 1);
   return true;
 }

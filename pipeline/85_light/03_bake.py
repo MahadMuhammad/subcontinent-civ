@@ -41,8 +41,9 @@ SUN_RGB = np.array([1.06, 1.0, 0.86], "float32")
 SKY_RGB = np.array([0.74, 0.94, 1.32], "float32")
 CONTRAST = 0.80                              # < 1 softens the result for use under names
 ADAPT = 0.55                                 # how far the eye adapts to the light of a whole range (0 none, 1 full)
-CHROMA = 1.5                                 # warm sun, cool shade: a little more than physical
-DAY_Q, NIGHT_Q = 78, 40                      # WebP quality
+FORM = 0.26                                  # weight of the shape of whole ranges
+CHROMA = 1.2                                 # warm sun, cool shade: a little more than physical
+DAY_Q, NIGHT_Q = 76, 40                      # WebP quality
 OUT = G.APP / "light"
 FRAMES = G.H.ROOT / "app" / "src" / "map" / "light-frames.ts"
 
@@ -190,6 +191,21 @@ def gx_(a, j, i):
     return a[j, i]
 
 
+def slopes(z, c):
+    """rise per km toward the east and the north"""
+    north, east = np.gradient(z, c)
+    return east, -north
+
+
+def lamp(z, land, c):
+    """compass bearing of the lamp for each cell, from the lie of the land at a scale of 100 km"""
+    bx, by = slopes(smooth(z, land, 38, c), c)
+    base = np.radians(328.0)
+    shade = np.maximum(bx * np.sin(base) + by * np.cos(base), 0)    # how much the country leans away from the lamp
+    turn = np.radians(62.0) * (1 - np.exp(-shade / 0.010))
+    return (base - gaussian_filter(turn, 30 / c)).astype("float32")
+
+
 def main():
     t0 = time.time()
     c, xs, ys = G.bake_axes()
@@ -197,19 +213,11 @@ def main():
     land = raw > 0.5
     z0 = lift(raw)
     z1, z2 = uniform_filter(z0, 3), uniform_filter(z0, 9)
-    sy, sx = np.gradient(z0, c)
-    sy = -sy                                  # rise per km toward the north
+    sx, sy = slopes(z0, c)
     near = uniform_filter(land.astype("float32"), 5) > 0
 
-    # the lamp of each cell, from the lie of the land at a scale of 100 km
-    broad = smooth(z0, land, 38, c)
-    by, bx = np.gradient(broad, c)
-    by = -by
-    base = np.radians(328.0)
-    shade = np.maximum(bx * np.sin(base) + by * np.cos(base), 0)    # how much the country leans away from the lamp
-    turn = np.radians(62.0) * (1 - np.exp(-shade / 0.010))
-    az = (base - gaussian_filter(turn, 30 / c)).astype("float32")
-    print(f"lamp turned by up to {np.degrees(turn.max()):.0f} deg  {time.time() - t0:.0f}s", flush=True)
+    az = lamp(z0, land, c)
+    print(f"lamp {np.degrees(az.min()):.0f} to {np.degrees(az.max()):.0f} deg  {time.time() - t0:.0f}s", flush=True)
 
     S = sun(z0, z1, z2, sx, sy, az, near, c, SUN_EL)
     print(f"sun {time.time() - t0:.0f}s", flush=True)
@@ -261,9 +269,16 @@ def encode():
     r = L["ratio"] / np.clip(gaussian_filter(lum, 22 / px), 0.3, 3)[..., None] ** ADAPT
     lum = (r @ np.array([0.3, 0.6, 0.1], "float32"))[..., None]
     r = np.clip(lum, 0.05, 4) ** CONTRAST * (r / lum) ** CHROMA
+    # and the shape of whole ranges is added from the same lamp on smoothed land, so they read from afar
+    raw = G.shrink(np.load(G.WORK / "height.npy"))
+    z = lift(raw)
+    az = lamp(z, raw > 0.5, px)
+    gx, gy = slopes(smooth(z, raw > 0.5, 9, px), px)
+    form = np.tanh(-(gx * np.sin(az) + gy * np.cos(az)) * 9)[G.MARGIN:-G.MARGIN, G.MARGIN:-G.MARGIN, None]
+    r *= 1 + FORM * form * np.where(form > 0, np.array([1.05, 1.0, 0.85]), np.array([1.1, 1.0, 0.8]))
     b = 0.55                                                     # ground brightness the bright side is exact for
     day = np.where(r <= 1, 0.5 * r, 1 - (1 - np.minimum(b * r, 0.985)) / (2 * (1 - b)))
-    day = 0.5 + (day - 0.5) * inside
+    day = 0.5 + (day - 0.5) * inside * L["land"][..., None]
     save("day", day, (np.abs(day - 0.5) > 0.02).any(-1), DAY_Q)
 
     # Night and snow are a colour with an opacity, so they can be laid on a tile whose sea thins out to nothing.
@@ -272,7 +287,7 @@ def encode():
     v = np.clip(np.log1p(e / 0.9) / np.log1p(160 / 0.9), 0, 1)
     stops = np.array([0, 0.12, 0.3, 0.5, 0.72, 1.0])
     rgb = np.array([[150, 66, 22], [160, 74, 25], [186, 98, 36], [220, 134, 52], [246, 188, 100], [255, 240, 208]]) / 255
-    cov = np.interp(v, stops, [0, 0.10, 0.40, 0.72, 0.95, 1.0]) * inside[..., 0]
+    cov = np.interp(v, stops, [0, 0.05, 0.26, 0.62, 0.94, 1.0]) * inside[..., 0]
     save("night", np.dstack([np.interp(v, stops, rgb[:, k]) for k in range(3)] + [cov]), cov > 0.03, NIGHT_Q, 40)
 
     snow = np.clip(L["snow_out"], 0, 1) * inside[..., 0]
