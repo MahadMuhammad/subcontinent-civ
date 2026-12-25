@@ -150,7 +150,12 @@ export class MapView {
   private addLight() {
     if (this.lightAsked) return;
     this.lightAsked = true;
-    Promise.all([loadLight('day'), loadLight('snow')]).then(([ok]) => { if (ok) { if (!reducedMotion()) this.crossfade(700); this.setStyle({}); } });
+    setTimeout(async () => {
+      const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
+      if (!ok) return;
+      if (!reducedMotion()) this.crossfade(700);
+      this.setStyle({});
+    }, 1500);
   }
 
   // ------------------------------------------------------------------ camera

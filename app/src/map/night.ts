@@ -70,7 +70,7 @@ function lamps(d: Data, cities: Map<number, unknown>) {
   return lampOf;
 }
 
-let halo: HTMLCanvasElement | null = null, shroud: HTMLCanvasElement | null = null, veil: HTMLCanvasElement | null = null, glow: HTMLCanvasElement | null = null;
+let halo: HTMLCanvasElement | null = null, shroud: HTMLCanvasElement | null = null, veil: HTMLCanvasElement | null = null, glow: HTMLCanvasElement | null = null, points: HTMLCanvasElement | null = null;
 const canvas = (n: number) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
 
 /** Darken a painted tile and light its towns. Only what is already painted is darkened; the halos may spill over it. */
@@ -79,13 +79,13 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
   const full = sky.at === null, N = 10, st = T / (N - 2);
   veil ||= canvas(N);
   const vg = veil.getContext('2d', { willReadFrequently: true })!, im = vg.createImageData(N, N), p = im.data;
-  let most = 0, any = 0;
+  let most = 0, any = 0, least = 1;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = (ox + (i - 0.5) * st) / s, y = -(oy + (j - 0.5) * st) / s, a = sky.sun(x, y), k = smooth(DAY, NIGHT, a), o = (j * N + i) * 4;
     const w = clamp(1 - Math.abs(a + 0.5) / DUSK, 0, 1) * 0.42, n = k * (full ? 0.84 : 0.77);
     // dark over dusk, as one colour with one opacity
     const al = n + w * (1 - n);
-    most = Math.max(most, k); any = Math.max(any, al);
+    most = Math.max(most, k); least = Math.min(least, k); any = Math.max(any, al);
     if (al <= 0) continue;
     const m = (cn: number, cw: number) => (cn * n + cw * w * (1 - n)) / al;
     p[o] = m(7, 178); p[o + 1] = m(18, 92); p[o + 2] = m(50, 54); p[o + 3] = al * 255;
@@ -132,16 +132,33 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
   ctx.globalCompositeOperation = 'source-over';
 
   // 3. the lamps themselves, tiny and near white; those of a village are dimmer than those of a city
-  const w = R < 9 ? 1 : clamp(R * 0.034, 1.3, 3.4), h = R > 30 ? w * 1.3 : w, cores = [new Path2D(), new Path2D(), new Path2D()], share = R < 4 ? 0.6 : R < 9 ? 0.85 : 1;
-  for (const i of list) {
-    const n = num[i];
-    if (!n) continue;
-    const k = full ? 1 : sky.dark(d.x[i], d.y[i]);
-    if (k < 0.06) continue;
-    const cx = d.x[i] * s - ox, cy = -d.y[i] * s - oy;
-    if (cx < -R || cy < -R || cx > T + R || cy > T + R) continue;
-    const hs = hash01(d.q[i], d.r[i], 713), seed = (hs * JIT) | 0, m = Math.floor(n * share + hs), v = k * (n >= 26 ? 1 : n >= 8 ? 0.72 : 0.42), path = cores[v > 0.75 ? 2 : v > 0.42 ? 1 : 0];
-    for (let q = 0; q < m; q++) { const z = ((seed + q) % JIT) * 2; path.rect((cx + J[z] * R - w / 2) | 0, (cy + J[z + 1] * R - h / 2) | 0, Math.ceil(w), Math.ceil(h)); }
+  const whole = full || least > 0.99; // the same night all over the tile
+  const each = (f: (i: number, cx: number, cy: number, n: number, k: number) => void) => {
+    for (const i of list) {
+      const n = num[i];
+      if (!n) continue;
+      const cx = d.x[i] * s - ox, cy = -d.y[i] * s - oy;
+      if (cx < -R || cy < -R || cx > T + R || cy > T + R) continue;
+      const k = whole ? 1 : sky.dark(d.x[i], d.y[i]);
+      if (k >= 0.06) f(i, cx, cy, n, k * (n >= 26 ? 1 : n >= 8 ? 0.72 : 0.42));
+    }
+  };
+  if (R < 9) { // thousands of single points: set them in one picture
+    points ||= canvas(T);
+    const pg = points.getContext('2d', { willReadFrequently: true })!, img = pg.createImageData(T, T), buf = new Uint32Array(img.data.buffer), share = R < 4 ? 0.6 : 0.85;
+    each((i, cx, cy, n, v) => {
+      const hs = hash01(d.q[i], d.r[i], 713), seed = (hs * JIT) | 0, m = Math.floor(n * share + hs), c = v > 0.75 ? 0xebc8eeff : v > 0.42 ? 0xb38ed4ff : 0x6b6ebeff;
+      for (let q = 0; q < m; q++) { const z = ((seed + q) % JIT) * 2, x = Math.floor(cx + J[z] * R), y = Math.floor(cy + J[z + 1] * R); if (x >= 0 && y >= 0 && x < T && y < T) buf[y * T + x] = c; }
+    });
+    pg.putImageData(img, 0, 0);
+    ctx.drawImage(points, 0, 0);
+    return;
   }
-  (R > 20 ? ['rgba(255,186,104,0.50)', 'rgba(255,202,124,0.78)', 'rgba(255,220,156,0.92)'] : ['rgba(255,190,110,0.42)', 'rgba(255,212,142,0.70)', 'rgba(255,238,200,0.92)']).forEach((c, k) => { ctx.fillStyle = c; ctx.fill(cores[k]); });
+  const w = Math.ceil(clamp(R * 0.034, 1.3, 3.4)), h = R > 30 ? w + 1 : w;
+  const col = R > 20 ? ['rgba(255,186,104,0.50)', 'rgba(255,202,124,0.78)', 'rgba(255,220,156,0.92)'] : ['rgba(255,190,110,0.42)', 'rgba(255,212,142,0.70)', 'rgba(255,238,200,0.92)'];
+  each((i, cx, cy, n, v) => {
+    const hs = hash01(d.q[i], d.r[i], 713), seed = (hs * JIT) | 0, m = Math.floor(n + hs);
+    ctx.fillStyle = col[v > 0.75 ? 2 : v > 0.42 ? 1 : 0];
+    for (let q = 0; q < m; q++) { const z = ((seed + q) % JIT) * 2; ctx.fillRect(Math.floor(cx + J[z] * R - w / 2), Math.floor(cy + J[z + 1] * R - h / 2), w, h); }
+  });
 }

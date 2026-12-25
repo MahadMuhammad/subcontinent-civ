@@ -249,7 +249,7 @@ export class Painter {
       } else if (land) {
         ctx.save();
         if (rim) { ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.landPath); ctx.setTransform(1, 0, 0, 1, 0, 0); }
-        this.surface.paint(ctx, s, ox, oy, T, st, true, false, this.lit);
+        this.surface.paint(ctx, s, ox, oy, T, this.lit && R > 2 && R < 4 ? 4 : st, true, false, this.lit);
         paintSnow(ctx, s, ox, oy, T); paintDay(ctx, s, ox, oy, T);
         if (R >= 10) { ctx.fillStyle = this.grain!; ctx.fillRect(0, 0, T, T); }
         if (sea && rim && R >= 5) { // sand along the water
@@ -258,7 +258,7 @@ export class Painter {
         ctx.restore();
       }
     }
-    if (lens && land && this.lit) { // a third of the light: the lie of the land, without changing what a colour says
+    if (lens && land && this.lit && R < 60) { // a third of the light: the lie of the land, without changing what a colour says
       ctx.save();
       ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.allLand); ctx.setTransform(1, 0, 0, 1, 0, 0);
       paintDay(ctx, s, ox, oy, T, 0.32);
@@ -743,8 +743,9 @@ export class Painter {
       ctx.stroke();
       // the shadow: widening strokes under everything painted so far, so it only falls outside the land
       ctx.globalCompositeOperation = 'destination-over';
-      ctx.strokeStyle = 'rgba(2,5,10,0.26)';
-      for (const w of R < 5 ? [1.6] : [0.4, 0.9, 1.5]) { ctx.lineWidth = clamp(R * w, 2 + w * 3, 60 * w); ctx.stroke(); }
+      const soft = R < 5 ? [1.6] : R < 40 ? [0.4, 0.9, 1.5] : [0.15, 0.3, 0.45, 0.62, 0.8, 1];
+      ctx.strokeStyle = `rgba(2,5,10,${R < 40 ? 0.26 : 0.13})`;
+      for (const w of soft) { ctx.lineWidth = clamp(R * w, 2 + w * 3, 60 * w); ctx.stroke(); }
       ctx.restore();
     }
     for (const [c, arr] of byC) {
