@@ -7,6 +7,9 @@ import type { City, FeatureLayer, Wonder } from '../types';
 import { parseColor, rgb, scale as scaleC, lighten } from '../color';
 import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
+import { Daylight } from './daylight';
+import { loadLight } from './light';
+import { glowIn } from './night';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
@@ -143,6 +146,7 @@ export class MapView {
     const p = new Painter(this.d);
     this.dv = derive(this.d);
     p.dv = this.dv;
+    p.sky = this.painter.sky;
     this.painter = p;
     this.districtAt = this.dv.districtAt;
     this.cityCentres = this.dv.cityCentres;
@@ -150,6 +154,21 @@ export class MapView {
     this.districtEdgeCache.clear();
     this.spotCache.clear();
     this.setStyle({ lineLayers: [...state.lineLayers] });
+    this.addLight();
+  }
+
+  private lightAsked = false;
+  /** the baked light of the terrain, fetched once everything else is in, and dissolved in */
+  private addLight() {
+    if (this.lightAsked) return;
+    this.lightAsked = true;
+    glowIn.then = () => { if (!reducedMotion()) this.crossfade(700); this.setStyle({}); };
+    setTimeout(async () => {
+      const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
+      if (!ok) return;
+      if (!reducedMotion()) this.crossfade(700);
+      this.setStyle({});
+    }, 1500);
   }
 
   // ------------------------------------------------------------------ camera
@@ -257,6 +276,15 @@ export class MapView {
   }
 
   invalidate() { this.dirty = true; }
+
+  // ------------------------------------------------------------------ daylight (see daylight.ts)
+  private light = new Daylight(this);
+  /** 'auto' = the real time of day (always day during films, tours and automation), 'day', or a fixed moment:
+   *  an hour of Indian time (0 to 24) or a time stamp in ms */
+  get daylight() { return this.light.mode; }
+  set daylight(v: 'auto' | 'day' | number) { this.light.mode = v; }
+  /** how dark the painted land is at a point of the map: 0 day .. 1 night (0 in the data-coloured views) */
+  darkAt(x: number, y: number) { return this.light.darkAt(x, y); }
 
   /** One dissolve for every change of view. Call it just before the change: the picture on screen (land and sea,
    *  not the names) is kept at full strength until the new one is completely painted, then fades over `ms`, so old
@@ -1518,8 +1546,8 @@ function fogTexture(): HTMLCanvasElement {
     const t = clamp((v - 0.36) / 0.4, 0, 1);
     const cl = t * t * (3 - 2 * t);
     const k = (y * N + x) * 4;
-    if (cl > 0.5) { img.data[k] = 120; img.data[k + 1] = 128; img.data[k + 2] = 140; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 70); }
-    else { img.data[k] = 6; img.data[k + 1] = 8; img.data[k + 2] = 12; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 120); }
+    if (cl > 0.5) { img.data[k] = 78; img.data[k + 1] = 106; img.data[k + 2] = 138; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 60); }
+    else { img.data[k] = 5; img.data[k + 1] = 9; img.data[k + 2] = 16; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 105); }
   }
   g.putImageData(img, 0, 0);
   return c;

@@ -27,3 +27,6 @@ pypdf==6.21.4              # Sri Lanka census report PDF (>= 6.21.4: security fi
 
 # check maps / PNGs (20_people/09_merge.py, 40_infra/90_check_map.py, 10_terrain)
 matplotlib==3.11.2
+
+# baked light (85_light)
+numba==0.68.1
