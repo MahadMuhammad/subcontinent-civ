@@ -728,7 +728,7 @@ export class IntroDirector {
     this.ctl?.remove();
     this.ctl = null;
     // every ending has the same door (at the end of a film it is open already)
-    if (remember && clean && !this.doorEnd) this.door(false);
+    if (remember && clean && !this.doorEnd) this.door(finePointer());
     this.releaseFilm(900);
     const d = this.done;
     this.done = null;
@@ -779,7 +779,7 @@ export class IntroDirector {
     const tip = document.createElement('div');
     tip.className = 'ix-door-tip';
     tip.setAttribute('aria-hidden', 'true');
-    tip.innerHTML = '<b>Where are you from?</b><span>type a name, or touch the map</span>';
+    tip.innerHTML = `<b>Where are you from?</b><span>type a name, or ${finePointer() ? 'click' : 'touch'} the map</span>`;
     tip.style.left = `${Math.round(Math.max(12, r.left))}px`;
     tip.style.top = `${Math.round(r.bottom + 10)}px`;
     document.body.appendChild(tip);
@@ -797,7 +797,17 @@ export class IntroDirector {
       window.setTimeout(() => tip.remove(), 400);
     };
     // input that belongs to the intro itself (its last seconds) does not close the door
-    const onAny = (e: Event) => { if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end(); };
+    const onAny = (e: Event) => {
+      // while the question stands, a letter is the beginning of an answer, never a shortcut
+      if (e.type === 'keydown' && e.target !== inp && !this.active) {
+        const k = e as KeyboardEvent;
+        if (/^[\p{L}\p{N}?]$/u.test(k.key) && !k.ctrlKey && !k.metaKey && !k.altKey && !(e.target as Element | null)?.closest?.('input, textarea, select')) {
+          e.stopPropagation();
+          try { inp.focus({ preventScroll: true }); } catch { /* detached */ }
+        }
+      }
+      if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end();
+    };
     // armed after this event loop turn, so the click / key that ended the intro does not close it at once
     window.setTimeout(() => { if (this.doorEnd === end) for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(t, onAny, { capture: true, passive: true }); }, 0);
     this.doorEnd = end;

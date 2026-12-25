@@ -23,7 +23,22 @@ const TYPE_LABEL: Record<string, string> = { empire: 'Empire', kingdom: 'Kingdom
 /** "the Mughal Empire", but "Mysore" */
 const article = (n: string) => (/^(the|janapada)\b/i.test(n) ? '' : /(empire|dynasty|kingdom|sultanate|confederacy|state|states|company|raj|khanate|emirate|caliphate|union|republic|culture|civilisation|kingdoms)\b|^(kingdom|empire|sultanate|khanate|emirate|republic|dominion|union) of/i.test(n) ? 'the ' : '');
 
-interface Label { p: number; x: number; y: number; n: number }
+interface Label { p: number; x: number; y: number; n: number; /** km the realm reaches around its name: across, up and down */ w: [number, number] }
+const bestDepth = (depth: Int16Array, i: number) => (i >= 0 ? depth[i] : 0);
+/** the name without what stands in brackets behind it */
+const shortName = (s: string) => s.replace(/\s*\([^)]*\)/g, '');
+/** words on k lines of about the same length */
+function broken(words: string[], k: number): string[] {
+  if (k <= 1) return [words.join(' ')];
+  const out: string[] = [], rest = [...words];
+  for (let left = k; left > 1; left--) {
+    const goal = rest.join(' ').length / left;
+    let line = rest.shift()!;
+    while (rest.length > left - 1 && line.length + rest[0].length / 2 < goal) line += ' ' + rest.shift();
+    out.push(line);
+  }
+  return [...out, rest.join(' ')];
+}
 interface Ev extends TimelineEvent { pos: number; wx?: number; wy?: number }
 
 export class Eras {
@@ -231,6 +246,7 @@ export class Eras {
     if (!this.active || !this.data || !this.years.length) return;
     k = clamp(Math.round(k), 0, this.years.length - 1);
     if (k === this.idx && !force && this.app.eraLens) return;
+    if (k !== this.idx) this.closeEvList(false);
     this.idx = k;
     if (!this.playing) this.thumbPos = k;
     const L = this.app.mapKey.lit;
@@ -380,7 +396,32 @@ export class Eras {
         const s = depth[i] * 40 - Math.hypot(D.x[i] - cx, D.y[i] - cy) * 0.35;
         if (s > bs[v]) { bs[v] = s; best[v] = i; }
       }
-      for (let v = 0; v < np; v++) if (n[v] >= 6 && best[v] >= 0) L.push({ p: v, x: D.x[best[v]], y: D.y[best[v]], n: n[v] });
+      // the name stands where the realm has most room for it: the middle of the widest stretch that is also tall enough
+      const STEP = 10, tries = new Map<number, number[]>();
+      const room = (x: number, y: number, v: number) => {
+        const far = (px: number, dx: number, dy: number) => {
+          let k = 0;
+          while (k < 400) { const j = D.pick(px + dx * (k + 1), y + dy * (k + 1)); if (j < 0 || g[j] !== v) break; k++; }
+          return k;
+        };
+        const r = far(x, STEP, 0), l = far(x, -STEP, 0), mx = x + ((r - l) / 2) * STEP;
+        return { x: mx, w: (r + l + 1) * STEP, h: (Math.min(far(mx, 0, STEP), far(mx, 0, -STEP)) * 2 + 1) * STEP };
+      };
+      for (let i = 0; i < D.n; i++) { const v = g[i]; if (v >= 0 && n[v] >= 6 && depth[i] >= bestDepth(depth, best[v]) * 0.4) { const t = tries.get(v); if (t) t.push(i); else tries.set(v, [i]); } }
+      for (const [v, list] of tries) {
+        const by = Math.max(1, Math.floor(list.length / 48));
+        const words = shortName(this.data!.polities[v]?.name || '').split(' ');
+        let top = -1, at: Label | null = null;
+        for (let k = -1; k < list.length; k += k < 0 ? 1 : by) {
+          const i = k < 0 ? best[v] : list[k], q = room(D.x[i], D.y[i], v);
+          // how large its letters could be here, on one line or more; near the middle of the realm when it makes no odds
+          let s = 0;
+          for (let r = 1; r <= Math.min(4, words.length); r++) s = Math.max(s, Math.min(q.w / (Math.max(...broken(words, r).map((x) => x.length)) * 0.95), q.h / (1.2 * r)));
+          s = Math.min(s, n[v] > 900 ? 160 : 64) * (1 - Math.min(0.5, Math.hypot(q.x - sx[v] / n[v], D.y[i] - sy[v] / n[v]) / 3000));
+          if (!at || s > top) { top = s; at = { p: v, x: q.x, y: D.y[i], n: n[v], w: [q.w, q.h] }; }
+        }
+        if (at) L.push(at);
+      }
       L.sort((a, b) => b.n - a.n);
     }
     this.labels.set(k, L);
@@ -441,20 +482,28 @@ export class Eras {
       const p = this.data.polities[l.p];
       if (!p) continue;
       let size = clamp(Math.sqrt(l.n) * cam.s * 4.2, 10, Math.min(46, W / 16));
-      if (size < 11.5 && l.n < 400) continue;
       let x = tx(l.x);
       const y = ty(l.y);
       if (x < -300 || x > W + 300 || y < -60 || y > H + 60) continue;
-      const name = p.name.toUpperCase();
+      const name = shortName(p.name).toUpperCase();
       ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
       const sp = size * 0.16;
       (ctx as any).letterSpacing = `${sp}px`;
       let lines = [name];
       let w = ctx.measureText(name).width;
-      if (w > Math.max(220, Math.sqrt(l.n) * cam.s * 20 * 1.6) && name.includes(' ')) {
-        const ws = name.split(' '); const h = Math.ceil(ws.length / 2);
-        lines = [ws.slice(0, h).join(' '), ws.slice(h).join(' ')];
-        w = Math.max(...lines.map((s) => ctx.measureText(s).width));
+      // a name lies inside its realm: on one line or more, whichever lets it be largest; one too small to read is left out
+      const roomW = l.w[0] * cam.s * 1.04, roomH = l.w[1] * cam.s * 1.04, words = name.split(' ');
+      let best = 0;
+      for (let k = 1; k <= Math.min(4, words.length); k++) {
+        const ls = broken(words, k), lw = Math.max(...ls.map((s) => ctx.measureText(s).width));
+        const f = Math.min(1, roomW / lw, roomH / (size * 1.15 * k));
+        if (f > best * 1.08) { best = f; lines = ls; w = lw; }
+      }
+      if (size * best < 9.5) continue;
+      if (best < 1) {
+        size *= best; w *= best;
+        ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
+        (ctx as any).letterSpacing = `${size * 0.16}px`;
       }
       // a name whose place is on screen is never cut off by the edge of a phone
       const seen = tipped ? W / (1.02 / Math.max(0.3, 1 - 0.00044 * y)) : W; // the width of the map that is on screen at this height
@@ -465,7 +514,9 @@ export class Eras {
           ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
           (ctx as any).letterSpacing = `${size * 0.16}px`;
         }
+        const at = x;
         x = clamp(x, left + w / 2 + 8, W - left - w / 2 - 8);
+        if (Math.abs(x - at) > Math.max(6, (roomW - w) / 2)) continue; // its realm is mostly off the screen
       }
       const hh = size * 1.15 * lines.length;
       const box: [number, number, number, number] = [x - w / 2, y - hh / 2, x + w / 2, y + hh / 2];
@@ -484,7 +535,7 @@ export class Eras {
         ctx.fillStyle = `rgba(255,248,230,${a})`;
         ctx.fillText(s, x, yy);
       });
-      if (size >= 16) {
+      if (size >= 24) {
         ctx.font = `italic 600 ${Math.round(size * 0.42)}px 'Cormorant Garamond', Georgia, serif`;
         (ctx as any).letterSpacing = '0px';
         const sub = fmtRange(p.start ?? null, p.end ?? null);
@@ -739,7 +790,7 @@ export class Eras {
     const ps = [...all.keys()].filter((p) => all[p] > 0).sort((a, b) => cnt[b] - cnt[a] || all[b] - all[a]);
     const shown = ps.slice(0, 12);
     this.legend.innerHTML = `<span class="x" title="Back to the plain map" role="button" tabindex="0" aria-label="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
-      <div class="desc">Coloured by who ruled there; % = share of today's seven countries' land. Touch a realm for its story.</div>
+      <div class="desc">Coloured by who ruled there; % = share of today's seven countries' land. ${coarsePointer() ? 'Touch' : 'Click'} a realm for its story.</div>
       <div class="realms">${shown.map((p) => {
         const P = this.data!.polities[p];
         return `<div class="realm-row" data-p="${p}" tabindex="0" role="button" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${!cnt[p] ? '' : cnt[p] / Math.max(1, land) < 0.005 ? '<1%' : Math.round(cnt[p] / Math.max(1, land) * 100) + '%'}</span></div>`;

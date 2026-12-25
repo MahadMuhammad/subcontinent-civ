@@ -664,6 +664,7 @@ export class MapView {
     }
     // yields, then city centres + districts on top
     if (state.showYields && R >= 56) this.drawYields();
+    this.quarters = [];
     if (!this.ancient && !this.film) this.drawCityTiles();
     // selected / hover
     if (state.selectedHex >= 0) {
@@ -689,6 +690,7 @@ export class MapView {
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
     const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], this.nations) : [];
+    if (this.quarters.length) this.drawQuarters([...rects, ...wrects, ...lrects]);
     if (!this.ancient && !this.film) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
@@ -798,15 +800,23 @@ export class MapView {
       const spr = this.sign(signName(st.icon), st.color, sz);
       const py = py0 - R * 0.62;
       this.stamp(spr, px, py);
-      if (R >= 64) {
-        ctx.font = `600 11px ${UI_FONT}`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(10,20,30,0.75)';
-        const tw = ctx.measureText(dd.type).width;
-        ctx.fillRect(px - tw / 2 - 4, py0 + R * 0.62, tw + 8, 15);
-        ctx.fillStyle = '#fff4d6';
-        ctx.fillText(dd.type, px, py0 + R * 0.62 + 11);
-      }
+      if (R >= 64) this.quarters.push({ t: dd.type, x: px, y: py0 + R * 0.62 });
+    }
+  }
+
+  private quarters: { t: string; x: number; y: number }[] = [];
+  /** the words under the quarters of a city, where no name of a place stands in the way */
+  private drawQuarters(taken: [number, number, number, number][]) {
+    const ctx = this.ctx;
+    ctx.font = `600 11px ${UI_FONT}`;
+    ctx.textAlign = 'center';
+    for (const { t, x, y } of this.quarters) {
+      const w = ctx.measureText(t).width / 2 + 4;
+      if (taken.some((r) => r[0] < x + w + 3 && r[2] > x - w - 3 && r[1] < y + 17 && r[3] > y - 2)) continue;
+      ctx.fillStyle = 'rgba(10,20,30,0.75)';
+      ctx.fillRect(x - w, y, w * 2, 15);
+      ctx.fillStyle = '#fff4d6';
+      ctx.fillText(t, x, y + 11);
     }
   }
 

@@ -8,7 +8,9 @@ import type { App } from './app';
 import { trackEvent } from '../analytics';
 import { state } from '../state';
 import { esc } from '../format';
+import { icon } from './icons';
 import { clamp } from '../map/geom';
+import { measureInsets } from '../map/frame';
 import { $, leave, tween } from './dom';
 import { loadTour, type TourData, type TourStop } from './v2data';
 import { MONSOON_LENS_KEY } from './monsoon';
@@ -57,7 +59,6 @@ export class Tour {
     const snd = this.app.sound;
     b.hidden = !snd.speechSupported;
     const on = snd.narrationOn;
-    b.textContent = '🗣';
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', on ? 'Narration on — turn off' : 'Read the tour aloud');
@@ -88,6 +89,7 @@ export class Tour {
       this.saved = this.snapshot();
       this.active = true;
       document.body.classList.add('tour-on');
+      window.addEventListener('resize', this.onSize);
       this.app.facts?.pause(true);
       this.app.hideWelcome();
       this.build();
@@ -158,7 +160,8 @@ export class Tour {
     this.trackCompletion = false;
     this.token++;
     this.loop = false;
-    document.body.classList.remove('tour-on');
+    document.body.classList.remove('tour-on', 'tc-tall');
+    window.removeEventListener('resize', this.onSize);
     this.app.sound.cancelSpeech();
     this.app.syncSoundMode();
     const el = this.el;
@@ -170,6 +173,7 @@ export class Tour {
     this.idx = -1;
     this.paused = false;
     this.app.facts?.pause(false);
+    if (this.minS != null) { this.app.map.minS = this.minS; this.minS = null; }
     if (sv) await this.restore(sv);
   }
 
@@ -234,12 +238,38 @@ export class Tour {
     const hasXY = typeof s.x === 'number' && typeof s.y === 'number' && Number.isFinite(s.x) && Number.isFinite(s.y);
     const city = s.city != null && s.city !== '' ? a.findCity(s.city) : undefined;
     if (city) a.openCity(city.id); else if (a.panel) a.closePanels();
-    const fly = hasXY ? a.map.flyTo(s.x!, s.y!, typeof s.zoom === 'number' && s.zoom > 0 ? s.zoom : a.map.cam.s)
+    this.whole = !city && !s.pedia && (this.idx === 0 || this.idx === this.n - 1 || (typeof s.zoom === 'number' && s.zoom > 0 && s.zoom <= 0.5));
+    const fly = this.whole ? this.wholeLand() : hasXY ? a.map.flyTo(s.x!, s.y!, typeof s.zoom === 'number' && s.zoom > 0 ? s.zoom : a.map.cam.s)
       : city ? a.focusCity(city, typeof s.zoom === 'number' && s.zoom > 0 ? s.zoom : 3) : Promise.resolve();
     await fly;
     if (token !== this.token) return;
     if (s.pedia) await a.pedia.open(s.pedia);
   }
+
+  /** the stop on screen shows the whole land */
+  private whole = false;
+  /** all seven countries, beside the card or clear of it above or below, whichever leaves them larger */
+  private wholeLand(ms?: number): Promise<void> {
+    const a = this.app, m = a.map, W = m.W, H = m.H, box = m.canvas.getBoundingClientRect();
+    const c = this.el?.getBoundingClientRect(), ins = measureInsets(m.canvas, false);
+    let bottom = H - ins.bottom - 10;
+    for (const q of W <= 820 && H > 500 ? ['#key-strip', '#bottom-left'] : ['#key-strip']) {
+      const e = document.querySelector<HTMLElement>(q), r = e?.getClientRects().length ? e.getBoundingClientRect() : null;
+      if (r && r.height > 4 && r.top - box.top > H * 0.5) bottom = Math.min(bottom, r.top - box.top - 6);
+    }
+    if (c && W <= 820 && H > 500 && bottom - (c.bottom - box.top) < 130) bottom = H - 8; // (very large letters: the land comes first)
+    const top = ins.top + 10, side = W <= 820 ? 8 : 24;
+    const views = c?.width ? [
+      c.left + c.right < box.left * 2 + W ? a.landIn(c.right - box.left + 16, top, W - side, bottom) : a.landIn(side, top, c.left - box.left - 30, bottom),
+      c.top + c.bottom < box.top * 2 + H ? a.landIn(side, c.bottom - box.top + 12, W - side, bottom) : a.landIn(side, top, W - side, c.top - box.top - 12),
+    ] : [a.landIn(side, top, W - side, bottom)];
+    const v = views.reduce((p, q) => (q.s > p.s ? q : p));
+    // a small phone with the last card open: a little further out than the map otherwise goes
+    if (v.s < m.minS) { this.minS ??= m.minS; m.minS = Math.max(0.03, v.s); }
+    return m.flyTo(v.x, v.y, v.s, ms);
+  }
+  private minS: number | null = null;
+  private onSize = () => { this.minS = null; if (this.active && this.whole && this.arrived) window.setTimeout(() => { if (this.active && this.whole) void this.wholeLand(0); }, 60); };
 
   // ------------------------------------------------------------------ dwell clock
   private startLoop() {
@@ -274,11 +304,11 @@ export class Tour {
     el.className = 'tour-card card ui';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'Guided tour');
-    el.innerHTML = `<div class="tc-top"><span class="tc-kicker"></span><span class="tc-n"></span><button class="tc-x" title="End the tour (Esc)" aria-label="End the tour">✕</button></div>
+    el.innerHTML = `<div class="tc-top"><span class="tc-kicker"></span><button class="tc-r tc-narr" data-t="narr" type="button" hidden>${icon('speech')}</button><button class="tc-r" data-t="pause" type="button"></button><button class="tc-x" type="button" title="End the tour (Esc)" aria-label="End the tour">${icon('close')}</button></div>
       <h3 class="tc-title"></h3><div class="tc-text"></div>
-      <div class="tc-prog"><i></i></div>
-      <div class="tc-ctl"><button data-t="prev" title="Previous stop (←)">‹ Back</button><button data-t="pause" title="Pause / resume (space)">❚❚</button><button data-t="next" class="pri" title="Next stop (→)">Next ›</button><button data-t="narr" class="tc-narr" hidden></button></div>
-      <div class="tc-door" hidden></div><div class="tc-dots"></div>`;
+      <div class="tc-door" hidden></div>
+      <div class="tc-ctl"><button class="tc-r" data-t="prev" type="button" title="The stop before (←)" aria-label="The stop before">${icon('left')}</button><span class="tc-then"></span><button data-t="next" type="button" class="pri" title="Next stop (→)"></button></div>
+      <div class="tc-dots"></div>`;
     $('#app').appendChild(el);
     this.el = el;
     el.addEventListener('click', (e) => {
@@ -307,8 +337,7 @@ export class Tour {
     if (!el || !this.data) return;
     const s = this.data.stops[this.idx];
     if (!s) return;
-    ($('.tc-kicker', el) as HTMLElement).textContent = this.data.title || 'Tour';
-    ($('.tc-n', el) as HTMLElement).textContent = `${this.idx + 1} / ${this.n}`;
+    ($('.tc-kicker', el) as HTMLElement).textContent = `Stop ${this.idx + 1} of ${this.n}`;
     if (changed) {
       const title = $('.tc-title', el) as HTMLElement, text = $('.tc-text', el) as HTMLElement;
       title.textContent = s.title;
@@ -316,12 +345,15 @@ export class Tour {
       text.scrollTop = 0;
       for (const x of [title, text]) { x.style.opacity = '0'; }
       tween(380, (t) => { title.style.opacity = String(t); title.style.transform = `translateX(${(1 - t) * 10}px)`; text.style.opacity = String(clamp(t * 1.3 - 0.3, 0, 1)); });
-      ($('.tc-dots', el) as HTMLElement).innerHTML = this.data.stops.map((x, j) => `<i data-i="${j}" class="${j === this.idx ? 'on' : j < this.idx ? 'past' : ''}" title="${esc(x.title)}"></i>`).join('');
+      // one stroke for each stop; the one on screen fills as its time passes
+      ($('.tc-dots', el) as HTMLElement).innerHTML = this.data.stops.map((x, j) => `<span data-i="${j}" class="${j === this.idx ? 'on' : j < this.idx ? 'past' : ''}" title="${esc(x.title)}"><b${j === this.idx ? ' class="tc-prog"' : ''}><i></i></b></span>`).join('');
+      const then = this.data.stops[this.idx + 1];
+      ($('.tc-then', el) as HTMLElement).textContent = then ? then.title : '';
     }
     const last = this.idx >= this.n - 1;
     ($('[data-t="prev"]', el) as HTMLButtonElement).disabled = this.idx <= 0;
     const nx = $('[data-t="next"]', el) as HTMLElement;
-    nx.textContent = last ? 'Finish ✓' : 'Next ›';
+    nx.innerHTML = last ? 'To the map' : `Next ${icon('right')}`;
     nx.classList.toggle('glow', ended);
     // the last stop leaves one question open (ui/door.ts), when today's has not been answered yet
     const door = $('.tc-door', el) as HTMLElement;
@@ -329,9 +361,14 @@ export class Tour {
     door.hidden = !ask;
     if (door.innerHTML !== ask) door.innerHTML = ask;
     const pb = $('[data-t="pause"]', el) as HTMLElement;
-    pb.textContent = this.paused ? '▶' : '❚❚';
-    pb.title = this.paused ? 'Resume (space)' : 'Pause (space)';
+    pb.innerHTML = icon(this.paused ? 'play' : 'pause');
+    pb.title = this.paused ? 'Carry on (space)' : 'Pause (space)';
+    pb.setAttribute('aria-label', this.paused ? 'Carry on' : 'Pause');
     el.classList.toggle('paused', this.paused);
+    // the key on the map ends under the card
+    const h = el.offsetHeight;
+    document.body.style.setProperty('--tc-h', `${h}px`);
+    document.body.classList.toggle('tc-tall', window.innerHeight - h < 330);
   }
 
   private renderProgress() {

@@ -33,7 +33,7 @@ const DEFAULT_ICON: Record<string, string> = {
   sports: '🏏', famous: '🏷️', architecture: '🕌', wonders: '✨', great_people: '⭐', sources: '📚', about: 'ℹ️', rules: '⚖️', borders: '🧭', keys: '⌨️',
 };
 /** preferred order of topic keys in the nav (others keep file order after these) */
-const KEY_ORDER = ['didyouknow', 'history', 'empires', 'impact', 'cities', 'mountains', 'wildlife', 'languages', 'architecture', 'cuisine', 'arts', 'crafts', 'sports', 'famous', 'great_people', 'wonders', 'about', 'sources', 'rules', 'borders', 'keys'];
+const KEY_ORDER = ['didyouknow', 'history', 'empires', 'impact', 'cities', 'mountains', 'wildlife', 'languages', 'architecture', 'cuisine', 'arts', 'crafts', 'sports', 'famous', 'great_people', 'wonders', 'sources', 'rules', 'borders', 'keys', 'about'];
 
 interface Hit { key: string; anchor?: string; name: string; sub: string; text: string; icon: string; topic: string; ref?: Ref | null; score?: number }
 
@@ -74,7 +74,8 @@ export class Civilopedia {
       this.app.sound.play('open');
       this.release?.();
       const narrow = window.innerWidth <= 820;
-      this.release = trapFocus($('.pedia-frame', el), narrow ? $('.pedia-close', el) : $('.pedia-search input', el));
+      // (on the tour the keys stay with the tour: it moves on by itself)
+      if (!this.app.tour.active) this.release = trapFocus($('.pedia-frame', el), narrow ? $('.pedia-close', el) : $('.pedia-search input', el));
     }
     const fade = was ? Promise.resolve() : tween(200, () => {}); // look.css moves it in
     if (!this.topics) $('.pedia-main', el).innerHTML = `<div class="pedia-loading"><div class="loading-hex"></div><span>Opening the archives…</span></div>`;
@@ -83,7 +84,7 @@ export class Civilopedia {
     this.renderNav();
     // a programmatic / deep-link open shows a topic, so leave any earlier search
     if (topic) ($('.pedia-search input', el) as HTMLInputElement).value = '';
-    let key = topic || this.cur || 'about';
+    let key = topic || this.cur || 'history';
     let anchor = item || null;
     if (key.includes('/') && !item) [key, anchor] = key.split('/', 2);
     const f = this.find(key);

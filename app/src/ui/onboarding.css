@@ -221,7 +221,7 @@ body.ob-on .now-playing.on { transform: none; }
 body.ix-film .now-playing { top: max(12px, env(safe-area-inset-top)); }
 @media (max-width: 820px) {
   body.ob-on .now-playing { top: max(12px, env(safe-area-inset-top)); bottom: auto; left: 50%; right: auto; max-width: calc(100vw - 32px); transform: translate(-50%, -8px);
-    font-size: 11px; white-space: nowrap; }
+    font-size: 12px; width: max-content; text-wrap: balance; }
   body.ob-on .now-playing.on { transform: translate(-50%, 0); }
 }
 /* narrow phones: the whole credit, licence too, on two lines */
