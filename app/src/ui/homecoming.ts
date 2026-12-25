@@ -88,7 +88,9 @@ export class Homecoming {
       if (live()) {
         m.cancelAnim();
         show();
-        this.leave();
+        // the words go first, then the map's own names come back in their place
+        if (this.el && !reducedMotion()) { this.el.classList.add('out'); await wait(260); }
+        if (live()) { this.keepPicture(); this.leave(); }
       }
     }
   }
@@ -100,6 +102,29 @@ export class Homecoming {
     const f = this.finish;
     this.leave();
     f?.();
+  }
+
+  /** the picture as it stands, laid over the map and faded: the names and signs of the map dissolve in, all together */
+  private veil: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number } | null = null;
+  private keepPicture() {
+    const m = this.app.map;
+    if (!this.el || m.anim || reducedMotion() || !m.canvas.width) return;
+    const c = document.createElement('canvas');
+    c.width = m.canvas.width; c.height = m.canvas.height;
+    c.getContext('2d')!.drawImage(m.canvas, 0, 0);
+    this.veil = { c, x: m.cam.x, y: m.cam.y, s: m.cam.s, at: performance.now() };
+  }
+  private drawVeil() {
+    const v = this.veil, m = this.app.map;
+    if (!v) return;
+    const t = (performance.now() - v.at) / 360;
+    if (t >= 1 || m.cam.x !== v.x || m.cam.y !== v.y || m.cam.s !== v.s || m.canvas.width !== v.c.width) { this.veil = null; return; }
+    m.ctx.save();
+    m.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    m.ctx.globalAlpha = 1 - easeOut(t);
+    m.ctx.drawImage(v.c, 0, 0);
+    m.ctx.restore();
+    m.invalidate();
   }
 
   private leave() {
@@ -281,7 +306,7 @@ export class Homecoming {
   private draw() {
     const kept = !this.spot && this.app.panel === 'town' && !document.body.classList.contains('intro-on') ? this.kept : null;
     const s = this.spot ?? kept?.s;
-    if (!s) return;
+    if (!s) { this.drawVeil(); return; }
     const loops = kept?.loops ?? this.loops;
     const m = this.app.map, v = kept ? { shade: 0.72, line: 1, tint: null, tintA: 0, was: null, glow: 0 } : this.view, ctx = m.ctx, d = m.d;
     if (!v.shade && !v.line) return;
