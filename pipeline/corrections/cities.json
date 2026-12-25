@@ -107,11 +107,8 @@
   {
    "name": "Delhi",
    "country": "IND",
-   "nicknames": [
-    "Dilli",
-    "City of Djinns"
-   ],
-   "why": "'National Capital' and 'Book Capital' are descriptions, not nicknames; 'City of Djinns' is William Dalrymple's widely used title for Delhi.",
+   "nicknames": [],
+   "why": "'National Capital' and 'Book Capital' are descriptions; 'Dilli' is the city's name in Hindi, not a nickname (kept as a search name); 'City of Djinns' is the title of a book by William Dalrymple.",
    "source": "https://en.wikipedia.org/wiki/City_of_Djinns"
   },
   {
@@ -441,6 +438,15 @@
   }
  ],
  "alt_names": [
+  {
+   "name": "Delhi",
+   "country": "IND",
+   "alt_names": [
+    "Dilli"
+   ],
+   "why": "The name of the city in Hindi and Punjabi.",
+   "source": "https://en.wikipedia.org/wiki/Delhi"
+  },
   {
    "name": "Dharashiv",
    "country": "IND",

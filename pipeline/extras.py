@@ -506,7 +506,9 @@ def build_facts(ctx, hexes, D, cities, wonders, features, eras, pedia, sources, 
             F.add(f"Districts whose main language is {fam.index[0]} hold {fam.iloc[0]/fam.sum()*100:.0f}% of the census population; "
                   f"{fam.index[1]} districts hold {fam.iloc[1]/fam.sum()*100:.0f}%.", "culture", ["glottolog", "wikipedia"])
         if "script" in D and D.script.notna().any():
-            F.add(f"District main languages here are written in {D.script.dropna().nunique()} different scripts.", "culture", ["wikipedia", "glottolog"])
+            # one script per alphabet: 'Perso-Arabic (Nastaliq)' and '… (Sindhi)' are one, 'Tibetan / Devanagari' is two
+            base = {re.sub(r"^Bengali$", "Bengali-Assamese", re.sub(r"\s*\(.*?\)", "", x).strip()) for v in D.script.dropna() for x in v.split(" / ")}
+            F.add(f"District main languages here are written in {len(base)} different scripts.", "culture", ["wikipedia", "glottolog"])
 
     # ------------------------------------------------------------ FAITH
     def faith_facts():
@@ -1059,10 +1061,6 @@ def build_tour(ctx, hexes, cities, features, eras, lenses, pedia, meta, facts_ct
         return None
 
     stops = []
-    W_ = ctx.get("culture/points_whs.parquet")
-    whs_year = dict(zip(W_.name, W_.year_inscribed)) if W_ is not None else {}
-    pol = {p["name"]: p for p in (eras or {}).get("polities", [])}
-    hriver = dict(zip(hexes.id, hexes.river_name)) if "river_name" in hexes else {}
 
     def stop(id_, title, text, x, y, zoom, lens=None, era=None, city_=None, pedia_=None, lay=None, worldview=None, dwell=10):
         if lens is not None and lens not in lens_keys:
@@ -1078,161 +1076,126 @@ def build_tour(ctx, hexes, cities, features, eras, lenses, pedia, meta, facts_ct
         stops.append({"id": id_, "title": title, "text": re.sub(r"\s+", " ", text).strip(), "x": round(float(x), 1), "y": round(float(y), 1),
                       "zoom": zoom, "lens": lens, "era": era, "city": city_, "pedia": pedia_, "layers": lay, "worldview": worldview, "dwell": dwell})
 
+    # The tour is one story: the land, then the people who came to it, then the places they live in now. Every stop is one
+    # idea in at most two short sentences, with no technical word and no name of a button (checked in
+    # scripts/pages/check-data-invariants.mjs). Sources of what the data does not hold itself:
+    #   bhutan      https://en.wikipedia.org/wiki/Gangkhar_Puensum (highest unclimbed mountain; climbing ended for local beliefs)
+    #   sundarbans  https://en.wikipedia.org/wiki/Sundarbans (largest mangrove forest; three rivers; tigers swim between islands)
+    #   mohenjodaro https://en.wikipedia.org/wiki/Mohenjo-daro (c. 2500 BCE, grid of streets, covered drains, script not read)
+    #   kathmandu   https://en.wikipedia.org/wiki/Malla_dynasty_(Nepal) (three kingdoms after 1482, rivalry in building squares)
+    #   mughal      https://en.wikipedia.org/wiki/Red_Fort (finished on 6 April 1648)
+    #   lahore      https://en.wikipedia.org/wiki/Lahore (Shah Jahan's Shalimar Gardens, 1641)
+    #   kandy       https://en.wikipedia.org/wiki/Kingdom_of_Kandy (free in the hills until 2 March 1815)
+    #   kashmir     https://en.wikipedia.org/wiki/Kashmir_conflict (held in parts by India, Pakistan and China)
+    #   mumbai      https://en.wikipedia.org/wiki/Seven_Islands_of_Bombay (one landmass by 1845)
+    #   dhaka       https://en.wikipedia.org/wiki/Dhaka (rickshaws and rickshaw painting, UNESCO list, 2023)
+    #   maldives    https://en.wikipedia.org/wiki/Maldives (lowest-lying country, about 1.5 m on average)
+    # The whole land has to fit a phone (390 px for 3,480 km), below the card at the top of the screen, so every view is
+    # centred a little north of its place; a wide screen shows the land larger, at the smallest scale the map allows.
     cx = float((L.x.min() + L.x.max()) / 2); cy = float((L.y.min() + L.y.max()) / 2)
-    allp = tot.get("ALL", {}).get("pop", 0)
-    stop("welcome", "Seven nations, one subcontinent",
-         f"Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka, drawn as {len(L):,} land hexes of 346 km² each. "
-         f"About {allp/1e9:.2f} billion people live here, and every hex is built from real data on terrain, people, economy and history.",
-         cx, cy, 0.3, lens="political", dwell=12)
+    WHOLE = (cx, cy + 1150, 0.108)
+    people = lambda v: f"{v/1e6:.0f} million"
 
-    pk = ctx.get("nature/points_peaks.parquet")
+    stop("welcome", "Seven countries, one land",
+         "About one in four people alive today lives somewhere on this land. Come and meet it, from the highest mountain to the lowest island.",
+         *WHOLE, lens="political", dwell=11)
+
     ev = item("peaks", r"^Mount Everest$")
-    if ev is not None and pk is not None:
-        n8 = int((pk.elevation_m >= 8000).sum())
-        e = L.loc[L.elev.idxmax()]
-        stop("himalaya", "The roof of the world",
-             f"Mount Everest rises {n0(ev['props']['elevation_m'])} m on the Nepal–China border and was first climbed in {ev['props']['first_ascent_year']}. "
-             f"{n8} peaks in our list top 8,000 m, and the highest hexes average {n0(e.elev)} m of ground elevation.",
-             ev["x"], ev["y"] - 60, 1.2, lens="elevation", lay={"peaks": True}, dwell=12)
+    if ev is not None:
+        stop("himalaya", "The top of the world",
+             f"No mountain rises higher above the sea than Everest, at {n0(ev['props']['elevation_m'])} metres. People first stood on its top in {ev['props']['first_ascent_year']}.",
+             ev["x"], ev["y"] + 40, 1.2, lens="elevation", lay={"peaks": True}, dwell=11)
 
-    lh = city("Lahore", "PAK")
-    rv = {r["name"]: r for r in (ctx.get("nature/rivers.json") or [])}
-    if lh:
-        g = lh.get("great_people_counts") or {}
-        stop("lahore", "The Indus and Lahore",
-             f"The Indus runs {n0(rv.get('Indus', {}).get('length_km', 0))} km to the Arabian Sea"
-             + (f", and its tributary the {hriver[lh['hex']]} flows past Lahore. " if isinstance(hriver.get(lh["hex"]), str) else ". ")
-             + f"Lahore's urban area holds about {big(lh['pop'])} people, its Fort and Shalamar Gardens are a World Heritage Site, "
-             f"and {sum(g.values())} notable people in Wikidata were born here.",
-             lh["x"], lh["y"], 3, city_=lh["id"], dwell=14)
-
-    dl = city("Delhi", "IND")
-    if dl and eras:
-        P = eras["polities"]
-        mg = next((p for p in P if p["name"] == "Mughal Empire"), None)
-        lm = ((hexes.scope.values == 1) & (hexes.water.values == 0))
-        share = ""
-        if mg and "1650" in eras["grid"]:
-            a = np.frombuffer(base64.b64decode(eras["grid"]["1650"]), dtype="<i2")
-            share = f" In 1650 it held {int(((a == mg['id']) & lm).sum()) / lm.sum() * 100:.0f}% of the land hexes on this map."
-        stop("mughal", "Mughal Delhi, 1650",
-             f"The History slider rolls the map back in time. The Mughal Empire lasted from {mg['start'] if mg else 1526} to {mg['end'] if mg else 1857}, "
-             f"with capitals at {', '.join(x.strip().split(' (')[0] for x in str(mg.get('capital', '')).split(';')[:4])}.{share} "
-             f"Delhi's Red Fort became a World Heritage Site in {int(whs_year.get('Red Fort', 2007))}.",
-             dl["x"], dl["y"], 1, era=1650, dwell=14)
-
-    bl = city("Bengaluru", "IND")
-    if bl:
-        m = re.search(r"([\d.]+)% of non-farm workers, ([\d.]+)×", bl.get("epithet_why") or "")
-        iisc = item("universities", r"Indian Institute of Science")
-        stop("bengaluru", "Bengaluru, Silicon City",
-             (f"IT services employ {m.group(1)}% of Bengaluru's non-farm workers, {m.group(2)}× India's national share (Census 2011). " if m else "")
-             + (f"The Indian Institute of Science here has {n0(iisc['props']['works_count'])} scholarly works in OpenAlex, the most of any institution on the map. " if iisc else "")
-             + f"Its city territory produces about ${bl['gdp']/1e9:,.0f} billion a year (PPP).",
-             bl["x"], bl["y"], 3, city_=bl["id"], lens="research", dwell=12)
-
-    mb = city("Mumbai", "IND")
-    if mb:
-        m = re.search(r"([\d.]+)% of non-farm workers, ([\d.]+)×", mb.get("epithet_why") or "")
-        gh = L.loc[L.gdp.idxmax()]
-        cc = mb.get("company_counts") or {}
-        g = mb.get("great_people_counts") or {}
-        stop("mumbai", "Mumbai: money, ships and film",
-             f"The single richest hex on the map is in Mumbai, at about ${gh.gdp/1e9:,.0f} billion a year. "
-             + (f"Banking and finance employ {m.group(2)}× the national share of workers. " if m else "")
-             + f"Mumbai hosts {cc.get('Commercial Hub', 0)} financial company headquarters, and {g.get('Film', 0)} film people in Wikidata were born here.",
-             mb["x"], mb["y"], 2.5, lens="y_gold", lay={"companies": True, "ports": True}, dwell=12)
+    gk = item("peaks", r"^Gangkhar Puensum$")
+    if gk is not None:
+        stop("bhutan", "The mountain nobody has climbed",
+             "Gangkhar Puensum, in the far north of Bhutan, is the highest mountain on Earth that no one has ever climbed. Bhutan has closed its peaks to climbers, out of respect for what people here believe.",
+             gk["x"], gk["y"] + 65, 1.6, lens="elevation", lay={"peaks": True}, dwell=13)
 
     P_ = ctx.cache.get("_monsoon_P")
     if P_ is not None:
-        P, has, onset = P_
-        lm = has & (hexes.scope.values == 1) & (hexes.water.values == 0)
-        ms = L.monsoon.dropna()
-        w = L.loc[L.precip.idxmax()]
-        stop("monsoon", "The monsoon",
-             f"Watch a year of rain go by. On an average land hex, {ms.mean()*100:.0f}% of the year's rain falls from June to September. "
-             f"In our climate grid the wettest hex gets {n0(np.nanmax(P[lm, 6]))} mm in July alone, and the Khasi Hills hex near Mawsynram averages {n0(w.precip)} mm a year; "
-             f"rain gauges at Mawsynram and Cherrapunji record nearly 12,000 mm.",
-             cx, cy + 100, 0.45, lens="monsoon", dwell=16)
+        share = L.monsoon.dropna().mean() * 100
+        stop("monsoon", "Then the rain comes",
+             f"Most of the year's rain falls in just four months, from June to September. Watch a whole year of it cross the land." if share > 50 else "Watch a whole year of rain cross the land.",
+             cx, cy + 600, WHOLE[2], lens="monsoon", dwell=14)
 
     sb = item("whs", r"^Sundarbans National Park$") or item("whs", r"Sundarbans")
     if sb:
-        Wl = ctx.get("nature/hex_wildlife.parquet")
-        ntig = ""
-        if Wl is not None and "sp_bengal_tiger" in Wl:
-            nh = int((Wl[Wl.hex_id.isin(set(L.id))].sp_bengal_tiger.fillna(0) > 0).sum())
-            ntig = f"Bengal tigers have GBIF records in {nh} hexes, and the tiger is the national animal of both India and Bangladesh. "
-        mg_ = int((L.feature == "mangrove").sum())
-        stop("sundarbans", "The Bengal delta and the Sundarbans",
-             f"The Ganges, Brahmaputra and Meghna meet here; the Meghna carries about {n0(rv.get('Meghna', {}).get('discharge_m3s', 0))} m³ "
-             f"of water a second into the Bay of Bengal. {ntig}The map has {mg_} mangrove hexes, most of them in the Sundarbans.",
-             sb["x"] + 30, sb["y"], 1.5, lens="forest", lay={"wildlife": True}, dwell=13)
+        stop("sundarbans", "Where tigers swim",
+             "Three great rivers meet the sea here, in the largest mangrove forest on Earth. Tigers live in it, and they swim from island to island.",
+             sb["x"] + 30, sb["y"] + 60, 1.5, lay={"wildlife": True}, dwell=12)
 
-    dk = city("Dhaka", "BGD")
-    if dk:
-        stop("dhaka", "Dhaka",
-             f"Dhaka's urban area holds about {big(dk['pop'])} people (GHSL 2025)"
-             + (", the largest on the map. " if dk["pop"] >= max(c["pop"] for c in cities) else ". ")
-             + f"Its city territory produces about ${dk['gdp']/1e9:,.0f} billion a year (PPP), and rickshaw painting in Dhaka is on UNESCO's Intangible Heritage list.",
-             dk["x"], dk["y"], 3, city_=dk["id"], dwell=12)
+    md = item("whs", r"^Mohenjo-daro$")
+    if md:
+        stop("mohenjodaro", "The city that kept its secret",
+             "Mohenjo-daro had straight streets and covered drains 4,500 years ago. Its people left writing behind, and nobody alive can read it.",
+             md["x"], md["y"] + 90, 0.8, era=-2200, dwell=13)
 
     kt = city("Kathmandu", "NPL")
     if kt:
-        r = ci.get(str(kt["id"])) or {}
-        el = r.get("elevation_m")
-        stop("kathmandu", "Kathmandu Valley",
-             f"The Kathmandu Valley has been a World Heritage Site since {int(whs_year.get('Kathmandu Valley', 1979))}. "
-             + (f"The city sits about {n0(el)} m above sea level" if isinstance(el, (int, float)) else "The city sits in a high Himalayan valley")
-             + f", and its urban area holds about {big(kt['pop'])} people.",
-             kt["x"], kt["y"], 3, city_=kt["id"], lay={"whs": True}, dwell=12)
+        stop("kathmandu", "Three kings, one valley",
+             "Three rival kingdoms once shared the valley of Kathmandu. Each king tried to build a finer square than the others, and you can still walk through all three.",
+             kt["x"], kt["y"], 3, city_=kt["id"], lay={"whs": True}, dwell=13)
+
+    dl = city("Delhi", "IND")
+    mg = next((p for p in (eras or {}).get("polities", []) if p["name"] == "Mughal Empire"), None)
+    if dl and mg and "1650" in eras["grid"]:
+        lm = ((hexes.scope.values == 1) & (hexes.water.values == 0))
+        a = np.frombuffer(base64.b64decode(eras["grid"]["1650"]), dtype="<i2")
+        half = int(((a == mg["id"]) & lm).sum()) / lm.sum() > 0.5
+        stop("mughal", "An emperor's new fort",
+             "In 1648 the Red Fort in Delhi was finished, a palace behind red stone walls for the Mughal emperor."
+             + (" By then his family ruled more than half of this land." if half else ""),
+             dl["x"], dl["y"] + 100, 0.6, era=1650, dwell=13)
+
+    lh = city("Lahore", "PAK")
+    if lh:
+        stop("lahore", "A garden in Lahore",
+             f"The emperor who built the Taj Mahal also gave Lahore a garden, in 1641. Today about {people(lh['pop'])} people live in the city around it.",
+             lh["x"], lh["y"], 3, city_=lh["id"], dwell=12)
 
     kd = city("Kandy", "LKA")
     if kd:
-        W = ctx.get("culture/points_whs.parquet")
-        nl = int((W.countries == "LKA").sum()) if W is not None else 0
-        stop("kandy", "Sri Lanka and Kandy",
-             f"Sri Lanka has {nl} World Heritage Sites on this map; Kandy has been one since {int(whs_year.get('Kandy', 1988))}. "
-             + (f"It was the capital of the Kingdom of Kandy ({pol['Kingdom of Kandy']['start']}–{pol['Kingdom of Kandy']['end']}). " if "Kingdom of Kandy" in pol else "")
-             + f"Kandy's urban area has about {n0(kd['pop'])} people.",
-             kd["x"], kd["y"], 3, city_=kd["id"], lay={"whs": True}, dwell=12)
+        stop("kandy", "The kingdom in the hills",
+             "Ships from Europe took the coast of Sri Lanka, but the kings of Kandy held the hills. Their kingdom stayed free until 1815.",
+             kd["x"], kd["y"] + 40, 1.7, era=1700, dwell=12)
+
+    gp = (layers.get("great_people") or {}).get("items", [])
+    gd = max(gp, key=lambda it: it["props"].get("sitelinks") or 0) if gp else None
+    if gd and gd["name"] == "Mahatma Gandhi":
+        stop("great_people", "A boy from Porbandar",
+             f"Mahatma Gandhi was born in this town by the sea in {gd['props']['birth_year']}. No one else from this land is written about in so many languages.",
+             gd["x"], gd["y"] + 45, 2.2, lay={"great_people": True}, dwell=12)
+
+    K = L[L.dispute.isin(["B05", "B03", "B04", "B07"])] if "dispute" in L else L.iloc[0:0]
+    if len(K):
+        stop("kashmir", "A border not yet agreed",
+             "India, Pakistan and China each hold a part of Kashmir, and they do not agree where the borders should be. This map takes no side; it marks such places with stripes.",
+             float(K.x.mean()), float(K.y.mean()) + 80, 1.2, worldview="defacto", dwell=13)
+
+    mb = city("Mumbai", "IND")
+    if mb:
+        stop("mumbai", "Seven islands, one city",
+             f"Mumbai was once seven islands, until people filled in the sea between them. Now about {people(mb['pop'])} people live here.",
+             mb["x"], mb["y"] + 35, 2.5, lens="lights", dwell=12)
+
+    dk = city("Dhaka", "BGD")
+    if dk:
+        first = dk["pop"] >= max(c["pop"] for c in cities)
+        stop("dhaka", "The city of painted rickshaws",
+             f"About {people(dk['pop'])} people live in and around Dhaka" + (", more than in any other city on this map. " if first else ". ")
+             + "UNESCO lists its painted rickshaws as part of the living heritage of the world.",
+             dk["x"], dk["y"], 3, city_=dk["id"], dwell=12)
 
     ml = city("Malé", "MDV")
     if ml:
-        mdv = L[L.admin == "MDV"]
-        stop("maldives", "The Maldives atolls",
-             f"The Maldives covers {len(mdv)} hexes of coral atolls stretched across the Indian Ocean. "
-             f"It is the world's lowest-lying country: its highest natural point is only about 2.4 m above sea level. "
-             f"The capital Malé has about {n0(ml['pop'])} people.",
-             ml["x"], ml["y"] + 40, 1, lens="elevation", dwell=12)
+        stop("maldives", "The lowest country on Earth",
+             "You began at the highest mountain; this is the other end. The islands of the Maldives stand, on average, about a metre and a half above the sea.",
+             ml["x"], ml["y"] - 60, 0.7, lens="elevation", dwell=13)
 
-    disp = {d["dispute_id"]: d for d in (ctx.get("grid/disputes.json") or [])}
-    K = L[L.dispute.isin(["B05", "B03", "B04", "B07"])] if "dispute" in L else L.iloc[0:0]
-    if len(K):
-        kx, ky = float(K.x.mean()), float(K.y.mean())
-        jk = disp.get("B05", {})
-        stop("kashmir", "Kashmir: lines of control",
-             f"Parts of Kashmir are administered by India, Pakistan and China, and each area is claimed differently. "
-             f"This map shows who administers each area today and hatches every disputed area; the area administered by India, for example, covers about {n0(jk.get('area_km2', 0))} km².",
-             kx, ky, 1.2, worldview="defacto", dwell=12)
-        stop("kashmir_ind", "As claimed by India",
-             "The Worldview menu redraws borders the way each government's official maps show them. This is the map as India claims it.",
-             kx, ky, 1.2, worldview="ind", dwell=7)
-        stop("kashmir_pak", "As claimed by Pakistan",
-             "This is the same area as Pakistan's official maps show it. China's and Nepal's views are also in the Worldview menu. The map takes no side.",
-             kx, ky, 1.2, worldview="pak", dwell=7)
-
-    gp = (layers.get("great_people") or {}).get("items", [])
-    if gp:
-        t = max(gp, key=lambda it: it["props"].get("sitelinks") or 0)
-        stop("great_people", "Great People",
-             f"Wikidata records {len(gp):,} notable people born on this map, from scientists and poets to cricketers and film stars. "
-             f"The most widely documented is {t['name']}, born in {t['props'].get('birthplace')}, with articles in {t['props']['sitelinks']} Wikipedia language editions. "
-             f"The Civilopedia lists them all.",
-             cx, cy, 0.35, lens="great_people", pedia_="great_people", lay={"great_people": True}, dwell=14)
-
-    stop("end", "Your turn",
-         "That's the tour. Pick a lens, open any city, roll back the centuries or ask the advisors. Every number on this map links to its source.",
-         cx, cy, 0.3, dwell=10)
+    stop("end", "Now find your own place",
+         "Look for the town your family comes from, or one you have never heard of. For someone, it is home.",
+         *WHOLE, dwell=12)
     print(f"  tour: {len(stops)} stops")
     return {"title": "A guided tour of the subcontinent", "stops": stops}
 

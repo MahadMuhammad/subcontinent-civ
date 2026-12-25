@@ -10,6 +10,9 @@ NAMES = {"IND": "India", "PAK": "Pakistan", "BGD": "Bangladesh", "NPL": "Nepal",
 GP_PLURAL = {"Film": "film people", "Statesman": "statesmen", "Athlete": "athletes", "Writer": "writers", "Scientist": "scientists",
              "Musician": "musicians", "Prophet": "religious figures", "Artist": "artists", "Merchant": "merchants", "General": "generals",
              "Engineer": "engineers", "Admiral": "admirals", "Other": "others"}
+TRADITION = {"Bahai": "Baháʼí"}
+FUEL = {"Coal": "coal", "Hydro": "falling water", "Gas": "gas", "Solar": "sunlight", "Oil": "oil", "Wind": "wind", "Nuclear": "nuclear power"}
+CLASS_NAME = {"Prophet": "Religious teacher", "Film": "Film person"}
 CROP_NAME = {"tropical_fruit": "tropical fruit", "banana": "bananas", "temperate_fruit": "temperate fruit", "vegetables": "vegetables",
              "sugarcane": "sugarcane", "rice": "rice", "wheat": "wheat", "cotton": "cotton", "potato": "potatoes"}
 
@@ -38,6 +41,9 @@ def dis_desc(d):
     t = _re.split(r"\s*(Marker |No matching IBTrACS)", t)[0].strip()
     t = _re.sub(r";?\s*[\d,]+ deaths\s*", " ", t).replace(" (", " (").strip()
     t = _re.sub(r"\s+\(", " (", t)
+    t = _re.sub(r"\s*\((?:English Wikipedia|NOAA|USGS|EM-DAT)[^)]*\)", "", t)  # sources are listed on the About page
+    t = _re.sub(r"^Tropical cyclone that struck ([^,.]+), ([^,.]+)(?=\.|$)", r"A cyclone that struck \1 and \2", t)
+    t = t.replace("Tropical cyclone that struck", "A cyclone that struck")
     t = _re.sub(r"\s{2,}", " ", t).strip(" ;")
     return t if t and not t.endswith(".") else t
 
@@ -46,12 +52,39 @@ def prune_row(r):
     return {k: v for k, v in r.items() if v is not None}
 
 
-def fmt_num(v, unit=""):
+def words(v):
+    """A count as a person says it: '1.5 billion', '791,000'."""
     if v is None or not np.isfinite(v):
         return "—"
-    a = abs(v)
-    s = f"{v/1e12:.2f} T" if a >= 1e12 else f"{v/1e9:.1f} B" if a >= 1e9 else f"{v/1e6:.1f} M" if a >= 1e6 else f"{v/1e3:.0f} k" if a >= 1e4 else f"{v:,.0f}" if a >= 100 else f"{v:.2g}"
-    return s + unit
+    return f"{v/1e12:.1f} trillion" if v >= 1e12 else f"{v/1e9:.1f} billion" if v >= 1e9 else f"{v/1e6:.1f} million" if v >= 1e6 else f"{round(v, -3):,.0f}" if v >= 1e4 else f"{v:,.0f}"
+
+
+def period(p):
+    """'FY2025-26' -> '2025–26'"""
+    return str(p).replace("FY", "").replace("-", "–") if isinstance(p, str) and p else ""
+
+
+def work_line(c):
+    """What a city's nickname rests on, in plain words (None when epithet_why has no share of workers)."""
+    import re as _re
+    w = c.get("epithet_why") or ""
+    m = _re.match(r"([^:;]+): ([\d.]+)% of non-farm workers, ([\d.]+)× the national share", w)
+    if m:
+        what, share, times = m.group(1), m.group(2), m.group(3)
+    else:
+        m = _re.search(r"(?:^|; )([^;]+?) employ ([\d.]+)% of non-farm workers, ([\d.]+)×", w)
+        if not m:
+            return None
+        what, share, times = m.group(1), m.group(2), m.group(3)
+    what = what.replace(" & ", " and ")
+    what = what if what[:2].isupper() else what[0].lower() + what[1:]
+    return (f"{c['name']}, “{c['epithet']}”: of every 100 people working outside farming here, about {float(share):.0f} work in {what}. "
+            f"That is about {'twice' if round(float(times)) == 2 else f'{float(times):.0f} times'} the share in {NAMES.get(c['country'], 'the country')} as a whole (2011).")
+
+
+def held(note):
+    """'Admin. by India; Claimed by Pakistan' -> 'run by India, claimed by Pakistan'"""
+    return str(note).replace("Admin. by", "run by").replace("; Claimed by", ", claimed by").replace("; claimed by", ", claimed by")
 
 
 def drank(D, col, n=10, asc=False, title=None, fmt="float1", unit="", min_pop=100_000, filt=None):
@@ -112,46 +145,48 @@ def make_advisors(ctx, hexes, D, cities, wonders):
 
     # ------------------------------------------------ Economic (Gold)
     top_c = sorted(cities, key=lambda c: -c.get("gdp", 0))
+    city_at = {c.get("hex"): c["name"] for c in cities}
     ec = []
-    ec.append(ins(f"The seven nations hold {tot_pop/1e9:.2f} billion people — about a quarter of humanity — and produce ${tot_gdp/1e12:.1f} trillion a year at purchasing-power parity."))
+    ec.append(ins(f"About {words(tot_pop)} people live in the seven countries, close to a quarter of everyone alive. Together they make ${words(tot_gdp)} a year, counted by what the money buys at home."))
     for iso in nat.sort_values("gdp", ascending=False).index[:3]:
         r = nat.loc[iso]
-        ec.append(ins(f"{NAMES[iso]}: ${r.gdp/1e12:.2f} T GDP (PPP), ${r.gdp/r['pop']:,.0f} per person."))
+        ec.append(ins(f"{NAMES[iso]} makes ${words(r.gdp)} a year, or ${r.gdp/r['pop']:,.0f} for each person."))
     if top_c:
         a, b = top_c[0], top_c[1] if len(top_c) > 1 else None
-        ec.append(ins(f"Richest city territory: {a['name']} with ${a['gdp']/1e9:,.0f} B" + (f", ahead of {b['name']} (${b['gdp']/1e9:,.0f} B)." if b else "."), {"type": "city", "id": a["id"]}))
-    top_hex = sc.sort_values("gdp", ascending=False).head(1)  # by output, as in the facts and the tour (the Gold yield is capped)
+        ec.append(ins(f"The city with the largest economy is {a['name']}, with ${words(a['gdp'])} a year" + (f". {b['name']} comes next with ${words(b['gdp'])}." if b else "."), {"type": "city", "id": a["id"]}))
+    top_hex = sc.sort_values("gdp", ascending=False).head(1)  # by output, as in the facts
     if len(top_hex):
         h = top_hex.iloc[0]
-        ec.append(ins(f"The single richest hex produces ${h.gdp/1e9:,.0f} B a year in 346 km², a yield of {int(h.gold)} Gold.", {"type": "hex", "id": h.id}))
+        hc = city_at.get(h.id)
+        ec.append(ins(f"The richest patch of land on the map{f' is in {hc}. It' if hc else ''} makes ${h.gdp/1e9:,.0f} billion a year.", {"type": "hex", "id": h.id}))
     A.append({"key": "economic", "name": "Economic Advisor", "title": "Treasurer of the Realm", "icon": "💰",
-              "intro": "Gold is GDP. Every +1 Gold on a hex means its economy is twice as large. The Indo-Gangetic plain is crowded but poorer per head; the coasts and the southern states punch above their weight.",
+              "intro": "Where the money is made, and how far it goes. The northern plain is crowded and earns less for each person; the coasts and the southern states of India earn more.",
               "insights": ec,
-              "rankings": [crank(cities, lambda c: c.get("gdp", 0) / 1e9, title="Largest city economies (GDP-PPP, $ B)", fmt="float1"),
-                           drank(D, "gdp_pc", title="Richest districts (GDP per person, PPP $)", fmt="usd"),
-                           drank(D, "gdp_pc", asc=True, title="Poorest districts (GDP per person, PPP $)", fmt="usd", filt=lambda d: (d.n_hex.fillna(0) >= 3) & gdp_reliable(D).loc[d.index])] if "gdp_pc" in D else []})
+              "rankings": [crank(cities, lambda c: c.get("gdp", 0) / 1e9, title="Largest city economies ($ billion a year)", fmt="float1"),
+                           drank(D, "gdp_pc", title="Richest districts (economy per person, $ a year)", fmt="usd"),
+                           drank(D, "gdp_pc", asc=True, title="Poorest districts (economy per person, $ a year)", fmt="usd", filt=lambda d: (d.n_hex.fillna(0) >= 3) & gdp_reliable(D).loc[d.index])] if "gdp_pc" in D else []})
 
     # ------------------------------------------------ Science
     univ = ctx.get("culture/points_universities.parquet")
     sci_rank = []
-    si = [ins(f"OpenAlex lists {fmt_num(nat.works.sum())} scholarly works by institutions in the region; {NAMES[nat.works.idxmax()]} accounts for {nat.works.max()/nat.works.sum()*100:.0f}%.")] if nat.works.sum() > 0 else []
+    si = [ins(f"Universities and institutes here have published about {words(nat.works.sum())} papers and books. {nat.works.max()/nat.works.sum()*100:.0f}% of them come from {NAMES[nat.works.idxmax()]}.")] if nat.works.sum() > 0 else []
     if univ is not None and len(univ):
         u = univ[univ.in_scope.fillna(True).astype(bool)].sort_values("works_count", ascending=False)
-        sci_rank.append(hrank([{"name": f"{r['name']}", "value": float(r.works_count), "ref": {"type": "hex", "id": r.hex_id}} for _, r in u.head(12).iterrows()], "Top research institutions (OpenAlex works)"))
+        sci_rank.append(hrank([{"name": f"{r['name']}", "value": float(r.works_count), "ref": {"type": "hex", "id": r.hex_id}} for _, r in u.head(12).iterrows()], "Where the most research is published (papers and books)"))
         for iso in ["PAK", "BGD", "NPL", "LKA"]:
             uu = u[u.country == iso] if "country" in u.columns else u.iloc[0:0]
             if len(uu):
-                si.append(ins(f"{NAMES[iso]}'s research leader: {uu.iloc[0]['name']} ({fmt_num(uu.iloc[0].works_count)} works).", {"type": "hex", "id": uu.iloc[0].hex_id}))
+                si.append(ins(f"In {NAMES[iso]}, {'the ' if uu.iloc[0]['name'].startswith('University of') else ''}{uu.iloc[0]['name']} has published the most: about {words(uu.iloc[0].works_count)} papers and books.", {"type": "hex", "id": uu.iloc[0].hex_id}))
     camp = [c for c in cities if any(d["type"] == "Campus" for d in c.get("districts", []))]
-    si.append(ins(f"{len(camp)} cities qualify for a Campus district."))
+    si.append(ins(f"{len(camp)} cities on the map are places of learning, with a campus of their own."))
     if "literacy_rate" in D:
         hi = D.sort_values("literacy_rate", ascending=False).iloc[0]; lo = D[D.pop_total > 1e5].sort_values("literacy_rate").iloc[0]
-        si.append(ins(f"Literacy spans from {lo.literacy_rate:.0f}% in {lo['name']} ({lo.admin1}) to {hi.literacy_rate:.0f}% in {hi['name']} ({hi.admin1})."))
-    sci_rank += [crank(cities, lambda c: c["yields"].get("sci", 0), title="Science yield by city"),
-                 drank(D, "literacy_rate", title="Most literate districts (%)", fmt="pct"),
-                 drank(D, "literacy_rate", asc=True, title="Least literate districts (%)", fmt="pct")]
+        si.append(ins(f"In {hi['name']}, {hi.admin1}, {hi.literacy_rate:.0f} of every 100 people can read and write. In {lo['name']}, {lo.admin1}, it is {lo.literacy_rate:.0f}."))
+    sci_rank += [crank(cities, lambda c: c["yields"].get("sci", 0), title="Science points, city by city"),
+                 drank(D, "literacy_rate", title="Where most people can read and write (%)", fmt="pct"),
+                 drank(D, "literacy_rate", asc=True, title="Where fewest people can read and write (%)", fmt="pct")]
     A.append({"key": "science", "name": "Science Advisor", "title": "Keeper of the Great Library", "icon": "🔬",
-              "intro": "Science is research output: scholarly works by universities and institutes. The IITs, IISc and AIIMS dominate, but every nation has its flagship.",
+              "intro": "Where people study, and where new things are found out. It is counted by the papers and books that universities and institutes have published.",
               "insights": si, "rankings": sci_rank})
 
     # ------------------------------------------------ Culture
@@ -161,83 +196,76 @@ def make_advisors(ctx, hexes, D, cities, wonders):
     if whs is not None:
         w = whs[whs.in_scope.fillna(True).astype(bool)] if "in_scope" in whs else whs
         nw = sum(1 for x in wonders if "Heritage" in (x.get("category") or ""))
-        ci.append(ins(f"{len(w)} UNESCO World Heritage Sites lie in the seven nations" + (" — each one is a Wonder on this map." if nw else ".")))
+        ci.append(ins(f"The seven countries have {len(w)} World Heritage Sites" + (", and each one is a wonder on this map." if nw else ".")))
     if gp is not None and len(gp):
         g = gp[gp.in_scope.fillna(True).astype(bool)] if "in_scope" in gp else gp
         cnt = g.gp_class.value_counts()
-        ci.append(ins(f"Wikidata records {len(g):,} notable people born here: " + ", ".join(f"{v:,} {GP_PLURAL.get(k, k.lower() + 's')}" for k, v in cnt.head(5).items()) + "."))
+        ci.append(ins(f"{len(g):,} well-known people were born here, among them " + ", ".join(f"{v:,} {GP_PLURAL.get(k, k.lower() + 's')}" for k, v in cnt.head(4).items()) + f" and {cnt.iloc[4]:,} {GP_PLURAL.get(cnt.index[4], cnt.index[4].lower() + 's')}."))
         top = g[g.hex_id.notna()].sort_values("sitelinks", ascending=False).head(1)
         if len(top):
             t = top.iloc[0]
-            ci.append(ins(f"The most widely documented person born in the region: {t['name']} ({t.gp_class.lower()}), born in {t.birthplace} — {int(t.sitelinks)} Wikipedia editions.", {"type": "hex", "id": t.hex_id}))
-    cul_rank = [crank(cities, lambda c: c["yields"].get("cul", 0), title="Culture yield by city"),
-                crank(cities, lambda c: sum((c.get("great_people_counts") or {}).values()), title="Most Great People born (city territory)")]
+            ci.append(ins(f"The person from this land written about in the most languages is {t['name']}, born in {t.birthplace}: {int(t.sitelinks)} languages on Wikipedia.", {"type": "hex", "id": t.hex_id}))
+    cul_rank = [crank(cities, lambda c: c["yields"].get("cul", 0), title="Culture points, city by city"),
+                crank(cities, lambda c: sum((c.get("great_people_counts") or {}).values()), title="Where the most well-known people were born")]
     if gp is not None and len(gp):
         gtop = gp[gp.hex_id.notna()].sort_values("sitelinks", ascending=False).head(15)
-        cul_rank.append(hrank([{"name": f"{r['name']} — {r.gp_class}" + (f", b. {yr(r.birth_year)}" if pd.notna(r.birth_year) else "") + (f", {r.birthplace}" if isinstance(r.birthplace, str) else ""),
+        cul_rank.append(hrank([{"name": f"{r['name']} — {CLASS_NAME.get(r.gp_class, r.gp_class)}" + (f", b. {yr(r.birth_year)}" if pd.notna(r.birth_year) else "") + (f", {r.birthplace}" if isinstance(r.birthplace, str) else ""),
                                 "value": float(r.sitelinks), "ref": {"type": "hex", "id": r.hex_id}}
-                               for _, r in gtop.iterrows()], "Most famous Great People (Wikipedia editions)"))
+                               for _, r in gtop.iterrows()], "People written about in the most languages"))
     A.append({"key": "culture", "name": "Cultural Advisor", "title": "Patron of the Arts", "icon": "🎭",
-              "intro": "Culture comes from World Heritage, museums and the artists, writers, musicians and film-makers each place has produced.",
+              "intro": "The old places people travel to see, and the artists, writers, musicians and film-makers who grew up here.",
               "insights": ci, "rankings": cul_rank})
 
     # ------------------------------------------------ Religion
-    ri = []
-    if "religion_major" in D:
-        dd = D[D.pop_total.notna()]
-        for r, lab in [("hindu", "Hindu"), ("muslim", "Muslim"), ("buddhist", "Buddhist"), ("christian", "Christian"), ("sikh", "Sikh")]:
-            if f"rel_{r}" in dd:
-                n = float(np.nansum(dd[f"rel_{r}"] * dd.pop_total))
-                maj = int((dd.religion_major == r).sum())
-                ri.append(ins(f"{lab}: {fmt_num(n)} adherents at the latest censuses; the largest faith in {maj} districts."))
+    # faiths are not ranked and their followers are not counted against each other: every tradition with a recorded place
+    # of worship is listed, in alphabetical order, with its own best-known places
+    ri = [ins("Buddhism, Hinduism, Jainism and Sikhism all began on this land. Many other faiths have lived here for centuries.")]
     relig = ctx.get("culture/points_religious_sites.parquet")
     rr = []
     if relig is not None and len(relig):
-        for trad in relig.tradition.dropna().value_counts().index[:6]:
-            t = relig[relig.tradition == trad].sort_values("sitelinks", ascending=False).head(6)
-            rr.append(hrank([{"name": r_["name"], "value": float(r_.sitelinks), "ref": {"type": "hex", "id": r_.hex_id}} for _, r_ in t.iterrows()], f"Most renowned {trad} sites (Wikipedia editions)"))
-    rr += [drank(D, "rel_muslim", title="Most Muslim districts in India", fmt="share", filt=lambda d: d.country == "IND"),
-           drank(D, "rel_hindu", title="Most Hindu districts outside India", fmt="share", filt=lambda d: d.country != "IND"),
-           drank(D, "rel_christian", title="Most Christian districts", fmt="share"),
-           drank(D, "rel_buddhist", title="Most Buddhist districts", fmt="share")]
+        ri.append(ins(f"The map marks {len(relig):,} places of worship and holy places. The best known of each faith are listed below, in alphabetical order of the faiths."))
+        for trad in sorted(relig.tradition.dropna().unique(), key=lambda t: TRADITION.get(t, t)):
+            t = relig[(relig.tradition == trad) & relig.hex_id.notna()].sort_values("sitelinks", ascending=False, kind="stable").head(6)
+            rr.append(hrank([{"name": r_["name"], "value": float(r_.sitelinks), "ref": {"type": "hex", "id": r_.hex_id}} for _, r_ in t.iterrows()],
+                            f"{TRADITION.get(trad, trad)} places written about in the most languages"))
     A.append({"key": "religion", "name": "Religious Advisor", "title": "Voice of the Faithful", "icon": "🕉️",
-              "intro": "The birthplace of four world religions — Hinduism, Buddhism, Jainism and Sikhism — and home to over a quarter of the world's Muslims. Faith yield counts places of worship and renowned holy sites.",
+              "intro": "Temples, mosques, churches, monasteries, gurdwaras, synagogues and fire temples all stand on this land.",
               "insights": ri, "rankings": rr})
 
     # ------------------------------------------------ Growth (Food)
     fi = []
     crop = sc.groupby("crop").size().sort_values(ascending=False)
     if len(crop):
-        fi.append(ins(f"Rice is king: it is the most valuable crop on {crop.get('rice', 0):,} hexes; wheat leads on {crop.get('wheat', 0):,}, cotton on {crop.get('cotton', 0):,}."))
+        fi.append(ins(f"Rice earns more than any other crop on {crop.get('rice', 0)/len(sc)*100:.0f}% of the land. Wheat comes first on {crop.get('wheat', 0)/len(sc)*100:.0f}%, and cotton on {crop.get('cotton', 0)/len(sc)*100:.0f}%."))
     tf = sc.sort_values("crop_value", ascending=False).head(10)
-    fi.append(ins("The richest farmland is in the two Punjabs, the Gangetic plain and the deltas — where floodplains and canals meet monsoon rain."))
+    fi.append(ins("The richest farmland lies in the two Punjabs, along the Ganges and in the river deltas, where rivers and canals meet the monsoon rain."))
     def hexname(r):
         d = int(r.district) if pd.notna(r.district) else -1
-        place = f"{D.name.values[d]}, {D.admin1.values[d]}" if 0 <= d < len(D) else (r.river_name or "Farm hex")
+        place = f"{D.name.values[d]}, {D.admin1.values[d]}" if 0 <= d < len(D) else (r.river_name or "Farmland")
         return f"{place} — {CROP_NAME.get(r.crop, str(r.crop).replace('_', ' '))}" if isinstance(r.crop, str) else place
-    ranks_f = [hrank([{"name": hexname(r), "value": float(r.crop_value / 1e6), "ref": {"type": "hex", "id": r.id}} for _, r in tf.iterrows()], "Most productive farm hexes (crop value, $ M; main crop)", fmt="float1"),
-               drank(D, "crop_value", title="Top farming districts (crop value, int$)", fmt="usd")]
+    ranks_f = [hrank([{"name": hexname(r), "value": float(r.crop_value / 1e6), "ref": {"type": "hex", "id": r.id}} for _, r in tf.iterrows()], "Most valuable farmland (main crop, $ million a year)", fmt="float1"),
+               drank(D, "crop_value", title="Top farming districts (value of crops, $ a year)", fmt="usd")]
     A.append({"key": "growth", "name": "Growth Advisor", "title": "Minister of Granaries", "icon": "🌾",
-              "intro": "Food is the real value of crops grown on each hex (MapSPAM), plus herds and fisheries. The monsoon decides everything: look at the Monsoon lens.",
+              "intro": "What the fields, the herds and the fishing boats bring in. For many farmers the year turns on one thing: whether the monsoon comes on time.",
               "insights": fi, "rankings": ranks_f})
 
     # ------------------------------------------------ Industry (Production)
     pw = ctx.get("infra/points_power.parquet")
-    ii = [ins(f"Mapped power-station capacity: {nat.power.sum()/1000:,.0f} GW, {nat.power.get('IND', 0)/nat.power.sum()*100:.0f}% of it in India (WRI Global Power Plant Database, plants up to 2021 — far more solar has been built since).")] if nat.power.sum() > 0 else []
+    ii = [ins(f"{nat.power.get('IND', 0)/nat.power.sum()*100:.0f}% of the power that stations on this map can make is in India. The list ends in 2021, and much more solar power has been built since.")] if nat.power.sum() > 0 else []
     pr = []
     if pw is not None and len(pw):
         p = pw[pw.in_scope.fillna(True).astype(bool)].sort_values("capacity_mw", ascending=False)
         fuel = p.groupby("fuel").capacity_mw.sum().sort_values(ascending=False)
-        ii.append(ins("Capacity by fuel: " + ", ".join(f"{k} {v/1000:,.0f} GW" for k, v in fuel.head(5).items()) + "."))
-        pr.append(hrank([{"name": f"{pretty_power(r['name'])} ({r.fuel})", "value": float(r.capacity_mw), "ref": {"type": "hex", "id": r.hex_id}} for _, r in p.head(12).iterrows()], "Largest power stations (MW)"))
-    ep = [c for c in cities if c.get("epithet") and "non-farm workers" in (c.get("epithet_why") or "")]
+        ii.append(ins(f"{FUEL.get(fuel.index[0], fuel.index[0]).capitalize()} gives {fuel.iloc[0]/fuel.sum()*100:.0f}% of that power, " + ", ".join(f"{FUEL.get(k, k.lower())} {v/fuel.sum()*100:.0f}%" for k, v in fuel.iloc[1:3].items()) + f" and {FUEL.get(fuel.index[3], fuel.index[3].lower())} {fuel.iloc[3]/fuel.sum()*100:.0f}%."))
+        pr.append(hrank([{"name": f"{pretty_power(r['name'])} ({r.fuel})", "value": float(r.capacity_mw), "ref": {"type": "hex", "id": r.hex_id}} for _, r in p.head(12).iterrows()], "Largest power stations (megawatts)"))
+    ep = [c for c in cities if c.get("epithet") and work_line(c)]
     for c in sorted(ep, key=lambda c: -c["pop"])[:4]:
-        ii.append(ins(f"{c['name']} — “{c['epithet']}”: {c['epithet_why']}.", {"type": "city", "id": c["id"]}))
-    pr += [crank(cities, lambda c: c["yields"].get("prod", 0), title="Production yield by city"),
-           drank(D, "share_manufacturing", title="Most industrial districts (manufacturing share of workers)", fmt="share") if "share_manufacturing" in D else None,
-           drank(D, "share_mining", title="Mining districts (share of workers)", fmt="share") if "share_mining" in D else None]
+        ii.append(ins(work_line(c), {"type": "city", "id": c["id"]}))
+    pr += [crank(cities, lambda c: c["yields"].get("prod", 0), title="Industry points, city by city"),
+           drank(D, "share_manufacturing", title="Where most people work in factories (share of workers)", fmt="share") if "share_manufacturing" in D else None,
+           drank(D, "share_mining", title="Where most people work in mines (share of workers)", fmt="share") if "share_mining" in D else None]
     A.append({"key": "industry", "name": "Industry Advisor", "title": "Master of Forges", "icon": "⚒️",
-              "intro": "Production combines power stations, mines and industrial land with the hills and forests Civ players know. City epithets come from each city's real industrial specialization.",
+              "intro": "Power stations, mines and factories, and the people who run them. Many a city here is known for the one thing it makes best.",
               "insights": ii, "rankings": [x for x in pr if x]})
 
     # ------------------------------------------------ Trade & infrastructure
@@ -247,27 +275,27 @@ def make_advisors(ctx, hexes, D, cities, wonders):
     if ap is not None and len(ap):
         a = ap[ap.pax_annual.notna()].sort_values("pax_annual", ascending=False)
         if len(a):
-            ti.append(ins(f"Busiest airport: {a.iloc[0]['name']} with {a.iloc[0].pax_annual/1e6:.1f} M passengers" + (f" ({a.iloc[0].pax_period})." if isinstance(a.iloc[0].pax_period, str) and a.iloc[0].pax_period else "."), {"type": "hex", "id": a.iloc[0].hex_id}))
-            tr.append(hrank([{"name": r["name"] + (f" ({r.pax_period})" if isinstance(r.pax_period, str) and r.pax_period else ""), "value": float(r.pax_annual / 1e6), "ref": {"type": "hex", "id": r.hex_id}} for _, r in a.head(12).iterrows()], "Busiest airports (M passengers per year)", fmt="float1"))
+            ti.append(ins(f"The busiest airport is {a.iloc[0]['name']}, with {words(a.iloc[0].pax_annual)} passengers a year" + (f" ({period(a.iloc[0].pax_period)})." if period(a.iloc[0].pax_period) else "."), {"type": "hex", "id": a.iloc[0].hex_id}))
+            tr.append(hrank([{"name": r["name"] + (f" ({period(r.pax_period)})" if period(r.pax_period) else ""), "value": float(r.pax_annual / 1e6), "ref": {"type": "hex", "id": r.hex_id}} for _, r in a.head(12).iterrows()], "Busiest airports (million passengers a year)", fmt="float1"))
     if po is not None and len(po):
         p = po[po.cargo_mt.notna()].sort_values("cargo_mt", ascending=False)
         if len(p):
-            per = lambda r: f" ({r.cargo_period})" if isinstance(r.cargo_period, str) and r.cargo_period and "not stated" not in r.cargo_period else ""
-            ti.append(ins(f"Biggest port by cargo: {p.iloc[0]['name']} ({p.iloc[0].cargo_mt:.0f} Mt{per(p.iloc[0]).replace(' (', ', ').replace(')', '')}).", {"type": "hex", "id": p.iloc[0].hex_id}))
-            tr.append(hrank([{"name": r["name"] + per(r), "value": float(r.cargo_mt), "ref": {"type": "hex", "id": r.hex_id}} for _, r in p.head(12).iterrows()], "Busiest seaports (Mt cargo per year)", fmt="float1"))
-    ti.append(ins(f"Railway track on the map: {sc.rail_km.sum():,.0f} km (every track counted)."))
+            per = lambda r: f" ({period(r.cargo_period)})" if isinstance(r.cargo_period, str) and r.cargo_period and "not stated" not in r.cargo_period else ""
+            ti.append(ins(f"The port that handles the most cargo is {p.iloc[0]['name']}: {p.iloc[0].cargo_mt:.0f} million tonnes a year{per(p.iloc[0])}.", {"type": "hex", "id": p.iloc[0].hex_id}))
+            tr.append(hrank([{"name": r["name"] + per(r), "value": float(r.cargo_mt), "ref": {"type": "hex", "id": r.hex_id}} for _, r in p.head(12).iterrows()], "Busiest seaports (million tonnes of cargo a year)", fmt="float1"))
+    ti.append(ins(f"There are {round(sc.rail_km.sum(), -3):,.0f} km of railway track on the map, enough to go around the Earth {sc.rail_km.sum()/40075:.1f} times."))
     tr.append(drank(D, "rail_km", title="Districts with most railway track (km)", fmt="int"))
     if "hh_electricity" in D:
-        tr.append(drank(D, "hh_electricity", asc=True, title="Lowest household electricity access (census)", fmt="share"))
+        tr.append(drank(D, "hh_electricity", asc=True, title="Where fewest homes had electricity when people were counted", fmt="share"))
     A.append({"key": "trade", "name": "Trade Advisor", "title": "Lord of Caravans", "icon": "🚂",
-              "intro": "Airports, seaports, railways and highways — the trade routes of the subcontinent.",
+              "intro": "Airports, harbours, railways and roads: how people and goods cross the land.",
               "insights": ti, "rankings": tr})
 
     # ------------------------------------------------ Military & borders
     disputes = ctx.get("grid/disputes.json") or []
-    mi = [ins(f"{len(disputes)} disputed areas touch the map ({sum(d['area_km2'] for d in disputes):,.0f} km²). They are drawn with hatching on de facto lines of control; the Worldview menu shows each government's claims.")]
+    mi = [ins(f"{len(disputes)} areas on this map are disputed. They are drawn with stripes, and the borders follow who runs each place today.")]
     for d in sorted(disputes, key=lambda d: -d["area_km2"])[:5]:
-        mi.append(ins(f"{d['name']}: {d['note']} ({d['area_km2']:,.0f} km²)."))
+        mi.append(ins(f"{d['name']}: {held(d['note'])}. It covers about {round(d['area_km2'], -2 if d['area_km2'] >= 1000 else 0):,.0f} km²."))
     mil = ctx.get("infra/points_military.parquet")
     mr = []
     if mil is not None and len(mil) and "area_km2" in mil:
@@ -275,9 +303,9 @@ def make_advisors(ctx, hexes, D, cities, wonders):
         m = mil.sort_values("area_km2", ascending=False).head(10)
         mr.append(hrank([{"name": r["name"] if isinstance(r["name"], str) and r["name"] else "Military area", "value": float(r.area_km2), "ref": {"type": "hex", "id": r.hex_id}} for _, r in m.iterrows()], "Largest mapped military areas (km², OpenStreetMap)", fmt="float1"))
     mr.append({"title": "Disputed areas (km²)", "table": "hex", "column": "", "format": "int",
-               "rows": [{"name": f"{d['name']} — {d['note']}", "value": d["area_km2"]} for d in sorted(disputes, key=lambda d: -d["area_km2"])]})
+               "rows": [{"name": f"{d['name']} — {held(d['note'])}", "value": d["area_km2"]} for d in sorted(disputes, key=lambda d: -d["area_km2"])]})
     A.append({"key": "military", "name": "Military Advisor", "title": "Warden of the Marches", "icon": "🛡️",
-              "intro": "Encampments come from mapped military land and cantonments. This map takes no side in border disputes: it shows who administers each area today, hatches every disputed area, and lets you view each country's official claims.",
+              "intro": "This map takes no side in any dispute about borders. It shows who runs each area today, marks every disputed area with stripes, and can also show the borders as each government draws them.",
               "insights": mi, "rankings": mr})
 
     # ------------------------------------------------ Environment & disasters
@@ -289,17 +317,17 @@ def make_advisors(ctx, hexes, D, cities, wonders):
     if notable:
         nd = sorted(notable, key=lambda d: -(d.get("deaths") or 0))
         for d in nd[:5]:
-            ei.append(ins(f"{dis_name(d)}: {int(d.get('deaths') or 0):,} deaths." + (f" {dis_desc(d)}" if dis_desc(d) else ""), {"type": "hex", "id": d["hex_id"]} if d.get("hex_id") else None))
+            ei.append(ins(f"{dis_name(d)}: {'about ' if int(d.get('deaths') or 0) % 1000 == 0 else ''}{int(d.get('deaths') or 0):,} people died." + (f" {dis_desc(d)}" if dis_desc(d) else ""), {"type": "hex", "id": d["hex_id"]} if d.get("hex_id") else None))
         er.append({"title": "Deadliest disasters since 1900", "table": "hex", "column": "", "format": "int", "unit": "deaths",
                    "rows": [prune_row({"name": dis_name(d), "value": float(d.get("deaths") or 0), "ref": {"type": "hex", "id": d["hex_id"]} if d.get("hex_id") else None}) for d in nd[:15]]})
     ei.append(ins(f"Protected areas cover {np.nansum(sc.protected)*346/1e3:,.0f} thousand km² of the map; tree cover averages {np.nanmean(sc.forest)*100:.0f}%."))
     wet = sc.sort_values("precip", ascending=False).head(1)
     if len(wet):
-        ei.append(ins(f"Wettest hex: {wet.iloc[0].precip:,.0f} mm a year (WorldClim) near Mawsynram–Cherrapunji; the Thar gets under 250 mm.", {"type": "hex", "id": wet.iloc[0].id}))
-    er.append(drank(D, "hazard", title="Most disaster-exposed districts (risk score)", fmt="int"))
-    er.append(drank(D, "forest", title="Most forested districts (tree cover)", fmt="share"))
+        ei.append(ins(f"The wettest place on the map is near Mawsynram and Cherrapunji, with about {round(wet.iloc[0].precip, -2):,.0f} mm of rain in an average year. Parts of the Thar desert get less than 250 mm.", {"type": "hex", "id": wet.iloc[0].id}))
+    er.append(drank(D, "hazard", title="Districts most at risk from disasters (score out of 100)", fmt="int"))
+    er.append(drank(D, "forest", title="Districts with the most trees (share of land)", fmt="share"))
     A.append({"key": "environment", "name": "Environment Advisor", "title": "Steward of the Land", "icon": "🌿",
-              "intro": "Monsoons, cyclones, earthquakes and floods shape life here. Himalayan quakes, Bay of Bengal cyclones and Indus floods dominate the disaster record.",
+              "intro": "Rain, storms, floods and earthquakes shape life here. The worst of them came from the Bay of Bengal, the Himalaya and the Indus.",
               "insights": ei, "rankings": er})
 
     # ------------------------------------------------ Diplomacy / Demographics
@@ -307,13 +335,13 @@ def make_advisors(ctx, hexes, D, cities, wonders):
     for iso in nat.sort_values("pop", ascending=False).index:
         r = nat.loc[iso]
         nc = sum(1 for c in cities if c["country"] == iso)
-        di.append(ins(f"{NAMES[iso]}: {fmt_num(r['pop'])} people (WorldPop 2025), {nc} {'city' if nc == 1 else 'cities'} on the map, {int(sc[sc.admin == iso].shape[0]):,} hexes."))
-    dr = [crank(cities, lambda c: c["pop"], title="Largest cities (population: urban centre or census city, 2025)", f=lambda c: not c.get("pop_estimate")),
-          drank(D, "pop_total", title="Most populous districts (census)", fmt="int"),
-          drank(D, "density", title="Densest districts (people per km²)", fmt="int"),
-          drank(D, "sex_ratio", asc=True, title="Lowest sex ratio (females per 1000 males)", fmt="int")]
+        di.append(ins(f"{'The ' if iso == 'MDV' else ''}{NAMES[iso]}: about {words(r['pop'])} people, and {nc} {'city' if nc == 1 else 'cities'} on this map."))
+    dr = [crank(cities, lambda c: c["pop"], title="Largest cities (people, 2025)", f=lambda c: not c.get("pop_estimate")),
+          drank(D, "pop_total", title="Districts with the most people", fmt="int"),
+          drank(D, "density", title="Most crowded districts (people in each km²)", fmt="int"),
+          drank(D, "sex_ratio", asc=True, title="Fewest women for every 1,000 men", fmt="int")]
     A.append({"key": "diplomacy", "name": "Diplomatic Advisor", "title": "Envoy to the Seven Courts", "icon": "🕊️",
-              "intro": "Seven sovereign nations share one subcontinent. Each civilization's people, cities and lands at a glance.",
+              "intro": "Seven countries share this land. Here are their people and their cities, side by side.",
               "insights": di, "rankings": dr})
     for a in A:
         a["rankings"] = [r for r in a["rankings"] if r and r.get("rows")]

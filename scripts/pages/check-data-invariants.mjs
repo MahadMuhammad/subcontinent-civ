@@ -159,10 +159,50 @@ check(/Kevin MacLeod/.test(about) && !/\b(Claude|Anthropic|AI|agents?)\b/.test(a
 const khorana = facts.find((f) => f.text.includes('Khorana') && f.text.includes('born in'));
 check(!khorana || (/now in Pakistan/.test(khorana.text) && cities.find((c) => c.id === khorana.ref?.id)?.name === 'Khanewal'), 'Har Gobind Khorana is born in Raipur, Punjab, and the fact opens Khanewal');
 check(cities.find((c) => c.name === 'Raipur' && c.country === 'IND').great_people.some((p) => p.name === 'Ramesh Bais') && !everyone.some((p) => p.name === 'Jishnu Dev Varma'), 'the Raipur politician is Ramesh Bais');
-const tourText = J(cur('tour.json')).stops.map((x) => x.text).join('\n');
-const richest = [facts.map((f) => f.text).join('\n'), tourText, adv.advisors.flatMap((a) => a.insights.map((i) => i.text)).join('\n')]
-  .map((t) => t.match(/single richest hex[^$]*\$([\d,]+)/)?.[1]);
-check(Boolean(richest[1]) && new Set(richest.filter(Boolean)).size === 1, `the single richest hex has one figure in facts, tour and advisors ($${richest.filter(Boolean).join(' B, $')} B)`);
+const advText = adv.advisors.flatMap((a) => [a.intro, ...a.insights.map((i) => i.text), ...a.rankings.map((r) => r.title)]);
+const richest = [facts.map((f) => f.text).join('\n').match(/single richest hex[^$]*\$([\d,]+)/)?.[1],
+  advText.join('\n').match(/richest patch of land[^$]*\$([\d,]+)/)?.[1]];
+check(Boolean(richest[1]) && new Set(richest.filter(Boolean)).size === 1, `the richest patch of land has one figure in facts and advisors ($${richest.filter(Boolean).join(' B, $')} B)`);
+check(facts.some((f) => f.text === 'District main languages here are written in 19 different scripts.'), 'scripts are counted once each (19), not once per style of the same script');
+none(facts.filter((f) => /^Delhi is nicknamed/.test(f.text)).map((f) => f.text), "no 'nickname' that is only the name of the city in another language");
+
+// the tour is a story: plain words, at most two short sentences a stop, all seven countries, one neutral stop on borders
+const tour = J(cur('tour.json'));
+const technical = /\b(hex(es)?|tiles?|GBIF|OpenAlex|Wikidata|Wikipedia editions?|MapSPAM|WorldPop|WorldClim|GHSL|PPP|GDP|real data|lens(es)?|worldview|slider|menu|button|click|civilopedia|yields?|census|adherents|de facto|Admin\. by)\b|int\$/i;
+none(tour.stops.filter((s) => technical.test(`${s.title} ${s.text}`)).map((s) => `${s.id}: ${s.text}`), 'tour: no technical word and no name of a control');
+const sentences = (t) => t.split(/(?<=[.!?])\s+/).filter(Boolean);
+none(tour.stops.filter((s) => sentences(s.text).length > 2 || sentences(s.text).some((x) => x.split(/\s+/).length > 26)).map((s) => `${s.id}: ${s.text}`), 'tour: at most two short sentences a stop');
+const keys = ['id', 'title', 'text', 'x', 'y', 'zoom', 'lens', 'era', 'city', 'pedia', 'layers', 'worldview', 'dwell'];
+check(typeof tour.title === 'string' && tour.stops.every((s) => same(Object.keys(s), keys)), `tour: the shape the app reads (${tour.stops.length} stops)`);
+const land = hn.cols.x.map((x, i) => i).filter((i) => hn.cols.scope[i] && !hn.cols.water[i]);
+const nearest = (s) => land.reduce((a, i) => {
+  const d = Math.hypot(hn.cols.x[i] - s.x, hn.cols.y[i] - s.y);
+  return d < a[0] ? [d, i] : a;
+}, [Infinity, -1])[1];
+const visited = new Set(tour.stops.filter((s) => s.zoom > 0.2).map((s) => hn.cols.admin[nearest(s)]));
+check(['IND', 'PAK', 'BGD', 'NPL', 'BTN', 'LKA', 'MDV'].every((c) => visited.has(c)), `tour: a stop in each of the seven countries (${[...visited].join(', ')})`);
+check(tour.stops.filter((s) => s.worldview || /border|claim|disput/i.test(s.text)).length <= 1, 'tour: at most one stop about borders');
+// a phone of 390 x 844 px, with the tour's card on the top 315 px
+const fits = (s) => land.every((i) => Math.abs(hn.cols.x[i] - s.x) * s.zoom < 195 && 422 - (hn.cols.y[i] - s.y) * s.zoom > 315 && 422 - (hn.cols.y[i] - s.y) * s.zoom < 844);
+check([tour.stops[0], tour.stops.at(-1)].every(fits), 'tour: the first and the last stop show the whole land, on a phone too');
+
+// advisors: plain words, and no faith is counted or ranked against another
+none(advText.filter((t) => technical.test(t)), 'advisors: no technical word');
+none(advText.filter((t) => /\b(largest faith|most (muslim|hindu|christian|buddhist|sikh|jain)|followers|(muslims?|hindus?|christians?|buddhists?|sikhs?|jains?): )/i.test(t)), 'advisors: no faith is ranked, and no followers are counted against each other');
+const faithTitles = adv.advisors.find((a) => a.key === 'religion').rankings.map((r) => r.title);
+check(same(faithTitles, [...faithTitles].sort((a, b) => a.localeCompare(b, 'en'))), `advisors: the places of ${faithTitles.length} faiths are listed in alphabetical order`);
+
+// history maps: the corrected realms (pipeline/corrections/eras.json)
+const eras = J(cur('eras.json'));
+const polity = new Map(eras.polities.map((p) => [p.id, p.key]));
+const realm = (year, where) => {
+  const b = Buffer.from(eras.grid[String(year)], 'base64');
+  return new Set(land.filter(where).map((i) => polity.get(b.readInt16LE(i * 2)) ?? null));
+};
+const state = (name) => (i) => dn.cols.admin1[hn.cols.district[i]] === name;
+check(!realm(1800, state('Ladakh')).has('durrani') && !realm(1830, state('Ladakh')).has('emirate_afghanistan'), 'history: no Afghan rule in Ladakh in 1800 and 1830');
+check(!realm(1830, state('Balochistan')).has('talpur'), 'history: the Talpurs of Sindh do not rule Balochistan in 1830');
+check([1000, 1100].every((y) => !realm(y, (i) => hn.cols.admin[i] === 'BTN').has('kamarupa')), 'history: Kamarupa does not rule Bhutan in 1000 and 1100');
 
 console.log('\nChanged data files (approvedBlobs):');
 for (const name of newFiles) {
