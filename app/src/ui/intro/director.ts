@@ -887,7 +887,7 @@ export class IntroDirector {
         { at: handoff - 1.3, text: '', hit: 'none', kicker: false, sting: true },
       ];
       const kicker = (t: number) => {
-        const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
+        const ma = Math.max(0, Math.ceil(film.maAt(Math.min(t, impact)) / 10 - 0.05) * 10); // the contact keeps its own date while its words stand
         return ma > 0 ? `About ${ma} million years ago` : 'Today';
       };
       // On the music, the film follows the track: it ends (its last line read) exactly at the film's musicStart,

@@ -233,7 +233,8 @@ export function wonderSign(w: { icon?: string | null; category?: string | null }
 const SIGN = /(?:❚❚|[✕✖×☰▶▾▼▴▲→←↗✓✔⇄⇆↻↺⌂⤴⧉⬇♪♫★☆◈◆⬡⬢⏳⌛⌨⚠❓♀☔✨✦]|(?![\d#*©®™●•↑↓⇔])\p{Extended_Pictographic})[\uFE0E\uFE0F]?/u;
 const SIGNS = new RegExp(SIGN.source, 'gu');
 /** the films and the first screen have a look of their own; what is typed, and pictures, stay as they are */
-const LEAVE = 'script,style,textarea,select,title,svg,canvas,#loading,[data-plain],[class^="ix-"],[class^="ob-"],[class*=" ix-"],[class*=" ob-"]';
+const LEAVE = 'script,style,textarea,select,title,svg,canvas,#loading,[data-plain],'
+  + ['[class^="ix-"]', '[class^="ob-"]', '[class*=" ix-"]', '[class*=" ob-"]'].map((c) => `${c}:not(html):not(body):not(#app)`).join(','); // (the page itself wears such a class while a film runs)
 
 function draw(t: Text) {
   const s = t.data;
