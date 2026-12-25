@@ -15,7 +15,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
   await page.goto(`${srv.url}?ui=0&intro=0`);
   await page.waitForFunction(() => window.__civApp && !document.getElementById('loading'), null, { timeout: 90000 });
-  await page.waitForTimeout(3000);
+  await page.waitForFunction(() => window.__civApp.map.painter.light, null, { timeout: 60000 }); // the baked light of the land is in
+  await page.waitForTimeout(1500);
   const url = await page.evaluate(async () => {
     const app = window.__civApp, d = app.d, W = 1200, H = 630, s = 4.3;
     const c0 = app.findCity('Sylhet');

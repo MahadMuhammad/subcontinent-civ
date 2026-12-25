@@ -385,8 +385,8 @@ zip's contents to any static host, or deploy `out/pages` to a separate Direct Up
   * The full list is in `DATA_LICENSE.md`.
 * **Disputed borders:** keep the neutral default and the explanation in "?" → Borders.
 * **Privacy:** no tracking by default. GA4 loads only after opt-in (first intro card or Civilopedia → About), and
-  only on production builds served from `maps.mmahad.com` with `VITE_GA4_MEASUREMENT_ID` set. Preferences live in
-  the browser's `localStorage`.
+  only on production builds served from `maps.mmahad.com` with `VITE_GA4_MEASUREMENT_ID` set. Preferences
+  (sound, films seen, day or night map) live in the browser's `localStorage`.
 * **Non-commercial licences:** WorldClim, Meta's Relative Wealth Index (CC BY-NC), the Dartmouth Flood Observatory
   and part of the GBIF occurrence records allow non-commercial use only. (WDPA has the same restriction and is
   excluded from the public build.) Publishing the map as a free, public, non-commercial site is fine; commercial

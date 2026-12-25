@@ -165,7 +165,7 @@ Details, including GitHub Pages and nginx alternatives, are in
 
 No ads, no accounts, and no tracking by default. Google Analytics (GA4) loads only if a visitor opts in, on the
 first intro card or in Civilopedia → About; it is off until then, and opting out stops further events. Preferences
-(sound, intros already seen, the analytics choice) are kept in the browser's localStorage. The
+(sound, intros already seen, day or night map, the analytics choice) are kept in the browser's localStorage. The
 Content-Security-Policy also allows Cloudflare Web Analytics, which counts page views without cookies when it is
 enabled for the site. Details: [app/README.md](app/README.md#analytics).
 
