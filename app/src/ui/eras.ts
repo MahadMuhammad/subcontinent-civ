@@ -20,6 +20,9 @@ import './pedia.css';
 const KIND_ICON: Record<string, string> = { empire: '👑', event: '◆', culture: '🎭', science: '🔭', war: '⚔️', independence: '🏳️', religion: '🛕', trade: '⚓', disaster: '🌋' };
 const TYPE_LABEL: Record<string, string> = { empire: 'Empire', kingdom: 'Kingdom', sultanate: 'Sultanate', colony: 'Colonial state', state: 'State', republic: 'Republic', confederacy: 'Confederacy', dynasty: 'Dynasty' };
 
+/** "the Mughal Empire", but "Mysore" */
+const article = (n: string) => (/^(the|janapada)\b/i.test(n) ? '' : /(empire|dynasty|kingdom|sultanate|confederacy|state|states|company|raj|khanate|emirate|caliphate|union|republic|culture|civilisation|kingdoms)\b|^(kingdom|empire|sultanate|khanate|emirate|republic|dominion|union) of/i.test(n) ? 'the ' : '');
+
 interface Label { p: number; x: number; y: number; n: number }
 interface Ev extends TimelineEvent { pos: number; wx?: number; wy?: number }
 
@@ -34,7 +37,6 @@ export class Eras {
   private edges = new Map<number, Float32Array>();
   private prgb: RGB[] = [];
   private base: Uint8Array | null = null; // terrain colours (n*3) for blending
-  private changedAt = 0;
   private events: Ev[] = [];
   private thumbPos = 0;
   private bar: HTMLElement | null = null;
@@ -44,6 +46,8 @@ export class Eras {
   /** the open list of a marker that holds several events */
   private evList: { el: HTMLElement; slot: number; off: () => void } | null = null;
   private loading: Promise<ErasData> | null = null;
+  /** the year History is about to open at, so that no other year is painted or written first */
+  private wanted: number | null = null;
   private valToIdx: (v: number) => number = (v) => v;
   private playToken = 0;
   /** bumped by exit(): async work started in an earlier visit to History checks it after each await */
@@ -185,7 +189,8 @@ export class Eras {
     if (!this.years.length) { this.app.setLens(null); return; }
     let k = this.idx;
     if (year != null && Number.isFinite(year)) k = this.nearest(year);
-    else if (!wasActive) k = this.idx || this.nearest(1600);
+    else if (!wasActive) k = this.wanted != null ? this.nearest(this.wanted) : this.idx || this.nearest(1600);
+    this.wanted = null;
     this.setIndex(k, true);
   }
 
@@ -229,7 +234,8 @@ export class Eras {
     if (k !== this.idx && this.app.eraLens) this.app.sound.fx('whoosh');
     this.idx = k;
     if (!this.playing) this.thumbPos = k;
-    this.changedAt = performance.now();
+    const L = this.app.mapKey.lit;
+    if (L && !this.countsFor(k).some((n, p) => n > 0 && this.data!.polities[p].name === L)) this.app.mapKey.reset(); // gone by this year
     this.app.setEraLens(this.makeScale(k));
     this.renderBar();
     this.renderLegend();
@@ -245,7 +251,7 @@ export class Eras {
   async setYear(year: number | null, fromUser = false): Promise<void> {
     if (year == null) { this.exit(); return; }
     const tok = this.enterToken;
-    if (!this.active) await (fromUser ? this.app.selectLens('history') : this.app.setLens('history'));
+    if (!this.active) { this.wanted = year; await (fromUser ? this.app.selectLens('history') : this.app.setLens('history')); }
     if (!this.active || tok !== this.enterToken) return;
     await this.ensure();
     // the user may have left History while the data loaded: do not repaint the map in history colours
@@ -403,9 +409,11 @@ export class Eras {
   }
 
   private drawOverlay() {
-    if (!this.active || !this.data || !this.years.length) return;
+    if (!this.active || !this.data || !this.years.length || !this.app.eraLens) return;
     const m = this.app.map;
     const ctx = m.ctx;
+    const fade = m.viewFade(); // borders and names come in with the colours they belong to
+    if (fade <= 0) return;
     const cam = m.cam;
     const W = m.W, H = m.H;
     ctx.save();
@@ -422,13 +430,10 @@ export class Eras {
       }
       const R = S * cam.s;
       ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(12,16,20,0.55)'; ctx.lineWidth = clamp(R * 0.3, 1.6, 5); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,236,180,0.75)'; ctx.lineWidth = clamp(R * 0.1, 0.7, 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(12,16,20,${0.55 * fade})`; ctx.lineWidth = clamp(R * 0.3, 1.6, 5); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,236,180,${0.75 * fade})`; ctx.lineWidth = clamp(R * 0.1, 0.7, 2); ctx.stroke();
     }
     // realm names
-    const now = performance.now();
-    const fade = clamp((now - this.changedAt) / 450, 0, 1);
-    if (fade < 1) requestAnimationFrame(() => m.invalidate());
     const placed: [number, number, number, number][] = [];
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const l of this.labelsFor(this.idx)) {
@@ -490,7 +495,7 @@ export class Eras {
     el.innerHTML = `<div class="era-head"><button class="era-play" title="Play through the eras (space)">▶</button>
       <div class="era-year"><span class="y">…</span></div><div class="era-title"><span class="kicker">History of the subcontinent</span><b class="era-realm">Loading the chronicles…</b></div>
       <div class="era-nav"><button data-step="-1" title="Previous era ([)">‹</button><button data-step="1" title="Next era (])">›</button></div>
-      <button class="era-x" title="Leave history mode">✕</button></div>
+      <button class="era-x" title="Back to the plain map">✕</button></div>
       <div class="era-track"><div class="era-events"></div><div class="era-rail"><div class="era-fill"></div><div class="era-stops"></div><div class="era-thumb"></div></div><div class="era-ticks"></div></div>`;
     const area = $('#lens-area');
     area.insertBefore(el, $('#lens-dock'));
@@ -557,7 +562,7 @@ export class Eras {
 
   private renderBar() {
     const el = this.bar;
-    if (!el || !this.data || !this.years.length) return;
+    if (!el || !this.data || !this.years.length || !this.app.eraLens) return;
     el.classList.remove('empty');
     const ys = this.years, k = this.idx, y = ys[k];
     const n = Math.max(1, ys.length - 1);
@@ -720,16 +725,36 @@ export class Eras {
     const k = this.idx, all = this.countsFor(k), { c: cnt, land } = this.landCountsFor(k);
     const ps = [...all.keys()].filter((p) => all[p] > 0).sort((a, b) => cnt[b] - cnt[a] || all[b] - all[a]);
     const shown = ps.slice(0, 12);
-    this.legend.innerHTML = `<span class="x" title="Leave history mode" role="button" tabindex="0" aria-label="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
-      <div class="desc">Each hex is coloured by the state that ruled it; % = share of today's seven countries' land. Click a realm or a hex for its story.</div>
+    this.legend.innerHTML = `<span class="x" title="Back to the plain map" role="button" tabindex="0" aria-label="Leave history mode">✕</span><h4><span class="ic">⏳</span>Realms ${esc(this.yIn(this.years[k], { era: true }))}</h4>
+      <div class="desc">Coloured by who ruled there; % = share of today's seven countries' land. Touch a realm for its story.</div>
       <div class="realms">${shown.map((p) => {
         const P = this.data!.polities[p];
         return `<div class="realm-row" data-p="${p}" tabindex="0" role="button" title="${esc(P.name)} · ${esc(fmtRange(P.start ?? null, P.end ?? null))}"><span class="sw" style="background:${esc(P.color || '#888')}"></span><span class="cl">${esc(P.name)}</span><span class="cn">${!cnt[p] ? '' : cnt[p] / Math.max(1, land) < 0.005 ? '<1%' : Math.round(cnt[p] / Math.max(1, land) * 100) + '%'}</span></div>`;
       }).join('')}</div>${ps.length > shown.length ? `<div class="small muted">+${ps.length - shown.length} smaller realms</div>` : ''}
       ${ps.length ? '' : '<div class="small muted">No realm recorded for this year.</div>'}`;
+    this.app.mapKey.groups(this.yl(this.years[k], { era: true }), ps.filter((p) => cnt[p] > 0).slice(0, 24).map((p) => { const P = this.data!.polities[p]; return { key: P.name, label: P.name, color: P.color || '#888' }; }), false);
   }
 
   // ------------------------------------------------------------------ polity card
+  /** who ruled hex i in the year on screen */
+  rulerOf(i: number): { index: number; name: string | null; the: string; short: string; culture: boolean; year: string; now: boolean } | null {
+    if (!this.active || !this.data || i < 0) return null;
+    const p = this.polityAt(i), y = this.year;
+    const name = p?.name.replace(/\s*\([^)]*\)$/, '') ?? null; // "… (archaeological)"
+    return { index: p ? this.data.polities.indexOf(p) : -1, name, the: name ? article(name) : '', short: name && name.length <= 22 ? name : 'Who were they?', culture: String(p?.type || '').toLowerCase() === 'culture', year: fmtYear(y), now: this.isNow(y) };
+  }
+
+  /** a realm of the key was touched: what it held in this year, its page one touch away */
+  askRealm(name: string) {
+    this.app.slip.show(() => {
+      const p = this.data ? this.data.polities.findIndex((q, k) => q.name === name && this.countsFor(this.idx)[k] > 0) : -1;
+      if (p < 0) return null;
+      const { c, land } = this.landCountsFor(this.idx), share = land ? c[p] / land * 100 : 0;
+      const when = this.isNow(this.year) ? 'Today' : `In ${fmtYear(this.year)}`;
+      return { title: name, text: share >= 1 ? `${when} it held about <b>${Math.round(share)}%</b> of the land of today's seven countries.` : `${when} it held less than 1% of the land of today's seven countries.`, buttons: [{ label: 'Its story', run: () => this.openPolity(p, false, true) }] };
+    });
+  }
+
   tooltipLine(i: number): string {
     if (!this.active || !this.data) return '';
     const p = this.polityAt(i);
@@ -758,12 +783,12 @@ export class Eras {
     let k = d.polities.findIndex((p) => String(p.id) === String(id) || p.key === id || p.name.toLowerCase() === String(id).toLowerCase());
     if (k < 0 && /^\d+$/.test(String(id))) k = +id;
     if (k < 0 || !d.polities[k]) return;
-    if (!this.active) await (fromUser ? this.app.selectLens('history') : this.app.setLens('history'));
-    if (!this.active || tok !== this.enterToken) return;
     const p = d.polities[k];
     // jump to the snapshot where it was largest
     let best = -1, bn = 0;
     this.years.forEach((_, j) => { const c = this.countsFor(j)[k]; if (c > bn) { bn = c; best = j; } });
+    if (!this.active) { if (best >= 0) this.wanted = this.years[best]; await (fromUser ? this.app.selectLens('history') : this.app.setLens('history')); }
+    if (!this.active || tok !== this.enterToken) return;
     if (best >= 0 && this.countsFor(this.idx)[k] === 0) this.setIndex(best);
     else if (best < 0 && p.start != null) this.setIndex(this.nearest(p.start));
     this.openPolity(k, false, true);
@@ -795,12 +820,9 @@ export class Eras {
     if (refresh && this.app.panel !== 'polity') return;
     this.app.showPanel('polity', `${k}@${this.idx}`, html);
     if (fly && cnt) {
-      const g = this.grid(this.idx)!;
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      for (let i = 0; i < D.n; i++) if (g[i] === k) { x0 = Math.min(x0, D.x[i]); x1 = Math.max(x1, D.x[i]); y0 = Math.min(y0, D.y[i]); y1 = Math.max(y1, D.y[i]); }
-      const m = this.app.map;
-      const s = clamp(Math.min((m.W - 480) * 0.85 / (x1 - x0 + 80), m.H * 0.7 / (y1 - y0 + 80)), m.minS, 2.5);
-      m.flyTo((x0 + x1) / 2 + 210 / s, (y0 + y1) / 2 - 40 / s, s);
+      const g = this.grid(this.idx)!, hs: number[] = [];
+      for (let i = 0; i < D.n; i++) if (g[i] === k) hs.push(i);
+      void this.app.map.frame({ hexes: hs }, { panel: true, maxZoom: 2.5 });
     }
   }
 

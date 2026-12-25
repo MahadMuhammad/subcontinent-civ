@@ -4,7 +4,7 @@
 // opened, pasted or typed has none.
 
 /** the state object of every history entry the app writes */
-export const OWN_ENTRY = { own: 1 } as const;
+export const OWN_ENTRY = { own: 1 } as const; // ui/back.ts adds the camera and what is open
 
 const own = ((): boolean => {
   try { return !!(history.state && (history.state as { own?: number }).own === 1); } catch { return false; }
@@ -18,5 +18,12 @@ const LOOKS = ['view', 'lens'];
  *  may greet them over it. False for a bare address and for the app's own address with only a camera or a view
  *  in it: those keep their camera and still count as an ordinary visit (Today shows). */
 export function cameForSomething(p: URLSearchParams): boolean {
-  return OPENS.some((k) => p.has(k)) || (!own && LOOKS.some((k) => p.has(k)));
+  return OPENS.some((k) => p.has(k)) || (!own && LOOKS.some((k) => p.has(k)) && !wholeLand(p));
+}
+
+/** older addresses always carried a camera. One that shows the whole land and nothing else is a plain visit. */
+export function wholeLand(p: URLSearchParams): boolean {
+  if (LOOKS.concat(OPENS).some((k) => k !== 'view' && p.has(k))) return false;
+  const v = (p.get('view') || '').split(',').map(Number);
+  return v.length === 3 && v.every(Number.isFinite) && v[2] < 0.26;
 }

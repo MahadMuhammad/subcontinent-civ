@@ -106,7 +106,7 @@ export class Monsoon {
       // right after the static "Monsoon share" lens, else first in Land
       const st = D.lenses.findIndex((l) => l.key === 'monsoon');
       const at = st >= 0 ? st + 1 : D.lenses.findIndex((l) => l.group === 'Land');
-      const L = { ...this.lens(this.month), name: 'Monsoon (monthly)' };
+      const L = { ...this.lens(this.month), name: 'Rain, month by month' };
       if (at >= 0) D.lenses.splice(at, 0, L); else D.lenses.push(L);
     }
     return true;
@@ -144,7 +144,7 @@ export class Monsoon {
     for (const [k, c] of Object.entries(ONSET_COL)) rgb[+k] = parseColor(c);
     const dry = parseColor(NO_ONSET), wait = parseColor('#bdb49c');
     const lens: Lens = {
-      key: MONSOON_LENS_KEY, name: m >= 12 ? 'Monsoon onset' : `Monsoon onset · by ${FULL[m - 1]}`, group: 'Land', icon: '🌦️', column: 'monsoon_onset', table: 'hex', scale: 'cat',
+      key: MONSOON_LENS_KEY, name: m >= 12 ? 'When the rains arrive' : `The rains by ${FULL[m - 1]}`, group: 'Land', icon: '🌦️', column: 'monsoon_onset', table: 'hex', scale: 'cat',
       categories: cats, desc: 'The month the monsoon arrives: the first month after April with at least 100 mm of rain. Scrub or play to watch the rains spread.',
       sources: this.data?.source ? [this.data.source] : [],
     };
@@ -174,7 +174,7 @@ export class Monsoon {
     if (!d) { this.active = false; document.body.classList.remove('monsoon-on'); this.bar?.remove(); this.bar = null; this.app.setLens(null); return; }
     if (mode) this.mode = mode === 'onset' && this.onset ? 'onset' : 'rain';
     if (month != null && Number.isFinite(month)) this.month = clamp(Math.round(month), 1, 12);
-    this.apply(!was ? 0 : 260);
+    this.apply(was ? 260 : this.app.onboarding?.active || this.app.automated ? 0 : 320);
   }
 
   exit() {
@@ -265,8 +265,8 @@ export class Monsoon {
     el.innerHTML = `<div class="era-head"><button class="era-play" title="Play a year of rain (space)">▶</button>
       <div class="era-year mon-month"><span class="y">…</span></div>
       <div class="era-title"><span class="kicker">Monsoon · monthly rainfall</span><b class="era-realm">Loading the rains…</b></div>
-      <div class="mon-mode" role="group" aria-label="Monsoon view"><button data-mode="rain" class="on">Rainfall</button><button data-mode="onset">Onset</button></div>
-      <button class="era-x" title="Leave the monsoon lens">✕</button></div>
+      <div class="mon-mode" role="group" aria-label="Monsoon view"><button data-mode="rain" class="on">Rain</button><button data-mode="onset">Arrival</button></div>
+      <button class="era-x" title="Back to the plain map">✕</button></div>
       <div class="era-track"><div class="mon-spark"></div><div class="era-rail"><div class="era-fill"></div><div class="era-stops"></div><div class="era-thumb"></div></div><div class="era-ticks"></div></div>`;
     $('#lens-area').insertBefore(el, $('#lens-dock'));
     this.bar = el;
@@ -338,6 +338,14 @@ export class Monsoon {
   }
 
   /** tooltip line: rainfall sparkline for the hex */
+  /** the rain of the month on screen and the month the rains arrive, for one place */
+  rainAt(i: number): { month: string; mm: number | null; unit: string; arrives: string | null; knowsArrival: boolean } | null {
+    const D = this.app.d;
+    if (!D.cols.monsoon_m1 || i < 0 || D.water[i]) return null;
+    const v = D.cols[`monsoon_m${this.month}`][i], o = this.onset ? this.onset[i] : -1;
+    return { month: FULL[this.month - 1], mm: typeof v === 'number' ? v : null, unit: this.data?.unit || 'mm', arrives: o >= 1 && o <= 12 ? FULL[o - 1] : null, knowsArrival: o === 0 };
+  }
+
   tooltipLine(i: number): string {
     const D = this.app.d;
     if (!D.cols.monsoon_m1 || D.water[i]) return '';
