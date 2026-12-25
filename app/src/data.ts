@@ -202,7 +202,7 @@ export class Data {
     if (FIXTURES) files.push(['hexes_overlay.json', 1e6]);
     const est = new Map(files), got = new Map<string, number>(), done = new Set<string>();
     const totalEst = () => { let s = 0; for (const v of est.values()) s += v; return s; };
-    const label = () => (!done.has('hexes.json') ? 'Surveying the land…' : !done.has('cities.json') ? 'Gathering the cities…' : 'Calling the advisors…');
+    const label = () => (!done.has('hexes.json') ? 'Raising the Himalaya…' : !done.has('cities.json') ? 'Filling the rivers…' : 'Lighting the lamps…');
     let lastTick = 0;
     const tick = (force = false) => {
       const now = performance.now();
@@ -226,7 +226,7 @@ export class Data {
     texts.length = 0; // each raw text is dropped as soon as it is parsed (T[name] = null)
     // the first map can be drawn: fetch the rest now, while it is being prepared
     if (T['meta.json'] != null && T['hexes.json'] != null) void this.pump();
-    progress(0.9, 'Drawing the land…');
+    progress(0.9, 'Waiting for the rains…');
     await breathe();
 
     // required: the map cannot be drawn without meta.json + hexes.json (main.ts offers a retry);
@@ -244,7 +244,7 @@ export class Data {
     }
     this.initHexes(hx);
     hx = null;
-    progress(0.94, 'Gathering the cities…');
+    progress(0.94, 'Lighting the lamps…');
     await breathe();
     const cities = opt<City[]>('cities.json', []);
     this.cities = Array.isArray(cities) ? cities : [];
@@ -272,7 +272,7 @@ export class Data {
         a.push(i);
       }
     }
-    progress(0.97, `Placing ${this.cities.length} cities…`);
+    progress(0.97, 'Lighting the lamps…');
     await breathe();
   }
 

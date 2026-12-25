@@ -64,6 +64,9 @@ export interface Drift {
   /** free every cached picture (world atlas tiles, slab sprites, glyphs, the fine map: ~75–215 MB of canvases
    *  on phones / HiDPI desktops). The film stays usable: the next prepare() / render() rebuilds them. */
   dispose(): void;
+  /** where today's land is on the screen (css px): the middle of the Indian plate, its turn (rad, clockwise) and px per
+   *  km. `t` null: today, in the map's own opening framing; else as the film draws it at that time */
+  landIn(t: number | null, W: number, H: number): { x: number; y: number; a: number; s: number };
 }
 
 // ------------------------------------------------------------------------------------------------ timeline
@@ -398,6 +401,12 @@ class DriftFilm implements Drift {
     return [lerp(pc[1], p0[1], e), lerp(pc[2], p0[2], e), lerp(pc[3], p0[3], e)];
   }
 
+  landIn(t: number | null, W: number, H: number) {
+    const v = t === null ? this.homeView(W, H) : this.cameraAt(t, W, H);
+    const [x, y] = t === null ? [this.india.cx, this.india.cy] : this.indiaCentre(t);
+    return { x: W / 2 + (x - v.x) * v.s, y: H / 2 - (y - v.y) * v.s, a: t === null ? 0 : -this.poseIndia(t)[2], s: v.s };
+  }
+
   private poseBlock(name: 'ant' | 'aus', t: number): Pose {
     const ks = this.poses[name], ma = this.maAt(t);
     for (let i = 0; i < ks.length - 1; i++) {
@@ -445,7 +454,7 @@ class DriftFilm implements Drift {
       [EV.deccan, ...fit(c4[0] - 650, c4[1] + 350, 2900, 2050)],
       [6.2, ...fit(c6[0] - 250, c6[1] + 750, 2900, 2150)],
       [EV.impact + 0.2, ...fit(cE[0] + 50, cE[1] + 650, 2500, 1900)],
-      [8.9, ...fit(cE[0] + 60, cE[1] + 420, 2350, 2050)],
+      [9.0, ...fit(cE[0] + 55, cE[1] + 540, 2430, 1950)], // (close on the rising mountains: nothing on screen says it)
       [EV.handoff, home.x, home.y, Math.log(home.s)],
     ];
     const v = hermite(keys, t);
@@ -455,8 +464,42 @@ class DriftFilm implements Drift {
   private shake(t: number): [number, number] {
     const u = t - EV.impact;
     if (u < 0 || u > 0.9) return [0, 0];
-    const a = 8 * Math.exp(-u * 5.5) * Math.min(1, u * 30);
+    const a = 18 * Math.exp(-u * 5.5) * Math.min(1, u * 30);
     return [a * Math.sin(u * 61 + 0.7) + a * 0.4 * Math.sin(u * 137), a * 0.8 * Math.sin(u * 47 + 2.1) + a * 0.3 * Math.sin(u * 113 + 1)];
+  }
+
+  /** the strike: the camera punches in 7% within 120 ms and settles over 0.9 s */
+  private punch(t: number): number {
+    const u = t - EV.impact;
+    if (u <= 0 || u >= 1.02) return 1;
+    return 1 + 0.07 * (u < 0.12 ? sstep(0, 0.12, u) : 1 - sstep(0.12, 1.02, u));
+  }
+
+  /** the strike's light: the picture falls to about a third for one breath before the contact, comes back with it a
+   *  third brighter than it was (once, for 120 ms, settling over half a second), and then the new snow catches the light */
+  private drawStrike(ctx: Ctx, t: number, Wd: number, Hd: number, peak: [number, number]) {
+    const u = t - EV.impact;
+    if (u < -0.45 || u > 2.6) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (u < 0.03) {
+      ctx.globalAlpha = 0.65 * sstep(-0.45, -0.08, u) * (1 - clamp(u / 0.03, 0, 1));
+      ctx.fillStyle = '#000306';
+      ctx.fillRect(0, 0, Wd, Hd);
+    }
+    // (color-dodge by g multiplies the light by 1 / (1 - g): the night around the land stays night)
+    const g = u < 0 ? 0 : 0.23 * (u < 0.12 ? 1 : 1 - sstep(0.12, 0.62, u));
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'color-dodge';
+    if (g > 0.004) { const c = Math.round(255 * g); ctx.fillStyle = `rgb(${c},${Math.round(c * 0.94)},${Math.round(c * 0.82)})`; ctx.fillRect(0, 0, Wd, Hd); }
+    const snow = 0.3 * sstep(0.8, 1.5, u) * (1 - sstep(1.7, 2.6, u));
+    if (snow > 0.004) {
+      const rad = Math.max(Wd, Hd) * 0.34, gr = ctx.createRadialGradient(peak[0], peak[1], 0, peak[0], peak[1], rad);
+      const c = (k: number) => `rgb(${Math.round(255 * snow * k)},${Math.round(232 * snow * k)},${Math.round(190 * snow * k)})`;
+      gr.addColorStop(0, c(1)); gr.addColorStop(0.5, c(0.5)); gr.addColorStop(1, 'rgb(0,0,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, Wd, Hd);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   // ---------------------------------------------------------------------------------------------- precompute
@@ -913,6 +956,7 @@ class DriftFilm implements Drift {
     const c0 = this.cache!;
     const Wd = Math.round(W * dpr), Hd = Math.round(H * dpr);
     const cam0 = this.cameraAt(t, W, H), v = opts.view;
+    cam0.s *= this.punch(t);
     const vs = cam0.s * (v?.zoom || 1);
     const cam: DriftView = v ? { x: cam0.x - (v.dx || 0) / vs, y: cam0.y + (v.dy || 0) / vs, s: vs } : cam0;
     const [shx, shy] = this.shake(t);
@@ -988,8 +1032,9 @@ class DriftFilm implements Drift {
     // 5. impact: India's front buckles, dust
     this.drawBuckle(ctx, t, MI, mul, toDev, R);
     this.drawDust(ctx, t, MI, mul, R);
+    this.drawStrike(ctx, t, Wd, Hd, toDev(this.impactPt[0], this.impactPt[1] + 60));
     // 6. names on the map
-    if (opts.labels !== false) this.drawLabels(ctx, t, W, H, dpr, toDev, MI, mul);
+    if (opts.labels !== false) this.drawLabels(ctx, t, W, H, dpr, toDev);
     ctx.restore();
   }
 
@@ -1353,19 +1398,17 @@ class DriftFilm implements Drift {
     ctx.restore();
   }
 
-  private drawLabels(ctx: Ctx, t: number, W: number, H: number, dpr: number, toDev: (x: number, y: number) => [number, number], MI: M6, mul: (M: M6, x: number, y: number) => [number, number]) {
+  private drawLabels(ctx: Ctx, t: number, W: number, H: number, dpr: number, toDev: (x: number, y: number) => [number, number]) {
     const DISPLAY = "'Cinzel', 'Cormorant Garamond', Georgia, serif", SERIF = "'Cormorant Garamond', Georgia, serif";
     const k = clamp(Math.min(W, H) / 900, 0.62, 1.35);
     const env = (a: number, b: number, c: number, d: number) => sstep(a, b, t) * (1 - sstep(c, d, t));
     const P = this.pts;
     const ant = this.poseBlock('ant', t);
     const [ax, ay] = this.applyPose(ant, this.piv.ant, this.ant.cx, this.ant.cy + 900);
-    const [ix, iy] = mul(MI, this.pts.india[0], this.pts.india[1] - 150);
     const L: [string, 'land' | 'sea' | 'small', number, number, number][] = [
       ['AFRICA', 'land', ...toDev(P.africa[0] + 900, P.africa[1] - 1300), env(0.2, 0.9, 7.2, 8.0)],
       ['MADAGASCAR', 'small', ...toDev(P.madagascar[0] - 60, P.madagascar[1] - 80), env(0.4, 1.1, 5.0, 5.8)],
       ['ANTARCTICA', 'land', ...toDev(ax, ay), env(0.3, 1.0, 2.8, 3.6)],
-      ['INDIA', 'land', ix, iy, env(0.5, 1.2, 9.0, 9.6)],
       ['ASIA', 'land', ...toDev(P.asia[0], P.asia[1] - 400), env(5.4, 6.2, 9.0, 9.6)],
       ['Tethys Ocean', 'sea', ...toDev(P.tethys[0] + 900, P.tethys[1] + 1300), env(2.8, 3.6, 5.0, 5.6)],
       ['Indian Ocean', 'sea', ...toDev(P.indianOcean[0], P.indianOcean[1] - 300), env(5.2, 6.0, 8.8, 9.5)],

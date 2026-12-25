@@ -5,8 +5,8 @@
 //   node app/tests/smoke.mjs [root=out/pages]        (from the repository root, after scripts/pages/build.sh)
 //   SMOKE_VERBOSE=1 for per-step timings.
 //
-// Covers: load → civ.ready, the first-screen intro (first visit; a forced ?intro=<id>; the "Enter · best with
-// sound" gate and the drift prologue in cinematic mode; hand-over on a key, Skip / Esc; the calm version under
+// Covers: load → civ.ready, the first-screen intro (first visit; a forced ?intro=<id>; the gate and the
+// drift prologue in cinematic mode; a stray key or touch never ends a film, Skip / Esc do; the calm version under
 // reduced motion; the film locked to its music, the hush and rewind's time-run on black), the returning visit (no gate and no film, the "Today" card, its opt-in unseen film, a tap on a
 // city through it on a phone, the draggable bottom sheet),
 // sound toggle (button + M) and menu, City View (Lahore), a lens, History (setEra 1650), Civilopedia
@@ -84,7 +84,7 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
 
   let firstIntro = null;
   let intros = [];
-  await step('an intro plays for a first-time visitor and hands over on the first input', async () => {
+  await step('an intro plays for a first-time visitor; a stray key or touch leaves it running, Skip ends it', async () => {
     // automated browser: no gate and no drift prologue; the film starts straight away
     await page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
     check(!(await visible(page, '.ix-gate')), 'no gate in an automated browser');
@@ -104,9 +104,18 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await page.keyboard.press('Shift');
     await page.waitForTimeout(200);
     check(await page.evaluate(() => window.civ.onboardingState().active), 'Shift does not end the intro');
+    await page.evaluate(() => { window.__ended = []; window.addEventListener('film:ended', (e) => window.__ended.push(e.detail)); });
     await page.keyboard.press('ArrowRight');
+    await page.mouse.click(640, 300);
     await page.waitForTimeout(300);
-    check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'a key hands the map over');
+    check(await page.evaluate(() => window.civ.onboardingState().active), 'a stray key or click does not end the film');
+    check(await page.locator('.ix-ctl.ask').count() === 1, 'it brings the way out forward');
+    await page.getByRole('button', { name: 'Skip intro' }).click();
+    await page.waitForTimeout(300);
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'Skip hands the map over');
+    const ended = await page.evaluate(() => window.__ended);
+    check(ended.length === 1 && ended[0].id === st.intro && ended[0].how === 'left', `film:ended says which film and how (${JSON.stringify(ended)})`);
+    check(/Where are you from\?/.test(await page.locator('.ix-door-tip').first().textContent()), 'the search box asks "Where are you from?"');
     check(!(await visible(page, '.ob-cap')), 'intro caption removed');
     check(!(await page.locator('.ix-title, .ix-year, .ix-gate').count()), 'no title card / year counter left');
     check(await page.evaluate(() => window.civ.onboardingState().seen), 'intro remembered');
@@ -260,14 +269,14 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   await ctx.addInitScript(() => { window.__sccCine = true; });
   const { page, problems } = await open(ctx);
-  await step('gate: "Enter" plays the drift prologue, Esc ends it', async () => {
-    const gate = page.getByRole('button', { name: /Enter with sound/ });
+  await step('gate: "Watch with sound" plays the drift prologue, Esc ends it', async () => {
+    const gate = page.getByRole('button', { name: /Watch with sound/ });
     await gate.waitFor({ state: 'visible', timeout: 60000 });
     await ready(page);
     check(await page.evaluate(() => window.civ.onboardingState().active), 'intro active behind the gate');
     check((await page.getByRole('button', { name: 'Skip intro' }).count()) === 1, 'one Skip intro button at the gate');
     check(await page.evaluate(() => document.activeElement?.classList.contains('ix-gate-go')), 'the gate button has focus');
-    check(await page.getByRole('button', { name: 'Enter without sound' }).isVisible(), '"Enter without sound" at the gate');
+    check(await page.getByRole('button', { name: 'Watch silently' }).isVisible(), '"Watch silently" at the gate');
     check(await page.evaluate(() => localStorage.getItem('scc.intro.seen.v1') === null), 'an intro only counts as seen once it plays');
     await gate.click();
     // the gate stays up until the drift film's first frame is under it, then crossfades away
@@ -279,20 +288,23 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'Esc ends the intro');
-    check(!(await page.locator('.ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl, canvas.ix-drift').count()), 'no intro overlay left');
+    await page.waitForTimeout(700); // (the gate, if Esc came that early, fades)
+    check(!(await page.locator('#loading, .ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl, canvas.ix-drift').count()), 'no intro overlay left');
     check(await visible(page, '#topbar'), 'the app controls are back');
   });
   await collect(page, problems, 'gate');
-  await step('the film locks to its music: a skipped prologue moves the track to the first scene; rewind runs back on black in a hush', async () => {
+  await step('the film locks to its music; a stray key does not cut the prologue; rewind runs back on black in a hush', async () => {
     const p3 = await open(ctx, '?intro=rewind');
-    const gate = p3.page.getByRole('button', { name: /Enter with sound/ });
+    const gate = p3.page.getByRole('button', { name: /Watch with sound/ });
     await gate.waitFor({ state: 'visible', timeout: 60000 });
     await ready(p3.page);
     await gate.click();
     await p3.page.waitForFunction(() => !document.querySelector('.ix-gate:not(.out)'), null, { timeout: 15000 });
     await p3.page.waitForTimeout(1200);
-    await p3.page.keyboard.press('ArrowRight'); // skips the prologue (not the film)
-    await p3.page.locator('.ix-title').first().waitFor({ state: 'visible', timeout: 10000 });
+    await p3.page.keyboard.press('ArrowRight');
+    await p3.page.waitForTimeout(300);
+    check(await p3.page.locator('canvas.ix-drift').count() === 1, 'a stray key does not cut the prologue');
+    await p3.page.locator('.ix-title').first().waitFor({ state: 'visible', timeout: 40000 });
     const intro = () => p3.page.evaluate(() => { const s = window.__civApp.sound; const el = s.cur && s.cur.el; return { t: el && /intro-/.test(el.src) ? el.currentTime : null, playing: !!el && !el.paused, hushed: s.hushed }; });
     const a = await intro();
     // the intro track plays in headless Chromium; where it cannot (no audio), the film runs on its timers
@@ -302,7 +314,7 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
       const log = await p3.page.evaluate(() => window.__sccIntroLog || []);
       const s0 = log[0];
       check(s0 && s0.sync && Math.abs(s0.at - s0.plan) < 300, `the film's first scene is locked to the music (${s0 ? `planned ${s0.plan} ms, at ${s0.at} ms, ${s0.sync ? 'on the music' : 'on timers'}` : 'no scene'})`);
-      notes.push(`music lock: skipped prologue → first scene at track ${a.t.toFixed(2)} s (plan ${s0 ? (s0.plan / 1000).toFixed(2) : '-'} s)`);
+      notes.push(`music lock: first scene at track ${a.t.toFixed(2)} s (plan ${s0 ? (s0.plan / 1000).toFixed(2) : '-'} s)`);
       check(a.hushed === true, 'the black card hushes the music');
     } else notes.push('cinematic film: the intro track did not play in this browser; music lock not checked');
     await p3.page.locator('.ix-black .ix-black-y').waitFor({ state: 'visible', timeout: 12000 });
@@ -338,9 +350,9 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     const st = await p2.page.evaluate(() => window.civ.onboardingState());
     check(st.intro && st.intro !== 'seven-nations', `the opt-in film is unseen (${st.intro})`);
     await p2.page.waitForTimeout(2500);
-    await p2.page.keyboard.press('ArrowRight');
-    await p2.page.waitForTimeout(400);
-    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'a key hands the opt-in film over');
+    await p2.page.keyboard.press('Escape');
+    await p2.page.waitForTimeout(1000);
+    check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'Esc ends the opt-in film');
     check(!(await p2.page.locator('.ix-gate, .ix-title, .ix-black, .ob-cap, .ix-ctl').count()), 'no intro overlay left after the hand-over');
     const seen = await p2.page.evaluate(() => JSON.parse(localStorage.getItem('scc.intro.seen.v1') || '[]'));
     check(seen.length === 2 && seen[1] === st.intro, `the opt-in film is added to the seen list (${seen.join(', ')})`);

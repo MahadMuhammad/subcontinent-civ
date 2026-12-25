@@ -9,6 +9,7 @@
 // localStorage (scc.sound.v1, guarded). Automation (navigator.webdriver, or any window.civ call) turns
 // sound off for the session so the trailer capture under Playwright's fake clock is never affected
 // (window.__sccCine, set by a test, keeps it on so the intro films can be checked with sound).
+import { ICON_MUTE, ICON_SOUND } from './intro/icons';
 import { esc } from '../format';
 import { $ } from './dom';
 import { automatedBrowser, storeJSON, storeSet } from './prefs';
@@ -809,7 +810,8 @@ export class Sound {
   render() {
     const on = this.enabled;
     for (const b of document.querySelectorAll<HTMLElement>('[data-adv="__sound"]')) {
-      b.textContent = on ? '🔊' : '🔇';
+      if (b.classList.contains('ix-snd')) b.innerHTML = on ? ICON_SOUND : ICON_MUTE; // (over a film: a thin line)
+      else b.textContent = on ? '🔊' : '🔇';
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Sound on — mute (M)' : 'Sound off — turn on (M)');
       b.title = on ? 'Sound on — click to mute (M)' : 'Sound off — click to turn on (M)';

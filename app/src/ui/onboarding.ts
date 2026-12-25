@@ -1,8 +1,7 @@
 // First-screen intro on a first visit ("onboarding"): one of several self-running films (ui/intro/), played by
-// the IntroDirector — an "Enter · best with sound" gate, the continental-drift prologue, suspense music and
-// hits, then scenes that drive the real map with one caption each, ending on the search box ("Find your
-// city"). The visitor's first touch, click, scroll or key hands the map over at once; Esc or "Skip" end it and
-// return to a clean map. Which intro: see ui/intro/director.ts.
+// the IntroDirector: the opening picture with its two ways to watch (ui/intro/gate.ts), the continental-drift prologue,
+// then scenes that drive the real map with one caption each, ending on the search box ("Where are you from?"). A stray
+// touch, scroll or key never ends a film; Skip and Esc do, on a clean map. Which film: see ui/intro/director.ts.
 // Returning visitors (seen-flag set, or a film in the seen list) land straight on the map with the "Today"
 // card (ui/today.ts), whose "Watch a film you haven't seen" calls playUnseen().
 // Seen-flag (has seen at least one): localStorage 'scc.onboarded.v1' (falls back to sessionStorage, then to

@@ -43,7 +43,8 @@ import type { Drift } from './drift';
 import type { Hit, IntroVariant, Scene, Still, Target } from './types';
 import { allIntros } from './registry';
 import { esc } from '../../format';
-import { $, trapFocus } from '../dom';
+import { $ } from '../dom';
+import { flight, gateTapped, openGate, type Gate } from './gate';
 import { automatedBrowser, reducedMotion, storeGet, storeSet } from '../prefs';
 import { state } from '../../state';
 import { MONSOON_LENS_KEY } from '../monsoon';
@@ -173,6 +174,11 @@ const ASK_MS = 2500;
 /** the prologue's one big hit sounds this long (s) after the picture's contact. The site has it exactly on contact; a
  *  film mixer might try 0.08 to 0.12, so the eye is first */
 const STRIKE_DELAY = 0;
+/** the breath before it (s): the picture darkens, the caption and the music go */
+const BREATH = 0.45;
+/** how long the prologue's last line stands after the film's last frame (s). It also keeps the contact at 7.0 s of the
+ *  music: the prologue is timed backwards from its end */
+const LAST_LINE = 1.34;
 /** the burst's shutter (ms): closing, and the longest it stays shut for a view that is still being painted (it opens in
  *  220 ms: onboarding.css .ix-shutter) */
 const SHUT = 90, SHUT_MAX = 450;
@@ -228,7 +234,7 @@ const HOLE = [20, 260] as const;
 /** the huge 0: alone, then opening (ms) */
 const ZERO_ALONE = 350, ZERO_OPEN = 900, ZERO_MS = ZERO_ALONE + ZERO_OPEN;
 
-interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean }
+interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean; hush?: boolean }
 
 /** the months a monsoon scene steps through (`from > to`: backwards) */
 function monsoonMonths(sc: Extract<Scene, { kind: 'monsoon' }>): number[] {
@@ -251,8 +257,7 @@ export class IntroDirector {
   private token = 0;
   private timers: number[] = [];
   private rafs = new Set<number>();
-  private gate: HTMLElement | null = null;
-  private gateRelease: (() => void) | null = null;
+  private gate: Gate | null = null;
   private entered: Promise<void> | null = null;
   private enter: (() => void) | null = null;
   private prologueP: Promise<void> | null = null;
@@ -450,39 +455,22 @@ export class IntroDirector {
   }
 
   // ------------------------------------------------------------------ gate
-  /** the gate. `wait`: a cover only (a replay that is loading the prologue): no buttons but Skip */
+  /** the gate (gate.ts: the opening picture, with the ways in). `wait`: a cover only (a replay that is loading the
+   *  prologue): no buttons but Skip */
   private showGate(wait = false) {
     if (this.gate) return;
     if (!wait) {
       this.phase = 'gate';
       this.entered = new Promise<void>((r) => { this.enter = r; });
     }
-    const g = document.createElement('div');
-    g.className = `ix-gate${wait ? ' ix-wait' : ''}`;
-    g.setAttribute('role', 'dialog');
-    g.setAttribute('aria-modal', 'true');
-    g.setAttribute('aria-label', 'Subcontinent Civ intro');
-    const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-    g.innerHTML = `<button type="button" class="ix-gate-go" aria-label="Enter with sound (best with sound)">
-        <span class="ix-hex" aria-hidden="true"><i></i></span>
-        <span class="ix-gate-brand" aria-hidden="true">Subcontinent <b>Civ</b></span>
-        <span class="ix-gate-t" aria-hidden="true">Enter</span>
-        <span class="ix-gate-s" aria-hidden="true">${speaker}Best with sound</span></button>
-      <button type="button" class="ix-gate-quiet">Enter without sound</button>
-      <button type="button" class="ix-gate-skip ob-cap-skip" aria-label="Skip intro">Skip ›</button>`;
-    document.body.appendChild(g);
-    this.gate = g;
-    const go = $('.ix-gate-go', g) as HTMLButtonElement;
-    go.addEventListener('click', () => this.go3());
-    ($('.ix-gate-quiet', g) as HTMLElement).addEventListener('click', (e) => { e.stopPropagation(); this.go3(true); });
-    ($('.ix-gate-skip', g) as HTMLElement).addEventListener('click', (e) => {
-      e.stopPropagation();
-      // skipped at the gate: the visitor never asked for sound, so the map opens muted (🔇 turns it on)
-      if (this.phase === 'gate') this.app.sound.setSession(false);
-      this.finish();
-    });
-    if (wait) { g.setAttribute('aria-busy', 'true'); this.gateRelease = trapFocus(g, $('.ix-gate-skip', g) as HTMLElement); }
-    else this.gateRelease = trapFocus(g, go);
+    this.gate = openGate({
+      go: (muted) => this.go3(muted),
+      skip: () => {
+        // skipped at the gate: the visitor never asked for sound, so the map opens muted (the sound button turns it on)
+        if (this.phase === 'gate') this.app.sound.setSession(false);
+        this.finish();
+      },
+    }, wait, SKIP);
     void this.prefetch();
   }
 
@@ -491,36 +479,35 @@ export class IntroDirector {
     const g = this.gate;
     if (!g) return;
     this.gate = null;
-    this.gateRelease?.();
-    this.gateRelease = null;
+    g.release();
+    const el = g.el;
     if (fade && !reducedMotion()) {
-      g.classList.add('out');
-      window.setTimeout(() => g.remove(), 900);
-    } else g.remove();
+      el.classList.remove('ix-gate');
+      el.classList.add('out');
+      window.setTimeout(() => el.remove(), 900);
+    } else el.remove();
   }
 
-  /** entered (inside the gesture: unlock audio now): music + braam, then the prologue. `muted`: "Enter without
-   *  sound" (this session only; 🔇 / M turns it back on) */
+  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `muted`:
+   *  "Watch silently" (this session only; the sound button or M turns it back on) */
   private go3(muted = false) {
     if (!this.active || this.prologueP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
     const v = this.variant!;
     const s = this.app.sound;
     if (muted) s.setSession(false);
+    else s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
     s.unlockNow();
     // without the prologue the music starts where the film's first scene sits in it
     s.playIntro(v.music, this.withPrologue ? 0 : (v.musicStart ?? MUSIC_START));
     this.music = true;
-    s.hit('braam');
+    s.hit('whoosh'); // (the one drum of the prologue is the collision)
     this.graceUntil = performance.now() + GRACE_MS;
     this.phase = 'prologue';
     document.body.classList.add('ix-film');
     if (!this.withPrologue) this.dropGate(true); // straight into the film: nothing to wait for
     else if (this.gate) {
-      // the gate stays up (pulsing) until the film's first frame is under it
-      this.gate.classList.add('ix-wait');
-      this.gate.setAttribute('aria-busy', 'true');
-      this.gateRelease?.();
-      this.gateRelease = trapFocus(this.gate, $('.ix-gate-skip', this.gate) as HTMLElement);
+      // the picture stays until the film's first frame is under it
+      gateTapped(this.gate);
     } else this.showGate(true); // a replay: cover the map while the film loads
     this.buildCaption();
     this.showCtl();
@@ -605,7 +592,7 @@ export class IntroDirector {
     this.entered = null;
     this.enter?.();
     this.enter = null;
-    this.dropGate(false);
+    this.dropGate(true);
     this.card?.remove();
     this.card = null;
     this.yearEl?.remove();
@@ -782,18 +769,22 @@ export class IntroDirector {
       if (a.panel) a.closePanels();
       if (state.lens) void a.setLens(null);
       void a.home(0);
-      this.dropGate(true); // crossfade: the gate fades away over the film's first frame
+      // the match cut: the picture's land travels to its place in the film's first frame, and becomes it (gate.ts)
+      const fly = this.gate ? flight(this.gate, film) : null;
+      let flying = !!fly;
+      if (!flying) this.dropGate(false);
       const ev = film.events as unknown as Record<string, number>;
-      const handoff = ev.handoff ?? film.duration;
+      const handoff = ev.handoff ?? film.duration, impact = ev.impact ?? 7.0;
       const cues: Cue[] = [
-        // hits only on the story's real beats (no scattered ticks or whooshes)
-        { at: 0.2, text: 'India sat beside Africa', hit: 'none', kicker: true },
+        // one hit, on the contact; the picture alone for nearly a second; then the words
+        { at: 0.2, text: 'It lay beside Africa', hit: 'none', kicker: true },
         { at: ev.rift ?? 1.4, text: 'Then it broke away', hit: 'none', kicker: true },
         { at: ev.breakAway ?? 2.6, text: 'and raced north', hit: 'none', kicker: true },
         { at: ev.deccan ?? 4.6, text: 'Volcanoes flooded the Deccan', hit: 'none', kicker: true },
-        { at: (ev.impact ?? 7.0) - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
-        { at: ev.impact ?? 7.0, text: 'It hit Asia', hit: 'braam', kicker: true },
-        { at: (ev.himalayaRise ?? 7.3) + 0.9, text: 'The Himalayas rose', hit: 'boom', kicker: true },
+        { at: impact - BREATH - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
+        { at: impact - BREATH, text: '', hit: 'none', kicker: true, hush: true }, // one breath: no words, no music
+        { at: impact + STRIKE_DELAY, text: '', hit: 'braam', kicker: true, hush: false },
+        { at: impact + 0.9, text: 'It hit Asia', hit: 'none', kicker: true },
         { at: handoff - 1.7, text: 'You think you know this land?', hit: 'none', kicker: false }, // the last line stands alone
         { at: handoff - 1.3, text: '', hit: 'none', kicker: false, sting: true },
       ];
@@ -804,7 +795,7 @@ export class IntroDirector {
       // On the music, the film follows the track: it ends (its last line read) exactly at the film's musicStart,
       // so the first scene lands on its phrase whatever the device's load. closeT: when, in film time, the last
       // line has been read (the captions queue one after another at reading pace)
-      let closeT = handoff, capEnd = 0;
+      let closeT = handoff + LAST_LINE, capEnd = 0;
       for (const q of cues) if (q.text) { capEnd = Math.max(q.at, capEnd) + readMs(q.text) / 1000; }
       closeT = Math.max(closeT, capEnd);
       const mStart = (this.variant?.musicStart ?? MUSIC_START) * 1000;
@@ -872,9 +863,15 @@ export class IntroDirector {
             film.prepare(W, H, dpr);
           }
           film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          if (flying && !fly!(t, W, H)) { flying = false; this.dropGate(false); }
           while (k < cues.length && t >= cues[k].at) {
             const q = cues[k++];
             this.hit(q.hit);
+            if (q.hush !== undefined) {
+              this.app.sound.hush(q.hush);
+              // (a slow device may still have a line to read: it stays)
+              if (q.hush && !queue.length) { this.clearCaption(); cur = null; }
+            }
             if (q.text) queue.push({ ...q, ms: readMs(q.text) });
             if (q.sting && !sting) sting = this.sting();
           }
@@ -1142,13 +1139,13 @@ export class IntroDirector {
     const ctl = document.createElement('div');
     ctl.className = 'ix-ctl';
     ctl.hidden = true;
-    ctl.innerHTML = `<div class="ix-ctl-row"><button type="button" class="ix-snd" data-adv="__sound" aria-label="Sound (M)">🔊</button>
+    ctl.innerHTML = `<div class="ix-ctl-row"><button type="button" class="ix-snd" data-adv="__sound" aria-label="Sound (M)"></button>
       <button type="button" class="ob-cap-skip" aria-label="${SKIP}">Skip, find my city</button></div>`;
     document.body.appendChild(ctl);
     this.ctl = ctl;
     ($('.ob-cap-skip', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(); };
     ($('.ix-snd', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.app.sound.toggle(); };
-    this.app.sound.render(); // the 🔊 / 🔇 state
+    this.app.sound.render(); // (its icon)
   }
 
   /** Skip (and the sound button) stay on screen for the whole prologue and film */

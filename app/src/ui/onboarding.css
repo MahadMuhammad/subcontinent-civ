@@ -4,51 +4,6 @@
    While the prologue and film play, the app's controls are hidden (body.ix-film) except Skip and sound.
    The gate, prologue, tilt and motion are skipped under prefers-reduced-motion (captions only). */
 
-/* ---------- gate: the loading screen's night teal, a slow pulsing gold hex, the wordmark, "Enter" */
-.ix-gate { position: fixed; inset: 0; z-index: 120; background: #050d14; display: grid; place-items: center; }
-.ix-gate.out { animation: ix-gate-out 0.85s ease-in both; pointer-events: none; }
-@keyframes ix-gate-out { to { opacity: 0; } }
-.ix-gate-go { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  padding: 0 16px 8vh; background: radial-gradient(ellipse at 50% 42%, rgba(23, 64, 90, 0.85), #050d14 68%); border: 0; color: var(--gold2); cursor: pointer;
-  font: inherit; -webkit-tap-highlight-color: transparent; }
-.ix-gate-go:focus-visible { outline: none; }
-.ix-gate-go:focus-visible .ix-gate-t { outline: 2px solid var(--gold2); outline-offset: 4px; }
-.ix-hex { position: relative; width: 74px; height: 85px; margin-bottom: 4px; animation: ix-pulse 2.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(240, 214, 138, 0.45)); }
-.ix-hex::before, .ix-hex i, .ix-hex::after { content: ''; position: absolute; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-.ix-hex::before { inset: 0; background: linear-gradient(160deg, #fff1c4, var(--gold2) 45%, #8a5f12); }
-.ix-hex i { inset: 3px; background: radial-gradient(circle at 50% 40%, #12354a, #050d14 75%); }
-.ix-hex::after { inset: 24px 27px; background: var(--gold2); animation: ix-core 2.6s ease-in-out infinite; }
-@keyframes ix-pulse { 0%, 100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.06); opacity: 1; } }
-@keyframes ix-core { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-.ix-gate.out .ix-hex { animation: ix-hex-go 0.85s cubic-bezier(.5, 0, .7, .3) both; }
-@keyframes ix-hex-go { to { transform: scale(9); opacity: 0; } }
-.ix-gate-brand { font-family: var(--display); font-weight: 700; font-size: clamp(26px, 6.4vw, 58px); line-height: 1.05; letter-spacing: 0.05em; color: #f6e7bf;
-  text-shadow: 0 0 36px rgba(240, 214, 138, 0.25); text-align: center; animation: ob-fade-up 1s ease-out 0.1s both; }
-.ix-gate-brand b { color: var(--gold2); font-weight: 700; }
-.ix-gate-t { margin-top: 10px; min-height: 46px; display: inline-flex; align-items: center; padding: 0 30px 0 calc(30px + 0.42em);
-  font: 600 13px var(--ui); letter-spacing: 0.42em; text-transform: uppercase; color: var(--gold2);
-  border: 1px solid rgba(240, 214, 138, 0.6); border-radius: 999px; background: rgba(240, 214, 138, 0.08);
-  box-shadow: 0 0 24px rgba(240, 214, 138, 0.16); animation: ob-fade-up 1s ease-out 0.35s both; transition: opacity 0.3s; }
-.ix-gate-go:hover .ix-gate-t { background: rgba(240, 214, 138, 0.16); border-color: var(--gold2); }
-.ix-gate-s { display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px var(--ui); letter-spacing: 0.06em; color: var(--parch); opacity: 0.78;
-  animation: ob-fade-up 1s ease-out 0.5s both; transition: opacity 0.3s; }
-.ix-gate-s svg { width: 16px; height: 16px; color: var(--gold2); }
-.ix-gate-quiet { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: max(64px, 9vh); z-index: 1; min-height: 44px; padding: 0 16px;
-  font: 500 13px var(--ui); color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px;
-  text-decoration-color: rgba(159, 176, 184, 0.45); cursor: pointer; white-space: nowrap; animation: ob-fade-up 1s ease-out 0.7s both; transition: opacity 0.3s; }
-.ix-gate-quiet:hover, .ix-gate-quiet:focus-visible { color: var(--parch); }
-.ix-gate-skip { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1; white-space: nowrap; }
-/* entered: the gate waits (pulsing) for the film's first frame, then crossfades into it */
-.ix-gate.ix-wait .ix-gate-go { cursor: progress; }
-.ix-gate.ix-wait .ix-gate-t, .ix-gate.ix-wait .ix-gate-s, .ix-gate.ix-wait .ix-gate-quiet { opacity: 0; pointer-events: none; }
-@media (max-height: 480px) {
-  .ix-gate-go { gap: 10px; padding-bottom: 0; }
-  .ix-hex { width: 52px; height: 60px; }
-  .ix-hex::after { inset: 17px 19px; }
-  .ix-gate-brand { font-size: 28px; }
-  .ix-gate-quiet { bottom: 8px; left: 16px; right: auto; }
-}
-
 /* ---------- while the prologue and the film play: the map is the whole screen (Skip and sound stay) */
 body.ix-film #topbar, body.ix-film #search, body.ix-film #bottom-left, body.ix-film #lens-area,
 body.ix-film #fact-card, body.ix-film #welcome, body.ix-film #share-pop {
@@ -68,7 +23,7 @@ body.ix-back #bottom-left { animation: ix-ui-in 0.45s ease-out 0.24s both; }
 body.ix-back-rest #topbar, body.ix-back-rest #search { animation: none; }
 
 /* ---------- the intro's controls: Skip and sound, bottom right  */
-.ix-ctl { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 96;
+.ix-ctl { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 121;
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: min(300px, calc(100vw - 32px)); }
 .ix-ctl[hidden] { display: none; }
 .ix-ctl-row { display: flex; gap: 8px; }
@@ -81,7 +36,7 @@ body.ix-back-rest #topbar, body.ix-back-rest #search { animation: none; }
 .ix-ctl.ask .ix-snd { transform: translateX(-14px); }
 .ob-cap-skip, .ix-snd { pointer-events: auto; font: 600 13px var(--ui); color: var(--parch); background: rgba(6, 18, 27, 0.8); border: 1px solid var(--gold-dim);
   border-radius: 22px; padding: 8px 16px; min-height: 44px; cursor: pointer; white-space: nowrap; }
-.ix-snd { min-width: 44px; padding: 0; font-family: var(--emoji); font-size: 17px; line-height: 1; }
+.ix-snd { min-width: 44px; padding: 0; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .ob-cap-skip:hover, .ix-snd:hover { border-color: var(--gold2); }
 .ob-cap-skip:focus-visible, .ix-snd:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 

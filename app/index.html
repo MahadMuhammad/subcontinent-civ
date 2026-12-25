@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Subcontinent Civ — a Civilization-style map of the Indian subcontinent</title>
-  <meta name="description" content="Seven nations, two billion people, one map: a Civilization-style hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka built from 110+ real public data sources." />
+  <title>Subcontinent Civ — a living map of the Indian subcontinent</title>
+  <meta name="description" content="Seven nations, 1.9 billion people, one map. Find your city in Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan or Sri Lanka, and see what stands around it." />
   <link rel="canonical" href="https://maps.mmahad.com/" />
   <meta name="theme-color" content="#0b1822" />
   <meta name="color-scheme" content="dark" />
@@ -12,18 +12,20 @@
   <meta property="og:site_name" content="Subcontinent Civ" />
   <meta property="og:url" content="https://maps.mmahad.com/" />
   <meta property="og:title" content="Subcontinent Civ" />
-  <meta property="og:description" content="Seven nations. Two billion people. One map. A Civilization-style hex map of the Indian subcontinent built from 110+ real public data sources." />
+  <meta property="og:description" content="Seven nations. 1.9 billion people. One map. Where are you from?" />
   <meta property="og:image" content="https://maps.mmahad.com/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Subcontinent Civ — seven nations, two billion people, one map" />
+  <meta property="og:image:alt" content="Subcontinent Civ — seven nations, 1.9 billion people, one map" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Subcontinent Civ" />
-  <meta name="twitter:description" content="Seven nations. Two billion people. One map. Every number real." />
+  <meta name="twitter:description" content="Seven nations. 1.9 billion people. One map. Where are you from?" />
   <meta name="twitter:image" content="https://maps.mmahad.com/og.jpg" />
+  <meta name="twitter:image:alt" content="Subcontinent Civ — seven nations, 1.9 billion people, one map" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
+  <link rel="preload" href="intro/dawn.webp" as="image" type="image/webp" fetchpriority="high" />
   <!-- the two big files the first map frame is drawn from; the rest (districts, lines, features) is
        fetched after them (src/data.ts), so it never competes with these for a slow phone connection -->
   <link rel="preload" href="data/hexes.json" as="fetch" crossorigin="anonymous" />
@@ -92,15 +94,19 @@
     <div id="share-pop" class="share-pop card ui" hidden></div>
     <div id="fixture-ribbon" class="fixture-ribbon" hidden>DEV FIXTURES — synthetic data</div>
 
+    <!-- the first shot: the land just before sunrise, in the map's own framing (src/ui/intro/gate.ts puts the buttons on it) -->
     <div id="loading">
       <div class="loading-bg"></div>
+      <img class="gate-land" src="intro/dawn.webp" alt="" width="1295" height="1543" fetchpriority="high" draggable="false" />
       <div class="loading-inner">
-        <div class="loading-hex"></div>
         <h1>Subcontinent <b>Civ</b></h1>
-        <p class="loading-sub">Seven nations · two billion citizens · one hex grid</p>
+        <p class="gate-line">This land was not always here.</p>
+        <p class="gate-lands"><span>Bangladesh · Bhutan · India · Maldives</span> <span>Nepal · Pakistan · Sri Lanka</span></p>
         <div class="bar"><div id="load-bar"></div></div>
-        <p id="load-label" class="loading-label">Loading…</p>
-        <p class="loading-old">Still nothing? This map needs a recent browser (Chrome, Edge, Firefox or Safari 14+) with JavaScript turned on.</p>
+        <div class="gate-foot">
+          <p id="load-label" class="loading-label">Before the sun is up…</p>
+          <p class="loading-old">Still nothing? Your browser may be too old for this map, or the connection dropped. <a href="./">Try again</a></p>
+        </div>
       </div>
     </div>
   </div>
