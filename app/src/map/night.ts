@@ -3,6 +3,7 @@
 // drawn (as many as the measured light calls for, scattered inside the hex), the brightness is measured.
 import type { Data } from '../data';
 import { hash01, clamp } from './geom';
+import { glowAmount, hasLight, loadLight, paintGlow } from './light';
 
 const RAD = Math.PI / 180;
 // the map projection (Albers, parallels 8 and 32 N, origin 20 N 80 E) backwards, on a sphere: good to a few km
@@ -70,6 +71,9 @@ function lamps(d: Data, cities: Map<number, unknown>) {
   return lampOf;
 }
 
+/** the picture of the city glow is fetched when the first tile falls dark; map.ts repaints when it is in */
+export const glowIn = { asked: false, then: () => {} };
+
 let halo: HTMLCanvasElement | null = null, shroud: HTMLCanvasElement | null = null, veil: HTMLCanvasElement | null = null, glow: HTMLCanvasElement | null = null, points: HTMLCanvasElement | null = null;
 const canvas = (n: number) => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
 
@@ -99,6 +103,8 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
     return;
   }
 
+  if (!glowIn.asked) { glowIn.asked = true; void loadLight('night').then((ok) => { if (ok) glowIn.then(); }); }
+
   // 2. the towns' glow, blurred by drawing it small and scaling it up: a warm halo over the dark, and close in also a
   //    clearing in the veil, so that streets and roofs show in their own light
   const num = lamps(d, cities), J = jitter!, M = 64, Q = 4, H = (T + 2 * M) / Q, near = R > 9;
@@ -114,6 +120,7 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
   hg.globalCompositeOperation = 'lighter';
   if (sg) { sg.imageSmoothingEnabled = true; veilOn(sg, M, Q); sg.globalCompositeOperation = 'destination-out'; }
   let lit = false;
+  const baked = hasLight('night'), own = baked ? 1 - 0.55 * glowAmount(s) : 1, whole = full || least > 0.99; // the same night all over the tile
   for (const i of bright!) {
     const cx = d.x[i] * s - ox, cy = -d.y[i] * s - oy;
     if (cx < -M || cy < -M || cx > T + M || cy > T + M) continue;
@@ -122,17 +129,22 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
     lit = true;
     const f = Math.pow(Math.max(2, num[i]) / MOST, 1.35), gr = Math.min(M, Math.max(R * (1.3 + 0.7 * f), 5 + 17 * Math.sqrt(f))) / Q, z = ((hash01(d.q[i], d.r[i], 713) * JIT) | 0) * 2;
     const x = (cx + J[z] * R * 0.25 + M) / Q - gr, y = (cy + J[z + 1] * R * 0.25 + M) / Q - gr;
-    hg.globalAlpha = clamp((near ? 0.2 + 0.4 * f : 0.1 + 0.8 * f) * k, 0, 1);
+    hg.globalAlpha = clamp((near ? 0.2 + 0.4 * f : 0.1 + 0.8 * f) * k * own, 0, 1);
     hg.drawImage(glow, x, y, gr * 2, gr * 2);
     if (sg) { sg.globalAlpha = 0.46 + 0.42 * Math.sqrt(f); sg.drawImage(glow, x, y, gr * 2, gr * 2); }
   }
   ctx.globalCompositeOperation = 'source-atop';
   if (sg) ctx.drawImage(shroud, 0, 0, H, H, -M, -M, H * Q, H * Q); else veilOn(ctx, 0, 1);
+  if (baked) paintGlow(ctx, s, ox, oy, T, 1, whole ? undefined : (g) => { // the glow follows the dark across the tile
+    const im = vg.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) im.data[(j * N + i) * 4 + 3] = 255 * sky.dark((ox + (i - 0.5) * st) / s, -(oy + (j - 0.5) * st) / s);
+    vg.putImageData(im, 0, 0);
+    veilOn(g, 0, 1);
+  });
   if (lit) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(halo, 0, 0, H, H, -M, -M, H * Q, H * Q); }
   ctx.globalCompositeOperation = 'source-over';
 
   // 3. the lamps themselves, tiny and near white; those of a village are dimmer than those of a city
-  const whole = full || least > 0.99; // the same night all over the tile
   const each = (f: (i: number, cx: number, cy: number, n: number, k: number) => void) => {
     for (const i of list) {
       const n = num[i];

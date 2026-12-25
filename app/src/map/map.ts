@@ -9,6 +9,7 @@ import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
 import { Daylight } from './daylight';
 import { loadLight } from './light';
+import { glowIn } from './night';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
@@ -150,6 +151,7 @@ export class MapView {
   private addLight() {
     if (this.lightAsked) return;
     this.lightAsked = true;
+    glowIn.then = () => { if (!reducedMotion()) this.crossfade(700); this.setStyle({}); };
     setTimeout(async () => {
       const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
       if (!ok) return;
