@@ -166,7 +166,7 @@ card('gangkhar', 8, { range: true }, aim(GANGKHAR, 2.3, -90, 230), aim(GANGKHAR,
   [{ type: 'lamp', t0: nv(8), t1: nv(12), at: GANGKHAR, r: 260, size: 1.3, room: false }], { daylight: [[nv(8), 17.5], [nv(12), 18.0]] });
 card('maldives', 12, { plain: true }, aim(MLE, 0.8, 0, -190), aim(MLE, 0.86, 0, -190), { kick: 'MALDIVES', text: 'THE LOWEST COUNTRY', sub: 'ON EARTH', size: 118 },
   [{ type: 'points', t0: nv(12), t1: nv(16), list: [{ at: MLE, t: nv(13) }] }], {});
-card('dhaka', 16, BOARD, aim(DHA, 2.6, 0, -110), aim(DHA, 3.3, 0, -110), { kick: 'BANGLADESH', text: '“BOSON”', sub: 'NAMED FOR BOSE OF DHAKA', size: 150 },
+card('dhaka', 16, BOARD, aim(DHA, 2.6, 0, -110), aim(DHA, 3.3, 0, -110), { kick: 'BANGLADESH', text: '“BOSON”', sub: 'NAMED AFTER BOSE · DHAKA, 1924', size: 150 },
   [], { daylight: 21, tilt: [[nv(16), 22], [nv(20), 30]], tiltZ: [[nv(16), 5], [nv(20), -4]] });
 need(Math.abs(nv(20) - T_M7) < 1e-9, 'the facts fill the groove');
 
