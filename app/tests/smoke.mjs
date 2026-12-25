@@ -70,7 +70,14 @@ async function collect(page, problems, label) {
   return s;
 }
 
-const visible = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
+const shows = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
+/** on screen? Something already marked `hidden` may still be on its way out (under 0.2 s): it is looked at again after that */
+const visible = async (page, sel) => {
+  if (!(await shows(page, sel))) return false;
+  if (!(await page.locator(sel).first().evaluate((e) => !!e.closest('[hidden]')).catch(() => false))) return true;
+  await page.waitForTimeout(400);
+  return shows(page, sel);
+};
 const step = async (name, fn) => { const t = Date.now(); try { await fn(); } catch (e) { failures.push(`${name}: ${e.message.split('\n')[0]}`); } if (verbose) log(`  ${name} (${Date.now() - t} ms)`); };
 
 // ---------------------------------------------------------------- 1. desktop, first visit

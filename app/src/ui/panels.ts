@@ -502,7 +502,7 @@ export function advisorView(d: Data, a: Advisor): string {
 // ------------------------------------------------------------------ Wonders
 export type CitySort = 'pop' | 'old' | 'name';
 /** which places count as cities on the map (pipeline rule; also the 🏙️ chip's tooltip) */
-export const CITY_RULE = 'Every city of 100,000+ people (census), plus all capitals and the main towns of Bhutan and the Maldives';
+export const CITY_RULE = 'Every city of 100,000 people or more, every capital, and the main towns of Bhutan and the Maldives';
 /** "All cities" directory (opened from the 🏙️ counter): every city on the map, filtered by the country selector */
 export function citiesView(d: Data, country: string | null, sort: CitySort): string {
   const cs = d.cities.filter((c) => !country || c.country === country);
@@ -513,9 +513,8 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
         : (b.pop || 0) - (a.pop || 0));
   const where = country ? d.countryName(country) : 'the subcontinent';
   const tab = (k: CitySort, label: string) => `<button type="button" class="ctl${sort === k ? ' on' : ''}" data-csort="${k}" aria-pressed="${sort === k}">${label}</button>`;
-  const small = cs.filter((c) => !(typeof c.pop === 'number' && c.pop >= 100000)).length;
-  return `<div class="ph"><div class="sub">${esc(CITY_RULE)}${small ? ` · ${small} of the ${cs.length} have fewer than 100,000 people` : ''}</div>
-    <h2>${cs.length} cities of ${esc(where)}</h2></div>
+  return `<div class="ph"><div class="sub">${esc(CITY_RULE)}</div>
+    <h2>Cities of ${esc(where)}</h2></div>
     <div class="cities-tools"><input class="filter" id="city-filter" type="search" placeholder="Find a city…" aria-label="Filter cities" autocomplete="off" />
       <div class="cities-sort" role="group" aria-label="Sort cities">${tab('pop', 'Biggest')}${tab('old', 'Oldest')}${tab('name', 'A–Z')}</div></div>
     <ol class="city-list">${rows.map((c, k) => {

@@ -50,6 +50,7 @@ import { otherRegionNames } from '../search/regions';
 import { isNative, latin, loadNames, native, sameSpelling } from '../search/names';
 import './city.css';
 import { trackEvent, trackLens } from '../analytics';
+import './look.css'; // last: the shared look settles over every other sheet
 
 type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | 'town' | null;
 type SearchItem = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number; n?: string; alt?: string[]; nat?: string[]; spot?: Spot };

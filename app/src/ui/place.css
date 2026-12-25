@@ -71,6 +71,10 @@ body.today-on .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 14px); }
   .td-name { font-size: var(--t4); }
   .door { width: calc(100% - 2 * var(--s4)); margin: var(--s4); }
 }
+@media (max-height: 500px) {
+  .td-line { font-size: var(--t3); } .td-small .td-line { font-size: var(--t2); } .td-name { font-size: var(--t4); margin-top: 0; }
+  .td-name small { display: inline; margin-left: var(--s2); } .td-tmrw { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .place-name.on span, .today.td-turn .td-body > * { animation: none; }
 }

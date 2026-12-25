@@ -18,7 +18,6 @@ import { installAPI } from './api';
 import { initAnalytics } from './analytics';
 import { App } from './ui/app';
 import { watchIcons } from './ui/icons';
-import './ui/look.css';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
