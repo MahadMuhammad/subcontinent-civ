@@ -36,8 +36,10 @@ export function loadLight(name: LightName): Promise<boolean> {
       if (img.naturalWidth !== f.w || img.naturalHeight !== f.h) return false; // a picture from another release
       const half = shrunk(img, f.w, f.h), low = { pic: half, km: f.km * 2, w: f.w / 2, h: f.h / 2 };
       const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-      // little memory: keep the half-size picture only (a quarter of the pixels)
-      sheets.set(name, { levels: mem && mem <= 4 ? [low] : [{ pic: img, km: f.km, w: f.w, h: f.h }, low] });
+      // little memory: keep the half-size picture only (a quarter of the pixels). iPhones and iPads do not tell, so they
+      // count as little; so does any other touch device that keeps quiet
+      const small = mem ? mem <= 4 : navigator.maxTouchPoints > 0;
+      sheets.set(name, { levels: small ? [low] : [{ pic: img, km: f.km, w: f.w, h: f.h }, low] });
       return true;
     } catch { return false; }
   })();
