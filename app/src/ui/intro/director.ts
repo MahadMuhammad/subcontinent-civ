@@ -347,6 +347,9 @@ export class IntroDirector {
     if (this.leaving) { this.leaving = false; this.finish(); }
   }
 
+  /** a film is on its way (nobody has asked for the map instead) */
+  get wanted(): boolean { return this.active && !this.leaving; }
+
   stageFree(): Promise<void> {
     return new Promise((res) => {
       const look = () => { if (!this.active || this.leaving || this.phase !== 'prologue' || this.still || document.hidden) res(); else window.setTimeout(look, 60); };
@@ -359,6 +362,7 @@ export class IntroDirector {
   leave() {
     if (this.mapUp || this.leaving || !this.active) return;
     this.leaving = true;
+    if (!this.film) void import('./drift').then((m) => m.dropDrift()).catch(() => { /* never came */ });
     this.lineFree();
     this.token++;
     this.phase = 'idle';
@@ -801,7 +805,7 @@ export class IntroDirector {
   prefetch(): Promise<Drift | null> {
     if (this.filmP) return this.filmP;
     this.filmT0 = performance.now();
-    const p = import('./drift').then((m) => m.loadDrift(undefined, this.lineFree)).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    const p = import('./drift').then((m) => { if (this.leaving) throw new Error('not wanted any more'); return m.loadDrift(undefined, this.lineFree); }).then((f) => { this.film = f; return f as Drift | null; }, () => null);
     void p.then(this.lineFree);
     this.filmP = p;
     void p.then((f) => {

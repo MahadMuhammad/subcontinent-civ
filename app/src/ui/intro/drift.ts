@@ -1490,6 +1490,10 @@ function dustSprite(v: number): HTMLCanvasElement {
 }
 
 let loading: Promise<Drift> | null = null;
+let request: AbortController | null = null;
+/** the prologue is not wanted any more: its file, if still on the way, leaves the line to the map (a replay asks again) */
+export function dropDrift() { request?.abort(); }
+
 /** load intro/drift.json (once) and the map's fonts; resolves to the film. A request that hangs is given up
  *  after 20 s (the director stops waiting much sooner and skips the prologue), so a later replay can retry.
  *  `arrived`: its file is here, the line is free for others. */
@@ -1497,6 +1501,7 @@ export function loadDrift(url = 'intro/drift.json', arrived?: () => void): Promi
   if (!loading) {
     loading = (async () => {
       const ac = typeof AbortController === 'function' ? new AbortController() : null;
+      request = ac;
       const giveUp = ac ? window.setTimeout(() => ac.abort(), 20000) : 0;
       let j: Json;
       try {
@@ -1505,7 +1510,7 @@ export function loadDrift(url = 'intro/drift.json', arrived?: () => void): Promi
         j = (await res.json()) as Json;
         arrived?.();
         void loadLight('day'); void loadLight('snow'); // the last picture is the map, in the map's light
-      } finally { window.clearTimeout(giveUp); }
+      } finally { window.clearTimeout(giveUp); request = null; }
       // the labels use the map's fonts; never wait long for them (a missing font only changes the face)
       const fonts = Promise.all([document.fonts.load("600 27px 'Cinzel'"), document.fonts.load("italic 500 21px 'Cormorant Garamond'")]).catch(() => {});
       await Promise.race([fonts, new Promise((r) => window.setTimeout(r, 1500))]);

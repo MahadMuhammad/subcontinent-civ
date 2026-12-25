@@ -223,7 +223,7 @@ async function boot() {
   if (first) {
     d.pause = () => first.stageFree();
     const n = first.needs;
-    if (n.history || n.monsoon) d.first = () => Promise.all([n.history ? loadEras() : null, n.monsoon ? loadMonsoon() : null]);
+    if (n.history || n.monsoon) d.first = () => !first.wanted ? Promise.resolve() : Promise.all([n.history ? loadEras() : null, n.monsoon ? loadMonsoon() : null]);
   }
   await d.load(setProgress);
   initAnalytics([...d.lenses.map((lens) => lens.key), 'history', MONSOON_LENS_KEY]);
@@ -275,7 +275,7 @@ async function boot() {
   if (params.get('lens') === MONSOON_LENS_KEY && (params.get('month') || params.get('onset'))) await app.monsoon.enter(params.get('month') ? +params.get('month')! : null, params.get('onset') === '1' ? 'onset' : 'rain');
   if (params.get('compare')) { const [a, b] = params.get('compare')!.split(','); const A = app.compare.parse(a), B = app.compare.parse(b); if (A && B) app.compare.open(A, B); }
   // a film shows the land in its full light from its first picture to its last
-  if (gated) await Promise.race([app.map.lightNow(), new Promise((r) => setTimeout(r, 4000))]);
+  if (first?.wanted) await Promise.race([app.map.lightNow(), new Promise((r) => setTimeout(r, 4000))]);
   await app.map.idle();
   mark('civ:first-frame');
   bar.style.width = '100%';

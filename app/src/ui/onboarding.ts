@@ -47,6 +47,9 @@ export class Onboarding {
   /** resolves when nothing on the screen is moving, so heavy work does not make the prologue stutter */
   stageFree(): Promise<void> { return this.director.stageFree(); }
 
+  /** a film is on its way: what only a film needs is worth the line */
+  get wanted(): boolean { return this.director.wanted; }
+
   /** the map cannot open: the opening picture comes back, for the message */
   abandon() { this.director.leave(); }
 
