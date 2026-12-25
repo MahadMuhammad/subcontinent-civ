@@ -17,7 +17,8 @@
     return [c.x, c.y];
   };
   const toScreen = (at, cam) => { const [x, y] = place(at); return [innerWidth / 2 + (x - cam[0]) * cam[2], innerHeight / 2 - (y - cam[1]) * cam[2]]; };
-  const hold = (it, t) => Math.min(it.in ? soft((t - it.t0 + 1 / 60) / it.in) : t >= it.t0 ? 1 : 0, it.out ? soft((it.t1 - t) / it.out) : t < it.t1 - 1e-6 ? 1 : 0);
+  const fr = (t) => Math.round(t * 30); // hard cuts fall on the same frame as the picture's
+  const hold = (it, t) => Math.min(it.in ? soft((t - it.t0 + 1 / 60) / it.in) : fr(t) >= fr(it.t0) ? 1 : 0, it.out ? soft((it.t1 - t) / it.out) : fr(t) < fr(it.t1) ? 1 : 0);
   const num = (v, it) => { const s = it.step || 1; return (Math.floor(v / s + 1e-6) * s).toLocaleString('en-US'); };
 
   const TYPES = {
@@ -26,11 +27,11 @@
       build(el, it) {
         el.className = 'flm-t' + (it.align === 'left' ? ' left' : '');
         el.style.left = (it.x ?? .5) * 100 + '%'; el.style.top = (it.y ?? .5) * 100 + '%';
-        el.innerHTML = it.lines.map((l) => `<div class="flm-l${l.k ? ' flm-k' : ''}${l.i ? ' flm-i' : ''}" style="font-size:${l.size * U}px;margin-top:${(l.gap || 0) * U}px">${l.text}</div>`).join('');
+        el.innerHTML = it.lines.map((l) => `<div class="flm-l${l.k ? ' flm-k' : ''}${l.k === 2 ? ' flm-p' : ''}${l.i ? ' flm-i' : ''}" style="font-size:${l.size * U}px;margin-top:${(l.gap || 0) * U}px">${l.text}</div>`).join('');
       },
       set(el, it, t) {
         el.style.opacity = hold(it, t);
-        [...el.children].forEach((d, i) => { const a = it.lines[i].at; d.style.opacity = a == null ? 1 : it.in ? soft((t - a + 1 / 60) / it.in) : t >= a - 1e-6 ? 1 : 0; });
+        [...el.children].forEach((d, i) => { const a = it.lines[i].at; d.style.opacity = a == null ? 1 : it.in ? soft((t - a + 1 / 60) / it.in) : fr(t) >= fr(a) ? 1 : 0; });
       },
     },
     // a running count: keys [[t, value]], line = the words under it, plus = a "+" once it rests (at time plus)
@@ -45,27 +46,30 @@
         const d = el.children[it.kick ? 1 : 0]; if (d.textContent !== s) d.textContent = s;
       },
     },
-    names: {
-      build(el, it) { el.innerHTML = it.list.map((n) => `<div class="flm-n" style="font-size:${(n.size || 34) * U}px">${n.name}</div>`).join(''); },
-      set(el, it, t, cam) {
-        it.list.forEach((n, i) => { const d = el.children[i], [x, y] = toScreen(n.at, cam); d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.opacity = soft((t - n.t + 1 / 60) / .16) * (it.out ? soft((it.t1 - t) / it.out) : 1); });
-      },
+  };
+  // a lamp in a dark room: the land shows faintly around it. at = its place on the map, r = how far it reaches (px)
+  TYPES.lamp = {
+    build(el, it) {
+      el.innerHTML = '<div class="full"></div><div class="full"></div><div class="flm-e f"></div>';
+      const f = el.children[2];
+      f.style.cssText += `width:${17 * U}px;height:${22 * U}px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 64%, #fff3cf, #ffb648 45%, #d9541a 85%)`;
+      for (const d of [el.children[0], el.children[1]]) { d.style.position = 'absolute'; d.style.inset = 0; }
     },
-    // one small fire in the dark
-    ember: {
-      build(el, it) {
-        el.innerHTML = '<div class="flm-e g"></div><div class="flm-e f"></div>';
-        for (const d of el.children) { d.style.left = (it.x ?? .5) * 100 + '%'; d.style.top = (it.y ?? .5) * 100 + '%'; }
-        const [g, f] = el.children;
-        g.style.cssText += `width:${760 * U}px;height:${520 * U}px;background:radial-gradient(closest-side, rgba(255,150,50,.30), rgba(200,80,20,.12) 45%, transparent)`;
-        f.style.cssText += `width:${17 * U}px;height:${22 * U}px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 64%, #fff3cf, #ffb648 45%, #d9541a 85%)`;
-      },
-      set(el, it, t) {
-        const fl = .86 + .08 * Math.sin(t * 7.1) + .06 * Math.sin(t * 12.7 + 1);
-        el.style.opacity = hold(it, t);
-        el.children[0].style.opacity = fl;
-        el.children[1].style.transform = `translate(-50%,-50%) scale(${.94 + .1 * fl},${.8 + .26 * fl})`;
-      },
+    set(el, it, t, cam) {
+      const [x, y] = toScreen(it.at, cam), r = it.r * U, fl = .86 + .08 * Math.sin(t * 7.1) + .06 * Math.sin(t * 12.7 + 1), h = hold(it, t), [dark, warm, f] = el.children;
+      const d = 1 - (1 - (it.dark ?? .74)) * h * (.9 + .1 * fl), at = `circle at ${x}px ${y}px`;
+      dark.style.background = `radial-gradient(${at}, rgba(0,0,0,${d}) 0, rgba(0,0,0,${d + (1 - d) * .45}) ${r * .5}px, #000 ${r}px)`;
+      warm.style.background = `radial-gradient(${at}, rgba(255,150,50,.30), rgba(200,80,20,.11) ${r * .38}px, transparent ${r * .8}px)`;
+      warm.style.opacity = h * fl; f.style.opacity = h;
+      f.style.left = x + 'px'; f.style.top = y + 'px';
+      f.style.transform = `translate(-50%,-50%) scale(${.94 + .1 * fl},${.8 + .26 * fl})`;
+    },
+  };
+  // points of light that arrive one by one: list [{ at, t }]
+  TYPES.points = {
+    build(el, it) { el.innerHTML = it.list.map(() => '<div class="flm-e"></div>').join(''); for (const d of el.children) d.style.cssText += `width:${24 * U}px;height:${24 * U}px;background:radial-gradient(circle, #fffbe9 30%, #ffc24d 62%, #b8620f 100%);box-shadow:0 0 ${10 * U}px ${3 * U}px rgba(20,8,0,.75), 0 0 ${46 * U}px ${14 * U}px rgba(255,170,60,.75)`; },
+    set(el, it, t, cam) {
+      it.list.forEach((n, i) => { const d = el.children[i], [x, y] = toScreen(n.at, cam), u = t - n.t + 1 / 60; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.opacity = soft(u / .1) * (it.out ? soft((it.t1 - t) / it.out) : 1); d.style.transform = `translate(-50%,-50%) scale(${1 + .8 * (1 - soft(u / .45))})`; });
     },
   };
   // the lights go out from the edges in: an opening in the black around one place; keys [[t, radius px]] (steps are held)

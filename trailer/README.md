@@ -19,8 +19,9 @@ times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROU
 - **Shot fields** (with `films: true`): `view` `{ w, h, dpr }` is the page's own size and pixel density; `daylight` is
   `'day'`, an hour of Indian time or `[[t, hour], ...]` (the line of dusk moves over the land); `drift`
   `[[t, film second, slope?], ...]` plays the drifting land at any pace; `driftView` reframes it; `setup.era` and `eras` set the
-  borders; `setup.hide` is a pattern of map names to leave out; `home` lets the site bring a visitor to a city by itself.
-- **Words** (`overlay/films.js`): `title`, `count`, `names`, `ember`, `iris`. Sizes are px of the finished frame.
+  borders; `setup.hide` is a pattern of map names to leave out; `setup.plain` shows the land by itself (no
+  borders, squares, roads, towns or numbers); `home` lets the site bring a visitor to a city by itself.
+- **Words** (`overlay/films.js`): `title`, `count`, `lamp`, `points`, `iris`. Sizes are px of the finished frame.
 - **File.** H.264 High 4.2, yuv420p, 30 fps, a key frame every 2 s, BT.709 (converted and tagged), AAC 48 kHz, faststart.
 
 ## The earlier cuts

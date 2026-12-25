@@ -52,9 +52,12 @@ function facts() {
   need(eras.years.includes(-250), 'the Mauryas in 250 BCE');
   need(/undeciphered/.test(eras.timeline.find((x) => x.title === 'Mature Harappan cities').text), 'the Indus script is unread');
   need(/drilled teeth/.test(eras.timeline.find((x) => /^Mehrgarh/.test(x.title)).text), 'drilled teeth at Mehrgarh');
-  need(wonders.some((w) => /^Bhimbetka/.test(w.name) && w.country === 'IND'), 'Bhimbetka, India');
+  const bhim = wonders.find((w) => /^Bhimbetka/.test(w.name));
+  need(bhim && bhim.country === 'IND', 'Bhimbetka, India');
   const at = (name) => { const c = cities.find((x) => x.name === name); need(c, name); return [c.x, c.y]; };
+  // the summit stands on the very edge: the peak drawn for it is on the next piece of land to the south-east (the taller-looking
+  // one to the north-west is Cho Oyu)
   const everest = wonders.find((w) => w.name === 'Mount Everest');
-  return { need, at, years: eras.years, everest: [everest.x, everest.y] };
+  return { need, at, years: eras.years, everest: [everest.x + 7.7, everest.y - 14.8], bhimbetka: [bhim.x, bhim.y] };
 }
 module.exports = { BEAT, nar, piece, smooth, maKeys, reading, facts };

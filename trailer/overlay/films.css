@@ -11,8 +11,8 @@
 .flm-t.left { transform: translate(0, -50%); text-align: left; }
 .flm-l { letter-spacing: .035em; text-shadow: 0 0 calc(var(--u) * 26px) rgba(0,0,0,.75), 0 calc(var(--u) * 3px) calc(var(--u) * 10px) rgba(0,0,0,.8), 0 0 calc(var(--u) * 60px) rgba(255,190,90,.16); }
 .flm-l.flm-k { font-weight: 600; letter-spacing: .2em; color: #e3b565; }
+.flm-l.flm-p { letter-spacing: .1em; }
 .flm-l.flm-i { font-family: TrlCorm, serif; font-style: italic; font-weight: 600; letter-spacing: .01em; color: #fff3d6; }
-.flm-n { position: absolute; transform: translate(-50%, -50%); font: 700 20px TrlCinzel, serif; letter-spacing: .16em; color: #fff3d6; white-space: nowrap; text-shadow: 0 0 calc(var(--u) * 14px) #000, 0 0 calc(var(--u) * 5px) #000, 0 calc(var(--u) * 2px) calc(var(--u) * 6px) #000; }
 .flm-e { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); }
 /* only the picture: the page's own furniture leaves (the place's name and its years stay) */
 body.flm #panel, body.flm #sheet, body.flm #topbar, body.flm #lens-area, body.flm #bottom-left, body.flm #search-results, body.flm .mapboxgl-ctrl, body.flm #bottom-right, body.flm #toast, body.flm #home-btn { display: none !important; }

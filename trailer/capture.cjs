@@ -29,6 +29,7 @@ const FROM = +opt('from', 0), TO = +opt('to', 1e9), STRIDE = +opt('stride', 1);
 const ONLY = opt('shots', '') ? new Set(opt('shots').split(',')) : null;
 const URL = opt('url', `http://127.0.0.1:${process.env.TRAILER_PORT || 5180}/?sync=1`);
 const FPS = S.FPS, DT = 1000 / FPS;
+const fr = (t) => Math.round(t * FPS); // hard cuts, words and pictures change on the same frame
 const V = S.view || { w: 1920, h: 1080, dpr: 1 }, SCALE = +opt('scale', 1);
 const W = V.w, H = V.h;
 const STEP = S.films ? STRIDE : 1;   // the films' clock follows the film, also when frames are skipped
@@ -167,6 +168,12 @@ function writeTimeline() {
     await page.evaluate((s) => {
       civ.closePanels(); civ.setUI(false); document.body.classList.add('flm');
       window.__hide = s.hide ? new RegExp(s.hide) : null;
+      // plain: the land by itself, without borders, squares, roads or towns
+      const m = window.__civApp.map;
+      window.__lines ??= [...m.style.lineLayers]; window.__maxS ??= m.maxS;
+      for (const q of [m.painter]) { if (s.plain) q.borders = () => {}; else delete q.borders; }
+      m.maxS = s.plain ? 30 : window.__maxS; civ.setYields(!s.plain);
+      m.setStyle({ admin: !s.plain, grid: !s.plain, improvements: !s.plain, lineLayers: s.plain ? window.__lines.filter((k) => /river/.test(k)) : window.__lines });
       window.__bare(s.era == null);
       civ.setEra(s.era ?? null); if (s.era == null) civ.setLens(null);
     }, s);
@@ -181,10 +188,10 @@ function writeTimeline() {
     shot._done = new Set();
   }
   async function filmPicture(shot, t) {
-    const era = (shot.eras || []).reduce((a, [at, y]) => (t >= at - 1e-6 ? y : a), shot.setup?.era ?? null);
+    const era = (shot.eras || []).reduce((a, [at, y]) => (fr(t) >= fr(at) ? y : a), shot.setup?.era ?? null);
     if (era !== applied.era) { await page.evaluate((y) => { civ.setEra(y); }, era); applied.era = era; }
     const dl = shot.daylight == null ? 'day' : Array.isArray(shot.daylight) ? smooth(shot.daylight, t) : shot.daylight;
-    const free = shot.home && t >= shot.home.at;      // from here the site flies by itself
+    const free = shot.home && shot._done?.has('home');      // from the frame after the arrival is asked for, the site flies by itself
     await page.evaluate(({ dl, cam, free }) => {
       const m = window.__civApp.map;
       if (m.daylight !== dl) { m.daylight = dl; m.invalidate(); }
@@ -199,7 +206,7 @@ function writeTimeline() {
   async function filmFrame(shot, f) {
     const t = f / FPS;
     await filmPicture(shot, t);
-    if (shot.home && t >= shot.home.at - 1e-6 && !shot._done.has('home')) {
+    if (shot.home && fr(t) >= fr(shot.home.at) && !shot._done.has('home')) {
       shot._done.add('home');
       // the place is asked for as a visitor asks: typed in the search box, then Enter
       await page.evaluate((city) => { window.__civApp.automated = false; const i = document.querySelector('#search-input'); i.value = city; i.dispatchEvent(new Event('input', { bubbles: true })); }, shot.home.city);
@@ -208,7 +215,7 @@ function writeTimeline() {
       await page.waitForTimeout(1500);      // real time, not film time: the place's history is a file that has to arrive
     }
     if (shot.home) await page.evaluate(() => { const m = window.__civApp.map; if (!m.ancient) window.__bare(true); });   // no plates come back at its end
-    const items = allItems.filter((it) => t >= it.t0 - 1e-6 && t < it.t1 - 1e-6);
+    const items = allItems.filter((it) => fr(t) >= fr(it.t0) && fr(t) < fr(it.t1));
     await page.evaluate(([t, st, w]) => window.__flm.set(t, st, w), [t, { items, cam: camAt(shot, t), black: keyed(shot.black, t, 0), dim: keyed(shot.dim, t, 0) }, V.w * V.dpr]);
     await page.clock.runFor(DT * STEP * (shot.home ? shot.home.speed || 1 : 1));
     return page.screenshot({ type: 'jpeg', quality: SCALE < 1 ? 88 : 97 });
