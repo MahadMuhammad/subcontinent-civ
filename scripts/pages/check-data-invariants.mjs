@@ -1,6 +1,7 @@
 // Compare the committed data on a reference git revision (default: prod) with app/public/data and prove that the
 // invariants scripts/pages/prepare-coverage.mjs and prepare-features.mjs depend on still hold. Prints the SHA-256 of
-// every changed file (the approvedBlobs entries to update after a reviewed data change).
+// every changed file (the approvedBlobs entries to update after a reviewed data change). It also proves that the faults
+// listed in pipeline/corrections/*.json, and others of the same kinds, are not in the published files.
 //
 // Usage: node scripts/pages/check-data-invariants.mjs [reference revision] [data directory]
 import { execFileSync } from 'node:child_process';
@@ -67,6 +68,87 @@ const srcs = J(cur('sources.json'));
 check(['wdpa_2026_11', 'infra_protected_areas'].every((id) => srcs.some((s) => s.id === id)), 'sources.json keeps the WDPA source ids the gate removes');
 const legend = readFileSync(join(root, 'app/src/map/legend.ts'), 'utf8');
 check(legend.split('Woods with ≥ 50% tree cover, worked by a city and < 30% protected').length === 2, 'app/src/map/legend.ts wording unchanged');
+
+// ---- the approved index lists of prepare-coverage.mjs still select the same records
+const coverage = readFileSync(join(root, 'scripts/pages/prepare-coverage.mjs'), 'utf8');
+for (const layer of ['protected', 'wildlife']) {
+  const list = JSON.parse(`[${coverage.match(new RegExp(`\\n    ${layer}: \\[([\\d,\\s]+?),?\\s*\\]`))[1]}]`);
+  check(list.length > 0 && same(list.map((i) => fo.layers[layer].items[i]), list.map((i) => fn.layers[layer].items[i])),
+    `keep.${layer} selects the same ${list.length} records as in ${ref}`);
+}
+
+// ---- corrected faults stay corrected (pipeline/corrections/*.json is the list of what was fixed)
+const none = (bad, label) => {
+  check(bad.length === 0, label);
+  for (const b of bad.slice(0, 10)) console.log(`        ${typeof b === 'string' ? b : JSON.stringify(b)}`);
+};
+const corrections = (name) => J(readFileSync(join(root, 'pipeline/corrections', name)));
+const cg = corrections('great_people.json');
+const cc = corrections('cities.json');
+const cities = J(cur('cities.json'));
+const info = J(cur('cityinfo.json'));
+const people = fn.layers.great_people.items;
+const encyclopedia = J(cur('encyclopedia.json'));
+const encPeople = encyclopedia.topics.find((t) => t.key === 'great_people').sections.flatMap((x) => x.items);
+const cityPeople = cities.flatMap((c) => c.great_people ?? []);
+const extraPeople = Object.values(info).flatMap((c) => c.notable_people_extra ?? []);
+
+// removed people: by name in the lists without ids (a namesake who is still listed has to be told apart by description), by id elsewhere
+const gone = new Set(cg.drop.map((d) => d.name));
+const goneIds = new Set(cg.drop.map((d) => d.wikidata));
+none([...people, ...encPeople, ...cityPeople].filter((p) => gone.has(p.name)).map((p) => p.name), `none of the ${gone.size} removed people is listed`);
+none(extraPeople.filter((p) => goneIds.has(p.qid)).map((p) => p.name), 'no removed person in the city chronicles');
+
+// corrected names and descriptions
+none(extraPeople.filter((p) => cg.name.some((f) => f.wikidata === p.qid && f.name !== p.name)).map((p) => p.name), 'corrected names are used in the city chronicles');
+const nameOf = new Map(cg.name.map((f) => [f.wikidata, f.name]));
+const shown = new Map();
+for (const p of people) shown.set(p.name, [...(shown.get(p.name) ?? []), p.props.description]);
+none(cg.description.filter((f) => shown.has(nameOf.get(f.wikidata) ?? f.name) && !shown.get(nameOf.get(f.wikidata) ?? f.name).includes(f.description))
+  .map((f) => `${f.name}: ${shown.get(nameOf.get(f.wikidata) ?? f.name)}`), 'corrected descriptions are the ones shown');
+
+// kinds of fault that must not come back in any list of people
+const text = (p) => p.props?.description ?? p.desc ?? p.text ?? '';
+const everyone = [...people, ...encPeople, ...cityPeople, ...extraPeople];
+const nonLatin = /[\u0600-\u06FF\u0900-\u0DFF\u0F00-\u0FFF]/;
+const contact = /(?<!\d)\+?\d(?:[ -]?\d){8,}(?!\d)|\S+@\S+\.\w+|https?:|www\./;
+const crime = /\b(terroris[tm]s?|militants?|gangsters?|mafia|murder(?:ed|er|ers)?|rapists?|smugglers?|assassins?|hijackers?|taliban|isil|jihadists?|convicted|victims?)\b/i;
+none(everyone.filter((p) => /^Q\d+$/.test(p.name) || nonLatin.test(p.name) || p.name.length > 60).map((p) => p.name), 'names of people are readable (no ids, other scripts or paragraphs)');
+none(everyone.filter((p) => contact.test(text(p)) || nonLatin.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'no contact details or other scripts in descriptions of people');
+const byHand = new Set(cg.description.map((f) => f.description));
+none(everyone.filter((p) => crime.test(text(p)) && !byHand.has(text(p))).map((p) => `${p.name}: ${text(p)}`), 'nobody is listed for violence or crime, or as a victim');
+none(everyone.filter((p) => /\b(Sir Lankan|criketer|insian|pakastani|bangledeshi|playwrite)\b/i.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'known misspellings are corrected');
+none(everyone.filter((p) => /\b(current|currently|incumbent)\b.*\b(minister|president|governor|justice|judge|mayor|speaker|chief|MP|MLA|member|leader|chair\w*|CEO|secretary|ambassador)\b/i.test(text(p))).map((p) => `${p.name}: ${text(p)}`), 'no description claims a "current" or "incumbent" office');
+
+// cities
+const at = (f) => cities.find((c) => c.name === f.name && c.country === f.country);
+const chronicle = (f) => info[String(at(f)?.id)];
+none(cc.renames.filter((f) => cities.some((c) => c.name === f.name && c.country === f.country) || !at({ ...f, name: f.to })).map((f) => f.name), 'renamed cities carry their current name');
+none(cc.alt_names.filter((f) => !same(at(f)?.alt_names, f.alt_names)).map((f) => f.name), 'alternative city names are searchable (alt_names)');
+none([...cities.filter((c) => c.admin1 === 'Kerala').map((c) => c.name), ...dn.cols.admin1.filter((x) => x === 'Kerala')], 'the state is named Keralam for cities and districts');
+none(cc.epithets.filter((f) => (at(f)?.epithet ?? null) !== f.epithet).map((f) => f.name), 'hand-set epithets are the ones shown');
+none(cc.nicknames.filter((f) => !same(chronicle(f)?.nicknames ?? [], f.nicknames)).map((f) => `${f.name}: ${chronicle(f)?.nicknames}`), 'hand-set nicknames are the ones shown');
+const flat = (v) => (Array.isArray(v) ? v.join('\n') : v ?? '');
+none(cc.text_edits.filter((f) => flat(chronicle(f)?.[f.field]).includes(f.find) && !f.replace.includes(f.find)).map((f) => `${f.name}: ${f.find.slice(0, 60)}`), `${cc.text_edits.length} repaired passages stay repaired`);
+none(cc.known_for_drop.flatMap((f) => f.lines.filter((l) => (chronicle(f)?.known_for ?? []).some((k) => k.startsWith(l))).map((l) => `${f.name}: ${l}`)), "removed 'known for' lines stay out");
+none(cc.landmarks_drop.flatMap((f) => f.items.filter((i) => (chronicle(f)?.landmarks ?? []).some((l) => l.qid === i.qid)).map((i) => `${f.name}: ${i.name}`)), 'removed landmarks stay out');
+const lists = Object.values(info).flatMap((c) => [...(c.known_for ?? []), ...(c.nicknames ?? [])].map((t) => `${c.name}: ${t}`));
+none(lists.filter((t) => /\[\[|\]\]|\{\{|\}\}|\b(are|is|the|of|and|by|from|with|including|includes?)\s*\.?$/i.test(t)), "no wiki markup or cut-off sentence in nicknames and 'known for'");
+none(Object.values(info).flatMap((c) => ['summary', 'history'].filter((k) => /\[\[|\]\]|\{\{|(^|\s)@\w+|\bon Twitter\b|https?:/.test(c[k] ?? '')).map((k) => `${c.name} ${k}`)), 'no wiki markup, links or social-media text in city summaries and histories');
+none(Object.values(info).flatMap((c) => (c.landmarks ?? []).filter((l) => /^Category:|^Q\d+$|\b(earthquake|massacre|bombing|collapse|riots?|Lashkar|Jamaat-ud-Dawa|Markaz)\b/i.test(l.name) || nonLatin.test(l.name)).filter((l) => !/\b(memorial|museum)\b/i.test(l.name)).map((l) => `${c.name}: ${l.name}`)), 'landmarks are places, not events, categories or organisations');
+none(cities.filter((c) => /^(University|Factory|Kiln|Engineering) (Town|City)$/.test(c.epithet ?? '') && ['Tirupati', 'Nashik', 'Srinagar', 'Sialkot', 'Faisalabad', 'Agartala', 'Morbi'].includes(c.name)).map((c) => c.name), 'reviewed epithets do not fall back to the rule');
+
+// about.md credits sources and artists; it does not describe tools used to make the site
+const about = cur('about.md').toString('utf8');
+check(/Kevin MacLeod/.test(about) && !/\b(Claude|Anthropic|AI|agents?)\b/.test(about), 'about.md keeps the music credit and does not describe how the site was built');
+
+// facts, tour and advisors tell one story
+const khorana = facts.find((f) => f.text.includes('Khorana') && f.text.includes('born in'));
+check(!khorana || (/now in Pakistan/.test(khorana.text) && cities.find((c) => c.id === khorana.ref?.id)?.country === 'PAK'), 'Har Gobind Khorana is born in Raipur, Punjab, and the fact points to Pakistan');
+const tourText = J(cur('tour.json')).stops.map((x) => x.text).join('\n');
+const richest = [facts.map((f) => f.text).join('\n'), tourText, adv.advisors.flatMap((a) => a.insights.map((i) => i.text)).join('\n')]
+  .map((t) => t.match(/single richest hex[^$]*\$([\d,]+)/)?.[1]);
+check(Boolean(richest[1]) && new Set(richest.filter(Boolean)).size === 1, `the single richest hex has one figure in facts, tour and advisors ($${richest.filter(Boolean).join(' B, $')} B)`);
 
 console.log('\nChanged data files (approvedBlobs):');
 for (const name of newFiles) {
