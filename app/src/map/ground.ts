@@ -96,6 +96,9 @@ const ROCK: RGB = [142, 126, 110], SNOW: RGB = [238, 243, 248], WOOD: RGB = [62,
 
 export class Ground {
   landPath: Path2D;
+  private all: Path2D | null = null;
+  /** the coast with the atolls as land (the data-coloured views colour them) */
+  get allLand() { return (this.all ??= outline(this.d, (i) => !this.d.water[i])); }
   /** padded look-up: axial cell -> hex + 1 (0 = nothing there) */
   private cell: Int32Array;
   private q0: number; private r0: number; private rs: number; private qs: number;
@@ -205,8 +208,8 @@ export class Ground {
   /** hex colour as the surface shows it at its centre (null on water) */
   colorAt(i: number): RGB { const f = this.shade[i]; return [this.col[i * 3] * f, this.col[i * 3 + 1] * f, this.col[i * 3 + 2] * f]; }
 
-  /** paint land and / or sea into a tile. st = tile px per sample */
-  paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, st: number, land: boolean, muted: boolean) {
+  /** paint land and / or sea into a tile. st = tile px per sample. lit = the baked light follows, so no light here */
+  paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, st: number, land: boolean, muted: boolean, lit = false) {
     const N = T / st + 2;
     if (this.scratch.width !== N) this.scratch.width = this.scratch.height = N;
     const img = this.sctx.createImageData(N, N);
@@ -239,7 +242,7 @@ export class Ground {
           if (i2 >= 0 && !wet[i2]) { const w = w2 * w2; W += w; R += w * col[i2 * 3]; G += w * col[i2 * 3 + 1]; Bl += w * col[i2 * 3 + 2]; Ws += w2; sh += w2 * shade[i2]; ru += w2 * rug[i2]; hz += w2 * haze[i2]; }
           if (W < 1e-6) continue;
           W = 1 / W; Ws = 1 / Ws; ru *= Ws; hz *= Ws;
-          const f = sh * Ws + (cr[nk] / 127) * (0.03 + ru * 0.42) + n2 * 0.035;
+          const f = (lit ? 1 : sh * Ws + (cr[nk] / 127) * (0.03 + ru * 0.42)) + n2 * 0.035;
           R *= W * f; G *= W * f; Bl *= W * (f < 1 ? f + (1 - f) * 0.2 : f - (f - 1) * 0.35);
           if (hz > 0.01) { const m = hz * (0.75 + 0.5 * n1); R += (206 - R) * m; G += (216 - G) * m; Bl += (220 - Bl) * m; }
           buf[py * N + px] = 0xff000000 | ((Bl > 255 ? 255 : Bl) << 16) | ((G > 255 ? 255 : G) << 8) | (R > 255 ? 255 : R);

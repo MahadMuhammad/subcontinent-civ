@@ -8,6 +8,7 @@ import { parseColor, rgb, scale as scaleC, lighten } from '../color';
 import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
 import { Daylight } from './daylight';
+import { loadLight } from './light';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
@@ -141,6 +142,15 @@ export class MapView {
     this.districtEdgeCache.clear();
     this.spotCache.clear();
     this.setStyle({ lineLayers: [...state.lineLayers] });
+    this.addLight();
+  }
+
+  private lightAsked = false;
+  /** the baked light of the terrain, fetched once everything else is in, and dissolved in */
+  private addLight() {
+    if (this.lightAsked) return;
+    this.lightAsked = true;
+    Promise.all([loadLight('day'), loadLight('snow')]).then(([ok]) => { if (ok) { if (!reducedMotion()) this.crossfade(700); this.setStyle({}); } });
   }
 
   // ------------------------------------------------------------------ camera

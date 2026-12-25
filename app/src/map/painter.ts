@@ -11,6 +11,7 @@ import * as N from './land';
 import { Ground } from './ground';
 import { Sprites, stamp } from './sprites';
 import { Sky, nightfall } from './night';
+import { hasLight, paintDay, paintSnow } from './light';
 import { districtStyle } from '../ui/icons';
 
 export interface PaintStyle {
@@ -215,6 +216,7 @@ export class Painter {
     const Y = (i: number) => -d.y[i] * s - oy;
     const Rf = R + (R < 6 ? 0.6 : 0.35);
     this.size = T;
+    this.lit = hasLight('day');
     const lights = style.lens?.lens.key === 'lights', lens = lights ? null : style.lens, W = lens ? d.water : this.surface.wet;
     let land = false, sea = false, rim = false; // rim: land that ends in this tile (coast or edge of the map)
     for (const i of list) {
@@ -247,13 +249,20 @@ export class Painter {
       } else if (land) {
         ctx.save();
         if (rim) { ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.landPath); ctx.setTransform(1, 0, 0, 1, 0, 0); }
-        this.surface.paint(ctx, s, ox, oy, T, st, true, false);
+        this.surface.paint(ctx, s, ox, oy, T, st, true, false, this.lit);
+        paintSnow(ctx, s, ox, oy, T); paintDay(ctx, s, ox, oy, T);
         if (R >= 10) { ctx.fillStyle = this.grain!; ctx.fillRect(0, 0, T, T); }
         if (sea && rim && R >= 5) { // sand along the water
           ctx.strokeStyle = 'rgba(240,222,172,0.55)'; ctx.lineWidth = R * 0.36; ctx.lineCap = 'round'; ctx.stroke(this.shore!);
         }
         ctx.restore();
       }
+    }
+    if (lens && land && this.lit) { // a third of the light: the lie of the land, without changing what a colour says
+      ctx.save();
+      ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.allLand); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      paintDay(ctx, s, ox, oy, T, 0.32);
+      ctx.restore();
     }
     // 2. bevel of the data-coloured hexes
     if (lens && R >= 10) this.bevel(ctx, list, X, Y, R);
@@ -348,6 +357,8 @@ export class Painter {
     ctx.restore();
   }
 
+  /** the baked light of the real terrain is in: it replaces the modelled shading and the small ridges and hills */
+  private lit = false;
   /** side of the tile being painted */
   private size = 512;
   /** draw a glyph at a hex: stamped from its picture, or drawn in place close in. Its box reaches l / t / r / b radii */
@@ -437,9 +448,9 @@ export class Painter {
   private relief(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, lens: boolean) {
     const d = this.d, rel = d.relief[i];
     if (!rel || d.water[i]) return;
-    if (rel === 1) { if (R >= 9) { const v = this.pick(i, 4); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
+    if (rel === 1) { if (R >= (this.lit ? 20 : 9)) { const v = this.pick(i, 4); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
     const high = this.summit(i);
-    if (!high && R < 5) return;
+    if (!high && (R < 5 || (this.lit && (lens || R < 20)))) return;
     const e = d.elev && Number.isFinite(d.elev[i]) ? d.elev[i] : 2500, top = Math.max(e, this.num('elev_max', i));
     const v = this.pick(i, high ? 5 : 8), tn = d.terrainKeys[d.terrain[i]];
     const snow = lens ? 0 : e > 5000 || (high && top > 7000) ? 3 : e > 4300 || top > 6200 ? 2 : tn === 'snow' || top > 4900 ? 1 : 0;

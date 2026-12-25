@@ -37,7 +37,7 @@ export function loadLight(name: LightName): Promise<boolean> {
       const half = shrunk(img, f.w, f.h), low = { pic: half, km: f.km * 2, w: f.w / 2, h: f.h / 2 };
       const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
       // little memory: keep the half-size picture only (a quarter of the pixels)
-      sheets.set(name, { levels: mem && mem <= 2 ? [low] : [{ pic: img, km: f.km, w: f.w, h: f.h }, low] });
+      sheets.set(name, { levels: mem && mem <= 4 ? [low] : [{ pic: img, km: f.km, w: f.w, h: f.h }, low] });
       return true;
     } catch { return false; }
   })();
