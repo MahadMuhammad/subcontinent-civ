@@ -76,7 +76,7 @@ export class Civilopedia {
       const narrow = window.innerWidth <= 820;
       this.release = trapFocus($('.pedia-frame', el), narrow ? $('.pedia-close', el) : $('.pedia-search input', el));
     }
-    const fade = was ? Promise.resolve() : tween(200, (t) => { el.style.opacity = String(t); ($('.pedia-frame', el) as HTMLElement).style.transform = `translateY(${(1 - t) * 14}px) scale(${0.985 + 0.015 * t})`; });
+    const fade = was ? Promise.resolve() : tween(200, () => {}); // look.css moves it in
     if (!this.topics) $('.pedia-main', el).innerHTML = `<div class="pedia-loading"><div class="loading-hex"></div><span>Opening the archives…</span></div>`;
     const topics = await this.allTopics();
     if (!this.isOpen) return;

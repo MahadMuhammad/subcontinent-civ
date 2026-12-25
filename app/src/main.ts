@@ -17,6 +17,7 @@ import { Data, DataLoadError, params, type LatePart } from './data';
 import { installAPI } from './api';
 import { initAnalytics } from './analytics';
 import { App } from './ui/app';
+import { watchIcons } from './ui/icons';
 import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
@@ -41,6 +42,7 @@ installAPI(() => app, apiReady);
 
 // the script runs: the no-JS / old-browser hint in the loader (CSS-timed) stays hidden
 document.documentElement.classList.add('js-boot');
+watchIcons(document.body);
 const mark = (n: string) => { try { performance.mark(n); } catch { /* old browser */ } };
 
 /** what the map needs from the browser (module scripts are already a given if we got here) */

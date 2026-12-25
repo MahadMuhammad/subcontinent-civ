@@ -582,13 +582,13 @@ export class Eras {
       ($('.era-events', el) as HTMLElement).dataset.sig = '';
     }
     this.renderEvents();
-    // thin out tick labels to fit the track (about 62 px per label)
-    const every = Math.max(1, Math.ceil(ys.length * 62 / Math.max(120, tk.clientWidth || 800)));
+    // thin out tick labels to fit the track (about 92 px per label: the first and the last stand inside the track's ends)
+    const every = Math.max(1, Math.ceil(ys.length * 92 / Math.max(120, tk.clientWidth || 800)));
     for (const s of tk.children) {
       const j = +(s as HTMLElement).dataset.k!;
       s.classList.toggle('on', j === k);
       // the current year's label is always shown; regular labels that would collide with it step aside
-      s.classList.toggle('minor', j !== k && ((j % every !== 0 && j !== ys.length - 1) || Math.abs(j - k) < every));
+      s.classList.toggle('minor', j !== k && ((j % every !== 0 && j !== ys.length - 1) || (j > ys.length - 1 - every && j !== ys.length - 1) || Math.abs(j - k) < every));
     }
     for (const s of stops.children) s.classList.toggle('past', +(s as HTMLElement).dataset.k! <= k);
     const rail = $('.era-rail', el);

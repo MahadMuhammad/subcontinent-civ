@@ -18,6 +18,13 @@ export function tween(ms: number, fn: (t: number) => void): Promise<void> {
   });
 }
 
+/** take an element out of the page after it has moved away (look.css moves whatever gets `hidden`) */
+export function leave(el: HTMLElement) {
+  el.hidden = true;
+  el.inert = true;
+  window.setTimeout(() => el.remove(), reducedMotion() ? 0 : 180);
+}
+
 export function show(el: HTMLElement, on: boolean) { el.hidden = !on; }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

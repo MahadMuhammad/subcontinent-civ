@@ -9,7 +9,7 @@ import { trackEvent } from '../analytics';
 import { state } from '../state';
 import { esc } from '../format';
 import { clamp } from '../map/geom';
-import { $, tween } from './dom';
+import { $, leave, tween } from './dom';
 import { loadTour, type TourData, type TourStop } from './v2data';
 import { MONSOON_LENS_KEY } from './monsoon';
 import { tourDoorHTML } from './door';
@@ -163,7 +163,7 @@ export class Tour {
     const el = this.el;
     this.el = null;
     this.unsub?.(); this.unsub = null;
-    if (el) { await tween(220, (t) => { el.style.opacity = String(1 - t); el.style.transform = `translateY(${-10 * t}px)`; }); el.remove(); }
+    if (el) { leave(el); await tween(180, () => {}); }
     const sv = this.saved;
     this.saved = null;
     this.idx = -1;
@@ -299,8 +299,6 @@ export class Tour {
     this.app.sound.onChange.push(sync);
     this.unsub = () => { const a = this.app.sound.onChange; const k = a.indexOf(sync); if (k >= 0) a.splice(k, 1); };
     this.renderNarr();
-    el.style.opacity = '0';
-    tween(320, (t) => { el.style.opacity = String(t); el.style.transform = `translateY(${(1 - t) * 14}px)`; }).then(() => { el.style.transform = ''; });
   }
 
   private renderCard(changed: boolean, ended = false) {

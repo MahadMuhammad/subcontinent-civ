@@ -3,7 +3,7 @@
 import type { App } from './app';
 import { esc } from '../format';
 import type { City } from '../types';
-import { $, trapFocus } from './dom';
+import { $, leave, trapFocus } from './dom';
 import type { Opening } from './opening';
 import { pictureLines, placePicture, SITE } from './postcard';
 import type { Spot } from './spot';
@@ -95,7 +95,8 @@ function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   const close = () => {
     window.removeEventListener('keydown', onKey, true);
     release();
-    el.remove();
+    el.id = '';
+    leave(el);
     if (href) window.setTimeout(() => URL.revokeObjectURL(href), 1000);
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };

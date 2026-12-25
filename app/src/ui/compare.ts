@@ -6,7 +6,7 @@ import type { App } from './app';
 import type { City } from '../types';
 import { esc, fmt, hasValue } from '../format';
 import type { ColumnInfo } from '../types';
-import { $, $$, trapFocus, tween } from './dom';
+import { $, $$, leave, trapFocus, tween } from './dom';
 import { cityYields, gpList } from './panels';
 import { cityColor, whereCity } from './spot';
 import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
@@ -119,8 +119,6 @@ export class Compare {
     res.onmousedown = (e) => { const r = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (r) { e.preventDefault(); this.choose(shown[+r.dataset.k!]); } };
     ($('.cp-x', el) as HTMLElement).onclick = () => this.cancelPick();
     el.hidden = false;
-    el.style.opacity = '0';
-    tween(200, (t) => { el.style.opacity = String(t); el.style.transform = `translate(-50%, ${(1 - t) * -10}px)`; }).then(() => { el.style.transform = 'translate(-50%, 0)'; });
     // phones keep the on-screen keyboard down (a banner tap is the easier pick), unless the pick was
     // started from a keyboard
     if (window.innerWidth > 820 || this.opener?.matches(':focus-visible')) setTimeout(() => inp.focus(), 50);
@@ -200,10 +198,7 @@ export class Compare {
     document.body.classList.add('cmp-open');
     this.app.syncURL();
     if (fresh) {
-      const el = this.el!, card = $('.cmp-card', el) as HTMLElement;
-      el.style.opacity = '0';
-      await tween(240, (t) => { el.style.opacity = String(t); card.style.transform = `translateY(${(1 - t) * 18}px) scale(${0.97 + 0.03 * t})`; });
-      card.style.transform = '';
+      await tween(200, () => {}); // look.css moves it in
     }
     if (tok !== this.token || !this.el) return;
     // bars grow in
@@ -217,7 +212,7 @@ export class Compare {
     this.token++;
     if (this.pickEl && !this.pickEl.hidden) this.cancelPick();
     if (!this.el) return;
-    this.el.remove();
+    leave(this.el);
     this.el = null;
     const r = this.release;
     this.release = null;
