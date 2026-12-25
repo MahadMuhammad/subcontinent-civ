@@ -1,6 +1,6 @@
 # How Subcontinent Civ was built
 
-*A complete technical account: data sources, scripts, rules, agents, verification, and how the site is built
+*A complete technical account: data sources, scripts, rules, verification, and how the site is built
 and deployed. The first public release was at `map.mmahad.com`. The current site is at `maps.mmahad.com`.*
 
 {{STATS}}
@@ -28,28 +28,26 @@ translated into Civ vocabulary by explicit, documented rules:
 
 It was inspired by Andrej Karpathy's [USA Civ](https://karpathy.ai/usaciv/).
 
-## 2. How it was built: a lead agent plus a fleet of agents
+## 2. How it was built
 
-The project was built with **Claude Code**, by one *lead* agent coordinating parallel sub-agents. The lead defined the interfaces first. These are a fixed hex grid, a shared Python helper
-library, and a written data contract (`CONTRACT.md`). Domain agents then worked independently and in
-parallel, and the lead integrated and reviewed their work.
+The interfaces came first: a fixed hex grid, a shared Python helper library, and a written data contract
+(`CONTRACT.md`). Each data domain was then built independently against them and integrated.
 
-| Phase | Agents (in parallel) | What they produced |
-|---|---|---|
-| 0. Interfaces | lead | network setup, grid (`00_grid.py`), `lib/hexgrid.py`, `CONTRACT.md` |
-| 1. Data domains | terrain & climate; population/economy/crops; India census; other-6 census; infrastructure; culture & wonders; cities & hazards | `data/interim/<domain>/` tables, points and lines, with sources and notes |
-| 1b. Front end | front end | Vite + TypeScript canvas app with automation API |
-| 2. Integration | lead | `rules.py`, `advisors.py`, `90_build_app.py` → `app/public/data/*.json` |
-| 3. Polish & QA | front-end polish (after studying karpathy.ai/usaciv); independent data QA; upstream data fixes; culture completion; trailer | fixes to 7 critical and 20 important issues; trailer |
-| 4. v2 content | history & empires; city encyclopedia; nature; society & culture; map detail; Civilopedia/Eras UI | eras time-slider, Civilopedia, city chronicles, Karpathy-level map detail |
-| 5. Bug bash | front-end bug bash; data & rules bug bash (both hunt **and** fix, with logs) | ~90 bugs fixed (`app/BUGFIX_LOG.md`, `docs/data_bugfix_log.md`) |
-| 6. Production | front end, data, security, docs and repository reviewers | guided tour, monsoon, facts, compare, site music and onboarding; the public build in `scripts/pages/`; Cloudflare Pages deployment; security headers, SEO files and icons |
-| 7. Intro films | lead + intro, sound and trailer agents | ten intro films with a "Tap to enter" gate, the continental-drift prologue (`pipeline/80_drift/`, `app/src/ui/intro/drift.ts`), intro music and real recorded hits (`trailer/make_intro_audio.py`, `trailer/make_sfx.py`), the cities list and city spotlight, challenge and hook trailer cuts |
+| Phase | What it produced |
+|---|---|
+| 0. Interfaces | network setup, grid (`00_grid.py`), `lib/hexgrid.py`, `CONTRACT.md` |
+| 1. Data domains | `data/interim/<domain>/` tables, points and lines, with sources and notes |
+| 1b. Front end | Vite + TypeScript canvas app with automation API |
+| 2. Integration | `rules.py`, `advisors.py`, `90_build_app.py` → `app/public/data/*.json` |
+| 3. Polish & QA | fixes to 7 critical and 20 important issues; trailer |
+| 4. v2 content | eras time-slider, Civilopedia, city chronicles, Karpathy-level map detail |
+| 5. Bug bash | ~90 bugs fixed (`app/BUGFIX_LOG.md`, `docs/data_bugfix_log.md`) |
+| 6. Production | guided tour, monsoon, facts, compare, site music and onboarding; the public build in `scripts/pages/`; Cloudflare Pages deployment; security headers, SEO files and icons |
+| 7. Intro films | ten intro films with a "Tap to enter" gate, the continental-drift prologue (`pipeline/80_drift/`, `app/src/ui/intro/drift.ts`), intro music and real recorded hits (`trailer/make_intro_audio.py`, `trailer/make_sfx.py`), the cities list and city spotlight, challenge and hook trailer cuts |
 
-Each agent got a precise brief: the goal, inputs, output schema, spot checks to run, and the shared-machine
-limits. Each one wrote a `NOTES.md` describing its method, caveats and the real values it checked. The lead
-reviewed every hand-back and looked at rendered screenshots after each integration. An independent QA
-agent, which only read the outputs and never wrote to them, audited the result against well-known facts.
+Each domain has a `NOTES.md` describing its method, caveats and the real values it was checked against.
+Rendered screenshots were reviewed after each integration, and a separate read-only audit compared the result with
+well-known facts.
 
 ## 3. Architecture
 
@@ -72,7 +70,7 @@ flowchart LR
 
 ```
 subcontinent-civ/
-├── CONTRACT.md              interfaces every agent followed
+├── CONTRACT.md              interfaces every domain follows
 ├── .github/workflows/       pages.yml: runs the public build on every pull request
 ├── pipeline/
 │   ├── lib/hexgrid.py       the ONLY way data is mapped to hexes (projection, hex math, raster/polygon helpers)
@@ -161,6 +159,9 @@ stage, `drift`, builds the continental-drift film's data (`app/public/intro/drif
 NASA Blue Marble textures (fetched from the npm package `three-globe@2.31.1` if missing; see
 `pipeline/80_drift/NOTES.md`) and the app's own hexes.
 
+The light, snow and night-glow pictures of the map (`app/public/light/`) are baked separately by `pipeline/85_light/`
+(not part of `run_all.sh`); see `pipeline/85_light/NOTES.md`.
+
 {{SCRIPTS}}
 
 ## 7. From data to Civilization: the rules
@@ -213,7 +214,7 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
   * Delhi airport 78.7 M passengers.
   * Vindhyachal 4,760 MW, the largest power station.
   * Mundra, the busiest port at 155 Mt.
-* **Independent QA:** a read-only agent audited the integrated data (`docs/reviews/qa_report.md`) and found 7
+* **Independent QA:** a read-only audit checked the integrated data (`docs/reviews/qa_report.md`) and found 7
   critical and 20 important issues. Examples: whole census districts leaking into city statistics,
   satellite urban areas inflating small towns, port capacity reported as traffic, Siachen drawn as sea,
   and cross-border population. All the critical issues were fixed upstream or in the rules.

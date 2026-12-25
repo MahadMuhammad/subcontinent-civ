@@ -1,20 +1,19 @@
 // Compare: two cities (or two census districts) side by side. "⚖ Compare" in the City View / district
-// panel starts a pick (search box, or click a city / hex on the map); the card shows key stats with
-// tug-of-war bars and marks who leads. URL: ?compare=a,b (city id or name; "d:<district_id>" for a
+// panel starts a pick (search box, or click a city / hex on the map); the card opens with what the two
+// share and then sets their figures side by side. Nobody wins, and faith is never compared. URL: ?compare=a,b (city id or name; "d:<district_id>" for a
 // district). Closes with ✕, Esc or a click on the backdrop.
 import type { App } from './app';
 import type { City } from '../types';
 import { esc, fmt, hasValue } from '../format';
 import type { ColumnInfo } from '../types';
-import { $, $$, trapFocus, tween } from './dom';
+import { $, $$, leave, trapFocus, tween } from './dom';
 import { cityYields, gpList } from './panels';
+import { cityColor, whereCity } from './spot';
+import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
 
 export type Side = { kind: 'city'; c: City } | { kind: 'district'; di: number };
-interface Row { label: string; icon?: string; a: number | string | null; b: number | string | null; fa?: string; fb?: string; lead?: 'hi' | 'lo' | null; tip?: string }
-
-const RELIGION: Record<string, string> = { hindu: 'Hindu', muslim: 'Muslim', christian: 'Christian', sikh: 'Sikh', buddhist: 'Buddhist', jain: 'Jain', other: 'Other' };
-const relName = (k: string) => RELIGION[k.toLowerCase()] || k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+interface Row { label: string; icon?: string; a: number | string | null; b: number | string | null; fa?: string; fb?: string; bars?: boolean; tip?: string }
 
 export class Compare {
   a: Side | null = null;
@@ -74,7 +73,7 @@ export class Compare {
     el.className = 'cmp-pick card ui';
     const what = first.kind === 'city' ? 'city' : 'district';
     el.innerHTML = `<span class="cp-ic">⚖</span><div class="cp-main"><div class="cp-t">Compare <b>${esc(this.name(first))}</b> with…</div>
-      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or click a ${what === 'city' ? 'city banner' : 'hex'} on the map</span></div>
+      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or tap one on the map</span></div>
       <div class="cp-res" id="cp-res" role="listbox" aria-label="Matching ${what === 'city' ? 'cities' : 'districts'}" hidden></div></div><button class="cp-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>`;
     if (!this.pickEl) { $('#app').appendChild(el); this.pickEl = el; }
     document.body.classList.add('cmp-picking');
@@ -105,7 +104,7 @@ export class Compare {
       shown = top.map((x) => x.s);
       active = 0;
       res.hidden = false;
-      res.innerHTML = top.length ? top.map((x, k) => `<div class="sr${k === 0 ? ' active' : ''}" id="cp-opt-${k}" role="option" aria-selected="${k === 0}" data-k="${k}"><div>${esc(x.n)}<br><small>${esc(x.sub)}</small></div></div>`).join('') : `<div class="sr muted" role="option" aria-disabled="true">No ${what} called “${esc(inp.value.trim())}” — check the spelling, or click one on the map</div>`;
+      res.innerHTML = top.length ? top.map((x, k) => `<div class="sr${k === 0 ? ' active' : ''}" id="cp-opt-${k}" role="option" aria-selected="${k === 0}" data-k="${k}"><div>${esc(x.n)}<br><small>${esc(x.sub)}</small></div></div>`).join('') : `<div class="sr muted" role="option" aria-disabled="true">We don't have ${esc(inp.value.trim())} by name yet. Tap it on the map instead.</div>`;
       inp.setAttribute('aria-expanded', 'true');
       mark();
     };
@@ -120,8 +119,6 @@ export class Compare {
     res.onmousedown = (e) => { const r = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (r) { e.preventDefault(); this.choose(shown[+r.dataset.k!]); } };
     ($('.cp-x', el) as HTMLElement).onclick = () => this.cancelPick();
     el.hidden = false;
-    el.style.opacity = '0';
-    tween(200, (t) => { el.style.opacity = String(t); el.style.transform = `translate(-50%, ${(1 - t) * -10}px)`; }).then(() => { el.style.transform = 'translate(-50%, 0)'; });
     // phones keep the on-screen keyboard down (a banner tap is the easier pick), unless the pick was
     // started from a keyboard
     if (window.innerWidth > 820 || this.opener?.matches(':focus-visible')) setTimeout(() => inp.focus(), 50);
@@ -174,8 +171,9 @@ export class Compare {
     const tok = ++this.token;
     this.a = a; this.b = b;
     // founding dates come from cityinfo.json (large): show the card at once and fill them in when it arrives
-    const pending = a.kind === 'city' && b.kind === 'city' && (cityInfoFor(a.c) === undefined || cityInfoFor(b.c) === undefined);
-    if (pending) loadCityInfo().catch(() => null).then(() => {
+    const D = this.app.d;
+    const pending = a.kind === 'city' && b.kind === 'city' && (cityInfoFor(a.c) === undefined || cityInfoFor(b.c) === undefined || !cityGroundNow(D, a.c) || !cityGroundNow(D, b.c));
+    if (pending) Promise.all([loadCityInfo(), cityGround(D, a.c), cityGround(D, b.c)].map((p) => (p as Promise<unknown>).catch(() => null))).then(() => {
       if (tok !== this.token || !this.el) return;
       const cardEl = $('.cmp-card', this.el) as HTMLElement;
       const hadFocus = cardEl.contains(document.activeElement);
@@ -200,10 +198,7 @@ export class Compare {
     document.body.classList.add('cmp-open');
     this.app.syncURL();
     if (fresh) {
-      const el = this.el!, card = $('.cmp-card', el) as HTMLElement;
-      el.style.opacity = '0';
-      await tween(240, (t) => { el.style.opacity = String(t); card.style.transform = `translateY(${(1 - t) * 18}px) scale(${0.97 + 0.03 * t})`; });
-      card.style.transform = '';
+      await tween(200, () => {}); // look.css moves it in
     }
     if (tok !== this.token || !this.el) return;
     // bars grow in
@@ -217,7 +212,7 @@ export class Compare {
     this.token++;
     if (this.pickEl && !this.pickEl.hidden) this.cancelPick();
     if (!this.el) return;
-    this.el.remove();
+    leave(this.el);
     this.el = null;
     const r = this.release;
     this.release = null;
@@ -252,9 +247,6 @@ export class Compare {
       for (const x of cd) { const v = D.districtValue(col, x.id); if (typeof v === 'number' && Number.isFinite(v)) { s += v * (x.w || 0); w += x.w || 0; } }
       return w > 0 ? s / w : null;
     };
-    let rel: string | null = null, relShare = 0;
-    const relCols = Object.keys(D.districts.cols).filter((k) => /^rel_(hindu|muslim|christian|sikh|buddhist|jain)$/.test(k));
-    for (const k of relCols) { const v = wmean(k); if (v != null && v > relShare) { relShare = v; rel = k.slice(4); } }
     const gpc = c.great_people_counts as Record<string, number> | undefined;
     const gp = gpc && typeof gpc === 'object' ? Object.values(gpc).reduce((a, b) => a + (+b || 0), 0) : gpList(c).length;
     const gdp = typeof c.gdp_usd_bn === 'number' ? c.gdp_usd_bn as number : typeof c.gdp === 'number' ? (c.gdp as number) / 1e9 : null;
@@ -264,44 +256,41 @@ export class Compare {
     const approx = !!info && !['documented founding', 'modern planned city', 'municipal status'].includes(String((info as any).confidence || ''));
     return {
       pop: c.pop && c.pop > 0 ? c.pop : null, size: c.size, gdp: gdp && gdp > 0 ? gdp : null, gpc: gdp && pt ? gdp * 1e9 / pt : null,
-      lit: wmean('literacy_rate'), rel, relShare, gp: gp || null, wonders: ((c.wonders || []) as unknown[]).filter(hasValue).length || null,
+      lit: wmean('literacy_rate'), gp: gp || null, wonders: ((c.wonders || []) as unknown[]).filter(hasValue).length || null,
       founded, approx, age: info ? ageText(info) : founded != null ? ageText({ founded_year: founded }) : '', yields: cityYields(D, c),
     };
   }
 
   private rows(a: Side, b: Side): Row[] {
     const D = this.app.d;
-    const ys = D.meta.yields || [];
+    // faith is celebrated on each place's own page, never set against another's
+    const ys = (D.meta.yields || []).filter((y) => !/faith/i.test(y.key + y.name));
     const out: Row[] = [];
     if (a.kind === 'city' && b.kind === 'city') {
       const A = this.cityStats(a.c), B = this.cityStats(b.c);
-      out.push({ label: 'Population', icon: '👥', a: A.pop, b: B.pop, fa: fmt(A.pop, 'compact'), fb: fmt(B.pop, 'compact'), lead: 'hi', tip: 'Urban-centre population (GHSL 2025)' });
-      out.push({ label: 'City size', icon: '⬢', a: A.size, b: B.size, lead: 'hi' });
-      out.push({ label: 'GDP (PPP)', icon: '💰', a: A.gdp, b: B.gdp, fa: A.gdp != null ? `$${fmt(A.gdp, A.gdp < 10 ? 'float1' : 'int')} bn` : '', fb: B.gdp != null ? `$${fmt(B.gdp, B.gdp < 10 ? 'float1' : 'int')} bn` : '', lead: 'hi' });
-      out.push({ label: 'GDP per person', icon: '💵', a: A.gpc, b: B.gpc, fa: A.gpc != null ? `$${fmt(A.gpc, 'compact')}` : '', fb: B.gpc != null ? `$${fmt(B.gpc, 'compact')}` : '', lead: 'hi' });
-      out.push({ label: 'Literacy', icon: '📖', a: A.lit, b: B.lit, fa: A.lit != null ? `${A.lit.toFixed(1)}%` : '', fb: B.lit != null ? `${B.lit.toFixed(1)}%` : '', lead: 'hi', tip: 'Census districts of the city, weighted' });
-      for (const y of ys) { const va = A.yields[y.key] || null, vb = B.yields[y.key] || null; out.push({ label: y.name, icon: y.icon, a: va, b: vb, lead: 'hi' }); }
-      out.push({ label: 'Wonders', icon: '🏛️', a: A.wonders, b: B.wonders, lead: 'hi' });
-      out.push({ label: 'Great People', icon: '⭐', a: A.gp, b: B.gp, lead: 'hi', tip: 'Notable people born here (Wikidata)' });
-      out.push({ label: 'Founded', icon: '⌛', a: A.founded, b: B.founded, fa: A.founded != null ? `${(A as any).approx ? 'c. ' : ''}${fmtYear(A.founded)}${A.age ? ` · ${A.age}` : ''}` : '', fb: B.founded != null ? `${(B as any).approx ? 'c. ' : ''}${fmtYear(B.founded)}${B.age ? ` · ${B.age}` : ''}` : '', lead: 'lo', tip: 'Older leads' });
-      out.push({ label: 'Largest religion', icon: '🛕', a: A.rel, b: B.rel, fa: A.rel ? `${relName(A.rel)} ${Math.round(A.relShare * 100)}%` : '', fb: B.rel ? `${relName(B.rel)} ${Math.round(B.relShare * 100)}%` : '', lead: null });
+      out.push({ label: 'Population', icon: '👥', a: A.pop, b: B.pop, fa: fmt(A.pop, 'compact'), fb: fmt(B.pop, 'compact'), bars: true, tip: 'Urban-centre population (GHSL 2025)' });
+      out.push({ label: 'GDP (PPP)', icon: '💰', a: A.gdp, b: B.gdp, fa: A.gdp != null ? `$${fmt(A.gdp, A.gdp < 10 ? 'float1' : 'int')} bn` : '', fb: B.gdp != null ? `$${fmt(B.gdp, B.gdp < 10 ? 'float1' : 'int')} bn` : '', bars: true });
+      out.push({ label: 'GDP per person', icon: '💵', a: A.gpc, b: B.gpc, fa: A.gpc != null ? `$${fmt(A.gpc, 'compact')}` : '', fb: B.gpc != null ? `$${fmt(B.gpc, 'compact')}` : '', bars: true });
+      out.push({ label: 'Literacy', icon: '📖', a: A.lit, b: B.lit, fa: A.lit != null ? `${A.lit.toFixed(1)}%` : '', fb: B.lit != null ? `${B.lit.toFixed(1)}%` : '', bars: true, tip: 'Census districts of the city, weighted' });
+      for (const y of ys) { const va = A.yields[y.key] || null, vb = B.yields[y.key] || null; out.push({ label: y.name, icon: y.icon, a: va, b: vb, bars: true }); }
+      out.push({ label: 'Wonders', icon: '🏛️', a: A.wonders, b: B.wonders, bars: true });
+      out.push({ label: 'Great People', icon: '⭐', a: A.gp, b: B.gp, bars: true, tip: 'Notable people born here (Wikidata)' });
+      out.push({ label: 'Founded', icon: '⌛', a: A.founded, b: B.founded, fa: A.founded != null ? `${(A as any).approx ? 'c. ' : ''}${fmtYear(A.founded)}${A.age ? ` · ${A.age}` : ''}` : '', fb: B.founded != null ? `${(B as any).approx ? 'c. ' : ''}${fmtYear(B.founded)}${B.age ? ` · ${B.age}` : ''}` : '' });
     } else if (a.kind === 'district' && b.kind === 'district') {
       const v = (s: number, k: string) => { const x = D.districtValue(k, s); return typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && x ? x : null; };
-      const col = (k: string, icon: string, lead: 'hi' | 'lo' | null = 'hi', label?: string) => {
+      const col = (k: string, icon: string, bars = true, label?: string) => {
         if (!(k in D.districts.cols)) return;
         const raw: ColumnInfo = D.columns.district[k] || {};
         // unit words that only add noise next to a number ("32 yield", "370 count")
         const info: ColumnInfo = /^(yield|count|persons?|index|people)$/i.test(String(raw.unit || '')) ? { ...raw, unit: '' } : raw;
         const va = v(a.di, k), vb = v(b.di, k);
-        out.push({ label: label || info.label || k, icon, a: va, b: vb, fa: va == null ? '' : fmt(va, info), fb: vb == null ? '' : fmt(vb, info), lead: typeof va === 'string' || typeof vb === 'string' ? null : lead, tip: info.desc });
+        out.push({ label: label || info.label || k, icon, a: va, b: vb, fa: va == null ? '' : fmt(va, info), fb: vb == null ? '' : fmt(vb, info), bars: bars && typeof va !== 'string' && typeof vb !== 'string', tip: info.desc });
       };
-      col('pop_total', '👥'); col('area_km2', '📐', 'hi', 'Area'); col('density', '🏘️'); col('urban_share', '🏙️'); col('literacy_rate', '📖'); col('literacy_gap', '⚖️', 'lo', 'Literacy gap (men − women)');
+      col('pop_total', '👥'); col('area_km2', '📐', true, 'Area'); col('density', '🏘️'); col('urban_share', '🏙️'); col('literacy_rate', '📖'); col('literacy_gap', '⚖️', false, 'Literacy gap (men − women)');
       col('gdp', '💰'); col('gdp_pc', '💵'); col('shdi', '🎓');
-      for (const y of ys) col(y.key, y.icon, 'hi', y.name);
+      for (const y of ys) col(y.key, y.icon, true, y.name);
       col('n_whs', '🏛️'); col('great_people', '⭐');
-      const rel = (s: number) => { const r = v(s, 'religion_major'), sh = v(s, 'religion_major_share'); return r ? `${relName(String(r))}${typeof sh === 'number' ? ` ${Math.round(sh * 100)}%` : ''}` : ''; };
-      out.push({ label: 'Largest religion', icon: '🛕', a: rel(a.di) || null, b: rel(b.di) || null, fa: rel(a.di), fb: rel(b.di), lead: null });
-      col('lang_main', '🗣️', null);
+      col('lang_main', '🗣️', false);
     }
     return out.filter((r) => hasValue(r.a) || hasValue(r.b));
   }
@@ -310,44 +299,39 @@ export class Compare {
     const D = this.app.d;
     if (s.kind === 'city') {
       const c = s.c;
-      const col = D.meta.countries[c.country]?.color || '#888';
-      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="size-hex" style="--cc:${esc(col)}"><span>${esc(c.size)}</span></div>
-        <div class="cn"><div class="kicker">${esc(D.countryName(c.country))}${c.admin1 ? ' · ' + esc(c.admin1) : ''}</div><h3 data-cgo="${side}" title="Fly to ${esc(c.name)}">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)}</h3>
-        ${c.epithet ? `<div class="epithet-pill" title="${esc(c.epithet_why || '')}">${esc(c.epithet)}</div>` : ''}<button class="cmp-chg" data-change="${side}">change</button></div></div>`;
+      const col = cityColor(D, c);
+      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(whereCity(D, c))}</div>
+        <button class="cmp-chg" data-change="${side}">change</button></div></div>`;
     }
     const cc = String(D.districtValue('country', s.di) ?? '');
     const col = D.meta.countries[cc]?.color || '#888';
-    return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="size-hex district" style="--cc:${esc(col)}"><span>🗺</span></div>
-      <div class="cn"><div class="kicker">${esc(D.countryName(cc))}${D.districtValue('admin1', s.di) ? ' · ' + esc(D.districtValue('admin1', s.di)) : ''}</div><h3 data-cgo="${side}" title="Fly to ${esc(this.name(s))}">${esc(this.name(s))}</h3><button class="cmp-chg" data-change="${side}">change</button></div></div>`;
+    return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(cc))}${D.districtValue('admin1', s.di) ? ' · ' + esc(D.districtValue('admin1', s.di)) : ''}</div><button class="cmp-chg" data-change="${side}">change</button></div></div>`;
   }
 
   private html(a: Side, b: Side, loading = false): string {
     const rows = this.rows(a, b);
-    let wa = 0, wb = 0;
     const body = rows.map((r) => {
       const na = typeof r.a === 'number' && Number.isFinite(r.a) ? r.a : null, nb = typeof r.b === 'number' && Number.isFinite(r.b) ? r.b : null;
       const fa = r.fa ?? (r.a == null ? '' : typeof r.a === 'number' ? fmt(r.a, Number.isInteger(r.a) ? 'int' : 'float1') : String(r.a));
       const fb = r.fb ?? (r.b == null ? '' : typeof r.b === 'number' ? fmt(r.b, Number.isInteger(r.b) ? 'int' : 'float1') : String(r.b));
-      let la = false, lb = false;
-      if (r.lead && na != null && nb != null && na !== nb) { const aHi = na > nb; la = r.lead === 'hi' ? aHi : !aHi; lb = !la; }
-      if (la) wa++; if (lb) wb++;
-      // bars: proportional to the larger value ("older" rows have no bars)
-      const bars = r.lead === 'hi' && (na != null || nb != null);
+      // bars: proportional to the larger value
+      const bars = !!r.bars && (na != null || nb != null);
       const mx = Math.max(Math.abs(na ?? 0), Math.abs(nb ?? 0)) || 1;
       const pa = bars && na != null ? Math.max(2, Math.abs(na) / mx * 100) : 0, pb = bars && nb != null ? Math.max(2, Math.abs(nb) / mx * 100) : 0;
       return `<div class="cr${bars ? '' : ' nobar'}"${r.tip ? ` title="${esc(r.tip)}"` : ''}>
-        <div class="cv a${la ? ' lead' : ''}">${esc(fa) || '<span class="muted">—</span>'}</div>
+        <div class="cv a">${esc(fa) || '<span class="muted">—</span>'}</div>
         <div class="cb a">${bars ? `<i style="width:${pa.toFixed(1)}%"></i>` : ''}</div>
         <div class="cl"><span class="ic">${esc(r.icon || '')}</span>${esc(r.label)}</div>
         <div class="cb b">${bars ? `<i style="width:${pb.toFixed(1)}%"></i>` : ''}</div>
-        <div class="cv b${lb ? ' lead' : ''}">${esc(fb) || '<span class="muted">—</span>'}</div></div>`;
+        <div class="cv b">${esc(fb) || '<span class="muted">—</span>'}</div></div>`;
     }).join('');
-    const tally = `<div class="cmp-tally"><span class="${wa > wb ? 'win' : ''}">${wa}</span><small>categories led</small><span class="${wb > wa ? 'win' : ''}">${wb}</span></div>`;
+    const realm = a.kind === 'city' && b.kind === 'city' ? sharedRealm(this.app.d, a.c, b.c) : null;
+    const shared = realm ? `Both were once part of ${theRealm(realm)}.` : '';
     return `<button class="cmp-x" title="Close (Esc)" aria-label="Close">✕</button>
-      <div class="cmp-kicker">⚖ Head to head</div>
+      <h2 class="cmp-title"><button type="button" data-cgo="a" title="Go to ${esc(this.name(a))}">${esc(this.name(a))}</button> <i>and</i> <button type="button" data-cgo="b" title="Go to ${esc(this.name(b))}">${esc(this.name(b))}</button></h2>
+      ${shared ? `<p class="cmp-shared">${esc(shared)}</p>` : ''}
       <div class="cmp-head">${this.head(a, 'a')}<button class="cmp-swap" title="Swap sides">⇄</button>${this.head(b, 'b')}</div>
-      ${tally}
-      <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">No comparable statistics</div>'}</div>
-      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}Bars scale to the larger value · gold marks the leader · click a name to fly there</div>`;
+      <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">Nothing to set side by side yet</div>'}</div>
+      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}Tap a name to go there</div>`;
   }
 }

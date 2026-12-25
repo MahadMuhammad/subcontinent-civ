@@ -1,17 +1,18 @@
 /* The first shot (index.html #loading; ui/intro/gate.ts): the land just before sunrise and one line. */
 #loading { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: none; color: var(--parch);
-  /* the map's own opening framing (App.homeView): the mainland and Sri Lanka, 3500 × 3501.4 km with half a hex of air,
+  /* the map's own opening framing (App.homeView): all seven countries down to the last atoll, 3500 × 4194 km with a little air,
      between the bars. --k is CSS px per km; the picture covers 3626 × 4320.4 km (pipeline/86_dawn.py) */
   --vh: 100vh; --top: 70px; --bot: 64px; --side: 40px;
-  --k: min((100vw - 2 * var(--side)) / 3500, (var(--vh) - var(--top) - var(--bot)) / 3501.43); }
+  --k: min((100vw - 2 * var(--side)) / 3500, (var(--vh) - var(--top) - var(--bot)) / 4194.27); }
 @supports (height: 100dvh) { #loading { --vh: 100dvh; } }
-@media (max-width: 819.98px) { #loading { --top: 112px; --bot: 70px; --side: 8px; } }
+@media (max-width: 819.98px) { #loading { --top: 118px; --bot: 138px; --side: 8px; } }
+@media (max-width: 819.98px) and (max-height: 500px) { #loading { --bot: 70px; } }
 #loading.done { pointer-events: none; }
 #loading.gone { display: none; }
 #loading.ix-gate { z-index: 120; pointer-events: auto; }
 .loading-bg { position: absolute; inset: 0; background: #03070b; }
 .gate-land { position: absolute; width: calc(var(--k) * 3626); height: calc(var(--k) * 4320.4); max-width: none;
-  left: calc(50% - var(--k) * 1812); top: calc(50% + (var(--top) - var(--bot)) / 2 - var(--k) * 1812.715);
+  left: calc(50% - var(--k) * 1812); top: calc(50% + (var(--top) - var(--bot)) / 2 - var(--k) * 2159.125);
   animation: gate-dawn 2.4s ease-out both; will-change: transform, opacity; }
 /* the light comes up slowly, and never quite rests */
 @keyframes gate-dawn { from { opacity: 0; } }

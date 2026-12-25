@@ -54,10 +54,12 @@ export function startServer({ root = 'out/pages', port = 0, gzip = true, csp = C
       const u = new URL(req.url || '/', 'http://x');
       let p = decodeURIComponent(u.pathname);
       if (p.endsWith('/')) p += 'index.html';
-      const file = normalize(join(base, p));
+      let file = normalize(join(base, p));
       if (file !== base && !file.startsWith(base + sep)) { res.writeHead(403).end(); return; }
       let st;
       try { st = await fs.stat(file); } catch { st = null; }
+      // Cloudflare Pages serves /c/sylhet.html at /c/sylhet
+      if (!st && !extname(file)) { try { st = await fs.stat(file + '.html'); file += '.html'; } catch { /* 404 */ } }
       if (!st || !st.isFile()) {
         res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', ...extra(p) }).end('not found');
         return;

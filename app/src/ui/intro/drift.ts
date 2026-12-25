@@ -16,7 +16,9 @@
 // render() is a pure function of t and the viewport: no clock, no unseeded randomness (hash01 only). Heavy
 // pictures (world atlas, slab sprites, glyph sprites, the final fine map) are cached per viewport scale.
 import { CORNERS, hash01, clamp } from '../../map/geom';
-import { tree, palm } from '../../map/art';
+import { palm } from '../../map/art';
+import * as N from '../../map/land';
+import { hasLight, loadLight, paintDay, paintSnow } from '../../map/light';
 import { FOG_BG } from '../../map/painter';
 
 type RGB = [number, number, number];
@@ -125,6 +127,9 @@ function hermite(keys: number[][], t: number, tan?: (number[] | null)[]): number
   return k0.slice(1).map((v, c) => h00 * v + h10 * h * m0[c] + h01 * k1[c + 1] + h11 * h * m1[c]);
 }
 
+/** the southernmost land of the map (Addu, Maldives), km: the home view reaches down to it */
+const SOUTH = -2268.99;
+
 // ------------------------------------------------------------------------------------------------ data
 interface Json {
   D: number; terrain: string[]; features: string[]; homeBox: [number, number, number, number];
@@ -185,118 +190,85 @@ function fogTexture(): HTMLCanvasElement {
     const t = clamp((v - 0.36) / 0.4, 0, 1);
     const cl = t * t * (3 - 2 * t);
     const k = (y * N + x) * 4;
-    if (cl > 0.5) { img.data[k] = 120; img.data[k + 1] = 128; img.data[k + 2] = 140; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 70); }
-    else { img.data[k] = 6; img.data[k + 1] = 8; img.data[k + 2] = 12; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 120); }
+    if (cl > 0.5) { img.data[k] = 78; img.data[k + 1] = 106; img.data[k + 2] = 138; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 60); }
+    else { img.data[k] = 5; img.data[k + 1] = 9; img.data[k + 2] = 16; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 105); }
   }
   g.putImageData(img, 0, 0);
   return c;
 }
 
-// ------------------------------------------------------------------------------------------------ glyphs (= painter.ts)
-/** painter.feature(): the natural feature glyph of a hex (q, r only seed the layout) */
-function drawFeature(ctx: Ctx, f: string, cx: number, cy: number, R: number, q: number, r: number) {
-  if (!f || f === 'none' || R < 4) return;
-  const t = R * 0.2;
-  const spots = (n: number, spread = 0.6) => {
-    const out: [number, number][] = [];
-    for (let k = 0; k < n; k++) {
-      const a = hash01(q, r, k + 101) * 6.283, rr = (0.25 + 0.75 * Math.sqrt(hash01(q, r, k + 131))) * R * spread;
-      out.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8 + R * 0.1]);
-    }
-    return out.sort((a, b) => a[1] - b[1]);
-  };
-  const many = R < 10 ? 1 : R < 22 ? 4 : 7;
-  switch (f) {
-    case 'forest':
-      for (const [x, y] of spots(many + 1)) tree(ctx, x, y, t, hash01(x | 0, y | 0) < 0.5, '#2e5a24', '#4d8a39');
-      break;
-    case 'jungle':
-      for (const [x, y] of spots(many + 1)) {
-        if (hash01(x | 0, y | 0, 3) < 0.45 && R > 8) palm(ctx, x, y, t);
-        else tree(ctx, x, y, t * 1.1, true, '#1e5129', '#2f7a3a');
-      }
-      break;
-    case 'mangrove':
-      for (const [x, y] of spots(many)) tree(ctx, x, y - t * 0.2, t * 0.9, true, '#2a6650', '#3f8a6a');
-      break;
-    case 'marsh':
-      for (const [x, y] of spots(many, 0.55)) {
-        ctx.fillStyle = 'rgba(70,130,160,0.55)';
-        ctx.beginPath(); ctx.ellipse(x, y + t * 0.3, t * 0.9, t * 0.3, 0, 0, 6.283); ctx.fill();
-      }
-      break;
-    case 'floodplains': {
-      ctx.lineWidth = Math.max(1, R * 0.07);
-      for (let k = -1; k <= 1; k++) {
-        const yy = cy + k * R * 0.38;
-        ctx.strokeStyle = k === 0 ? 'rgba(110,170,200,0.45)' : 'rgba(230,225,140,0.45)';
-        ctx.beginPath(); ctx.moveTo(cx - R * 0.62, yy); ctx.bezierCurveTo(cx - R * 0.2, yy - R * 0.12, cx + R * 0.2, yy + R * 0.12, cx + R * 0.62, yy); ctx.stroke();
-      }
-      break;
-    }
-    case 'oasis':
-      ctx.fillStyle = 'rgba(60,140,170,0.85)';
-      ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.25, R * 0.32, R * 0.14, 0, 0, 6.283); ctx.fill();
-      if (R > 8) palm(ctx, cx - R * 0.2, cy + R * 0.15, t);
-      break;
-    case 'glacier':
-      ctx.strokeStyle = 'rgba(110,160,200,0.6)'; ctx.lineWidth = Math.max(0.8, R * 0.03);
-      ctx.beginPath();
-      for (let k = 0; k < 3; k++) {
-        const a = hash01(q, r, k + 7) * 3, x0 = cx - R * 0.5 + k * R * 0.35, y0 = cy - R * 0.3 + a * R * 0.1;
-        ctx.moveTo(x0, y0); ctx.lineTo(x0 + R * 0.15, y0 + R * 0.25); ctx.lineTo(x0 + R * 0.05, y0 + R * 0.5);
-      }
-      ctx.stroke();
-      break;
-  }
-}
-
-/** painter.relief(): hills and mountains (snow caps on high ground) */
-function drawRelief(ctx: Ctx, rel: number, snowy: boolean, cx: number, cy: number, R: number, q: number, r: number, snowA = 1) {
-  if (rel === 1) {
-    if (R < 6) return;
-    const nb = R < 12 ? 2 : 3;
-    for (let k = 0; k < nb; k++) {
-      const bx = cx + (k - (nb - 1) / 2) * R * 0.5 + (hash01(q, r, k + 3) - 0.5) * R * 0.2;
-      const by = cy + R * 0.12 + (k % 2) * R * 0.22 - R * 0.08;
-      const rb = R * (0.3 + 0.08 * hash01(q, r, k));
-      ctx.fillStyle = 'rgba(255,245,210,0.22)';
-      ctx.beginPath(); ctx.moveTo(bx - rb, by); ctx.quadraticCurveTo(bx - rb * 0.1, by - rb * 1.25, bx + rb, by); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = 'rgba(40,25,5,0.25)';
-      ctx.beginPath(); ctx.moveTo(bx + rb * 0.05, by - rb * 0.62); ctx.quadraticCurveTo(bx + rb * 0.6, by - rb * 0.45, bx + rb, by); ctx.lineTo(bx + rb * 0.25, by); ctx.closePath(); ctx.fill();
-    }
+// ------------------------------------------------------------------------------------------------ land art (= painter.ts)
+/** what grows or lies on a cell, and its relief, in the map's own drawing (map/land.ts), around (0, 0) */
+function drawGlyphArt(g: Ctx, f: string, rel: number, snowy: boolean, desert: boolean, R: number, v: number) {
+  if (f === 'marsh' && R >= 8) N.marsh(g, R, v);
+  else if (f === 'glacier' && R >= 7) N.glacier(g, R, v);
+  else if (f === 'oasis' && R >= 8) palm(g, 0, R * 0.2, R * 0.2);
+  if (rel === 1 && R >= 7) N.hills(g, R, v);
+  if (rel === 2) {
+    if (v < 2) N.mountain(g, R, v, snowy ? 3 : 1, desert ? 2 : snowy ? 0 : 1, snowy ? 3 : 0);
+    else N.ridge(g, R, v, desert ? 2 : snowy ? 0 : 1, snowy ? 2 : 0);
     return;
   }
-  if (rel !== 2 || R < 4.5) return;
-  const peaks = R < 6 ? 1 : R < 14 ? 2 : 3;
-  const pts: [number, number, number][] = peaks === 1 ? [[0, 0.15, 1.1]] : peaks === 2 ? [[-0.28, 0.25, 0.85], [0.22, 0.32, 1.05]] : [[-0.38, 0.22, 0.75], [0.36, 0.25, 0.8], [0, 0.38, 1.1]];
-  for (const [ox, oy, sz] of pts) {
-    const jx = (hash01(q, r, (ox * 10) | 0) - 0.5) * R * 0.08;
-    const bx = cx + ox * R + jx, by = cy + oy * R + R * 0.25;
-    const h = R * 0.95 * sz, w = R * 0.5 * sz;
-    const tipx = bx + w * 0.05, tipy = by - h;
-    ctx.fillStyle = '#a89a86';
-    ctx.beginPath(); ctx.moveTo(bx - w, by); ctx.lineTo(tipx, tipy); ctx.lineTo(bx + w * 0.15, by); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#5f5246';
-    ctx.beginPath(); ctx.moveTo(tipx, tipy); ctx.lineTo(bx + w, by); ctx.lineTo(bx + w * 0.15, by); ctx.closePath(); ctx.fill();
-    if (snowy && R >= 5 && snowA > 0) {
-      const f = 0.36;
-      ctx.globalAlpha = snowA;
-      ctx.fillStyle = '#f4f7fa';
-      ctx.beginPath();
-      ctx.moveTo(tipx, tipy);
-      ctx.lineTo(tipx - w * f * 1.05, tipy + h * f);
-      ctx.lineTo(tipx - w * f * 0.4, tipy + h * f * 0.8);
-      ctx.lineTo(tipx - w * 0.05, tipy + h * f * 1.05);
-      ctx.lineTo(tipx + w * f * 0.4, tipy + h * f * 0.78);
-      ctx.lineTo(tipx + w * f * 0.95, tipy + h * f);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(120,140,170,0.45)';
-      ctx.beginPath(); ctx.moveTo(tipx, tipy); ctx.lineTo(tipx + w * f * 0.95, tipy + h * f); ctx.lineTo(tipx + w * f * 0.4, tipy + h * f * 0.78); ctx.lineTo(tipx - w * 0.05, tipy + h * f * 1.05); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = 1;
+  if (R >= 7 && (f === 'forest' || f === 'jungle' || f === 'mangrove')) N.wood(g, R, v, f === 'mangrove' ? 2 : f === 'jungle' ? 1 : 0, f === 'jungle' ? 2 : 1, false);
+}
+/** cells over which the world's northern edge fades */
+const NORTH = 10;
+const VARIANTS = 5;
+/** a glyph's picture is this many radii wide (summits stand well above their cell) */
+const wide = (rel: number) => rel === 2 ? 3.8 : 3;
+
+/** the coast of a set of cells as a smooth line (km, y up): the hex outline with every corner rounded off */
+function coastOf(cells: Iterable<[number, number]>, has: (q: number, r: number) => boolean, D: number): Path2D {
+  const RK = D / SQ3, RS = D * SQ3 / 2, next = new Map<string, [number, number][]>();
+  const id = (x: number, y: number) => `${Math.round(x)},${Math.round(y)}`;
+  for (const [q, r] of cells) {
+    const cx = D * (q + r / 2), cy = RS * r;
+    for (let e = 0; e < 6; e++) {
+      if (has(q + DQ[e], r + DR[e])) continue;
+      const a = CORNERS[e], b = CORNERS[(e + 1) % 6];
+      const k = id(cx + a[0] * RK, cy - a[1] * RK), to: [number, number] = [cx + b[0] * RK, cy - b[1] * RK];
+      const l = next.get(k); if (l) l.push(to); else next.set(k, [to]);
     }
   }
+  const p = new Path2D();
+  while (next.size) {
+    const start = next.keys().next().value as string;
+    let pts: [number, number][] = [];
+    for (let k = start; ;) {
+      const l = next.get(k);
+      if (!l) break;
+      const to = l.pop()!;
+      if (!l.length) next.delete(k);
+      pts.push(to);
+      k = id(to[0], to[1]);
+      if (k === start) break;
+    }
+    const n = pts.length;
+    if (n < 3) continue;
+    // (a lone cell stays round; a long coast loses its teeth)
+    for (let e = 0; e < (n > 12 ? 3 : 0); e++) pts = pts.map((p, i) => { const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
+    const mid = (i: number): [number, number] => { const a = pts[i % n], b = pts[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+    const m0 = mid(n - 1);
+    p.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) { const m = mid(i); p.quadraticCurveTo(pts[i][0], pts[i][1], m[0], m[1]); }
+    p.closePath();
+  }
+  return p;
+}
+
+/** a fine unevenness of the ground, laid over the colours */
+function grainTexture(): HTMLCanvasElement {
+  const W = 128, c = document.createElement('canvas');
+  c.width = c.height = W;
+  const g = c.getContext('2d')!, img = g.createImageData(W, W);
+  const at = (x: number, y: number, f: number) => hash01(Math.floor((x % W) / f), Math.floor((y % W) / f), 400 + f);
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const v = at(x, y, 1) * 0.3 + at(x, y, 2) * 0.35 + at(x + (y & 3), y, 4) * 0.35 - 0.5, k = (y * W + x) * 4;
+    img.data[k] = img.data[k + 1] = v > 0 ? 255 : 30; img.data[k + 2] = v > 0 ? 226 : 24;
+    img.data[k + 3] = Math.min(255, Math.abs(v) * 52);
+  }
+  g.putImageData(img, 0, 0);
+  return c;
 }
 
 function hexAt(ctx: Ctx | Path2D, cx: number, cy: number, R: number) {
@@ -319,7 +291,10 @@ class DriftFilm implements Drift {
   private oceanDepth = new Map<number, number>();
   private fogTex = fogTexture();
   private fogPat: CanvasPattern | null = null;
-  private cache: { key: string; sA: number; tiles: Map<string, HTMLCanvasElement>; sprites: Record<string, Sprite>; fine: { c: HTMLCanvasElement; ox: number; oy: number; sl: number } | null; fineKey: string } | null = null;
+  private grain = grainTexture();
+  private low: HTMLCanvasElement | null = null; // (scratch, see soft())
+  private coasts = new Map<string, Path2D>();
+  private cache: { key: string; sA: number; tiles: Map<string, HTMLCanvasElement>; sprites: Record<string, Sprite>; fine: { c: HTMLCanvasElement; land: HTMLCanvasElement | null; ox: number; oy: number; sl: number; lit?: boolean } | null; fineKey: string } | null = null;
   private glyphs = new Map<string, HTMLCanvasElement>();
   private dust: HTMLCanvasElement[] = [];
   private veil: HTMLCanvasElement | null = null;
@@ -428,10 +403,10 @@ class DriftFilm implements Drift {
 
   // ---------------------------------------------------------------------------------------------- camera
   homeView(W: number, H: number): DriftView {
-    // = app.ts home(): fit the mainland + Sri Lanka (scopeBox(true)), then MapView.flyTo clamps the scale
-    const [x0, x1, yb, y1] = this.homeBox;
+    // = app.ts homeView(): fit all seven countries (scopeBox()), then MapView.flyTo clamps the scale
+    const [x0, x1, , y1] = this.homeBox, yb = SOUTH;
     const narrow = W < 820;
-    const topPad = narrow ? 112 : 70, botPad = narrow ? 70 : 64, sidePad = narrow ? 8 : 40;
+    const topPad = narrow ? 118 : 70, botPad = narrow ? (H > 500 ? 138 : 70) : 64, sidePad = narrow ? 8 : 40;
     const b = this.bounds;
     const minS = Math.min(W / (b.maxx - b.minx), H / (b.maxy - b.miny)) * 0.6;
     const s0 = Math.min((W - 2 * sidePad) / (x1 - x0 + 20), (H - topPad - botPad) / (y1 - yb + 20));
@@ -648,6 +623,25 @@ class DriftFilm implements Drift {
     const ty0 = Math.floor((by1 - Math.min(by1, pb.y1)) * sA / T), ty1 = Math.floor((by1 - Math.max(by0, pb.y0)) * sA / T);
     for (let j = ty0; j <= ty1; j++) for (let i = tx0; i <= tx1; i++) this.tile(i, j);
     this.fineSprite(W, H, dpr);
+    this.lightUp(0);
+  }
+
+  /** the map's baked light on the land the film ends on. It may arrive while the film is running, but never changes
+   *  a land that is already on screen */
+  private lightUp(t: number) {
+    const f = this.cache?.fine;
+    if (!f || f.lit || t >= T_RESOLVE[0] || !hasLight('day')) return;
+    f.lit = true;
+    const c = document.createElement('canvas'), T = Math.max(f.c.width, f.c.height);
+    c.width = f.c.width; c.height = f.c.height;
+    const g = c.getContext('2d')!;
+    g.drawImage(f.c, 0, 0);
+    paintSnow(g, f.sl, f.ox, f.oy, T); paintDay(g, f.sl, f.ox, f.oy, T, 0.82); // (its colours have a little modelling of their own)
+    // only on land: the sea and the clear edges stay as they were
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(f.land!, 0, 0);
+    g.globalCompositeOperation = 'destination-over'; g.drawImage(f.c, 0, 0);
+    for (const old of [f.c, f.land!]) old.width = old.height = 0;
+    f.c = c; f.land = null;
   }
 
   private tile(i: number, j: number): HTMLCanvasElement {
@@ -680,79 +674,88 @@ class DriftFilm implements Drift {
         cells.push([q, r, Wd.idx.get(key(q, r)) ?? -1]);
       }
     }
-    // 1. fills: deep sea in one path, the rest per hex
-    const deep = new Path2D();
-    const Rf = R + 0.45;
-    for (const [q, r, w] of cells) {
-      const cx = X(D * (q + r / 2)), cy = Y(RS * r);
-      if (w < 0 && !this.oceanDepth.has(key(q, r)) && hash01(q, r) > 0.62) { hexAt(deep, cx, cy, Rf); continue; }
-      const col = w >= 0 ? this.mute(this.landRGB(Wd, w, true)) : this.oceanRGB(q, r);
-      g.fillStyle = rgbS(col);
-      g.beginPath(); hexAt(g, cx, cy, Rf); g.fill();
-    }
-    g.fillStyle = rgbS(DEEP);
-    g.fill(deep);
-    // 2. bevel, specks, waves, grid (painter.texture / grid)
-    this.texture(g, cells.map(([q, r, w]) => ({ q, r, land: w >= 0, dep: w >= 0 ? 0 : this.oceanDepth.get(key(q, r)) ?? 9, x: X(D * (q + r / 2)), y: Y(RS * r) })), R);
-    // 3. glyphs, north to south (the Himalaya / Tibet cells rise later: no glyph here)
-    for (const [q, r, w] of cells) {
-      if (w < 0) continue;
+    // 1. the sea, one soft colour into the next, with the surf along the coast; then the land inside its coast
+    const land = cells.filter((c) => c[2] >= 0), W = g.canvas.width, H = g.canvas.height;
+    const kmX = X(0), kmY = Y(0), sA = X(1) - X(0);
+    const coast = this.coast('world', Wd, () => true);
+    g.save();
+    g.beginPath(); g.rect(X(bx0 + D), Y(by1 - D), (bx1 - bx0 - 2 * D) * sA, (by1 - by0 - 2 * D) * sA); g.clip(); // (the known world ends before its last cells)
+    g.fillStyle = rgbS(DEEP); g.fillRect(0, 0, W, H);
+    this.soft(g, W, H, R, X(bx0), Y(by1), (l) => {
+      for (const [q, r, w] of cells) {
+        l.fillStyle = rgbS(w >= 0 ? this.pal.coast || [90, 166, 200] : this.oceanRGB(q, r));
+        l.beginPath(); hexAt(l, X(D * (q + r / 2)), Y(RS * r), R * 1.12); l.fill();
+      }
+    });
+    g.save(); g.setTransform(sA, 0, 0, -sA, kmX, kmY); this.surf(g, coast, R, sA); g.restore();
+    g.save();
+    g.setTransform(sA, 0, 0, -sA, kmX, kmY); g.clip(coast); g.setTransform(1, 0, 0, 1, 0, 0);
+    this.soft(g, W, H, R, X(bx0), Y(by1), (l) => {
+      for (const [q, r, w] of land) {
+        l.fillStyle = rgbS(this.mute(this.landRGB(Wd, w, true)));
+        l.beginPath(); hexAt(l, X(D * (q + r / 2)), Y(RS * r), R * 1.25); l.fill();
+      }
+    });
+    this.ground(g, W, H, X(bx0), Y(by1));
+    g.restore();
+    // 2. what stands on it, north to south (the Himalaya / Tibet cells rise later: nothing here)
+    for (const [q, r, w] of land) {
       const a = Wd.attr[w];
       if (RISES(a)) continue;
-      const cx = X(D * (q + r / 2)), cy = Y(RS * r);
-      drawFeature(g, this.feats[FEAT(a)], cx, cy, R, q, r);
-      drawRelief(g, REL(a), SNOWY(a), cx, cy, R, q, r);
+      this.drawGlyph(g, Wd, w, X(D * (q + r / 2)), Y(RS * r), R);
     }
+    g.restore();
+    // the far north goes into the mist (a tall screen reaches the end of the known world)
+    const top = Y(by1 - D), mist = g.createLinearGradient(0, top, 0, Y(by1 - NORTH * D));
+    if (top + NORTH * R * 2 < 0) return;
+    mist.addColorStop(0, 'rgba(0,0,0,1)'); mist.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = mist; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+    if (top > -2) g.clearRect(0, 0, W, Math.ceil(top) + 2);
   }
 
-  private texture(g: Ctx, cells: { q: number; r: number; land: boolean; dep: number; x: number; y: number }[], R: number) {
-    const light = new Path2D(), dark = new Path2D(), spD = new Path2D(), spL = new Path2D(), wv1 = new Path2D(), wv2 = new Path2D(), grid = new Path2D();
-    const inR = R * 0.93, ex = R * 0.1, ey = R * 0.06, n = R < 16 ? 3 : R < 40 ? 7 : 14;
-    for (const c of cells) {
-      const { x: cx, y: cy, q, r } = c;
-      if (c.land && R >= 10) {
-        light.moveTo(cx + CORNERS[2][0] * inR, cy + CORNERS[2][1] * inR);
-        for (const k of [3, 4, 5]) light.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
-        dark.moveTo(cx + CORNERS[5][0] * inR, cy + CORNERS[5][1] * inR);
-        for (const k of [0, 1, 2]) dark.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
-      }
-      if (R >= 9 && (c.land || c.dep <= 2)) {
-        for (let k = 0; k < 3; k++) { grid.moveTo(cx + CORNERS[k][0] * R, cy + CORNERS[k][1] * R); grid.lineTo(cx + CORNERS[k + 1][0] * R, cy + CORNERS[k + 1][1] * R); }
-      }
-      if (!c.land) {
-        if (R < 11) continue;
-        const p = c.dep <= 1 ? wv1 : wv2;
-        if (c.dep > 4 && hash01(q, r, 40) < 0.55) continue;
-        for (let k = 0; k < Math.min(4, n / 2); k++) {
-          const a = hash01(q, r, k + 10) * 6.283, rr = Math.sqrt(hash01(q, r, k + 20)) * R * 0.6;
-          const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.85, ww = R * 0.18;
-          p.moveTo(px - ww, py); p.quadraticCurveTo(px - ww / 2, py - ww * 0.45, px, py); p.quadraticCurveTo(px + ww / 2, py + ww * 0.45, px + ww, py);
-        }
-        continue;
-      }
-      if (R < 12) continue;
-      for (let k = 0; k < n; k++) {
-        const a = hash01(q, r, k + 1) * 6.283, rr = Math.sqrt(hash01(q, r, k + 31)) * R * 0.75;
-        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.9;
-        (hash01(q, r, k + 61) < 0.55 ? spD : spL).rect(px - ex, py - ey, ex * 2, ey * 2);
-      }
+  private coast(name: string, S: CSet, keep: (i: number) => boolean): Path2D {
+    let p = this.coasts.get(name);
+    if (!p) {
+      const cells: [number, number][] = [];
+      for (let i = 0; i < S.n; i++) if (keep(i)) cells.push([S.q[i], S.r[i]]);
+      this.coasts.set(name, (p = coastOf(cells, (q, r) => { const i = S.idx.get(key(q, r)); return i !== undefined && keep(i); }, this.D)));
     }
-    g.fillStyle = 'rgba(40,30,10,0.09)'; g.fill(spD);
-    g.fillStyle = 'rgba(255,255,220,0.09)'; g.fill(spL);
-    if (R >= 10) {
-      g.lineWidth = Math.max(1, R * 0.06);
-      g.strokeStyle = 'rgba(255,255,240,0.10)'; g.stroke(light);
-      g.strokeStyle = 'rgba(0,0,0,0.10)'; g.stroke(dark);
-    }
-    g.lineWidth = Math.max(1, R * 0.035);
-    g.strokeStyle = 'rgba(230,250,255,0.22)'; g.stroke(wv1);
-    g.strokeStyle = 'rgba(200,230,255,0.12)'; g.stroke(wv2);
-    g.strokeStyle = `rgba(20,25,20,${clamp(0.05 + R * 0.002, 0.06, 0.16)})`;
-    g.lineWidth = 1;
-    g.stroke(grid);
+    return p;
   }
 
-  /** a moving block: land (fills + bevel, no glyphs: they are drawn upright per frame) and its sea halo */
+  /** colour laid down cell by cell, then smoothed: drawn very small and enlarged, so that one ground runs into the
+   *  next as it does on the map. (gx, gy): where the picture's grid starts, so that neighbouring tiles agree */
+  private soft(ctx: Ctx, W: number, H: number, R: number, gx: number, gy: number, draw: (g: Ctx) => void) {
+    const k = Math.max(1, R / 1.5), ox = gx + (Math.floor(-gx / k) - 3) * k, oy = gy + (Math.floor(-gy / k) - 3) * k;
+    const w = Math.ceil((W - ox) / k) + 3, h = Math.ceil((H - oy) / k) + 3;
+    const c = (this.low ||= document.createElement('canvas'));
+    if (c.width < w || c.height < h) { c.width = Math.max(c.width, w); c.height = Math.max(c.height, h); }
+    const g = c.getContext('2d')!;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, c.width, c.height);
+    g.setTransform(1 / k, 0, 0, 1 / k, -ox / k, -oy / k);
+    draw(g);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
+    ctx.drawImage(c, 0, 0, w, h, ox, oy, w * k, h * k);
+  }
+
+  /** white water and a little depth along a coast (km transform already set; painter.surf) */
+  private surf(g: Ctx, coast: Path2D, R: number, s: number) {
+    g.lineJoin = 'round';
+    g.save(); g.translate(R * 0.07 / s, -R * 0.1 / s);
+    g.strokeStyle = 'rgba(6,34,60,0.34)'; g.lineWidth = R * 0.3 / s; g.stroke(coast); g.restore();
+    g.strokeStyle = 'rgba(232,250,246,0.2)'; g.lineWidth = R * 0.62 / s; g.stroke(coast);
+    g.strokeStyle = 'rgba(244,253,250,0.62)'; g.lineWidth = Math.max(1.4, R * 0.2) / s; g.stroke(coast);
+  }
+
+  /** the grain of the ground over everything painted so far (or inside the clip) */
+  private ground(g: Ctx, W: number, H: number, gx: number, gy: number) {
+    const p = g.createPattern(this.grain, 'repeat')!;
+    g.save(); g.translate(Math.round(gx) % 128, Math.round(gy) % 128);
+    g.fillStyle = p; g.fillRect(-256, -256, W + 512, H + 512);
+    g.restore();
+  }
+
+  /** a moving block: land (no glyphs: they are drawn upright per frame) and the shallow sea around it */
   private blockSprite(S: CSet, sA: number, keep: (i: number) => boolean, lowRise: boolean) {
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < S.n; i++) { x0 = Math.min(x0, S.x[i]); x1 = Math.max(x1, S.x[i]); y0 = Math.min(y0, S.y[i]); y1 = Math.max(y1, S.y[i]); }
@@ -762,16 +765,19 @@ class DriftFilm implements Drift {
     const X = (x: number) => (x - x0) * sA, Y = (y: number) => (y1 - y) * sA, R = this.RK * sA;
     const land = document.createElement('canvas'); land.width = w; land.height = h;
     const g = land.getContext('2d')!;
-    const cells: { q: number; r: number; land: boolean; dep: number; x: number; y: number }[] = [];
-    for (let i = 0; i < S.n; i++) {
-      if (!keep(i)) continue;
-      const cx = X(S.x[i]), cy = Y(S.y[i]);
-      g.fillStyle = rgbS(this.landRGB(S, i, lowRise));
-      g.beginPath(); hexAt(g, cx, cy, R + 0.45); g.fill();
-      cells.push({ q: S.q[i], r: S.r[i], land: true, dep: 0, x: cx, y: cy });
-    }
-    this.texture(g, cells, R);
-    // halo: three rings of sea (coast, shelf, ocean) fading out
+    const coast = this.coast(S === this.india ? 'india' : S === this.ant ? 'ant' : 'aus', S, keep);
+    const inKm = (c: Ctx) => c.setTransform(sA, 0, 0, -sA, X(0), Y(0));
+    inKm(g); g.save(); g.clip(coast); g.setTransform(1, 0, 0, 1, 0, 0);
+    this.soft(g, w, h, R, 0, 0, (l) => {
+      for (let i = 0; i < S.n; i++) {
+        if (!keep(i)) continue;
+        l.fillStyle = rgbS(this.landRGB(S, i, lowRise));
+        l.beginPath(); hexAt(l, X(S.x[i]), Y(S.y[i]), R * 1.25); l.fill();
+      }
+    });
+    this.ground(g, w, h, 0, 0);
+    g.restore();
+    // the shallows: two rings of lighter sea and a third that fades out, with the surf
     const halo = document.createElement('canvas'); halo.width = w; halo.height = h;
     const hg = halo.getContext('2d')!;
     const ring = new Map<number, number>();
@@ -786,40 +792,25 @@ class DriftFilm implements Drift {
       }
       fr = nx;
     }
-    const coast = this.pal.coast || [90, 166, 200], ocean = this.pal.ocean || [43, 106, 150];
+    const shore = this.pal.coast || [90, 166, 200], ocean = this.pal.ocean || [43, 106, 150];
     const D = this.D, RS = D * SQ3 / 2;
-    const hcells: { q: number; r: number; land: boolean; dep: number; x: number; y: number }[] = [];
-    for (const [kk, d] of ring) {
-      const q = Math.floor(kk / 65536) - 32768, r = (kk % 65536) - 32768;
-      const cx = X(D * (q + r / 2)), cy = Y(RS * r);
-      const c = d === 1 ? coast : d === 2 ? mixC(coast, ocean, 0.55) : ocean;
-      hg.fillStyle = rgbS(scaleC(c, 1 + (hash01(q, r) - 0.5) * 0.035), d === 3 ? 0.55 : 1);
-      hg.beginPath(); hexAt(hg, cx, cy, d === 3 ? R : R + 0.45); hg.fill();
-      if (d < 3) hcells.push({ q, r, land: false, dep: d, x: cx, y: cy });
-    }
-    this.texture(hg, hcells, R);
+    this.soft(hg, w, h, R, 0, 0, (l) => {
+      for (let i = 0; i < S.n; i++) if (keep(i)) { l.fillStyle = rgbS(shore); l.beginPath(); hexAt(l, X(S.x[i]), Y(S.y[i]), R * 1.1); l.fill(); }
+      for (const [kk, d] of ring) {
+        const q = Math.floor(kk / 65536) - 32768, r = (kk % 65536) - 32768;
+        l.fillStyle = rgbS(d === 1 ? shore : d === 2 ? mixC(shore, ocean, 0.55) : ocean, d === 3 ? 0.4 : 1);
+        l.beginPath(); hexAt(l, X(D * (q + r / 2)), Y(RS * r), d === 3 ? R : R * 1.1); l.fill();
+      }
+    });
+    inKm(hg); this.surf(hg, coast, R, sA);
     // India's edge as the map draws a nation's border: a bright band with a soft glow inside the coast
     let border: HTMLCanvasElement | null = null;
     if (lowRise) {
       border = document.createElement('canvas'); border.width = w; border.height = h;
       const bg = border.getContext('2d')!;
-      const narrow = clamp(R * 0.13, 1.3, 6.5), glow = clamp(R * 0.34, 2, 18);
-      const band = (p: Path2D, cx: number, cy: number, k: number, gw: number) => {
-        const a = CORNERS[k], b = CORNERS[(k + 1) % 6], Ri = Math.max(0, R - gw * 1.1547);
-        p.moveTo(cx + a[0] * R, cy + a[1] * R); p.lineTo(cx + b[0] * R, cy + b[1] * R);
-        p.lineTo(cx + b[0] * Ri, cy + b[1] * Ri); p.lineTo(cx + a[0] * Ri, cy + a[1] * Ri); p.closePath();
-      };
-      const pg = new Path2D(), pn = new Path2D();
-      for (let i = 0; i < S.n; i++) {
-        if (!keep(i)) continue;
-        for (let e = 0; e < 6; e++) {
-          if (inSet(key(S.q[i] + DQ[e], S.r[i] + DR[e]))) continue;
-          const cx = X(S.x[i]), cy = Y(S.y[i]);
-          band(pg, cx, cy, e, glow); band(pn, cx, cy, e, narrow);
-        }
-      }
-      bg.fillStyle = 'rgba(240,200,120,0.30)'; bg.fill(pg);
-      bg.fillStyle = 'rgb(246,222,160)'; bg.fill(pn);
+      inKm(bg); bg.clip(coast); bg.lineJoin = 'round';
+      bg.strokeStyle = 'rgba(240,200,120,0.26)'; bg.lineWidth = clamp(R * 0.8, 4, 36) / sA; bg.stroke(coast);
+      bg.strokeStyle = 'rgba(246,222,160,0.9)'; bg.lineWidth = clamp(R * 0.18, 1.6, 8) / sA; bg.stroke(coast);
     }
     return { land, halo, border, x0, y1, s: sA };
   }
@@ -841,6 +832,7 @@ class DriftFilm implements Drift {
     const g = c.getContext('2d')!;
     const img = g.createImageData(w, h);
     const buf = new Uint32Array(img.data.buffer);
+    const mask = g.createImageData(w, h), mb = new Uint32Array(mask.data.buffer);
     const col = lo ? F.lo : F.hi;
     const inv = 1 / sl, k1 = SQ3 / 3 / S_FINE, k2 = 1 / 3 / S_FINE, k3 = 2 / 3 / S_FINE;
     for (let py = 0; py < h; py++) {
@@ -855,11 +847,16 @@ class DriftFilm implements Drift {
         const a = q - F.qmin, b = r - F.rmin;
         let i = -1;
         if (a >= 0 && b >= 0 && a < F.qspan && b < F.rspan) i = F.dense[a * F.rspan + b];
-        buf[row + px] = i < 0 ? 0 : col[i];
+        if (i < 0) continue;
+        const v = (buf[row + px] = col[i]);
+        // (land, unless it is as blue as the shallows)
+        if (((v >> 16) & 255) < (v & 255) + 26) mb[row + px] = 0xff000000;
       }
     }
     g.putImageData(img, 0, 0);
-    c0.fine = { c, ox, oy, sl };
+    const land = document.createElement('canvas'); land.width = w; land.height = h;
+    land.getContext('2d')!.putImageData(mask, 0, 0);
+    c0.fine = { c, land, ox, oy, sl };
     c0.fineKey = fk;
   }
 
@@ -886,19 +883,18 @@ class DriftFilm implements Drift {
     return this.fineDec;
   }
 
-  /** glyph sprite (feature + relief) for an R bucket; variants seed the layout */
-  private glyph(feat: string, rel: number, snowy: boolean, variant: number, R: number): HTMLCanvasElement | null {
-    if ((feat === 'none' || R < 4) && (rel === 0 || (rel === 1 && R < 6) || R < 4.5)) return null;
+  /** a glyph's picture for an R bucket */
+  private glyph(feat: string, rel: number, snowy: boolean, desert: boolean, variant: number, R: number): HTMLCanvasElement | null {
+    if (rel === 2 ? R < 4 : R < 7 || (!rel && (feat === 'none' || feat === 'floodplains' || feat === 'reef'))) return null;
     const Rb = Math.pow(2, Math.round(Math.log2(R) * 8) / 8);
-    const k = `${feat}|${rel}|${snowy ? 1 : 0}|${variant}|${Rb.toFixed(3)}`;
+    const k = `${feat}|${rel}|${snowy ? 1 : 0}${desert ? 1 : 0}|${variant}|${Rb.toFixed(3)}`;
     let c = this.glyphs.get(k);
     if (c) return c;
-    const sz = Math.ceil(Rb * 3);
+    const sz = Math.ceil(Rb * wide(rel));
     c = document.createElement('canvas'); c.width = c.height = sz;
     const g = c.getContext('2d')!;
-    const q = 1000 + variant * 7, r = -500 + variant * 13;
-    drawFeature(g, feat, sz / 2, sz / 2, Rb, q, r);
-    drawRelief(g, rel, snowy, sz / 2, sz / 2, Rb, q, r);
+    g.translate(sz / 2, sz / 2);
+    drawGlyphArt(g, feat, rel, snowy, desert, Rb, variant);
     if (this.glyphs.size > 600) this.glyphs.clear();
     this.glyphs.set(k, c);
     return c;
@@ -907,26 +903,32 @@ class DriftFilm implements Drift {
   private drawGlyph(ctx: Ctx, S: CSet, i: number, x: number, y: number, R: number, opts?: { rise?: number; alpha?: number; feat?: string; rel?: number; snowy?: boolean }): void {
     const a = S.attr[i];
     const feat = opts?.feat ?? this.feats[FEAT(a)], rel = opts?.rel ?? REL(a), snowy = opts?.snowy ?? SNOWY(a);
-    const v = Math.floor(hash01(S.q[i], S.r[i], 99) * 3);
+    const v = Math.floor(hash01(S.q[i], S.r[i], 99) * VARIANTS), c = i * 3, desert = !snowy && S.col[c] > 190 && S.col[c] > S.col[c + 1] + 14;
     const rise = opts?.rise ?? 1, al = opts?.alpha ?? 1;
     if (rise <= 0.01 || al <= 0.01) return;
-    if (rise < 1 && rel !== 2) { opts = { ...opts, rise: 1, alpha: al * rise }; return this.drawGlyph(ctx, S, i, x, y, R, opts); }
+    if (rel === 2) {
+      // a range of fewer, larger mountains, none of them standing in rows
+      const h = hash01(S.q[i], S.r[i], 98);
+      if (h < 0.4) return;
+      x += (h - 0.7) * R * 1.5; y += (hash01(S.q[i], S.r[i], 97) - 0.5) * R * 0.9; R *= 1.25 + 0.5 * h;
+    }
+    if (rise < 1 && rel !== 2) { opts = { ...opts, rise: 1, alpha: al * rise }; this.drawGlyph(ctx, S, i, x, y, R, opts); return; }
     if (rise < 1 && rel === 2) {
       // a rising mountain: the peaks grow from the ground, the snow comes last
-      const base = this.glyph('none', 2, false, v, R);
+      const base = this.glyph('none', 2, false, desert, v, R);
       if (!base) return;
-      const sz = R * 3, pivotY = y + R * 0.55;
+      const sz = R * wide(2), pivotY = y + R * 0.55;
       const h = sz * rise, top = pivotY + (y - sz / 2 - pivotY) * rise;
       ctx.globalAlpha = al * Math.min(1, rise * 2.5);
       ctx.drawImage(base, x - sz / 2, top, sz, h);
       const sa = snowy ? sstep(0.6, 1, rise) : 0;
-      if (sa > 0) { const sn = this.glyph('none', 2, true, v, R); if (sn) { ctx.globalAlpha = al * sa; ctx.drawImage(sn, x - sz / 2, top, sz, h); } }
+      if (sa > 0) { const sn = this.glyph('none', 2, true, desert, v, R); if (sn) { ctx.globalAlpha = al * sa; ctx.drawImage(sn, x - sz / 2, top, sz, h); } }
       ctx.globalAlpha = 1;
       return;
     }
-    const spr = this.glyph(feat, rel, snowy, v, R);
+    const spr = this.glyph(feat, rel, snowy, desert, v, R);
     if (!spr) return;
-    const sz = R * 3;
+    const sz = R * wide(rel);
     if (al < 1) ctx.globalAlpha = al;
     ctx.drawImage(spr, x - sz / 2, y - sz / 2, sz, sz);
     if (al < 1) ctx.globalAlpha = 1;
@@ -939,13 +941,15 @@ class DriftFilm implements Drift {
     if (c0) {
       for (const c of c0.tiles.values()) free(c);
       for (const s of Object.values(c0.sprites)) { free(s.land); free(s.halo); free(s.border); }
-      free(c0.fine?.c);
+      free(c0.fine?.c); free(c0.fine?.land);
     }
     this.cache = null;
     for (const c of this.glyphs.values()) free(c);
     this.glyphs.clear();
     free(this.veil);
     this.veil = null;
+    free(this.low);
+    this.low = null;
     this.fogPat = null; // a pattern belongs to the context it was made for (the next film has a new canvas)
   }
 
@@ -953,6 +957,7 @@ class DriftFilm implements Drift {
   render(ctx: Ctx, W: number, H: number, dpr: number, t: number, opts: DriftRenderOptions = {}) {
     t = clamp(t, 0, DURATION);
     this.prepare(W, H, dpr);
+    this.lightUp(t);
     const c0 = this.cache!;
     const Wd = Math.round(W * dpr), Hd = Math.round(H * dpr);
     const cam0 = this.cameraAt(t, W, H), v = opts.view;
@@ -981,7 +986,7 @@ class DriftFilm implements Drift {
     // (skipped while the opaque sea of the world atlas covers the whole screen)
     const aW0 = 1 - sstep(T_WORLD_OUT[0], T_WORLD_OUT[1], t), [wb0, wb1, wb2, wb3] = this.worldBox;
     const covered = aW0 >= 1 && cam.x - (W / 2 + 12) / cam.s > wb0 + this.D && cam.x + (W / 2 + 12) / cam.s < wb1 - this.D &&
-      cam.y - (H / 2 + 12) / cam.s > wb2 + this.D && cam.y + (H / 2 + 12) / cam.s < wb3 - this.D;
+      cam.y - (H / 2 + 12) / cam.s > wb2 + this.D && cam.y + (H / 2 + 12) / cam.s < wb3 - NORTH * this.D;
     if (!covered) this.drawFog(ctx, Wd, Hd, cam, dpr, shx, shy, drift);
     // 2. the fixed world (atlas tiles)
     const aWorld = 1 - sstep(T_WORLD_OUT[0], T_WORLD_OUT[1], t);
@@ -995,7 +1000,9 @@ class DriftFilm implements Drift {
       for (let j = Math.max(0, j0); j <= j1; j++) for (let i = Math.max(0, i0); i <= i1; i++) {
         if ((bx0 + i * T / sA) > this.worldBox[1] || (by1 - j * T / sA) < this.worldBox[2]) continue;
         const tile = this.tile(i, j);
-        ctx.drawImage(tile, P, P, T, T, ox + i * T * k, oy + j * T * k, T * k + 0.6, T * k + 0.6);
+        // whole pixels, or the joints show while the world fades
+        const xa = Math.round(ox + i * T * k), ya = Math.round(oy + j * T * k);
+        ctx.drawImage(tile, P, P, T, T, xa, ya, Math.round(ox + (i + 1) * T * k) - xa, Math.round(oy + (j + 1) * T * k) - ya);
       }
       ctx.globalAlpha = 1;
       // 2b. churned sea behind the slab
@@ -1118,24 +1125,30 @@ class DriftFilm implements Drift {
     const I = this.india, RK = this.RK;
     const resolving = t >= T_RESOLVE[0];
     const gone = (i: number) => resolving && t >= this.resolveSt[i] + 0.12;
+    /** colour that spreads over the slab without showing where one cell ends */
+    const onSlab = (draw: (g: Ctx) => void) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      this.soft(ctx, ctx.canvas.width, ctx.canvas.height, R, M[4], M[5], (g) => { g.transform(M[0], M[1], M[2], M[3], M[4], M[5]); draw(g); });
+      ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
+    };
     ctx.setTransform(M[0], M[1], M[2], M[3], M[4], M[5]);
     // islands that join later: the hotspot track after the Deccan, the Andamans after the collision
     const aY = sstep(EV.deccan + 0.6, EV.deccan + 1.6, t), aL = sstep(EV.impact + 0.3, EV.impact + 1.3, t);
     for (const [set, a] of [[this.young, aY], [this.late, aL]] as [Set<number>, number][]) {
       if (a <= 0) continue;
+      ctx.save();
+      ctx.clip(this.coast(set === this.young ? 'young' : 'late', I, (i) => set.has(i)));
       for (const i of set) {
         if (gone(i)) continue;
         ctx.fillStyle = rgbS(this.landRGB(I, i, false), a);
-        ctx.beginPath(); hexW(ctx, I.x[i], I.y[i], RK); ctx.fill();
+        ctx.beginPath(); hexW(ctx, I.x[i], I.y[i], RK * 1.02); ctx.fill();
       }
+      ctx.restore();
     }
     // rift: a dark crack with a faint ember line along the margins that face Madagascar and Antarctica
     const rA = sstep(EV.rift, EV.rift + 0.7, t) * (1 - sstep(EV.breakAway + 0.2, EV.breakAway + 1.3, t));
     if (rA > 0) {
-      ctx.fillStyle = `rgba(52,34,22,${(0.28 * rA).toFixed(3)})`;
-      ctx.beginPath();
-      for (const i of this.riftCells) hexW(ctx, I.x[i], I.y[i], RK);
-      ctx.fill();
+      onSlab((g) => { g.beginPath(); for (const i of this.riftCells) hexW(g, I.x[i], I.y[i], RK); g.fillStyle = `rgba(52,34,22,${(0.34 * rA).toFixed(3)})`; g.fill(); });
       const p = new Path2D();
       for (let k = 0; k < this.rift.length; k += 4) { p.moveTo(this.rift[k], this.rift[k + 1]); p.lineTo(this.rift[k + 2], this.rift[k + 3]); }
       const sd = Math.hypot(M[0], M[1]);
@@ -1151,15 +1164,20 @@ class DriftFilm implements Drift {
     // Deccan: basalt floods out of a few vents, glows, cools
     const dt = t - EV.deccan;
     if (dt > -0.1 && t < EV.impact) {
+      const heat = (c: { i: number; d: number }): [number, number] => {
+        const u = dt - c.d / 900 - hash01(I.q[c.i], I.r[c.i], 3) * 0.25;
+        return u <= 0 || gone(c.i) ? [0, 0] : [Math.exp(-Math.max(0, u - 0.35) / 0.6) * Math.min(1, u * 4), 0.42 * (1 - sstep(EV.deccan + 1.2, EV.impact - 0.2, t)) * Math.min(1, u * 3)];
+      };
+      onSlab((g) => {
+        for (const c of this.deccanCells) {
+          const [hot, cool] = heat(c), a = Math.max(cool, hot * 0.7);
+          if (a <= 0) continue;
+          g.fillStyle = `rgba(${(52 + 60 * hot) | 0},${(36 + 10 * hot) | 0},${(30 - 8 * hot) | 0},${a.toFixed(3)})`;
+          g.beginPath(); hexW(g, I.x[c.i], I.y[c.i], RK * 1.05); g.fill();
+        }
+      });
       for (const c of this.deccanCells) {
-        if (gone(c.i)) continue;
-        const st = c.d / 900 + hash01(I.q[c.i], I.r[c.i], 3) * 0.25;
-        const u = dt - st;
-        if (u <= 0) continue;
-        const hot = Math.exp(-Math.max(0, u - 0.35) / 0.6) * Math.min(1, u * 4);
-        const cool = 0.42 * (1 - sstep(EV.deccan + 1.2, EV.impact - 0.2, t)) * Math.min(1, u * 3);
-        ctx.fillStyle = `rgba(52,36,30,${Math.max(cool, hot * 0.7).toFixed(3)})`;
-        ctx.beginPath(); hexW(ctx, I.x[c.i], I.y[c.i], RK * 1.01); ctx.fill();
+        const [hot] = heat(c);
         if (hot > 0.02) {
           // lava runs: two short glowing streaks per tile
           const fl = 0.8 + 0.2 * Math.sin(t * 19 + c.i);
@@ -1177,13 +1195,14 @@ class DriftFilm implements Drift {
       }
     }
     // the Himalaya rise: mountain colour comes in under the growing peaks
-    for (const c of this.riseIndia) {
-      if (gone(c.i)) continue;
-      const u = sstep(c.st, c.st + 1.0, t);
-      if (u <= 0) continue;
-      ctx.fillStyle = rgbS(this.landRGB(I, c.i, false), u);
-      ctx.beginPath(); hexW(ctx, I.x[c.i], I.y[c.i], RK * 1.01); ctx.fill();
-    }
+    if (t > EV.himalayaRise - 0.5) onSlab((g) => {
+      for (const c of this.riseIndia) {
+        const u = gone(c.i) ? 0 : sstep(c.st, c.st + 1.0, t);
+        if (u <= 0) continue;
+        g.fillStyle = rgbS(this.landRGB(I, c.i, false), u);
+        g.beginPath(); hexW(g, I.x[c.i], I.y[c.i], RK * 1.05); g.fill();
+      }
+    });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     // glyphs, upright, north to south
     const riseU = new Map<number, number>();
@@ -1259,12 +1278,14 @@ class DriftFilm implements Drift {
     }
     if (!any) return;
     const coast = this.pal.coast || [90, 166, 200];
+    const o = toDev(0, 0);
+    this.soft(ctx, ctx.canvas.width, ctx.canvas.height, R, o[0], o[1], (g) => {
+      for (let b = 1; b < N; b++) { g.fillStyle = rgbS(coast, 0.62 * (b + 0.5) / N * a0); g.fill(fills[b]); }
+    });
     ctx.lineWidth = Math.max(1, R * 0.06);
     ctx.lineCap = 'round';
     for (let b = 1; b < N; b++) {
       const v = (b + 0.5) / N;
-      ctx.fillStyle = rgbS(coast, 0.62 * v * a0);
-      ctx.fill(fills[b]);
       ctx.strokeStyle = `rgba(236,250,255,${(0.8 * v * a0).toFixed(3)})`;
       ctx.stroke(waves[b]);
     }
@@ -1279,10 +1300,12 @@ class DriftFilm implements Drift {
       if (u <= 0) continue;
       const [x, y] = toDev(Wd.x[c.i], Wd.y[c.i]);
       if (!visible(x, y)) continue;
-      ctx.fillStyle = rgbS(this.mute(this.landRGB(Wd, c.i, false)), u * a0);
-      ctx.beginPath(); hexAt(ctx, x, y, R + 0.4); ctx.fill();
       list.push([c.i, x, y, u]);
     }
+    const o = toDev(0, 0);
+    this.soft(ctx, ctx.canvas.width, ctx.canvas.height, R, o[0], o[1], (g) => {
+      for (const [i, x, y, u] of list) { g.fillStyle = rgbS(this.mute(this.landRGB(Wd, i, false)), u * a0); g.beginPath(); hexAt(g, x, y, R * 1.1); g.fill(); }
+    });
     list.sort((a, b) => a[2] - b[2]);
     for (const [i, x, y, u] of list) this.drawGlyph(ctx, Wd, i, x, y, R, { rise: u, alpha: a0 });
   }
@@ -1364,7 +1387,7 @@ class DriftFilm implements Drift {
       const e = M[0] * fine.ox / sl - M[2] * fine.oy / sl + M[4], f = M[1] * fine.ox / sl - M[3] * fine.oy / sl + M[5];
       ctx.setTransform(a, b, c, d, e, f);
       ctx.imageSmoothingQuality = k > 1.5 ? 'low' : 'medium';
-      ctx.globalAlpha = sstep(T_RESOLVE[0], T_RESOLVE[0] + 0.5, t);
+      ctx.globalAlpha = sstep(T_RESOLVE[0], T_RESOLVE[0] + 0.12, t);
       ctx.drawImage(fine.c, 0, 0);
       ctx.globalAlpha = 1;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1481,6 +1504,7 @@ export function loadDrift(url = 'intro/drift.json', arrived?: () => void): Promi
         if (!res.ok) throw new Error(`drift: ${res.status} ${url}`);
         j = (await res.json()) as Json;
         arrived?.();
+        void loadLight('day'); void loadLight('snow'); // the last picture is the map, in the map's light
       } finally { window.clearTimeout(giveUp); }
       // the labels use the map's fonts; never wait long for them (a missing font only changes the face)
       const fonts = Promise.all([document.fonts.load("600 27px 'Cinzel'"), document.fonts.load("italic 500 21px 'Cormorant Garamond'")]).catch(() => {});

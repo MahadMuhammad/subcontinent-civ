@@ -15,7 +15,14 @@ const SHEET_MQ = '(max-width: 820px) and (min-height: 501px)';
 /** px of movement before a press on the grip counts as a drag (not a tap) */
 const SLOP = 6;
 
-export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () => void) {
+export interface Sheet {
+  /** phones in portrait: hold the open sheet at its lowest height, so the map stays in view */
+  peek(): void;
+  /** new content was put in the panel: a sheet that was being flicked away stays */
+  opened(): void;
+}
+
+export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () => void): Sheet {
   let mq: MediaQueryList | null = null;
   try { mq = window.matchMedia(SHEET_MQ); } catch { /* old browser */ }
   const isSheet = () => !!mq?.matches && !panel.hidden;
@@ -27,6 +34,8 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
   panel.insertBefore(grip, body);
 
   let snap: Snap = 'half';
+  let leaving = 0;
+  let glide: Animation | null = null;
   const heights = () => {
     const vh = window.innerHeight;
     const tb = document.getElementById('topbar')?.getBoundingClientRect().bottom ?? 56;
@@ -38,6 +47,10 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
   const label = () => grip.setAttribute('aria-label', snap === 'full' ? 'Shrink the panel' : 'Expand the panel');
 
   const clear = () => {
+    window.clearTimeout(leaving);
+    leaving = 0;
+    glide?.cancel();
+    glide = null;
     panel.style.height = '';
     panel.style.transition = '';
     panel.classList.remove('sheet-dragging');
@@ -46,18 +59,31 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
     label();
   };
 
-  /** animate to a snap point (or away: 'close') */
+  /** the sheet is on its way out: something else opened in it before it left stays */
+  let closing: (() => void) | null = null;
+  const cancelClose = () => closing?.();
+
+  /** px of the sheet on screen, wherever a movement has taken it */
+  const showing = () => Math.max(0, window.innerHeight - panel.getBoundingClientRect().top);
+
+  /** move to a snap point (or away: 'close'). The sheet takes its new height at once and slides to it, so only its
+   *  position is animated; look.css draws ink under it while it comes down. */
   const settle = (to: Snap | 'close') => {
     const h = heights();
-    const target = to === 'close' ? 0 : h[to];
+    const from = showing();
+    const target = to === 'close' ? from : h[to];
+    cancelClose();
+    glide?.cancel();
     panel.classList.remove('sheet-dragging');
-    panel.style.transition = reducedMotion() ? 'none' : 'height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)';
-    void panel.offsetHeight;
+    panel.style.transition = 'none';
     panel.style.height = `${target}px`;
+    const ms = reducedMotion() ? 0 : 220;
+    const ends = to === 'close' ? ['0 0', `0 ${from}px`] : [`0 ${target - from}px`, '0 0'];
+    if (ms && typeof panel.animate === 'function') glide = panel.animate({ translate: ends }, { duration: ms, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)', fill: to === 'close' ? 'forwards' : 'none' });
     if (to === 'close') {
-      const done = () => { panel.removeEventListener('transitionend', done); window.clearTimeout(t); if (!panel.hidden) dismiss(); clear(); };
-      const t = window.setTimeout(done, reducedMotion() ? 0 : 300);
-      panel.addEventListener('transitionend', done);
+      const end = () => { cancelClose(); if (!panel.hidden) dismiss(); void panel.offsetHeight; clear(); };
+      const t = window.setTimeout(end, ms);
+      closing = () => { window.clearTimeout(t); closing = null; };
       return;
     }
     snap = to;
@@ -68,7 +94,10 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
   // ---- a drag (from the grip, or a pull-down at the top of the content)
   let drag: { y0: number; h0: number; lastY: number; lastT: number; v: number } | null = null;
   const begin = (y: number) => {
-    drag = { y0: y, h0: panel.getBoundingClientRect().height, lastY: y, lastT: performance.now(), v: 0 };
+    const h0 = showing();
+    glide?.cancel();
+    panel.style.height = `${h0}px`;
+    drag = { y0: y, h0, lastY: y, lastT: performance.now(), v: 0 };
     panel.classList.add('sheet-dragging');
     panel.style.transition = 'none';
   };
@@ -143,11 +172,18 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
   body.addEventListener('touchcancel', touchEnd, { passive: true });
 
   // a panel that opens starts at the default height; leaving the sheet layout drops the inline sizes
-  new MutationObserver(() => { if (panel.hidden) { drag = null; clear(); } }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => {
+    if (panel.hidden) { drag = null; if (!leaving) leaving = window.setTimeout(clear, reducedMotion() ? 0 : 200); } // it keeps its height on the way out
+    else if (leaving) clear();
+  }).observe(panel, { attributes: true, attributeFilter: ['hidden'] });
   const relayout = () => {
     if (!mq?.matches) { if (panel.style.height) clear(); return; }
     if (panel.dataset.snap && !drag) { panel.style.transition = 'none'; panel.style.height = `${heights()[snap]}px`; }
   };
   try { mq?.addEventListener('change', relayout); } catch { /* Safari < 14: resize below covers it */ }
   window.addEventListener('resize', relayout);
+  return {
+    peek: () => { if (isSheet() && !drag) settle('peek'); },
+    opened: () => { if (closing) { cancelClose(); settle('half'); } },
+  };
 }

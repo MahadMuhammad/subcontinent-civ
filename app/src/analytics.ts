@@ -104,6 +104,14 @@ export function initAnalytics(lensKeys: readonly string[]) {
   });
 }
 
+/** the question may be put (ask.ts): the site can count, and has not been told yes */
+export const canAskToCount = () => available && !enabled;
+
+export function chooseCounting(yes: boolean) {
+  storeSet(preference, yes ? '1' : null);
+  updatePreference(yes);
+}
+
 export function analyticsControl(): string {
   if (!available) return '';
   return `<div class="analytics-settings">

@@ -44,66 +44,8 @@ export function shadowEllipse(ctx: Ctx, x: number, y: number, rx: number, ry: nu
   ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
 }
 
-// ------------------------------------------------------------------ fields
-const FIELD_PAL: string[][] = [
-  ['#86b84c', '#9cc95c', '#73a843', '#a8cf6a'], // rice paddies
-  ['#d8bd68', '#e4cd80', '#c9a854', '#d1b25e'], // wheat
-  ['#b9c45a', '#cdcb6a', '#a6b24c', '#c2be58'], // maize / millet
-  ['#b3ae7c', '#c0b98a', '#a6a170', '#bbb284'], // cotton
-  ['#4f8c3a', '#5f9c44', '#478234', '#68a44c'], // sugarcane
-  ['#7da34c', '#a98d5c', '#8fb65c', '#c2a46c'], // vegetables
-  ['#aaa45e', '#bbaf6c', '#9a985a', '#b3a462'], // pulses
-  ['#e6cf3c', '#dcc43c', '#c9c05a', '#eed74e'], // mustard
-  ['#8aa852', '#9eb25e', '#7f9c4a', '#a7b866'], // oilseeds
-  ['#86a856', '#93b462', '#7a9c4e', '#9cbc6a'], // orchard
-  ['#3f7c36', '#4c8c3f', '#38702f', '#57963f'], // jute
-  ['#7aa44a', '#88b254', '#6e9842', '#94ba5c'], // tobacco
-];
-
-export function fields(ctx: Ctx, cx: number, cy: number, R: number, q: number, r: number, group: number, amt: number) {
-  const pal = FIELD_PAL[group] || FIELD_PAL[5];
-  ctx.save();
-  hexClip(ctx, cx, cy, R * 0.97);
-  ctx.translate(cx, cy);
-  const ang = (hash01(q, r, 401) - 0.5) * 0.9 + (hash01(q, r, 402) < 0.5 ? 0 : Math.PI / 2);
-  ctx.rotate(ang);
-  const pw = R * (group === 0 ? 0.3 : 0.42), ph = R * (group === 0 ? 0.24 : 0.28);
-  const nx = Math.ceil((R * 1.2) / pw), ny = Math.ceil((R * 1.2) / ph);
-  const gap = Math.max(0.6, R * 0.025);
-  const detail = R >= 18;
-  const furrow = new Path2D(), dots = new Path2D(), water = new Path2D();
-  for (let iy = -ny; iy <= ny; iy++) {
-    const off = (hash01(q, iy, 411) - 0.5) * pw * 0.8;
-    for (let ix = -nx; ix <= nx; ix++) {
-      const x0 = ix * pw + off, y0 = iy * ph;
-      // which parcels are cultivated: share = amt (deterministic per parcel)
-      if (hash01(q * 31 + ix, r * 17 + iy, 421) > amt) continue;
-      const w = pw * (0.75 + 0.5 * hash01(ix, iy + q, 431)), h = ph;
-      ctx.fillStyle = pal[(hash01(q + ix, r + iy, 441) * pal.length) | 0];
-      ctx.fillRect(x0 + gap / 2, y0 + gap / 2, w - gap, h - gap);
-      if (!detail) continue;
-      if (group === 0) { // paddy: water sheen + bund
-        water.moveTo(x0 + w * 0.15, y0 + h * 0.4); water.lineTo(x0 + w * 0.7, y0 + h * 0.4);
-        water.moveTo(x0 + w * 0.3, y0 + h * 0.7); water.lineTo(x0 + w * 0.85, y0 + h * 0.7);
-      } else if (group === 3) { // cotton bolls
-        for (let k = 0; k < 6; k++) { const dx = x0 + w * (0.15 + 0.7 * hash01(ix, iy, k + 451)), dy = y0 + h * (0.2 + 0.6 * hash01(iy, ix, k + 461)); dots.moveTo(dx + R * 0.022, dy); dots.arc(dx, dy, R * 0.022, 0, TAU); }
-      } else if (group === 9) { // orchard trees
-        for (let k = 0; k < 3; k++) { const dx = x0 + w * (0.2 + 0.3 * k), dy = y0 + h * 0.5; dots.moveTo(dx + R * 0.05, dy); dots.arc(dx, dy, R * 0.05, 0, TAU); }
-      } else {
-        const nf = group === 4 || group === 10 ? 4 : 3;
-        for (let t = 1; t <= nf; t++) { const yy = y0 + (h * t) / (nf + 1); furrow.moveTo(x0 + gap, yy); furrow.lineTo(x0 + w - gap, yy); }
-      }
-    }
-  }
-  if (detail) {
-    ctx.lineWidth = Math.max(0.6, R * 0.012);
-    ctx.strokeStyle = group === 4 || group === 10 ? 'rgba(20,50,10,0.35)' : 'rgba(80,60,20,0.22)';
-    ctx.stroke(furrow);
-    ctx.strokeStyle = 'rgba(215,240,250,0.55)'; ctx.lineWidth = Math.max(0.7, R * 0.016); ctx.stroke(water);
-    ctx.fillStyle = group === 9 ? '#4e7d34' : 'rgba(250,250,245,0.9)'; ctx.fill(dots);
-  }
-  ctx.restore();
-}
+/** one flat colour per crop group: tints the ground, so fields seen from far away match the fields close in */
+export const CROP_TINT = ['#86b455', '#d4b965', '#b8bd5c', '#b2ab7c', '#5d933f', '#98a058', '#a8a162', '#d8c44c', '#93aa5a', '#8aa65c', '#548c44', '#80a052'];
 
 // ------------------------------------------------------------------ vegetation
 export function tree(ctx: Ctx, x: number, y: number, t: number, round: boolean, col: string, hi: string) {
@@ -195,16 +137,15 @@ export function plantation(ctx: Ctx, cx: number, cy: number, R: number, q: numbe
 }
 
 export function pasture(ctx: Ctx, cx: number, cy: number, R: number, q: number, r: number, goats: boolean) {
-  // fence ring
   const Rf = R * 0.62;
-  ctx.strokeStyle = 'rgba(110,80,45,0.75)';
-  ctx.lineWidth = Math.max(0.7, R * 0.018);
-  ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.05, Rf, Rf * 0.62, 0, 0, TAU); ctx.stroke();
-  if (R >= 16) {
-    ctx.fillStyle = 'rgba(110,80,45,0.9)';
-    for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU; ctx.fillRect(cx + Math.cos(a) * Rf - 0.6, cy + R * 0.05 + Math.sin(a) * Rf * 0.62 - R * 0.05, Math.max(1, R * 0.02), R * 0.05); }
+  if (R >= 20) { // two sides of a hurdle fence: a closed ring in every hex reads as a stamp
+    ctx.strokeStyle = 'rgba(104,78,46,0.62)'; ctx.lineWidth = Math.max(0.7, R * 0.016);
+    const a0 = hash01(q, r, 600) * TAU;
+    ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.05, Rf, Rf * 0.62, 0, a0, a0 + 2.1); ctx.stroke();
+    ctx.fillStyle = 'rgba(104,78,46,0.8)';
+    for (let k = 0; k < 7; k++) { const a = a0 + k * 0.35; ctx.fillRect(cx + Math.cos(a) * Rf - 0.6, cy + R * 0.05 + Math.sin(a) * Rf * 0.62 - R * 0.05, Math.max(1, R * 0.018), R * 0.05); }
   }
-  const n = R < 14 ? 3 : 6;
+  const n = R < 14 ? 4 : 7;
   const pts: [number, number][] = [];
   for (let k = 0; k < n; k++) {
     const a = hash01(q, r, k + 601) * TAU, rr = Math.sqrt(hash01(q, r, k + 611)) * Rf * 0.8;
@@ -250,19 +191,6 @@ export function mine(ctx: Ctx, cx: number, cy: number, R: number, flavour: numbe
   ctx.lineWidth = Math.max(0.8, R * 0.022);
   ctx.beginPath(); ctx.arc(hx, hy - H, R * 0.065, 0, TAU); ctx.stroke();
   ctx.lineCap = 'butt';
-}
-
-export function quarry(ctx: Ctx, cx: number, cy: number, R: number) {
-  const steps = 3;
-  for (let k = 0; k < steps; k++) {
-    const w = R * (0.62 - k * 0.15), h = R * (0.34 - k * 0.08), y = cy + R * 0.1 + k * R * 0.05;
-    ctx.fillStyle = k % 2 ? '#d8d2c2' : '#bdb5a2';
-    ctx.beginPath(); ctx.ellipse(cx, y, w, h, 0, 0, TAU); ctx.fill();
-  }
-  ctx.fillStyle = 'rgba(90,80,65,0.4)';
-  ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.24, R * 0.2, R * 0.07, 0, 0, TAU); ctx.fill();
-  // blocks
-  if (R >= 16) for (let k = 0; k < 3; k++) isoBox(ctx, cx + R * (0.42 + k * 0.08), cy + R * (0.38 - k * 0.04), R * 0.05, R * 0.05, '#eeeae0', '#c9c2b0', '#b0a894');
 }
 
 export function oil(ctx: Ctx, cx: number, cy: number, R: number) {
@@ -451,64 +379,6 @@ export function port(ctx: Ctx, cx: number, cy: number, R: number, big: boolean) 
   ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx, ky - R * 0.45); ctx.lineTo(kx - R * 0.35, ky - R * 0.38); ctx.moveTo(kx, ky - R * 0.45); ctx.lineTo(kx + R * 0.12, ky - R * 0.4); ctx.stroke();
   ctx.lineWidth = Math.max(0.5, R * 0.01);
   ctx.beginPath(); ctx.moveTo(kx - R * 0.3, ky - R * 0.38); ctx.lineTo(kx - R * 0.3, ky - R * 0.2); ctx.stroke();
-}
-
-// ------------------------------------------------------------------ settlements
-const WALLS = [['#efe6d2', '#d6c8a8', '#b8a684'], ['#f3efe8', '#d9d3c6', '#b9b2a2'], ['#e8d2b0', '#cfae84', '#ad8a60'], ['#e9ddc8', '#cdbb9a', '#a9966f']];
-const ROOFS = ['#b5523a', '#9a4a32', '#c26a3c', '#8b6a4a'];
-
-/** houses / low-rise blocks for a built-up hex; n by built share */
-export function houses(ctx: Ctx, cx: number, cy: number, R: number, q: number, r: number, n: number, rise: number) {
-  const pts: [number, number, number][] = [];
-  for (let k = 0; k < n; k++) {
-    const a = hash01(q, r, k + 301) * TAU, rr = Math.sqrt(hash01(q, r, k + 331)) * R * 0.55;
-    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.7 + R * 0.08, k]);
-  }
-  pts.sort((a, b) => a[1] - b[1]);
-  for (const [x, y, k] of pts) {
-    const w = WALLS[(hash01(q, r, k + 351) * 4) | 0];
-    const a = R * (0.07 + 0.03 * hash01(q, k, 361));
-    const h = a * (0.8 + rise * 2.5 * hash01(r, k, 371));
-    isoBox(ctx, x, y, a, h, w[0], w[1], w[2], 0, rise < 0.3 ? ROOFS[(hash01(q, k, 381) * 4) | 0] : undefined);
-  }
-}
-
-/** dense city centre: isometric blocks, height by city size (Civ population 1..43) */
-export function cityCentre(ctx: Ctx, cx: number, cy: number, R: number, size: number, seed: number, accent: string) {
-  // plaza
-  ctx.fillStyle = 'rgba(170,150,115,0.85)';
-  ctx.beginPath();
-  for (let k = 0; k < 6; k++) { const x = cx + CORNERS[k][0] * R * 0.86, y = cy + CORNERS[k][1] * R * 0.86; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(90,70,45,0.6)'; ctx.lineWidth = Math.max(1, R * 0.02); ctx.stroke();
-  // streets grid hint
-  ctx.strokeStyle = 'rgba(230,220,195,0.5)'; ctx.lineWidth = Math.max(0.6, R * 0.015);
-  const a = R * 0.13, b = a * 0.5;
-  const N = R < 16 ? 2 : 3;
-  const blds: [number, number, number, number][] = [];
-  for (let u = -N; u <= N; u++) for (let v = -N; v <= N; v++) {
-    const x = cx + (u - v) * a * 1.05, y = cy + (u + v) * b * 1.05 + R * 0.12;
-    const dist = Math.hypot((x - cx) / R, (y - cy) / R * 1.3);
-    if (dist > 0.72) continue;
-    const rnd = hash01(seed * 13 + u, v, 811);
-    const tall = Math.max(0, 1 - dist * 1.3);
-    const h = R * (0.08 + rnd * 0.08 + tall * (size / 43) * (0.35 + rnd * 0.55));
-    blds.push([x, y, h, rnd]);
-  }
-  blds.sort((p, q) => p[1] - q[1]);
-  for (const [x, y, h, rnd] of blds) {
-    const glass = h > R * 0.32;
-    const w = glass ? ['#cfe0ea', '#8fb0c8', '#6f8fa8'] : WALLS[(rnd * 4) | 0];
-    isoBox(ctx, x, y, a * 0.82, h, w[0], w[1], w[2], R >= 22 ? R * 0.035 : 0, !glass && h < R * 0.13 ? ROOFS[(rnd * 7) & 3] : undefined);
-  }
-  // pennant in the country colour on the tallest block
-  if (R >= 14 && blds.length) {
-    const top = blds.reduce((m, b) => (b[2] > m[2] ? b : m), blds[0]);
-    const fx = top[0], fy = top[1] - top[2] - a * 0.5;
-    ctx.strokeStyle = '#3a2a18'; ctx.lineWidth = Math.max(0.8, R * 0.015);
-    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - R * 0.16); ctx.stroke();
-    ctx.fillStyle = accent; ctx.beginPath(); ctx.moveTo(fx, fy - R * 0.16); ctx.lineTo(fx + R * 0.12, fy - R * 0.13); ctx.lineTo(fx, fy - R * 0.1); ctx.closePath(); ctx.fill();
-  }
 }
 
 // ------------------------------------------------------------------ district buildings

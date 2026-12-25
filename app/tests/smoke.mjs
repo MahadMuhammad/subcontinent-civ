@@ -7,8 +7,9 @@
 //
 // Covers: load → civ.ready, the first-screen intro (first visit; a forced ?intro=<id>; the gate and the
 // drift prologue in cinematic mode; a stray key or touch never ends a film, Skip / Esc do; the calm version under
-// reduced motion; the film locked to its music, the hush and rewind's time-run on black), the returning visit (no gate and no film, the "Today" card, its opt-in unseen film, a tap on a
-// city through it on a phone, the draggable bottom sheet),
+// reduced motion; the film locked to its music, the hush and rewind's time-run on black), the returning visit (no gate
+// and no film, the "Today" card, its opt-in unseen film, a tap on the map as a guess on a phone, the draggable bottom
+// sheet), today's place and a place sent by a friend,
 // sound toggle (button + M) and menu, City View (Lahore), a lens, History (setEra 1650), Civilopedia
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
 // (390×844) and tablet (768×1024) layouts, and graceful failure when data files are missing.
@@ -70,7 +71,14 @@ async function collect(page, problems, label) {
   return s;
 }
 
-const visible = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
+const shows = (page, sel) => page.locator(sel).first().isVisible().catch(() => false);
+/** on screen? Something already marked `hidden` may still be on its way out (under 0.2 s): it is looked at again after that */
+const visible = async (page, sel) => {
+  if (!(await shows(page, sel))) return false;
+  if (!(await page.locator(sel).first().evaluate((e) => !!e.closest('[hidden]')).catch(() => false))) return true;
+  await page.waitForTimeout(400);
+  return shows(page, sel);
+};
 const step = async (name, fn) => { const t = Date.now(); try { await fn(); } catch (e) { failures.push(`${name}: ${e.message.split('\n')[0]}`); } if (verbose) log(`  ${name} (${Date.now() - t} ms)`); };
 
 // ---------------------------------------------------------------- 1. desktop, first visit
@@ -222,7 +230,7 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await today.waitFor({ state: 'visible', timeout: 15000 });
     check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), 'no intro on a return visit');
     check(!(await p2.page.locator('.ix-gate, .ob-cap:not([hidden]), canvas.ix-drift').count()), 'no gate, caption or prologue on a return visit');
-    check(((await today.locator('.td-fact').textContent()) || '').trim().length > 20, 'Today card shows a fact');
+    check(((await today.locator('.td-line').textContent()) || '').trim().length > 20, 'Today card shows a line about a place');
     const film = today.getByRole('button', { name: /Watch a film you haven.t seen/ });
     check(await film.isVisible(), '"Watch a film you haven\'t seen" on the Today card');
     check(new RegExp(`1 of ${intros.length} seen`).test(await film.textContent()), `film button counts the films seen (${(await film.textContent()).trim()})`);
@@ -446,9 +454,10 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: no intro on a return visit`);
     const box = await p2.page.locator('#welcome').boundingBox();
     check(box && box.x >= 0 && box.x + box.width <= vp.width + 1 && box.height < vp.height * 0.5, `${vp.name}: the Today card fits and covers under half the screen (${JSON.stringify(box)})`);
+    if (vp.name === 'phone') check(await p2.page.evaluate(() => { const r = document.querySelector('#legend').getBoundingClientRect(), c = document.querySelector('#welcome').getBoundingClientRect(); return r.height > 0 && r.bottom <= c.top && !!document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('#legend'); }), 'phone: the "Disputed" note shows above the Today card');
     // a city banner above the card (read through the app object: a civ.* call would retire the card)
-    const pt = await p2.page.evaluate(() => {
-      const a = window.__civApp, top = document.querySelector('#welcome').getBoundingClientRect().top;
+    const banner = () => p2.page.evaluate(() => {
+      const a = window.__civApp, el = document.querySelector('#welcome'), top = el.hidden ? innerHeight - 90 : el.getBoundingClientRect().top;
       for (const n of ['Delhi', 'Lahore', 'Karachi', 'Dhaka', 'Mumbai', 'Islamabad']) {
         const c = a.findCity(n); if (!c) continue;
         const [x, y] = a.map.toScreen(c.x, c.y);
@@ -456,13 +465,28 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
       }
       return null;
     });
-    check(!!pt, `${vp.name}: a city banner is on screen above the card`);
+    await p2.page.waitForTimeout(1300);
+    const free = await p2.page.evaluate(() => { const a = window.__civApp, top = document.querySelector('#welcome').getBoundingClientRect(); return ['Colombo', 'Malé'].map((n) => { const c = a.findCity(n), [x, y] = a.map.toScreen(c.x, c.y); return y < top.top || x > top.right; }); });
+    check(free.every(Boolean), `${vp.name}: the card leaves Sri Lanka and the Maldives open to a touch (${free})`);
+    const g = await banner();
+    if (g) {
+      await p2.page.touchscreen.tap(g.x, g.y);
+      await p2.page.waitForTimeout(400);
+      const st = await p2.page.evaluate(() => ({ panel: window.__civApp.panel, rings: window.__civApp.today.map.rings.length }));
+      check(!st.panel && st.rings === 1, `${vp.name}: while the card asks, a tap on the map is a guess (${JSON.stringify(st)})`);
+    }
+    await p2.page.locator('#welcome .td-x').click();
+    await p2.page.waitForTimeout(300);
+    check(!(await visible(p2.page, '#welcome')), `${vp.name}: the card closes`);
+    await p2.page.evaluate(() => window.__civApp.home());
+    await p2.page.waitForTimeout(1500);
+    const pt = await banner();
+    check(!!pt, `${vp.name}: a city banner is on screen`);
     if (pt) {
       await p2.page.touchscreen.tap(pt.x, pt.y);
       await p2.page.locator('#panel:not([hidden])').waitFor({ state: 'visible', timeout: 5000 });
       const open1 = await p2.page.evaluate(() => ({ panel: window.__civApp.panel, key: window.__civApp.panelKey }));
       check(open1.panel === 'city' && open1.key === pt.id, `${vp.name}: tapping ${pt.n} opens it (${JSON.stringify(open1)})`);
-      check(!(await visible(p2.page, '#welcome')), `${vp.name}: the first touch on the map retires the Today card`);
       await p2.page.waitForTimeout(500);
       // the grip drags the sheet: up to full height, down past the peek to close
       const cdp = await ctx.newCDPSession(p2.page);
@@ -490,6 +514,183 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await p2.page.close();
   });
   await ctx.close();
+}
+
+// ---------------------------------------------------------------- 2b. touching the map (map/overview.ts, ui/slip.ts, ui/key.ts, ui/back.ts, ui/wayhome.ts)
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const { page, problems } = await open(ctx, '');
+  const cdp = await ctx.newCDPSession(page);
+  const tap = async (name) => {
+    const [x, y] = await page.evaluate((n) => { const a = window.__civApp, c = a.findCity(n); return a.map.toScreen(c.x, c.y); }, name);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(40);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const until = (f, what) => page.waitForFunction(f, null, { timeout: 8000 }).then(() => true).catch(() => false).then((ok) => check(ok, what));
+  const pause = () => page.waitForTimeout(900); // the address (and with it Back) follows half a second behind
+  await step('phone: seven nations named, one tap does one thing', async () => {
+    await ready(page);
+    await page.evaluate(async () => { const a = window.__civApp; await a.d.whenComplete; a.onboarding.finish(false); a.facts.show = async () => {}; a.facts.hide(false); await a.setLens(null); await a.home(0); await a.map.idle(); });
+    const named = await page.evaluate(() => window.__civApp.map.nations.map((n) => n.code).sort().join());
+    check(named === 'BGD,BTN,IND,LKA,MDV,NPL,PAK', `all seven countries are named on the first phone screen (${named})`);
+    await page.waitForTimeout(1600);
+    await tap('Dhaka');
+    await until(() => window.__civApp.panel === 'city' && window.__civApp.d.cityById.get(window.__civApp.panelKey).name === 'Dhaka', 'a tap on Dhaka opens Dhaka');
+    await pause();
+    check(await page.evaluate(() => !window.__civApp.compare.picking && document.getElementById('panel').dataset.snap !== 'full'), 'the same tap does not also press what appears under it');
+    await page.goBack(); await pause();
+    check(await page.evaluate(() => !window.__civApp.panel && !location.search), 'Back closes the page and leaves a plain address');
+  });
+  await step('phone: a view answers a tap, its key lights one group, Back closes both', async () => {
+    await page.evaluate(() => window.__civApp.selectLens('history'));
+    await page.evaluate(() => window.__civApp.eras.setYear(1700)); await pause();
+    await tap('Dhaka');
+    await until(() => { const e = document.getElementById('slip'); return !e.hidden && /In 1700: ruled by the Mughal Empire/.test(e.textContent); }, 'History answers a tap with the ruler of that year');
+    await pause(); await page.goBack(); await pause();
+    check(await page.evaluate(() => document.getElementById('slip').hidden && window.__civApp.eras.active), 'Back closes the slip only');
+    await page.goBack(); await pause();
+    check(await page.evaluate(() => !window.__civApp.eras.active && !!window.__civApp), 'Back leaves History, not the site');
+    await page.evaluate(() => window.__civApp.selectLens('language')); await pause();
+    await page.locator('#key-strip .ks').nth(1).click(); await page.waitForTimeout(400);
+    check(await page.evaluate(() => { const k = window.__civApp.mapKey; return k.lit != null && document.querySelectorAll('#key-strip .ks.on').length === 1; }), 'a colour of the key lights its group');
+    await page.locator('#key-strip .ks-x').click(); await pause();
+    check(await page.evaluate(() => !window.__civApp.view() && document.getElementById('key-strip').hidden), 'the cross on the key goes back to the plain land');
+  });
+  await step('phone: the way home', async () => {
+    await page.evaluate(() => window.__civApp.map.setView(-268, 900, 2)); await page.locator('#way-home').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#way-home').click(); await page.waitForTimeout(1300);
+    check(await page.evaluate(() => window.__civApp.atHome()), 'the home button brings the whole land back');
+  });
+  await collect(page, problems, 'touching the map');
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- 2c. a city: a sent link, the way home, sending, finding
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const { page, problems } = await open(ctx, 'c/jalandhar?sent=1');
+  const landed = () => page.waitForFunction(() => { const p = document.getElementById('panel'); return !p.hidden && !document.querySelector('.home-film:not(.out)'); }, null, { timeout: 20000 });
+  await step('city: a sent link opens on that city', async () => {
+    const html = await (await page.request.get(new URL('/c/jalandhar', page.url()).href)).text();
+    check(/<title>Jalandhar, Punjab, India/.test(html) && /og-city\.jpg/.test(html), 'the city page carries its own title and picture');
+    await ready(page);
+    check(!(await page.locator('.ob-cap:not([hidden]), .ix-gate').count()), 'no film in front of a sent city');
+    await page.waitForTimeout(600);
+    await page.touchscreen.tap(195, 260); // any touch ends the way home
+    await landed();
+    check((await page.locator('#panel h2').innerText()).toLowerCase() === 'jalandhar', 'the city is open');
+    check(!new URL(page.url()).pathname.includes('/c/'), `the address is the map's own again (${page.url()})`);
+    check(/realms have held this ground/.test(await page.locator('#opening-lines').innerText()), 'the count of realms is shown');
+    check(/Now find yours/.test(await page.locator('#search-input').getAttribute('placeholder')), 'the friend is asked for their own city');
+  });
+  await step('city: search finds it in other scripts and under old names', async () => {
+    const first = async (q) => { await page.locator('#search-input').fill(q); await page.waitForTimeout(150); const r = page.locator('#search-results .sr').first(); return (await r.count()) ? (await r.innerText()).replace(/\s+/g, ' ') : ''; };
+    await page.locator('#search-input').tap();
+    await page.locator('#search-input').fill('d');
+    await page.waitForResponse((r) => /names-.*\.json/.test(r.url()), { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    for (const [q, want] of [['ঢাকা', 'Dhaka'], ['لاہور', 'Lahore'], ['कोलकाता', 'Kolkata'], ['சென்னை', 'Chennai'], ['Trivandrum', 'Thiruvananthapuram'], ['Phagwara', 'Phagwara']]) check((await first(q)).includes(want), `"${q}" finds ${want} (${await first(q)})`);
+    for (const [q, want] of [['Kerala', /STATE/i], ['Orissa', /Odisha/], ['NWFP', /Khyber/]]) check(want.test(await first(q)) && /STATE/i.test(await first(q)), `"${q}" finds the state first (${await first(q)})`);
+  });
+  await step('city: Send makes a picture and a link', async () => {
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); window.civ.openCity('Dhaka'); });
+    await landed();
+    await page.locator('#panel [data-send]').tap();
+    const pic = page.locator('.send-card img');
+    await pic.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => { const i = document.querySelector('.send-card img'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1350; }, null, { timeout: 15000 });
+    check(true, 'the picture is 1080 x 1350');
+    await page.keyboard.press('Escape');
+  });
+  await step('city: "I\u2019ve been here" and the map of places', async () => {
+    await page.locator('#panel [data-been]').tap();
+    check((await page.locator('#panel [data-been]').getAttribute('aria-pressed')) === 'true', 'the toggle is on');
+    await page.locator('#panel [data-been-map]').tap();
+    await page.locator('.been-card').waitFor({ state: 'visible', timeout: 5000 });
+    check(/been to Dhaka/.test(await page.locator('.been-card h2').innerText()), 'the view names the one place');
+    for (const q of ['Kandy', 'Leh']) { await page.locator('#search-input').fill(q); await page.waitForTimeout(150); await page.keyboard.press('Enter'); }
+    check((await page.evaluate(() => JSON.parse(localStorage.getItem('scc.been.v1')).length)) === 3, 'search marks places and they are kept');
+    check(/3 places$/.test((await page.locator('.been-card h2').innerText()).replace(/\s+/g, ' ').toLowerCase()), 'no country is counted over disputed ground');
+    check(!/kandy|leh|dhaka/i.test(page.url()), 'the address says nothing about the places');
+    await page.locator('[data-bn-send]').tap();
+    await page.waitForFunction(() => document.querySelector('.send-card img')?.naturalWidth === 1080, null, { timeout: 15000 });
+    await page.keyboard.press('Escape');
+    await page.locator('.bn-x').tap();
+    await page.evaluate(() => window.civ.openCity('Leh'));
+    check((await page.locator('#panel .kicker').first().innerText()).toLowerCase() === 'ladakh', 'disputed ground is named by its region alone');
+  });
+  await step('city: a panel opened while another is leaving stays open', async () => {
+    const b = await page.locator('#panel').boundingBox();
+    await page.mouse.move(195, b.y + 10); await page.mouse.down(); await page.mouse.move(195, b.y + 140, { steps: 3 }); await page.mouse.move(195, 838, { steps: 2 }); await page.mouse.up();
+    await page.evaluate(() => window.civ.openCity('Paro'));
+    await page.waitForTimeout(900);
+    check(!(await page.evaluate(() => document.getElementById('panel').hidden)), 'the second panel is still open');
+  });
+  await collect(page, problems, 'city');
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------- 2d. today's place (ui/today.ts, ui/place.ts, ui/door.ts)
+{
+  const seen = [() => { try { localStorage.setItem('scc.onboarded.v1', '1'); } catch { /* blocked */ } }];
+  const card = (page) => page.locator('#welcome');
+  await step("today's place: up to three guesses by keyboard, then the place, its story and a way in", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addInitScript(...seen);
+    const { page, problems } = await open(ctx);
+    await ready(page);
+    await card(page).waitFor({ state: 'visible', timeout: 15000 });
+    check(await card(page).getByRole('button', { name: 'Tell me' }).isVisible(), '"Tell me" stands beside the question from the start');
+    const line = await page.locator('.td-line').textContent();
+    check(line.length <= 90, `the line is at most 90 characters (${line.length})`);
+    await card(page).getByRole('button', { name: 'Type a town instead' }).focus();
+    await page.keyboard.press('Enter');
+    // a town far from today's place, so the first guess is never the answer
+    const far = await page.evaluate(() => { const a = window.__civApp, [x, y] = a.today.map.spot; return ['Lahore', 'Colombo', 'Chittagong'].map((n) => a.findCity(n)).filter(Boolean).sort((p, q) => Math.hypot(q.x - x, q.y - y) - Math.hypot(p.x - x, p.y - y))[0].name; });
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.type(far);
+      await page.keyboard.press('Enter');
+      if (i === 0) {
+        await page.waitForFunction(() => /kilometres to/.test([...document.querySelectorAll('[role="status"], [aria-live]')].map((e) => e.textContent).join(' ')), null, { timeout: 8000 }).catch(() => {});
+        check(/somewhere on this ring/.test(await card(page).innerText()), 'the first ring says what it means');
+        const said = await page.evaluate(() => [...document.querySelectorAll('[role="status"], [aria-live]')].map((e) => e.textContent).join(' '));
+        check(/kilometres to the (north|south|east|west)/.test(said), `a screen reader hears the distance and direction (${said.slice(0, 120)})`);
+      }
+      await page.waitForTimeout(1900);
+    }
+    await page.locator('.td-name').waitFor({ state: 'visible', timeout: 5000 });
+    check(!/wrong|miss|fail|attempt|guesses left|score|streak/i.test(await card(page).innerText()), 'the card never counts misses');
+    check(await page.evaluate(() => !!document.activeElement?.closest('#welcome')), 'keyboard focus stays in the card at the reveal');
+    const id = await page.evaluate(() => JSON.parse(localStorage.getItem('scc.place.v1')).id);
+    await page.waitForTimeout(2500);
+    await card(page).getByRole('button', { name: 'Send to a friend' }).click();
+    const text = await page.locator('#place-send textarea').inputValue();
+    const name = (await page.locator('.td-name').evaluate((e) => e.firstChild.textContent)).trim();
+    check(text.includes(`?clue=${id}`) && !text.includes(name), `the message for a friend carries the question, not the name (${text})`);
+    await page.locator('.td-step').click();
+    await page.waitForTimeout(1500);
+    check(await page.evaluate(() => !!window.__civApp.panel), '"Step into" opens something');
+    await collect(page, problems, "today's place");
+    await ctx.close();
+  });
+  await step('a sent place opens on the question, with no film, also with storage blocked', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    await ctx.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
+    const { page, problems } = await open(ctx, "?clue=9");
+    await ready(page);
+    await card(page).waitFor({ state: 'visible', timeout: 15000 });
+    check(!(await page.evaluate(() => window.civ.onboardingState().active)), 'no film over a sent place');
+    check(!(await page.locator('.td-name').count()), 'the name is not given away');
+    await page.locator('.td-tell').click();
+    await page.locator('.td-name').waitFor({ state: 'visible', timeout: 4000 });
+    await page.waitForTimeout(2600);
+    await page.locator('.td-x').click();
+    await page.waitForTimeout(300);
+    check(!(await page.evaluate(() => /clue=/.test(location.search))), 'the address lets go of the place when the card closes');
+    await collect(page, problems, 'sent place');
+    await ctx.close();
+  });
 }
 
 // ---------------------------------------------------------------- 3. prefers-reduced-motion

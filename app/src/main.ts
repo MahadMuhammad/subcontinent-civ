@@ -16,6 +16,7 @@ import './style.css';
 import { Data, DataLoadError, params, type LatePart } from './data';
 import { installAPI } from './api';
 import { initAnalytics } from './analytics';
+import { watchIcons } from './ui/icons';
 import { MONSOON_LENS_KEY } from './ui/keys';
 import { opening, openEarly } from './ui/early';
 import { beenHere } from './ui/onboarding';
@@ -24,7 +25,10 @@ import { loadEras, loadMonsoon } from './ui/v2data';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
-import { cameForSomething } from './ui/arrival';
+import { cameForSomething, own, wholeLand } from './ui/arrival';
+import { entryView } from './ui/back';
+import { sentPlace } from './ui/link';
+import type { Spot } from './ui/spot';
 import { esc } from './format';
 import type { App } from './ui/app';
 
@@ -40,6 +44,7 @@ installAPI(() => app, apiReady);
 
 // the script runs: the no-JS / old-browser hint in the loader (CSS-timed) stays hidden
 document.documentElement.classList.add('js-boot');
+watchIcons(document.body);
 const mark = (n: string) => { try { performance.mark(n); } catch { /* old browser */ } };
 
 /** what the map needs from the browser (module scripts are already a given if we got here) */
@@ -95,7 +100,7 @@ function deepLinkNeeds(d: Data): LatePart[] {
   const key = params.get('lens');
   const lens = key ? d.lenses.find((l) => l.key === key) : null;
   if (lens && (lens.table === 'district' || !(lens.column in d.cols))) need.add('districts');
-  if (params.has('explorer') || params.has('compare')) need.add('districts');
+  if (params.has('explorer') || params.has('compare') || params.has('place') || params.has('clue')) need.add('districts');
   // tour stops switch feature and line layers on
   if (params.has('tour')) { need.add('features'); need.add('lines'); }
   return [...need];
@@ -175,7 +180,7 @@ async function boot() {
   }
   // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/): the opening picture is its gate, and
   // it answers before the map is here (ui/early.ts). Returning visitors land on the map with the "Today" card instead
-  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
+  // (ui/today.ts: today's place and "Watch a film you haven't seen"). ?intro=<id> forces that film,
   // ?intro=any (or any other value) forces the gate and a film not seen yet.
   const deep = cameForSomething(params);
   const hideUI = params.get('ui') === '0';
@@ -183,7 +188,8 @@ async function boot() {
   const forced = introParam && allIntros().some((f) => f.id === introParam) ? introParam : null;
   const returning = introParam == null && beenHere();
   // (somebody who followed a shared link and then reloads has a camera of their own: no film over it)
-  const intro = !deep && !hideUI && !returning && !(params.has('view') && introParam == null);
+  const kept = entryView();
+  const intro = !deep && !hideUI && !returning && !((kept || params.has('view') && !wholeLand(params)) && introParam == null);
   const today = !deep && !hideUI && returning;
   const gated = intro && openEarly(forced);
   const first = opening?.onboarding;
@@ -230,23 +236,31 @@ async function boot() {
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
   window.clearTimeout(slow);
   setProgress(0.98, 'First light…');
-  const { App } = await appCode;
+  const { App, citySpot, parseTown, waitToAsk } = await appCode;
   await first?.stageFree();
   app = new App(d);
   watchLateData(app);
   (window as unknown as { __civApp: App }).__civApp = app;
   if (params.get('sync') === '1') app.map.syncTiles = true;
   // initial view: ?view=x,y,zoom (zoom = CSS px per km) else whole subcontinent
-  const v = (params.get('view') || '').split(',').map(Number);
-  if (v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
+  // (`kept`: this entry's own camera after a reload; a named place frames itself, whatever camera the sender had)
+  const v = (kept || (params.has('city') || params.has('place') || wholeLand(params) ? '' : params.get('view')) || '').split(',').map(Number);
+  // a friend's link to a place: the map starts from the whole land and brings them there (ui/homecoming.ts),
+  // framed for this screen rather than the sender's
+  let home: Spot | null = null;
+  if (sentPlace(params, own)) {
+    const c = params.get('city') ? app.findCity(params.get('city')!) : undefined;
+    home = c ? citySpot(d, c) : parseTown(app, params.get('place'));
+  }
+  if (!home && v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
   else await app.home(0);
   if (params.get('worldview')) app.setWorldview(params.get('worldview')!);
   if (params.get('lens')) app.setLens(params.get('lens'));
   if (params.get('ui') === '0') app.setUI(false);
-  if (params.get('city')) {
+  if (params.get('city') && !home) {
     const c = app.findCity(params.get('city')!);
     // a shared city link without a camera position flies to the city
-    if (c && !(v.length === 3 && v.every(Number.isFinite))) app.focusCity(c, 2.6, 0);
+    if (c && !kept) void app.spotlightCity(c, 0);
     app.openCity(params.get('city')!);
   }
   if (params.get('advisor')) app.openAdvisor(params.get('advisor')!);
@@ -260,6 +274,8 @@ async function boot() {
   // wow: monsoon month / onset, comparison, tour deep links
   if (params.get('lens') === MONSOON_LENS_KEY && (params.get('month') || params.get('onset'))) await app.monsoon.enter(params.get('month') ? +params.get('month')! : null, params.get('onset') === '1' ? 'onset' : 'rain');
   if (params.get('compare')) { const [a, b] = params.get('compare')!.split(','); const A = app.compare.parse(a), B = app.compare.parse(b); if (A && B) app.compare.open(A, B); }
+  // a film shows the land in its full light from its first picture to its last
+  if (gated) await Promise.race([app.map.lightNow(), new Promise((r) => setTimeout(r, 4000))]);
   await app.map.idle();
   mark('civ:first-frame');
   bar.style.width = '100%';
@@ -277,6 +293,14 @@ async function boot() {
   if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;
+  waitToAsk(A, !!home || params.has('city'));
+  if (home && !A.automated) {
+    // nothing else greets them: the place, then "Now find yours"
+    await A.arrive(home);
+    if (!A.automated) A.askYours(home.city ?? null);
+    return;
+  }
+  if (params.has('been') && !A.automated) { A.been.open(!own); return; }
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over). A film that is
   // already on waits for neither
   const extras = Promise.all([A.tour.ensure(), A.facts.ensure()]);
@@ -288,6 +312,8 @@ async function boot() {
     A.tour.start(stop, stop === 0);
     return;
   }
+  // a place a friend sent (?clue=17): the same question, unspoiled (ui/today.ts)
+  if (params.has('clue') && A.today.openSent(Number(params.get('clue')))) return;
   if (intro) {
     const n = A.onboarding.needs;
     if (!gated) await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
@@ -298,15 +324,15 @@ async function boot() {
     if (gated && !A.onboarding.active) return;
     await A.onboarding.start(forced);
     // nothing comes up by itself until the visitor has opened a place of their own
-    const own = window.setInterval(() => {
+    const theirs = window.setInterval(() => {
       if (!A.panel || A.onboarding.active) return;
-      window.clearInterval(own);
+      window.clearInterval(theirs);
       if (A.facts.available && !A.automated && !A.tour.active) void A.facts.show();
     }, 500);
     return;
   }
   if (today) {
-    // a moment after the map is theirs; "Did you know?" waits until the Today card has gone (facts.ts)
+    // a moment after the map is theirs; "Did you know?" waits until one place has been opened (facts.ts)
     await new Promise((r) => setTimeout(r, reducedMotion() ? 300 : 900));
     if (A.automated || A.tour.active || A.onboarding.active) return;
     await A.today.show();

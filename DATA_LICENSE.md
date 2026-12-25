@@ -15,6 +15,7 @@ This notice covers the data, imagery, music and sound effects only. The source c
 | OpenStreetMap, Overture Maps (base and transportation themes), HOT exports: rail, roads, power, ports, places of worship, universities, stadiums | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors. The layers derived from OpenStreetMap in `features.json` and `hexes.json` are made available under the ODbL. Credit "© OpenStreetMap contributors" and link to <https://www.openstreetmap.org/copyright>. |
 | Wikipedia (city chronicles, curated city facts, lists) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Attribute "Wikipedia contributors" and keep the share-alike licence on derived text (`cityinfo.json`). |
 | Wikidata, OpenAlex, ROR, VIIRS-like night lights | CC0 1.0 | No conditions. |
+| Wikidata: names of the mapped cities and of published birthplaces in the region's scripts, with old and common spellings, used only by the search box (`app/src/search/names.json`, built by `pipeline/85_search/build_names.py`) | CC0 1.0 | No conditions. |
 | GHSL, World Bank, WRI power plants, Cliopatria, GBIF richness and others | CC BY 4.0 | Attribution, as listed in `sources.json`. |
 | HDX common operational datasets | CC BY-IGO | Attribution. |
 | Natural Earth, USGS, NOAA, NGA, OurAirports | Public domain | No conditions. Natural Earth also supplies the land outlines of the continental-drift intro (`app/public/intro/drift.json`). |
@@ -22,7 +23,7 @@ This notice covers the data, imagery, music and sound effects only. The source c
 | National censuses (India, Pakistan, Bangladesh, Nepal, Sri Lanka, Bhutan, Maldives) | Government open data and public statistics | Cite the statistics office. |
 | Historical basemaps (pre-modern borders) | GPL-3.0 | Derived boundary data carries GPL-3.0. |
 | Dartmouth Flood Observatory, Meta Relative Wealth Index, WorldClim, GDL | Non-commercial with attribution | **Not for commercial reuse.** |
-| Copernicus DEM GLO-90 | Copernicus DEM licence | "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". |
+| Copernicus DEM GLO-90 | Copernicus DEM licence | "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". Also the terrain of the light and snow pictures (`app/public/light/`). |
 
 ## Not published on the site
 
@@ -60,3 +61,8 @@ low-pass), some reversed, and level-matched; `trailer/make_sfx.py` builds them.
 The continental-drift intro and the trailer use NASA Blue Marble imagery (public domain). Credit: "Blue Marble
 imagery: NASA Earth Observatory". Land outlines come from Natural Earth (public domain). Provenance is recorded in
 [`pipeline/80_drift/NOTES.md`](pipeline/80_drift/NOTES.md).
+
+The light pictures in `app/public/light/` (`day.webp`, `snow.webp`, `night.webp`) are computed by `pipeline/85_light/`
+from Copernicus DEM GLO-90 (heights), ESA WorldCover 2021 (share of lasting snow, CC BY 4.0), NASA Blue Marble (ground
+colour, public domain) and NPP-VIIRS-like night lights 2024 (CC0). Provenance and method are in
+[`pipeline/85_light/NOTES.md`](pipeline/85_light/NOTES.md).

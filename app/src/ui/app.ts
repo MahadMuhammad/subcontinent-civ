@@ -5,7 +5,8 @@ import { MapView, layerColor } from '../map/map';
 import { lineStyle, FOG_BG } from '../map/painter';
 import { bus, state } from '../state';
 import type { City, Lens, Ref, Wonder } from '../types';
-import { $, $$, tween } from './dom';
+import { $, $$, leave, tween } from './dom';
+import { icon, iconFor, type IconName } from './icons';
 import { Explorer } from './explorer';
 import {
   advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
@@ -33,21 +34,40 @@ import { Sound } from './sound';
 import { opening } from './early';
 import { Onboarding } from './onboarding';
 import { Today } from './today';
-import { installSheet } from './sheet';
-import { OWN_ENTRY } from './arrival';
+import { installSheet, type Sheet } from './sheet';
+import { Back } from './back';
+import { Slip } from './slip';
+import { MapKey, only } from './key';
+import { installWayHome } from './wayhome';
+import { DOCK_NAMES, plainNames } from './names';
+import { Homecoming } from './homecoming';
+import { Been } from './been';
+import { waitToAsk } from './ask';
+import { citySpot, townSpot, whereCity, whereOf, type Spot } from './spot';
+import { cityGround, hexGround } from './ground';
+import { linesHTML, openingHTML, openingOf } from './opening';
+import { goodName, parseTown, spotAt, townKey, townView } from './towns';
+import { prepare, send } from './share';
+import { otherRegionNames } from '../search/regions';
+import { isNative, latin, loadNames, native, sameSpelling } from '../search/names';
+import './city.css';
 import { trackEvent, trackLens } from '../analytics';
+import './look.css'; // last: the shared look settles over every other sheet
 
-type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
-type SearchItem = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number; n?: string; alt?: string[] };
+type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | 'town' | null;
+type SearchItem = { kind: string; name: string; sub: string; icon: string; ref: Ref; rank: number; n?: string; alt?: string[]; nat?: string[]; spot?: Spot };
 
 /** what each side panel is called (its accessible name: "Delhi — City View") */
 const PANEL_NAMES: Record<string, string> = {
   city: 'City View', hex: 'Hex', district: 'District', advisor: 'Advisor', council: 'Advisors', wonders: 'Wonders', cities: 'All cities',
-  help: 'Help', explorer: 'Explorer', polity: 'Realm',
+  help: 'Help', explorer: 'Explorer', polity: 'Realm', town: 'Town',
 };
 /** URL parameters that name something opened (a panel, a Civilopedia chapter, a comparison, a History
  *  year): a change of any of them adds a browser-history entry, everything else (camera, lens…) replaces it */
-const NAV_KEYS = ['city', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era'];
+const NAV_KEYS = ['city', 'place', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era', 'been'];
+
+/** main.ts, which must stay small, gets these with the app */
+export { citySpot, parseTown, waitToAsk };
 
 export class App {
   map: MapView;
@@ -66,6 +86,9 @@ export class App {
   eras!: Eras;
   pedia!: Civilopedia;
   eraLens: LensScale | null = null;
+  /** the short answer to a touch while a view is on (ui/slip.ts) and the touchable key (ui/key.ts) */
+  slip: Slip;
+  mapKey: MapKey;
   monsoon!: Monsoon;
   tour!: Tour;
   facts!: Facts;
@@ -81,6 +104,9 @@ export class App {
   constructor(public d: Data) {
     this.map = new MapView($('#map'), d);
     this.onboarding = opening ? opening.onboarding.adopt(this) : new Onboarding(this); // (a first visit's is already on: ui/early.ts)
+    plainNames(d.lenses);
+    this.slip = new Slip(this);
+    this.mapKey = new MapKey(this);
     this.eras = new Eras(this);
     this.pedia = new Civilopedia(this);
     this.monsoon = new Monsoon(this);
@@ -107,7 +133,9 @@ export class App {
     $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.play('place'); void this.selectLens(b.dataset.lens || null); } };
     if (d.fixtures) $('#fixture-ribbon').hidden = false;
     // phones: the side panel is a bottom sheet that can be dragged between snap points (ui/sheet.ts)
-    installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
+    this.sheet = installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
+    this.homecoming = new Homecoming(this);
+    this.been = new Been(this);
     // the History button only appears once eras.json is known to hold snapshots (loaded after first paint)
     // a transient failure (offline, 5xx) is retried when the connection returns or after a pause
     const tryHistory = (): Promise<void> => loadEras().then((e) => {
@@ -129,7 +157,16 @@ export class App {
     this.sound.render();
     this.setupA11y();
     // Back / Forward re-open what was open (pushState entries are added by syncURL)
-    window.addEventListener('popstate', () => { void this.applyNav(new URLSearchParams(location.search)); });
+    this.back = new Back({
+      sync: () => this.syncURL(true),
+      closeOver: () => { $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide(); },
+      apply: (p) => { void this.applyNav(p); },
+    });
+    // menus and small cards count as open too: whoever opens them, Back closes them first
+    const over = new MutationObserver(() => { if (this.overOpen() !== this.wasOver) { this.wasOver = !this.wasOver; this.syncURL(); } });
+    for (const id of ['#popup', '#share-pop', '#menu', '#slip']) over.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+    over.observe($('#app'), { childList: true });
+    installWayHome(this);
     // the boot (main.ts applies the deep link) never adds history entries; after it, opened things do
     this.map.idle().then(() => {
       this.noPushUntil = performance.now() + 1500;
@@ -198,11 +235,18 @@ export class App {
   // ------------------------------------------------------------------ deep links and history
   /** timestamp before which syncURL only replaces the current entry (boot, Back / Forward) */
   private noPushUntil = Infinity;
-  private lastNavSig: string | null = null;
   private navToken = 0;
 
-  private navSig(p: URLSearchParams): string {
-    return NAV_KEYS.map((k) => `${k}=${p.get(k) ?? ''}`).join('&');
+  private back!: Back;
+  private wasOver = false;
+  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
+
+  /** what is open now, as Back sees it: History, the rains or a coloured view count once, whatever year or view */
+  private openNow(p: URLSearchParams): string[] {
+    const out = NAV_KEYS.filter((k) => k !== 'era' && p.get(k)).map((k) => (k === 'explorer' ? k : `${k}=${p.get(k)}`));
+    if (p.get('lens') || p.get('era')) out.push('look');
+    if (this.overOpen()) out.push('over');
+    return out;
   }
 
   /** a shared link that names something that does not exist says so (instead of a silent plain map) */
@@ -212,6 +256,8 @@ export class App {
     const bad: string[] = [];
     const city = p.get('city');
     if (city != null && !this.findCity(city)) bad.push(`there is no city called “${q(city)}” on the map`);
+    const place = p.get('place');
+    if (place != null && !parseTown(this, place)) bad.push('there is no such place on the map');
     const lens = p.get('lens');
     if (lens != null && !['history', 'eras', MONSOON_LENS_KEY].includes(lens) && !this.d.lenses.some((l) => l.key === lens)) bad.push(`there is no “${q(lens)}” lens`);
     const era = p.get('era');
@@ -234,7 +280,7 @@ export class App {
   /** panels a link can name that main.ts does not open (district, hex, realm, council) */
   private bootExtras() {
     const p = params;
-    if (this.panel || !['district', 'hex', 'polity'].some((k) => p.has(k)) && p.get('panel') !== 'council') return;
+    if (this.panel || p.has('sent') || !['district', 'hex', 'polity', 'place'].some((k) => p.has(k)) && p.get('panel') !== 'council') return;
     // district names arrive after the first map (data.ts loads them late)
     const all = (this.d as unknown as { ensureAll?: () => Promise<unknown> }).ensureAll;
     if (p.has('district') && !this.d.districts.n && all) { void all.call(this.d).then(() => { if (!this.panel) void this.openPanelFrom(p); }); return; }
@@ -245,6 +291,8 @@ export class App {
   private openPanelFrom(p: URLSearchParams): Promise<unknown> | void {
     const city = p.get('city');
     if (city) { const c = this.findCity(city); if (c) { if (this.panel === 'city' && this.panelKey === c.id) return; return this.openCity(c.id); } }
+    const town = parseTown(this, p.get('place'));
+    if (town) { if (this.panel === 'town' && this.panelKey === townKey(town.town!)) return; return this.openTown(town); }
     const adv = p.get('advisor');
     if (adv) { const a = this.d.advisors.find((x) => x.key === adv) || this.d.advisors[+adv]; if (a) { if (this.panel === 'advisor' && this.panelKey === a.key) return; return this.openAdvisor(a.key); } }
     const ex = p.get('explorer');
@@ -270,7 +318,7 @@ export class App {
     this.noPushUntil = Infinity;
     try {
       if (this.tour.active) await this.tour.stop();
-      $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu();
+      $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide();
       const wv = p.get('worldview') || 'defacto';
       if (wv !== state.worldview && this.d.wvCountry[wv]) this.setWorldview(wv);
       const lens = p.get('lens'), era = p.get('era');
@@ -295,20 +343,28 @@ export class App {
       if (pd) { if (!this.pedia.isOpen || this.pedia.param !== pd) await this.pedia.open(pd); } else if (this.pedia.isOpen) this.pedia.close();
       if (token !== this.navToken) return;
       await this.openPanelFrom(p);
+      if (p.has('been')) this.been.open(); else this.been.close();
       const v = (p.get('view') || '').split(',').map(Number);
       if (v.length === 3 && v.every(Number.isFinite)) void this.map.flyTo(v[0], v[1], v[2], 450);
     } catch (e) {
       console.warn('[history]', e);
     } finally {
-      if (token === this.navToken) { this.lastNavSig = this.navSig(p); this.noPushUntil = performance.now() + 1000; }
+      if (token === this.navToken) { this.syncURL(true); this.noPushUntil = performance.now() + 600; }
     }
   }
 
   /** automation (window.civ) took over: no first-visit cards over captured frames */
   automated = false;
+  /** the phone's bottom sheet */
+  sheet!: Sheet;
+  /** a place the visitor named is brought in like an arrival (ui/homecoming.ts) */
+  homecoming!: Homecoming;
+  /** the visitor's own map: the places they have marked (ui/been.ts) */
+  been!: Been;
   markAutomated() {
     if (this.automated) return;
     this.automated = true;
+    this.homecoming.stop();
     this.today.hide(false);
     this.facts.hide(false);
     this.onboarding.finish(false);
@@ -327,10 +383,12 @@ export class App {
   // ------------------------------------------------------------------ wiring
   private wire() {
     const m = this.map;
-    m.onHover = (i, ev) => this.tooltip(i, ev);
+    m.onTouchMap = () => { $('#popup').hidden = true; $('#tooltip').hidden = true; };
+    m.answersLand = () => this.slip.answers || !!this.compare.picking || this.been.on || !!this.spotAsk;
+    m.onHover = (i, ev) => { if (this.been.on) { state.hover = -1; return; } this.tooltip(i, ev); };
     m.onHoverCity = (c, ev) => this.cityTooltip(c, ev);
-    m.onClickHex = (i) => { $('#popup').hidden = true; if (this.compare.onMapHex(i)) return; this.openHex(i); };
-    m.onClickCity = (c) => { $('#popup').hidden = true; if (this.compare.onMapCity(c)) return; void this.spotlightCity(c); this.openCity(c.id); };
+    m.onClickHex = (i) => { if (this.compare.onMapHex(i) || this.placeName(i) || this.been.tap()) return; if (this.slip.answers) this.slip.hex(i); else this.openHex(i); };
+    m.onClickCity = (c) => { if (this.compare.onMapCity(c)) return; if (this.been.on) { if (!this.placeName(this.d.pick(c.x, c.y))) this.been.tap(); return; } if (this.slip.answers && this.panel !== 'city') { this.slip.city(c.id); return; } this.askSpot(null); void this.spotlightCity(c); this.openCity(c.id); };
     m.onClickWonder = (w) => this.showWonder(w);
     m.onClickFeature = (k, idx) => { const it = this.d.features[k]?.items[idx]; if (it) this.popupAt(featurePopup(this.d, k, idx), it.x, it.y); };
     m.onView = () => {
@@ -381,6 +439,11 @@ export class App {
     const t = e.target as HTMLElement;
     const tab = t.closest('[data-tab]') as HTMLElement | null;
     if (tab) { this.openHelp(tab.dataset.tab); return; }
+    if (t.closest('[data-send]') && this.spot) { void send(this, this.spot, openingOf(this, this.spot, this.spotGround)); return; }
+    if (t.closest('[data-been]') && this.spot) { this.been.toggleOnPage(this.spot); return; }
+    if (t.closest('[data-been-map]')) { this.been.open(); return; }
+    if (t.closest('[data-roll]') && this.spot) { this.rollBack(this.spot); return; }
+    if (t.closest('[data-beside]') && this.spot?.city && this.sentCity) { void this.compare.open({ kind: 'city', c: this.sentCity }, { kind: 'city', c: this.spot.city }); return; }
     const cmp = t.closest('[data-compare]') as HTMLElement | null;
     if (cmp) { const s = this.compare.parse(cmp.dataset.compare!.replace(/^district:/, 'd:')); if (s) this.compare.startPick(s); return; }
     const all = t.closest('[data-gp-all]') as HTMLElement | null;
@@ -405,11 +468,12 @@ export class App {
   /** Navigate to a reference (city/district/hex/wonder/source). */
   go(ref: Ref | null | undefined, fromUser = false) {
     if (!ref) return;
+    this.homecoming.stop();
     const id = ref.id;
     switch (ref.type) {
       case 'city': { const c = this.findCity(id); if (c) { if (this.panel !== 'advisor') { void this.spotlightCity(c); this.openCity(c.id); } else this.focusCity(c, undefined, undefined, true); } break; }
       case 'district': this.flyToDistrict(+id); break;
-      case 'hex': { const i = typeof id === 'number' ? id : this.d.indexById(String(id)); if (i >= 0) { const s = Math.max(this.map.cam.s, 3); this.map.flyTo(this.d.x[i] + this.panelShift(s, true), this.d.y[i], s); state.selectedHex = i; this.map.invalidate(); if (this.panel !== 'advisor') this.openHex(i); } break; }
+      case 'hex': { const i = typeof id === 'number' ? id : this.d.indexById(String(id)); if (i >= 0) { void this.map.frame({ point: [this.d.x[i], this.d.y[i]] }, { panel: true, maxZoom: Math.max(this.map.cam.s, 3) }); state.selectedHex = i; this.map.invalidate(); if (this.panel !== 'advisor') this.openHex(i); } break; }
       case 'wonder': { const w = this.d.wonders.find((x) => String(x.id) === String(id)); if (w) this.showWonder(w); break; }
       case 'source': this.openHelp('sources', String(id)); break;
       case 'advisor': this.openAdvisor(String(id)); break;
@@ -459,13 +523,13 @@ export class App {
     for (const [k, { c, alias }] of this.cityAliases()) {
       const own = k === normName(c.name);
       const p = k === q ? 4 : k.startsWith(q) ? 3 : k.includes(' ' + q) ? 2 : k.includes(q) && q.length >= 3 ? 1 : 0;
-      if (p) put(c, c.name, own ? `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}` : `“${alias}” · ${d.countryName(c.country)}`, p * 100 + (own ? 1 : 0) + c.size / 100);
+      if (p) put(c, c.name, own ? whereCity(d, c) : `“${alias}” · ${whereCity(d, c)}`, p * 100 + (own ? 1 : 0) + c.size / 100);
     }
     if (!best.size && q.length >= 4) {
       const max = q.length <= 6 ? 1 : 2;
       for (const [k, { c }] of this.cityAliases()) {
         const dd = nearMiss(q, k, max);
-        if (dd <= max) put(c, c.name, `Did you mean ${c.name}? · ${d.countryName(c.country)}`, 50 - dd * 10 + c.size / 100);
+        if (dd <= max) put(c, c.name, `Did you mean ${c.name}? · ${whereCity(d, c)}`, 50 - dd * 10 + c.size / 100);
       }
     }
     return [...best.values()].sort((a, b) => b.score - a.score);
@@ -479,24 +543,15 @@ export class App {
     return (w / 2) / s;
   }
 
-  /** fly so the city's whole territory fills the free space beside the panel */
+  /** fly so the city's whole territory fills the space the page about to open leaves free */
   spotlightCity(c: City, ms = 900) {
-    const d = this.d;
-    let x0 = c.x, x1 = c.x, y0 = c.y, y1 = c.y;
-    for (let i = 0; i < d.n; i++) if (d.owner[i] === c.id) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
-    const narrow = this.map.W < 820;
-    const freeW = narrow ? this.map.W : Math.max(320, this.map.W - 460);
-    const freeH = narrow ? this.map.H * 0.36 : this.map.H - 160;
-    const z = clamp(Math.min(freeW * 0.7 / (x1 - x0 + 40), freeH * 0.7 / (y1 - y0 + 40)), 1.2, 5);
-    // phones: the panel is a bottom sheet, so the city sits in the upper part of the screen
-    // (world y points up: centring the camera south of the city lifts the city up the screen)
-    const dy = narrow ? (this.map.H * 0.24) / z : 0;
-    return this.map.flyTo((x0 + x1) / 2 + (narrow ? 0 : this.panelShift(z, true)), (y0 + y1) / 2 - dy, z, ms);
+    return this.map.frame({ city: c.id }, { panel: true, ms });
   }
 
   focusCity(c: City, s?: number, ms?: number, besidePanel = false) {
     const z = s ?? Math.max(this.map.cam.s, 2.6);
-    return this.map.flyTo(c.x + (besidePanel ? this.panelShift(z, true) : 0), c.y - 4, z, ms);
+    if (besidePanel) return this.map.frame({ point: [c.x, c.y] }, { panel: true, maxZoom: z, ms });
+    return this.map.flyTo(c.x, c.y - 4, z, ms);
   }
 
   /** district highlighted because the user navigated to it (hover highlights fall back to it) */
@@ -509,10 +564,7 @@ export class App {
     this.map.invalidate();
     if (this.panel !== 'explorer' && this.panel !== 'advisor') this.openDistrict(di);
     if (!hs || !hs.length) return Promise.resolve();
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const i of hs) { x0 = Math.min(x0, this.d.x[i]); x1 = Math.max(x1, this.d.x[i]); y0 = Math.min(y0, this.d.y[i]); y1 = Math.max(y1, this.d.y[i]); }
-    const s = clamp(Math.min(this.map.W * 0.45 / (x1 - x0 + 60), this.map.H * 0.6 / (y1 - y0 + 60)), 0.3, 5);
-    return this.map.flyTo((x0 + x1) / 2 + this.panelShift(s, true), (y0 + y1) / 2, s, ms);
+    return this.map.frame({ district: di }, { panel: true, ms });
   }
 
   /** fly to a state / province (admin1 name) or a disputed area (meta.disputes index) and outline it */
@@ -526,12 +578,9 @@ export class App {
       for (let i = 0; i < d.n; i++) if (ds.has(d.district[i])) hs.push(i);
     }
     if (!hs.length) return Promise.resolve();
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const i of hs) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
     state.highlightHexes = hs;
     this.map.invalidate();
-    const s = clamp(Math.min(this.map.W * 0.7 / (x1 - x0 + 60), this.map.H * 0.7 / (y1 - y0 + 60)), 0.25, 4);
-    return this.map.flyTo((x0 + x1) / 2, (y0 + y1) / 2, s);
+    return this.map.frame({ hexes: hs }, { maxZoom: 4 });
   }
 
   /** bbox of in-scope land (x0,x1,y0,y1) */
@@ -559,11 +608,12 @@ export class App {
   /** the overview: mainland + Sri Lanka (the Maldives stay reachable by panning), framed in the part of the map
    *  the top bar, search and the bottom controls leave free; with the History or Monsoon bar open, above it */
   homeView(): { x: number; y: number; s: number } {
-    const [x0, x1, yb, y1] = this.scopeBox(true);
+    const [x0, x1, yb, y1] = this.scopeBox(); // all seven countries, the southernmost atoll included
     const W = this.map.W, H = this.map.H;
     const narrow = W < 820;
-    const topPad = narrow ? 112 : 70;
-    let botPad = narrow ? 70 : 64;
+    const topPad = narrow ? 118 : 70;
+    // phones: the note on disputed borders and the map credit stand above the bottom buttons
+    let botPad = narrow ? (H > 500 ? 138 : 70) : 64;
     // the bar's top edge plus a little air; never squeeze the map below 45 % of the screen height
     const bar = this.barInset();
     if (bar) botPad = Math.max(botPad, Math.min(bar + 10, H * 0.55 - topPad));
@@ -587,6 +637,8 @@ export class App {
   // ------------------------------------------------------------------ panels
   /** the control focused when the side panel opened (focus returns there when it closes) */
   private panelOpener: HTMLElement | null = null;
+  /** what a panel that opens after a flight goes back to */
+  private nextOpener: HTMLElement | null = null;
   /** a search pick asked for the next panel to take focus (until this time) */
   private focusPanelUntil = 0;
 
@@ -601,8 +653,13 @@ export class App {
       && (!was || (!!ae && p.contains(ae) && ae !== p) || performance.now() < this.focusPanelUntil);
     this.focusPanelUntil = 0;
     if (!was && ae && ae !== document.body && !p.contains(ae)) this.panelOpener = ae;
+    else if (!was && this.nextOpener) this.panelOpener = this.nextOpener;
+    this.nextOpener = null;
+    this.been.close();
     this.hideWelcome(); // the returning-visitor card never sits on top of what the visitor opened
     this.panel = kind; this.panelKey = key;
+    this.slip.hide(); // the page takes over from its short answer
+    this.sheet.opened();
     p.classList.toggle('wide', wide);
     const body = $('#panel-body');
     body.innerHTML = html;
@@ -623,13 +680,13 @@ export class App {
       // a display:none scroller ignores scrollTop: reset once it is shown, or the panel opens where the last one was left
       body.scrollTop = 0;
       if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
-      p.style.opacity = '0';
-      await tween(160, (t) => { p.style.opacity = String(t); p.style.transform = `translateX(${(1 - t) * 24}px)`; });
+      await tween(160, () => {}); // look.css moves it in
       p.style.transform = '';
     } else if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
   }
 
   closePanels() {
+    this.homecoming.stop();
     const p = $('#panel');
     if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
     const ae = document.activeElement as HTMLElement | null;
@@ -656,6 +713,7 @@ export class App {
   /** close everything the visitor opened: side panel, Civilopedia, Compare (card or pick), menus and popups
    *  (automation, and before an intro replays) */
   closeAll() {
+    this.been.close();
     this.compare.close();
     this.compare.cancelPick();
     this.pedia.close();
@@ -669,32 +727,130 @@ export class App {
     if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
   }
 
+  /** the place whose page is open, and its past (a town's is read when it opens) */
+  spot: Spot | null = null;
+  private spotGround: Awaited<ReturnType<typeof hexGround>> = null;
+  /** the city a friend's link brought the visitor to: the next one they open can be set beside it */
+  sentCity: City | null = null;
+  /** the spelling a place was searched by, for its page */
+  private typed: string | undefined;
+
   openCity(id: number | string) {
     const c = this.findCity(id);
     if (!c) return Promise.resolve();
     this.leaveExplorer();
+    this.lightUp(c);
+    if ((this.panel !== 'city' || this.panelKey !== c.id) && !this.homecoming.active) this.sound.play('arrive');
+    if (this.panel !== 'city' || this.panelKey !== c.id) this.announce(`${c.name}, City View`);
+    const s = citySpot(this.d, c, this.typed);
+    this.spot = s; this.spotGround = null;
+    const info = cityInfoFor(c);
+    const here = () => this.panel === 'city' && this.panelKey === c.id;
+    if (info === undefined) loadCityInfo().then(() => {
+      const el = document.getElementById('city-chronicle');
+      if (el && here()) el.outerHTML = chronicleHTML(this.d, c, cityInfoFor(c));
+    });
+    const lines = openingOf(this, s);
+    const known = info !== undefined && !!lines.past;
+    this.fillOpening(s, Promise.all([cityGround(this.d, c), loadCityInfo().catch(() => null)]).then(([g]) => g), here, known);
+    const beside = this.sentCity && this.sentCity.id !== c.id ? `<button type="button" class="beside-row" data-beside>See it beside ${esc(this.sentCity.name)} →</button>` : '';
+    return this.showPanel('city', c.id, cityView(this.d, c, info, openingHTML(this, s, lines, known, beside)));
+  }
+
+  /** a town without a page of its own */
+  openTown(s: Spot) {
+    this.leaveExplorer();
+    state.selectedCity = -1; state.selectedHex = s.hex; state.highlightDistrict = -1; this.pinnedDistrict = -1;
+    this.map.invalidate();
+    const key = townKey(s.town!);
+    if (this.panel !== 'town' || this.panelKey !== key) this.announce(s.name);
+    this.spot = s; this.spotGround = null;
+    this.homecoming.keep(s);
+    this.fillOpening(s, hexGround(this.d, s.hex, s.country), () => this.panel === 'town' && this.panelKey === key, false);
+    return this.showPanel('town', key, townView(this, s, null, false));
+  }
+
+  /** the first lines of a page wait for the history file; then the picture to send is made while nobody waits */
+  private fillOpening(s: Spot, ground: Promise<Awaited<ReturnType<typeof hexGround>>>, here: () => boolean, known: boolean) {
+    void ground.catch(() => null).then((g) => {
+      if (!here() || this.spot !== s) return;
+      this.spotGround = g;
+      const o = openingOf(this, s, g);
+      const el = document.getElementById('opening-lines');
+      if (el && !known) { el.innerHTML = linesHTML(o); el.classList.remove('waiting'); }
+      if (this.automated) return;
+      const make = () => { if (here() && this.spot === s && !this.homecoming.active) void prepare(this, s, o); };
+      window.setTimeout(() => { if ('requestIdleCallback' in window) window.requestIdleCallback(make, { timeout: 4000 }); else make(); }, 1800);
+    });
+  }
+
+  /** the city steps into a spotlight: the rest of the map dims over half a second */
+  private lightUp(c: City) {
     const fresh = state.selectedCity !== c.id;
     state.selectedCity = c.id; state.selectedHex = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
     this.map.clearSprites();
-    // the city steps into a spotlight: the rest of the map dims over half a second
-    if (fresh || state.spotlight < 1) {
-      if (reducedMotion()) { state.spotlight = 1; this.map.invalidate(); } else {
-        const from = fresh ? 0 : state.spotlight;
-        void tween(520, (t) => { if (state.selectedCity === c.id) { state.spotlight = from + (1 - from) * t; this.map.invalidate(); } });
-      }
-    }
-    if (this.panel !== 'city' || this.panelKey !== c.id) { this.sound.play('arrive'); this.announce(`${c.name}, City View`); }
-    const info = cityInfoFor(c);
-    if (info === undefined) loadCityInfo().then(() => {
-      const el = document.getElementById('city-chronicle');
-      if (el && this.panel === 'city' && this.panelKey === c.id) el.outerHTML = chronicleHTML(this.d, c, cityInfoFor(c));
-    });
-    return this.showPanel('city', c.id, cityView(this.d, c, info));
+    // (an arrival draws its own light, and hands over when it ends)
+    if (this.homecoming.active) { state.spotlight = 0; this.map.invalidate(); return; }
+    if (!fresh && state.spotlight >= 1) return;
+    if (reducedMotion()) { state.spotlight = 1; this.map.invalidate(); return; }
+    const from = fresh ? 0 : state.spotlight;
+    void tween(520, (t) => { if (state.selectedCity === c.id && !this.homecoming.active) { state.spotlight = from + (1 - from) * t; this.map.invalidate(); } });
+  }
+
+  /** bring the visitor to a place they named (search, or a link somebody sent them) */
+  arrive(s: Spot): Promise<void> {
+    this.typed = s.native;
+    this.askSpot(null);
+    return this.homecoming.start(s, () => { void (s.city ? this.openCity(s.city.id) : this.openTown(s)); this.typed = undefined; });
+  }
+
+  /** a friend sent them here: when their friend's city has had its moment, the search box asks for theirs */
+  askYours(from: City | null) {
+    this.sentCity = from;
+    const box = $('#search'), inp = $('#search-input') as HTMLInputElement;
+    inp.placeholder = 'Now find yours…';
+    box.classList.add('ask-yours');
+    window.setTimeout(() => box.classList.remove('ask-yours'), 1500);
+    // the names are fetched now, so the first letters already find their town
+    void loadNames(this.d).catch(() => null);
+  }
+
+  private rollBack(s: Spot) { this.homecoming.replay(s, () => { void (s.city ? this.openCity(s.city.id) : this.openTown(s)); }); }
+
+  /** a name we do not have: the visitor shows us where it is, and the next tap opens that ground under it */
+  private spotAsk: { name: string; el: HTMLElement } | null = null;
+  private askSpot(name: string | null) {
+    this.spotAsk?.el.remove();
+    this.spotAsk = null;
+    if (!name) return;
+    void this.closePanels();
+    const el = document.createElement('div');
+    el.className = 'spot-ask card ui';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<span>Tap where <b>${esc(name)}</b> is.</span><button type="button" aria-label="Cancel">✕</button>`;
+    ($('button', el) as HTMLElement).onclick = () => this.askSpot(null);
+    $('#app').appendChild(el);
+    this.spotAsk = { name, el };
+  }
+
+  private placeName(i: number): boolean {
+    if (!this.spotAsk) return false;
+    const s = spotAt(this, this.spotAsk.name, this.d.x[i], this.d.y[i]);
+    this.askSpot(null);
+    if (!s) return false;
+    if (this.been.on) { this.been.mark(s, true); return true; }
+    void this.arrive(s);
+    return true;
   }
 
   openHex(i: number) {
+    if (this.eras.openHex(i)) { this.leaveExplorer(); state.selectedHex = i; state.selectedCity = -1; this.map.invalidate(); return Promise.resolve(); }
+    return this.openHexPage(i);
+  }
+
+  /** the page of a piece of land, whatever view is on */
+  openHexPage(i: number) {
     this.leaveExplorer();
-    if (this.eras.openHex(i)) { state.selectedHex = i; state.selectedCity = -1; this.map.invalidate(); return Promise.resolve(); }
     state.selectedHex = i; state.selectedCity = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
     this.map.invalidate();
     return this.showPanel('hex', i, hexInspector(this.d, i, state.worldview));
@@ -746,7 +902,7 @@ export class App {
     this.closeMenu();
     this.syncURL(true);
     el.innerHTML = `<h4>Share this view</h4><div class="small muted">The link reopens this exact view: camera, lens, borders and open city.</div>
-      <input class="filter" readonly value="${esc(location.href)}" />
+      <input class="filter" readonly value="${esc(this.shareLink())}" />
       <div style="display:flex;gap:6px"><button class="ctl" data-act="copy">⧉ Copy link</button><button class="ctl" data-act="png">⬇ Download image</button></div>`;
     const r = anchor.getBoundingClientRect();
     el.style.top = r.bottom + 8 + 'px';
@@ -758,7 +914,7 @@ export class App {
       if (a.dataset.act === 'copy') {
         try {
           if (!navigator.clipboard?.writeText) throw new Error('no clipboard');
-          await navigator.clipboard.writeText(location.href);
+          await navigator.clipboard.writeText(this.shareLink());
           this.toast('Link copied');
         } catch { try { ($('input', el) as HTMLInputElement).select(); } catch { /* ignore */ } this.toast('Press Ctrl+C to copy'); }
       } else {
@@ -797,10 +953,12 @@ export class App {
     const u = new URL(location.href);
     const c = this.map.cam;
     const set = (k: string, v: string | null) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
-    set('view', `${c.x.toFixed(0)},${c.y.toFixed(0)},${c.s.toFixed(3)}`);
     set('lens', state.lens);
     set('worldview', state.worldview !== 'defacto' ? state.worldview : null);
     set('city', this.panel === 'city' && this.panelKey != null ? String(this.panelKey) : null);
+    set('place', this.panel === 'town' && this.panelKey != null ? String(this.panelKey) : null);
+    set('sent', null);
+    set('been', this.been.on ? '1' : null);
     set('advisor', this.panel === 'advisor' && this.panelKey != null ? String(this.panelKey) : null);
     // panels opened from the URL must not stick in it after they are closed (a shared link would reopen them)
     set('explorer', this.panel === 'explorer' ? `${this.explorer.x},${this.explorer.y}` : null);
@@ -818,14 +976,25 @@ export class App {
     set('compare', this.compare.a && this.compare.b ? `${this.compare.key(this.compare.a)},${this.compare.key(this.compare.b)}` : null);
     // ?tour= only starts the tour on load: a Share link taken later must open the shared view
     set('tour', null);
-    // opening something adds a history entry (Back closes it again); camera moves, lens changes, a year
-    // while History plays, the tour and Back / Forward themselves only replace the current entry
-    let sig = this.navSig(u.searchParams);
-    if (this.eras.playing && this.lastNavSig) sig = sig.replace(/era=[^&]*/, /era=[^&]*/.exec(this.lastNavSig)?.[0] ?? 'era=');
-    const push = this.lastNavSig != null && sig !== this.lastNavSig && performance.now() >= this.noPushUntil && !this.tour.active && !this.automated;
-    this.lastNavSig = sig;
-    if (u.toString() === location.href) return;
-    try { if (push) history.pushState(OWN_ENTRY, '', u.toString()); else history.replaceState(OWN_ENTRY, '', u.toString()); } catch { /* sandboxed */ }
+    // The camera is kept with the history entry (Back, a reload), and is in the address only when it says something:
+    // a coloured view of some region. A place frames itself, and an address copied after just looking around stays
+    // the plain address, so whoever gets it is greeted like any other visitor. The Share card adds the camera.
+    const view = this.cameraParam();
+    set('clue', this.today?.param ?? null);
+    const names = NAV_KEYS.some((k) => k !== 'era' && u.searchParams.has(k));
+    set('view', u.searchParams.has('lens') && !names && !this.atHome() ? view : null);
+    // opening something adds a history entry and closing it steps back over it (ui/back.ts); camera moves, another
+    // view or year, the tour and Back / Forward themselves only rewrite the current entry
+    this.back.record(u.toString(), view, this.openNow(u.searchParams), performance.now() >= this.noPushUntil && !this.tour.active && !this.automated);
+  }
+
+  private cameraParam() { const c = this.map.cam; return `${c.x.toFixed(0)},${c.y.toFixed(0)},${c.s.toFixed(3)}`; }
+
+  /** the address of exactly what is on screen, camera included (the Share card) */
+  shareLink(): string {
+    const u = new URL(location.href);
+    u.searchParams.set('view', this.cameraParam());
+    return u.toString();
   }
 
   openHelp(tab = this.helpTab, flashSource?: string) {
@@ -860,7 +1029,7 @@ export class App {
 
   showWonder(w: Wonder) {
     const s = Math.max(this.map.cam.s, 2.2);
-    const p = this.map.flyTo(w.x + this.panelShift(s), w.y, s);
+    const p = this.map.frame({ point: [w.x, w.y] }, { maxZoom: s });
     this.popupAt(wonderPopup(this.d, w), w.x, w.y, 30, -100);
     return p;
   }
@@ -936,7 +1105,7 @@ export class App {
     if (this.eras.active) this.eras.exit();
     if (this.monsoon.active) this.monsoon.exit();
     const L = key ? this.d.lenses.find((l) => l.key === key) : null;
-    if ((L ? L.key : null) !== state.lens) this.announce(L ? `${L.name} lens` : 'Plain map, no lens');
+    if ((L ? L.key : null) !== state.lens) this.announce(L ? `The land by: ${L.name}` : 'The land as it is');
     state.lens = L ? L.key : null;
     this.lensScale = L ? makeLensScale(this.d, L) : null;
     this.applyLens();
@@ -963,10 +1132,31 @@ export class App {
   private applyLens() {
     // a hover tooltip from the previous mode ("British Raj in 1900" over the Monsoon map) goes; it returns on the next move
     $('#tooltip').hidden = true;
-    this.map.setStyle({ lens: this.eraLens || this.explorerLensScale || this.lensScale });
+    const sc = this.eraLens || this.explorerLensScale || this.lensScale, was = this.shownView;
+    if (sc?.lens.key !== was?.lens.key) this.mapKey.reset();
+    // one dissolve from the old colours to the new (the films time their own changes, the rains bring theirs)
+    if (sc !== was && !this.automated && !this.onboarding?.active && !(this.monsoon?.active && sc?.lens.key === MONSOON_LENS_KEY)) this.map.crossfade(this.eras?.playing ? 480 : 320);
+    this.shownView = sc;
+    this.map.setStyle({ lens: this.lit(sc) });
     if (this.miniBase) this.drawMiniBase();
     document.body.classList.toggle('lens-on', !!(this.explorerLensScale || this.lensScale));
   }
+
+  private shownView: LensScale | null = null;
+  /** the view with one group of its key lit, if somebody touched one */
+  private lit(sc: LensScale | null) { return sc && this.mapKey.lit != null && sc.kind === 'cat' ? only(sc, this.mapKey.lit) : sc; }
+
+  /** the coloured view on the map (not History, not the rains) */
+  view(): LensScale | null { return this.explorerLensScale || this.lensScale; }
+
+  /** back to the plain land from whatever view is on */
+  leaveView() { if (this.explorerLensScale) void this.closePanels(); else void this.selectLens(null); }
+
+  /** the same view again after its key was touched */
+  repaintView(ms: number) { this.map.crossfade(ms); this.map.setStyle({ lens: this.lit(this.shownView) }); }
+
+  /** a colour of the key was touched (null: everything is lit again) */
+  keyTouched(k: string | null) { if (this.eras.active) { if (k) this.eras.askRealm(k); else this.slip.hide(); } }
 
   /** history mode colour scale (ui/eras.ts) */
   setEraLens(sc: LensScale | null) {
@@ -1022,8 +1212,9 @@ export class App {
   }
 
   closeMenu() {
-    const am = document.querySelector('.adv-menu') as HTMLElement | null;
-    if (am) am.hidden = true;
+    const am = document.querySelector('.adv-menu:not([hidden])') as HTMLElement | null;
+    if (am) { am.id = ''; leave(am); $('[data-adv="__more"]').setAttribute('aria-expanded', 'false'); }
+    this.toggleGlance(false);
     this.menuKind = null;
     $('#menu').hidden = true;
     $('#menu').classList.remove('grid');
@@ -1057,16 +1248,17 @@ export class App {
     const d = this.d;
     const want = ['political', 'density', 'religion', 'literacy', 'gdp_pc'];
     const ls = want.map((k) => d.lenses.find((l) => l.key === k)).filter(Boolean) as Lens[];
-    const short: Record<string, string> = { political: 'Political', density: 'Population', religion: 'Religion', literacy: 'Literacy', gdp_pc: 'Wealth' };
-    $('#lens-quick').innerHTML = `<button class="ctl lq${!state.lens && !this.explorerLensScale ? ' on' : ''}" data-lens="" aria-label="Map (no lens)" aria-pressed="${!state.lens && !this.explorerLensScale}" title="The Civ map: terrain, features, yields"><span class="ic">⛰️</span><span class="lbl">Map</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button>` +
-      (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" aria-label="History" aria-pressed="${state.lens === 'history'}" title="History: who ruled each hex, ${esc(this.historySpan)} — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
-      (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" aria-label="Monsoon" aria-pressed="${state.lens === MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press ▶ to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Monsoon</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
+    const short = DOCK_NAMES;
+    $('#lens-quick').innerHTML = `<button class="ctl lq${!state.lens && !this.explorerLensScale ? ' on' : ''}" data-lens="" aria-label="Land (the plain map)" aria-pressed="${!state.lens && !this.explorerLensScale}" title="The land as it is"><span class="ic">⛰️</span><span class="lbl">Land</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button>` +
+      (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" aria-label="History" aria-pressed="${state.lens === 'history'}" title="History: who ruled each place, ${esc(this.historySpan)} — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
+      (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" aria-label="Rain, month by month" aria-pressed="${state.lens === MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press play to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Rain</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
       ls.map((l) => `<button class="ctl lq${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" aria-label="${esc(short[l.key] || l.name)}" aria-pressed="${state.lens === l.key}" title="${esc(l.name)} — ${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="lbl">${esc(short[l.key] || l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`).join('');
     const other = state.lens && state.lens !== 'history' && state.lens !== MONSOON_LENS_KEY && !want.includes(state.lens) ? d.lenses.find((l) => l.key === state.lens) : null;
     const more = $('#btn-lens');
     more.classList.toggle('on', !!other);
-    ($('.lbl', more) as HTMLElement).textContent = other ? other.name : 'All lenses';
-    ($('.ic', more) as HTMLElement).textContent = other ? (other.icon || '◈') : '◈';
+    // phones keep the word "More": a view's full name would be cut off, and the key above the dock says it
+    ($('.lbl', more) as HTMLElement).innerHTML = other ? `<span class="full">${esc(other.name)}</span><span class="nar">More</span>` : 'More';
+    ($('.ic', more) as HTMLElement).innerHTML = other ? iconFor(other.icon, 'jaali') : icon('jaali');
   }
 
   private renderMenu() {
@@ -1082,12 +1274,13 @@ export class App {
       $('#btn-lens').classList.add('open');
       const groups = new Map<string, Lens[]>();
       for (const l of d.lenses) { const g = l.group || 'Lenses'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(l); }
-      const btn = (l: Lens) => `<button class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span>${l.table === 'district' ? '<span class="tag" title="Census district values">D</span>' : ''}<i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
-      el.innerHTML = `<div class="lp-head"><h3>Choose a lens</h3><span class="muted small">Each lens recolours every hex by one real measure. <b>D</b> = census-district value.</span><button type="button" class="x" data-close aria-label="Close the lens list">✕</button></div>
-        <div class="lp-grid"><section><h4>Base map</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">Civ map (no lens)</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button></div></section>` +
+      const btn = (l: Lens) => `<button class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
+      el.innerHTML = `<div class="lp-head"><h3>See the land by…</h3><button type="button" class="x" data-close aria-label="Close this list">✕</button></div>
+        <div class="lp-grid"><section><h4>The land</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">The land as it is</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button><button class="lbtn" data-been-view title="The places you have marked, alight on the whole map"><span class="ic">✨</span><span class="nm">Places I’ve been</span><i class="sw" style="background:linear-gradient(90deg,#0a1c29,#ffe08c)"></i></button></div></section>` +
         [...groups.entries()].map(([g, ls]) => `<section><h4>${esc(g)}</h4><div class="lp-btns">${ls.map(btn).join('')}</div></section>`).join('') + '</div>';
       el.onclick = (e) => {
         if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
+        if ((e.target as HTMLElement).closest('[data-been-view]')) { this.closeMenu(); this.been.open(); return; }
         const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
         if (it) { this.sound.play('place'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
       };
@@ -1132,13 +1325,15 @@ export class App {
     const sc = this.explorerLensScale || this.lensScale;
     const d = this.d;
     if (!sc) {
+      if (!this.eras?.active) this.mapKey.hide();
+      this.slip.refresh();
       el.hidden = false;
       el.classList.add('compact');
       el.innerHTML = `<span class="sw dispute"></span><span>Disputed</span><span class="muted">· hover for claims</span>`;
       el.setAttribute('role', 'button');
       el.tabIndex = 0;
       el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openHelp('borders'); } };
-      el.title = 'Hatched hexes are disputed. Hover one to see who administers and who claims it; Layers → worldview redraws borders as each government shows them.';
+      el.title = 'Striped ground is disputed. Point at it to see who runs it and who claims it; Layers can redraw the borders as each government shows them.';
       el.onclick = () => this.openHelp('borders');
       return;
     }
@@ -1153,6 +1348,7 @@ export class App {
     const info = { ...(sc.table === 'district' ? d.columns.district[L.column] : d.columns.hex[L.column]) || {}, ...(L.unit ? { unit: L.unit } : {}), ...(L.format ? { format: L.format } : {}) };
     let body = '';
     let hatched = false;
+    let stripCats = sc.categories || [];
     if (sc.kind === 'cat') {
       let cats = sc.categories || [];
       if (L.column === 'admin') {
@@ -1167,8 +1363,9 @@ export class App {
         if (L.key !== MONSOON_LENS_KEY) cats.sort((a, b) => b.count - a.count);
         if (L.column !== 'terrain') for (let i = 0; i < d.n && !hatched; i++) if (!d.water[i] && d.scope[i] && !hasValue(sc.valueOf(i))) hatched = true;
       }
+      stripCats = cats;
       const tot = cats.reduce((a, c) => a + c.count, 0) || 1;
-      body = `<div class="cats">${cats.slice(0, 14).map((c) => `<div title="${esc(c.label)}: ${c.count} hexes"><span class="sw" style="background:${c.color}"></span><span class="cl">${esc(c.label)}</span>${L.column !== 'admin' ? `<span class="cn">${c.count / tot < 0.005 ? '<1' : Math.round(c.count / tot * 100)}%</span>` : ''}</div>`).join('')}</div>${cats.length > 14 ? `<div class="small muted">+${cats.length - 14} more</div>` : ''}${L.column !== 'admin' ? '<div class="small muted" style="margin-top:3px">% = share of mapped land (hexes), not of people</div>' : ''}`;
+      body = `<div class="cats">${cats.slice(0, 14).map((c) => `<div data-k="${esc(c.key)}" role="button" tabindex="0" title="Show only: ${esc(c.label)}"><span class="sw" style="background:${c.color}"></span><span class="cl">${esc(c.label)}</span>${L.column !== 'admin' ? `<span class="cn">${c.count / tot < 0.005 ? '<1' : Math.round(c.count / tot * 100)}%</span>` : ''}</div>`).join('')}</div>${cats.length > 14 ? `<div class="small muted">+${cats.length - 14} more</div>` : ''}${L.column !== 'admin' ? '<div class="small muted" style="margin-top:3px">% = share of mapped land, not of people</div>' : ''}`;
     } else {
       // histogram of in-scope land hexes along the colour ramp
       const NB = 36;
@@ -1209,7 +1406,7 @@ export class App {
       const stops = Array.from({ length: 11 }, (_, k) => sc.interp!(k / 10)).join(',');
       hatched = nd > 0;
       body = `<div class="hist">${bars}</div><div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ticks">${ticks}</div>
-        <div class="small muted" style="margin-top:3px">${info.unit && info.unit !== 'share' ? `Unit: ${esc(info.unit)} · ` : ''}${sc.log ? 'log scale · ' : sc.sqrt ? '√ scale · ' : ''}${fmt(n, 'int')} hexes</div>`;
+        <div class="small muted" style="margin-top:3px">${info.unit && info.unit !== 'share' ? `Unit: ${esc(info.unit)} · ` : ''}${sc.log ? 'log scale · ' : sc.sqrt ? '√ scale · ' : ''}</div>`.replace(' · </div>', '</div>');
     }
     const srcs = (L.sources?.length ? L.sources : info.sources || []).map((s: string) => d.sourceById.get(s)?.publisher ? `${d.sourceById.get(s)!.name}` : d.sourceById.get(s)?.name || s);
     el.innerHTML = `<button type="button" class="x" title="Clear lens (back to the Civ map)" aria-label="Clear lens">✕</button><h4><span class="ic">${esc(L.icon || '◆')}</span>${esc(L.name)}${sc.table === 'district' ? ' <span class="badge" title="Values are per census district, painted on every hex of the district">district</span>' : ''}</h4>
@@ -1217,6 +1414,12 @@ export class App {
       ${body}<div class="small keyrow">${hatched ? '<span title="Hexes without a value for this measure"><span class="sw hatch"></span>not measured</span>' : ''}<span><span class="sw dispute"></span>disputed</span></div>
       ${srcs.length ? `<div class="srcs" title="${esc(srcs.join('\n'))}">Source: ${srcs.slice(0, 3).map(esc).join('; ')}${srcs.length > 3 ? ` <span class="muted">+${srcs.length - 3} more</span>` : ''}</div>` : ''}`;
     ($('.x', el) as HTMLElement).onclick = () => { if (this.explorerLensScale) this.closePanels(); else this.setLens(null); };
+    ($('.x', el) as HTMLElement).addEventListener('click', (e) => e.stopPropagation()); // the key it closes is itself a button a moment later
+    // the same key as one line (phones)
+    const closes = L.key !== MONSOON_LENS_KEY; // the rains' own bar has its cross
+    if (sc.kind === 'cat') this.mapKey.groups(L.name, stripCats.slice(0, 40).map((c) => ({ key: c.key, label: c.label, color: c.color })), closes);
+    else this.mapKey.ramp(L.key === MONSOON_LENS_KEY ? 'Rain this month' : L.name, sc, String(info.unit || ''), closes);
+    this.slip.refresh();
   }
 
   // ------------------------------------------------------------------ top bar
@@ -1227,19 +1430,18 @@ export class App {
     sel.onchange = () => this.selectCountry(sel.value || null);
     this.renderTotals();
     const bar = $('#advisor-bar');
-    const lead = d.advisors.slice(0, 4).map((a) => `<i>${esc(a.icon || '')}</i>`).join('');
-    bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" aria-label="Take the guided tour" hidden title="Take the guided tour (T)"><span>▶</span><b>Tour</b></button>` +
-      `<button class="adv-btn wide council-btn" data-adv="__council" aria-label="Advisors" title="Your council of advisors (1–9)"><span class="faces">${lead}</span><b>Advisors</b></button>` +
-      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: plot any district statistic against another (E)"><span>📊</span><b>Explorer</b></button>` +
-      `<button class="adv-btn wide" data-adv="__wonders" aria-label="Wonders" title="Wonders (W)"><span>🏛️</span><b>Wonders</b></button>` +
-      `<button class="adv-btn wide pedia-btn" data-adv="__pedia" aria-label="Civilopedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>📜</span><b>Civilopedia</b></button>` +
+    bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" aria-label="Take the guided tour" hidden title="Take the guided tour (T)"><span>${icon('play')}</span><b>Tour</b></button>` +
+      `<button class="adv-btn wide council-btn" data-adv="__council" aria-label="Advisors" title="Your council of advisors (1–9)"><span>${icon('advisor')}</span><b>Advisors</b></button>` +
+      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: plot any district statistic against another (E)"><span>${icon('bars')}</span><b>Explorer</b></button>` +
+      `<button class="adv-btn wide" data-adv="__wonders" aria-label="Wonders" title="Wonders (W)"><span>${icon('monument')}</span><b>Wonders</b></button>` +
+      `<button class="adv-btn wide pedia-btn" data-adv="__pedia" aria-label="Civilopedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>${icon('book')}</span><b>Civilopedia</b></button>` +
       `<span class="adv-sep"></span>` +
-      `<button class="adv-btn dice" data-adv="__fact" hidden aria-label="Did you know? A random fact" title="Did you know? — a random fact">🎲</button>` +
-      `<button class="adv-btn" data-adv="__share" aria-label="Share this view" title="Share: copy a link to this view or download a picture">⤴</button>` +
-      `<button class="adv-btn snd-btn" data-adv="__sound" aria-pressed="true" aria-label="Sound on — mute (M)" title="Sound (M)">🔊</button>` +
-      `<button class="adv-btn snd-more" data-adv="__soundmenu" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false" title="Sound settings: music, effects, narration, volume">▾</button>` +
-      `<button class="adv-btn help" data-adv="__help" aria-label="About and help" title="Civilopedia — what every number means and where it comes from (?)">?</button>` +
-      `<button class="adv-btn adv-more" data-adv="__more" title="More" aria-label="More">☰</button>`;
+      `<button class="adv-btn dice" data-adv="__fact" hidden aria-label="Did you know? A random fact" title="Did you know? — a random fact">${icon('bulb')}</button>` +
+      `<button class="adv-btn" data-adv="__share" aria-label="Share this view" title="Share: copy a link to this view or download a picture">${icon('share')}</button>` +
+      `<button class="adv-btn snd-btn" data-adv="__sound" aria-pressed="true" aria-label="Sound on — mute (M)" title="Sound (M)">${icon('sound')}</button>` +
+      `<button class="adv-btn snd-more" data-adv="__soundmenu" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false" title="Sound settings: music, effects, narration, volume">${icon('down')}</button>` +
+      `<button class="adv-btn help" data-adv="__help" aria-label="About and help" title="Civilopedia — what every number means and where it comes from (?)">${icon('help')}</button>` +
+      `<button class="adv-btn adv-more" data-adv="__more" title="More" aria-label="More" aria-haspopup="true">${icon('menu')}</button>`;
     bar.onclick = (e) => {
       const b = (e.target as HTMLElement).closest('[data-adv]') as HTMLElement | null;
       if (!b) return;
@@ -1259,38 +1461,62 @@ export class App {
     };
     $('#totals').onclick = (e) => {
       if ((e.target as HTMLElement).closest('[data-act="cities"]')) {
+        this.toggleGlance(false);
         if (this.panel === 'cities') this.closePanels(); else void this.openCities();
         return;
       }
       const ch = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
       if (!ch) return;
       const k = ch.dataset.lens!;
+      this.toggleGlance(false);
       void this.selectLens(state.lens === k ? null : k);
     };
+    $('#btn-glance').onclick = () => this.toggleGlance($('#totals').hidden);
+    window.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest?.('#totals, #btn-glance')) this.toggleGlance(false); }, true);
     const wv = d.meta.worldviews.find((w) => w.key === state.worldview);
     $('#worldview-badge').textContent = `Borders: ${wv?.name || 'de facto'}`;
   }
 
-  /** phones: Explorer, Wonders, Did you know?, Share and About live under ☰ */
+  /** phones and short windows: everything the wide top bar holds, behind one button */
   private toggleMoreMenu(anchor: HTMLElement) {
     const old = document.getElementById('adv-menu');
-    if (old) { const wasOpen = !old.hidden; old.parentNode?.removeChild(old); if (wasOpen) return; }
+    if (old) { const wasOpen = !old.hidden; old.id = ''; leave(old); if (wasOpen) { anchor.setAttribute('aria-expanded', 'false'); return; } }
     const m = document.createElement('div');
     m.id = 'adv-menu';
     m.className = 'adv-menu card ui';
-    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
+    const item = (key: string, ic: IconName, name: string) => `<button type="button" data-m="${key}"><span>${icon(ic)}</span>${name}</button>`;
+    const tour = !($('[data-adv="__tour"]') as HTMLElement).hidden;
+    m.innerHTML = `<label class="am-land"><span>${icon('flag')}</span><select aria-label="Show one country">${$('#country-select').innerHTML}</select></label>` +
+      (tour ? item('tour', 'play', 'Take the tour') : '') + item('council', 'advisor', 'Advisors') + item('explorer', 'bars', 'Explorer') + item('wonders', 'monument', 'Wonders') +
+      item('pedia', 'book', 'Civilopedia') + item('cities', 'city', 'All cities') + item('place', 'compass', 'Today’s place') + item('been', 'pin', 'Places I’ve been') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') +
+      item('share', 'share', 'Share this view') + item('sound', 'music', 'Sound settings') + item('about', 'help', 'About & sources');
     $('#app').appendChild(m);
-    const shut = () => { m.hidden = true; m.id = ''; m.parentNode?.removeChild(m); window.removeEventListener('pointerdown', outside, true); };
+    anchor.setAttribute('aria-expanded', 'true');
+    const sel = $('select', m) as HTMLSelectElement;
+    sel.options[0].text = 'All seven countries';
+    sel.value = state.country || '';
+    const shut = () => { m.id = ''; leave(m); anchor.setAttribute('aria-expanded', 'false'); window.removeEventListener('pointerdown', outside, true); };
     const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
     window.addEventListener('pointerdown', outside, true);
+    sel.onchange = () => { shut(); void this.selectCountry(sel.value || null); };
     m.onclick = (e) => {
       const b = (e.target as HTMLElement).closest('[data-m]') as HTMLElement | null;
       if (!b) return;
       shut();
       const k = b.dataset.m;
-      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'fact') void this.facts.show(undefined, true);
+      if (k === 'tour') void this.tour.start(0, true); else if (k === 'council') this.openCouncil(); else if (k === 'pedia') this.pedia.open(null); else if (k === 'cities') void this.openCities();
+      else if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
+      else if (k === 'place') this.today.open();
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
+  }
+
+  /** the totals of the land chosen in the top bar: one step in, as a small table */
+  private toggleGlance(on: boolean) {
+    const el = $('#totals'), b = $('#btn-glance');
+    if (el.hidden !== on) return;
+    el.hidden = !on;
+    b.setAttribute('aria-expanded', String(on));
   }
 
   private totalsFor(country: string | null) {
@@ -1326,14 +1552,18 @@ export class App {
     const d = this.d;
     const t = this.totalsFor(state.country);
     const ys = d.meta.yields || [];
-    $('#totals').innerHTML = `${t.pop ? `<span class="chip" role="button" tabindex="0" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
-      <span class="chip" role="button" tabindex="0" data-act="cities" aria-label="${t.cities} cities — open the list" title="${t.cities} cities: ${esc(CITY_RULE.replace(/^E/, 'e'))}. Click for the full list."><span class="ic">🏙️</span>${compact(t.cities)}</span>
-      ${t.gdp_usd != null ? `<span class="chip" role="button" tabindex="0" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
-      <span class="ygrid" title="Civ yields summed over every hex — hover one for its name, click to map it">${ys.map((y) => {
+    const row = (attrs: string, ic: string, name: string, value: string, title: string, on = false) =>
+      `<span class="chip${on ? ' on' : ''}" role="button" tabindex="0" ${attrs} title="${esc(title)}"><span class="ic">${ic}</span><span>${esc(name)}</span><b>${value}</b></span>`;
+    $('#totals').innerHTML = `<h4>${esc(state.country ? d.countryName(state.country) : 'All seven countries')}</h4>` +
+      (t.pop ? row('data-lens="density"', icon('people'), 'People', compact(t.pop), `${fmt(t.pop, 'int')} people in 2025 (WorldPop). Click to see where they live.`, state.lens === 'density') : '') +
+      row('data-act="cities"', icon('city'), 'Cities', 'See them all', `${CITY_RULE}. Click for the full list.`) +
+      (t.gdp_usd != null ? row('data-lens="gdp_pc"', icon('purse'), 'Economy (PPP)', `$${compact(t.gdp_usd)}`, `GDP at purchasing-power parity, 2025 (World Bank): $${compact(t.gdp_usd)}${t.pop ? `, $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map it per person.`, state.lens === 'gdp_pc') : '') +
+      ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
         const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key] || '';
-        return `<span class="chip y${lk && state.lens === lk ? ' on' : ''}"${lk ? ` data-lens="${esc(lk)}" role="button" tabindex="0"` : ''} title="${esc(y.name)}: ${esc(compact(t[y.key] || 0))} in total over every hex.${rule ? '\n' + esc(rule) : ''}${lk ? '\nClick to map it.' : ''}"><span class="ic">${y.icon}</span><span style="color:${y.color}">${compact(t[y.key] || 0)}</span><small class="muted">${esc(y.name)}</small></span>`;
-      }).join('')}</span>`;
+        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, compact(t[y.key] || 0), `${y.name}, added up over the whole land. ${rule}${lk ? ' Click to map it.' : ''}`, !!lk && state.lens === lk);
+      }).join('');
+    ($('#btn-glance .n') as HTMLElement).textContent = t.pop ? `${compact(t.pop)} people` : 'At a glance';
   }
 
   selectCountry(c: string | null) {
@@ -1343,11 +1573,9 @@ export class App {
     if (this.panel === 'cities') void this.openCities((this.panelKey as CitySort) || 'pop');
     if (!c) return this.home();
     const d = this.d;
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (let i = 0; i < d.n; i++) if (!d.water[i] && d.countryOf(i) === c && d.scope[i]) { x0 = Math.min(x0, d.x[i]); x1 = Math.max(x1, d.x[i]); y0 = Math.min(y0, d.y[i]); y1 = Math.max(y1, d.y[i]); }
-    if (!Number.isFinite(x0)) return Promise.resolve();
-    const s = clamp(Math.min(this.map.W * 0.8 / (x1 - x0 + 80), this.map.H * 0.8 / (y1 - y0 + 80)), this.map.minS, 4);
-    return this.map.flyTo((x0 + x1) / 2, (y0 + y1) / 2, s);
+    const hs: number[] = [];
+    for (let i = 0; i < d.n; i++) if (!d.water[i] && d.countryOf(i) === c && d.scope[i]) hs.push(i);
+    return this.map.frame({ hexes: hs }, { maxZoom: 4 });
   }
 
   // ------------------------------------------------------------------ search
@@ -1356,8 +1584,9 @@ export class App {
     const res = $('#search-results');
     const d = this.d;
     // ARIA 1.2 combobox: the input owns a listbox of options; the highlighted one is its active descendant
-    inp.placeholder = 'Search places, people, empires, maps…';
-    inp.setAttribute('aria-label', 'Search cities, districts, states, wonders, people, empires and map lenses');
+    // built again when more of the map arrives: an invitation in the box stays
+    if (!/^(Now|Add)/.test(inp.placeholder)) inp.placeholder = 'Find your city or town…';
+    inp.setAttribute('aria-label', 'Search cities, towns, districts, states, wonders, people, empires and maps, in any script');
     inp.setAttribute('role', 'combobox');
     inp.setAttribute('aria-autocomplete', 'list');
     inp.setAttribute('aria-controls', 'search-results');
@@ -1368,7 +1597,10 @@ export class App {
     const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const items: SearchItem[] = [];
     const add = (it: SearchItem) => { it.n = norm(it.name); if (it.alt) it.alt = it.alt.map(norm); items.push(it); };
-    for (const c of d.cities) add({ kind: 'city', name: c.name, sub: `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+    // a place known by several names is found by each; the row only says how the map writes it
+    const whereIs = (c: City) => whereCity(d, c);
+    const onMap = (c: City) => `on the map as ${c.name} · ${whereIs(c)}`;
+    for (const c of d.cities) add({ kind: 'city', name: c.name, sub: whereIs(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     for (let i = 0; i < d.districts.n; i++) {
       const n = d.districtValue('name', i);
       if (n != null) add({ kind: 'district', name: String(n), sub: `${d.districtValue('admin1', i) ?? ''}${d.districtValue('country', i) ? ', ' + d.countryName(String(d.districtValue('country', i))) : ''}`, icon: '🗺', ref: { type: 'district', id: i }, rank: 1 });
@@ -1378,29 +1610,56 @@ export class App {
     // old / colonial / alternate names -> today's city names
     for (const [alias, target] of Object.entries(CITY_ALIASES)) {
       const c = d.cities.find((x) => x.name.toLowerCase() === target.toLowerCase()) || d.cities.find((x) => x.name.toLowerCase().startsWith(target.toLowerCase()));
-      if (c && c.name.toLowerCase() !== alias.toLowerCase()) add({ kind: 'city', name: alias, sub: `now ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+      if (c && c.name.toLowerCase() !== alias.toLowerCase()) add({ kind: 'city', name: alias, sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     }
-    // towns merged into a metro (Gurgaon -> Delhi) and their Wikidata alternate names
+    // towns merged into a metro (Gurgaon -> Delhi), and a city's own other names
     const cityNames = new Set(d.cities.map((c) => c.name.toLowerCase()));
     for (const c of d.cities) {
-      const alts = [...(Array.isArray(c.includes) ? c.includes as string[] : []), ...(Array.isArray(c.alt_names) ? c.alt_names as string[] : [])];
-      for (const n of alts) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
+      // the city itself under another name: ahead of the district that still carries the old one
+      for (const n of Array.isArray(c.alt_names) ? c.alt_names as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 1 });
+      for (const n of Array.isArray(c.includes) ? c.includes as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${whereIs(c)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
     }
     // states / provinces and disputed areas (Kashmir)
     const states = new Map<string, string>();
     for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i); if (a != null && !states.has(String(a))) states.set(String(a), String(d.districtValue('country', i) ?? '')); }
-    for (const [a, cc] of states) add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+    for (const [a, cc] of states) {
+      add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+      // Orissa, Kerala / Keralam, NWFP…: found under each of its names, whichever one the map carries
+      for (const n of otherRegionNames(a)) add({ kind: 'state', name: n, sub: `on the map as ${a} · ${d.countryName(cc)}`, icon: '🗾', ref: { type: 'admin1', id: a }, rank: 2.5 });
+    }
     (d.meta.disputes || []).forEach((z, k) => add({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
     // map lenses by name and by what they answer ("rain", "wettest", "rich", "height"…)
     for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `Map lens · ${l.group || 'Lenses'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
-    add({ kind: 'lens', name: 'History', sub: 'Map lens · who ruled each hex, with a time slider', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
+    add({ kind: 'lens', name: 'History', sub: 'Who ruled where, through 4,000 years', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
     add({ kind: 'lens', name: 'Monsoon', sub: 'Map lens · a year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
     // Civilopedia items (great people, dishes, festivals…) and the realms of the history map join on first use
-    let extraLoaded = false;
+    let extraLoaded = false, storiesLoaded = false;
     const loadExtra = () => {
       if (extraLoaded) return;
       extraLoaded = true;
       const refresh = () => { if (inp.value.trim() && document.activeElement === inp && !res.hidden) render(); };
+      // names in other scripts, old spellings, and towns without a page of their own
+      loadNames(d).then((N) => {
+        const main = new Map(items.filter((it) => it.kind === 'city' && !it.sub.startsWith('on the map as') && !it.sub.startsWith('part of')).map((it) => [Number(it.ref.id), it]));
+        const have = new Set(items.filter((it) => it.kind === 'city').map((it) => `${it.ref.id}|${latin(it.name)}`));
+        for (const { c, other, native: nat } of N.cities) {
+          const it = main.get(c.id);
+          if (it) it.nat = nat;
+          for (const n of other) if (!have.has(`${c.id}|${latin(n)}`)) add({ kind: 'city', name: n, sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size });
+        }
+        const towns = new Set<string>();
+        for (const t of N.towns) {
+          const spot = townSpot(d, t);
+          if (spot.hex < 0) continue;
+          for (const n of [t.name, ...t.other]) towns.add(latin(n));
+          add({ kind: 'town', name: t.name, sub: whereOf(d, spot), icon: '🏡', ref: { type: 'town', id: townKey(t) }, rank: 2, alt: t.other, nat: t.native, spot });
+        }
+        // Rawalpindi, Howrah, Lalitpur… stand on their own ground, not on the neighbour they were counted with
+        for (let k = items.length - 1; k >= 0; k--) if (items[k].sub.startsWith('part of') && towns.has(latin(items[k].name))) items.splice(k, 1);
+        refresh();
+      }).catch(() => { extraLoaded = false; });
+      if (storiesLoaded) return;
+      storiesLoaded = true;
       loadPedia().then((topics) => {
         for (const t of topics) {
           if (t.key === 'wonders') continue;
@@ -1416,7 +1675,7 @@ export class App {
         refresh();
       }).catch(() => {});
     };
-    const FUZZY = new Set(['city', 'district', 'state', 'disputed', 'wonder', 'empire', 'lens', 'person', 'advisor']);
+    const FUZZY = new Set(['city', 'town', 'district', 'state', 'disputed', 'wonder', 'empire', 'lens', 'person', 'advisor']);
     let active = 0;
     let shown: SearchItem[] = [];
     const close = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
@@ -1429,12 +1688,24 @@ export class App {
       const raw = inp.value.trim();
       const q = norm(raw);
       if (!q) { close(); return; }
+      const other = isNative(raw), nq = other ? native(raw) : '';
+      // typed in Bengali, Urdu, Hindi, Tamil…: whole names first, then the start of one
+      const spelled = (it: SearchItem) => { let best: string | undefined, p = 0; for (const x of it.nat ?? []) { const y = native(x); const v = y === nq ? 4 : nq.length >= 2 && y.startsWith(nq) ? 3 : 0; if (v > p) { p = v; best = x; } } return { p, best }; };
+      const once = new Set<string>();
+      // a whole name typed out: the city or town first, then the monument that shares it (Kandy, Jaipur, Anuradhapura)
+      const home = (x: { it: SearchItem; p: number }) => Number(x.p === 4 && (x.it.kind === 'city' || x.it.kind === 'town'));
       shown = items.map((it) => {
         const n = it.n!;
+        if (other) { const m = spelled(it); return { it: m.best ? { ...it, sub: `${m.best} · ${it.sub}` } : it, p: m.p }; }
         let p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0;
+        if (it.spot && it.alt) { const k = it.alt.indexOf(q); if (k >= 0) return { it: p === 4 ? it : { ...it, sub: `also called ${it.spot.town?.other?.[k] ?? raw} · ${it.sub}` }, p: Math.max(p, 3.6) }; }
         if (!p && it.alt) for (const a of it.alt) { if (a === q) { p = 3; break; } if (q.length >= 3 && (a.startsWith(q) || a.includes(' ' + q))) p = Math.max(p, 1.5); }
         return { it, p };
-      }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || b.it.rank - a.it.rank).slice(0, 12).map((x) => x.it);
+      }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || home(b) - home(a) || b.it.rank - a.it.rank)
+        // adding places to one's own map: only places are offered
+        .filter((x) => !this.been.on || x.it.kind === 'city' || x.it.kind === 'town')
+        // one row for a city or a state, under the name that fits best
+        .filter((x) => { if (x.it.kind !== 'city' && x.it.kind !== 'state') return true; const k = `${x.it.kind}:${x.it.ref.id}`; if (once.has(k)) return false; once.add(k); return true; }).slice(0, 12).map((x) => x.it);
       let head = '';
       if (!shown.length) {
         // typo-tolerant fallback: "Mumbay" -> Did you mean Mumbai?
@@ -1443,7 +1714,7 @@ export class App {
           const max = q.length <= 6 ? 1 : 2;
           const seen = new Set<string>();
           for (const it of items) {
-            if (!FUZZY.has(it.kind)) continue;
+            if (!FUZZY.has(it.kind) || (this.been.on && it.kind !== 'city' && it.kind !== 'town')) continue;
             const dd = nearMiss(q, it.n!, max);
             if (dd > max) continue;
             const key = `${it.ref.type}:${it.ref.id}`;
@@ -1454,11 +1725,11 @@ export class App {
           near.sort((a, b) => a.dd - b.dd || b.it.rank - a.it.rank);
         }
         shown = near.slice(0, 6).map((x) => x.it);
-        head = shown.length ? `<div class="sr-hint" role="presentation">No exact match for “${esc(raw)}”. Did you mean…</div>`
-          : `<div class="sr-hint" role="presentation">Nothing on the map is called “${esc(raw)}”. Check the spelling, or try:</div>`;
-        // never a dead end: the Civilopedia's full-text search, and the list of every lens
-        shown.push({ kind: 'search', name: `Search the Civilopedia for “${raw}”`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
-        if (!near.length) shown.push({ kind: 'lenses', name: 'Browse all map lenses', sub: 'Rainfall, literacy, religion, wealth and 40 more', icon: '◈', ref: { type: 'lens-menu', id: '' }, rank: 0 });
+        const name = goodName(raw) ? (raw === raw.toLowerCase() ? raw.replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase()) : raw) : '';
+        head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(name || raw)} by name yet.${name ? ' Tap where it is and we’ll show you its story.' : ''}`}</div>`;
+        // never a dead end: show us where it is, or look through the stories
+        if (name) shown.push({ kind: 'map', name: `Show ${name} on the map`, sub: 'Tap its place and we’ll show you its story', icon: '📍', ref: { type: 'spot', id: name }, rank: 0 });
+        if (!this.been.on) shown.push({ kind: 'search', name: `Look for “${raw}” in the stories`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
       }
       active = 0;
       res.hidden = false;
@@ -1473,8 +1744,17 @@ export class App {
       const it = shown[k];
       if (!it) return;
       close();
+      const raw0 = inp.value.trim();
       const t = it.ref.type;
       if (t === 'pedia-search') { inp.value = ''; void this.pedia.openSearch(String(it.ref.id)); return; }
+      if (this.been.on && (it.spot || t === 'city')) {
+        // the cursor stays: the next place can be typed at once
+        const c0 = t === 'city' ? this.findCity(it.ref.id) : undefined;
+        inp.value = '';
+        if (c0) this.been.mark(citySpot(d, c0), true); else if (it.spot) this.been.mark(it.spot, true);
+        return;
+      }
+      if (t === 'spot') { inp.value = ''; inp.blur(); this.askSpot(String(it.ref.id)); return; }
       if (t === 'lens-menu') { inp.blur(); this.toggleMenu('lens'); window.setTimeout(() => ($('#menu [data-lens]') as HTMLElement | null)?.focus({ preventScroll: true }), 0); return; }
       inp.value = it.name;
       // a lens or an area changes the map but opens nothing: the cursor stays in the search box
@@ -1483,6 +1763,16 @@ export class App {
       // a panel opens: it takes focus, and Esc / ✕ bring focus back to the search box
       this.focusPanelUntil = performance.now() + 4000;
       const opener = inp;
+      // their own city or town: the map takes them there (ui/homecoming.ts)
+      const c = t === 'city' ? this.findCity(it.ref.id) : undefined;
+      if ((c || it.spot) && !this.automated) {
+        const typed = isNative(raw0) ? sameSpelling(it.nat, raw0) : undefined;
+        this.focusPanelUntil = performance.now() + 12000;
+        this.nextOpener = opener;
+        inp.blur();
+        void this.arrive(c ? citySpot(d, c, typed) : { ...it.spot!, native: typed });
+        return;
+      }
       inp.blur();
       if (t === 'advisor') void this.openAdvisor(String(it.ref.id));
       else this.go(it.ref, true);
@@ -1523,7 +1813,7 @@ export class App {
     const el = $('#tooltip');
     const ys = (d.meta.yields || []).filter((t) => { const v = (c.yields as Record<string, number> | undefined)?.[t.key]; return typeof v === 'number' && v !== 0; });
     el.innerHTML = `<div class="t">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)} <span class="muted" style="font-family:var(--ui);font-size:11px">size ${esc(c.size)}</span></div>
-      <div class="muted">${esc(c.admin1 ? c.admin1 + ' · ' : '')}${esc(d.countryName(c.country))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
+      <div class="muted">${esc(whereCity(d, c, ' · '))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
       ${c.epithet ? `<div class="ep"><b>${esc(c.epithet)}</b>${c.epithet_why ? ` — ${esc(c.epithet_why)}` : ''}</div>` : ''}
       ${ys.length ? `<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${(c.yields as Record<string, number>)[t.key]}</span>`).join('')}</div>` : ''}
       <div class="muted small">Click to open the City View</div>`;
@@ -1697,6 +1987,8 @@ export class App {
         if (!$('#share-pop').hidden) $('#share-pop').hidden = true;
         else if (this.menuKind) { const k = this.menuKind; const inMenu = $('#menu').contains(document.activeElement); this.closeMenu(); if (inMenu) $(k === 'lens' ? '#btn-lens' : '#btn-layers').focus(); }
         else if (!$('#popup').hidden) $('#popup').hidden = true;
+        else if (this.slip.isOpen) this.slip.hide();
+        else if (this.been.on) this.been.close();
         else this.closePanels();
         break;
       case '+': case '=': m.flyTo(m.cam.x, m.cam.y, m.cam.s * 1.8, 300); break;

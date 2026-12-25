@@ -11,8 +11,7 @@ Wikidata and more than a hundred other sources are translated into Civ vocabular
 Gold is GDP, Food is crop value, Science is research output, and every city's districts and epithet come from
 its real economy. Every number in the app is cited in its "?" panel.
 
-It was built with Claude Code: a lead agent coordinating parallel data, front-end and QA agents. The full story is
-in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built-a-lead-agent-plus-a-fleet-of-agents).
+The full story is in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built).
 
 **Live: [maps.mmahad.com](https://maps.mmahad.com)**
 
@@ -101,6 +100,8 @@ The intro films' data and audio are committed; rebuild them only when you change
 |---|---|---|
 | `app/public/intro/drift.json` (continental-drift film) | `bash pipeline/run_all.sh drift` | Needs the `grid` and `app` stages' outputs. Fetches the NASA Blue Marble textures if they are missing; see [`pipeline/80_drift/NOTES.md`](pipeline/80_drift/NOTES.md). |
 | `app/public/intro/dawn.webp` (the opening picture) | `python3 pipeline/86_dawn.py [height.npy]` | Needs the elevation grid written by the light stage (`pipeline/85_light`). |
+| `app/src/search/names.json` (names that search understands) | `python3 pipeline/85_search/build_names.py` | About three minutes; needs network access to Wikidata (CC0). |
+| `app/public/og-city.jpg` (link preview of the `/c/<city>` pages) | `node scripts/pages/og-city.mjs` | Run after `scripts/pages/build.sh`; draws the built map. The pages themselves are made by `scripts/pages/city-pages.mjs` during the build. |
 | `app/public/audio/intro-*.mp3` (intro music) | `python3 trailer/make_intro_audio.py` | Needs the source tracks in `data/raw/incompetech/` and the beat grid in `trailer/build/music.json`: run `bash trailer/make_trailer.sh` once first. |
 | `trailer/sfx/*.wav`, `trailer/sfx/sfx.json`, `app/public/audio/hits/*.mp3` (recorded hits) | `python3 trailer/make_sfx.py` | Downloads missing source tracks. See [trailer/README.md](trailer/README.md#site-audio-and-the-sample-library) for which hits the site ships. |
 

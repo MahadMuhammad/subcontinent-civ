@@ -12,6 +12,7 @@
 import { ICON_MUTE, ICON_SOUND } from './intro/icons';
 import { esc } from '../format';
 import { $ } from './dom';
+import { icon } from './icons';
 import { automatedBrowser, storeJSON, storeSet } from './prefs';
 import './credits.css';
 
@@ -810,8 +811,7 @@ export class Sound {
   render() {
     const on = this.enabled;
     for (const b of document.querySelectorAll<HTMLElement>('[data-adv="__sound"]')) {
-      if (b.classList.contains('ix-snd')) b.innerHTML = on ? ICON_SOUND : ICON_MUTE; // (over a film: a thin line)
-      else b.textContent = on ? '🔊' : '🔇';
+      b.innerHTML = b.classList.contains('ix-snd') ? (on ? ICON_SOUND : ICON_MUTE) : icon(on ? 'sound' : 'mute'); // (over a film: a thin line)
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Sound on — mute (M)' : 'Sound off — turn on (M)');
       b.title = on ? 'Sound on — click to mute (M)' : 'Sound off — click to turn on (M)';
