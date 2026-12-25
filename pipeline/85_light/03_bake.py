@@ -12,7 +12,7 @@ cartographers do, the lamp turns locally: from north-north-west down to west whe
 faces away from it. The turn is smooth and the shadow march of a cell uses the lamp of that cell.
 Heights are exaggerated, more in low country than in high (see lift()), as on any relief map.
 
-Night. The measured night lights of 2024 are the only lamps. Each cell gathers the light of cells up to 45 km away:
+Night. The measured night lights of 2024 are the only lamps. Each cell gathers the light of cells up to 37 km away:
 weaker with distance, blocked by ridges, stronger on slopes that face the city and on water.
 
 Output (app/public/light/), 2 km per pixel in the map's own plane, frames in app/src/map/light-frames.ts:
@@ -49,7 +49,7 @@ FRAMES = G.H.ROOT / "app" / "src" / "map" / "light-frames.ts"
 
 
 def lift(z):
-    """exaggerated height in km: about 5x at 200 m, 2.6x at 1500 m, 1.6x at 5000 m"""
+    """exaggerated height in km: about 6x at 200 m, 3x at 1500 m, 2x at 5000 m"""
     z = np.maximum(z, 0) + 120.0
     return (0.0855 * (z ** 0.62 - 120.0 ** 0.62)).astype("float32")
 

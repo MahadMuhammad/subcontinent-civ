@@ -161,6 +161,9 @@ stage, `drift`, builds the continental-drift film's data (`app/public/intro/drif
 NASA Blue Marble textures (fetched from the npm package `three-globe@2.31.1` if missing; see
 `pipeline/80_drift/NOTES.md`) and the app's own hexes.
 
+The light, snow and night-glow pictures of the map (`app/public/light/`) are baked separately by `pipeline/85_light/`
+(not part of `run_all.sh`); see `pipeline/85_light/NOTES.md`.
+
 {{SCRIPTS}}
 
 ## 7. From data to Civilization: the rules
