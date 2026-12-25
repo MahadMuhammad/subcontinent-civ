@@ -61,7 +61,9 @@ export function startServer({ root = 'out/pages', port = 0, gzip = true, csp = C
       // Cloudflare Pages serves /c/sylhet.html at /c/sylhet
       if (!st && !extname(file)) { try { st = await fs.stat(file + '.html'); file += '.html'; } catch { /* 404 */ } }
       if (!st || !st.isFile()) {
-        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8', ...extra(p) }).end('not found');
+        // as Cloudflare Pages: the site's own 404.html, when it has one
+        const own = await fs.readFile(join(base, '404.html')).catch(() => null);
+        res.writeHead(404, { 'content-type': own ? TYPES['.html'] : 'text/plain; charset=utf-8', ...extra(p) }).end(own ?? 'not found');
         return;
       }
       const type = TYPES[extname(file).toLowerCase()] || 'application/octet-stream';

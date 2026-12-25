@@ -211,8 +211,8 @@ function drawGlyphArt(g: Ctx, f: string, rel: number, snowy: boolean, desert: bo
   }
   if (R >= 7 && (f === 'forest' || f === 'jungle' || f === 'mangrove')) N.wood(g, R, v, f === 'mangrove' ? 2 : f === 'jungle' ? 1 : 0, f === 'jungle' ? 2 : 1, false);
 }
-/** cells over which the world's northern edge fades */
-const NORTH = 10;
+/** cells over which the world's edges fade */
+const RIM = 10;
 const VARIANTS = 5;
 /** a glyph's picture is this many radii wide (summits stand well above their cell) */
 const wide = (rel: number) => rel === 2 ? 3.8 : 3;
@@ -705,12 +705,19 @@ class DriftFilm implements Drift {
       this.drawGlyph(g, Wd, w, X(D * (q + r / 2)), Y(RS * r), R);
     }
     g.restore();
-    // the far north goes into the mist (a tall screen reaches the end of the known world)
-    const top = Y(by1 - D), mist = g.createLinearGradient(0, top, 0, Y(by1 - NORTH * D));
-    if (top + NORTH * R * 2 < 0) return;
-    mist.addColorStop(0, 'rgba(0,0,0,1)'); mist.addColorStop(1, 'rgba(0,0,0,0)');
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = mist; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-    if (top > -2) g.clearRect(0, 0, W, Math.ceil(top) + 2);
+    // the ends of the known world go into the mist (a tall screen reaches the north, a wide one the west and the east)
+    g.globalCompositeOperation = 'destination-out';
+    const fade = (a: number, b: number, across: boolean) => { // solid at a, gone at b
+      if (b > a ? b < 0 : b > (across ? W : H)) return; // (this tile is well inside)
+      const mist = across ? g.createLinearGradient(a, 0, b, 0) : g.createLinearGradient(0, a, 0, b);
+      for (let i = 0; i <= 4; i++) { const u = i / 4; mist.addColorStop(u, `rgba(0,0,0,${1 - u * u * (3 - 2 * u)})`); }
+      g.fillStyle = mist; g.fillRect(0, 0, W, H);
+    };
+    fade(Y(by1 - D) + 2, Y(by1 - RIM * D), false);
+    fade(Y(by0 + D) - 2, Y(by0 + RIM * D), false);
+    fade(X(bx0 + D) + 2, X(bx0 + RIM * D), true);
+    fade(X(bx1 - D) - 2, X(bx1 - RIM * D), true);
+    g.globalCompositeOperation = 'source-over';
   }
 
   private coast(name: string, S: CSet, keep: (i: number) => boolean): Path2D {
@@ -984,9 +991,9 @@ class DriftFilm implements Drift {
     // 1. the unexplored fog (map.ts drawFog), drifting slowly until the hand-off
     const drift = Math.max(0, EV.handoff - t) * 26; // km of cloud drift still to go
     // (skipped while the opaque sea of the world atlas covers the whole screen)
-    const aW0 = 1 - sstep(T_WORLD_OUT[0], T_WORLD_OUT[1], t), [wb0, wb1, wb2, wb3] = this.worldBox;
-    const covered = aW0 >= 1 && cam.x - (W / 2 + 12) / cam.s > wb0 + this.D && cam.x + (W / 2 + 12) / cam.s < wb1 - this.D &&
-      cam.y - (H / 2 + 12) / cam.s > wb2 + this.D && cam.y + (H / 2 + 12) / cam.s < wb3 - NORTH * this.D;
+    const aW0 = 1 - sstep(T_WORLD_OUT[0], T_WORLD_OUT[1], t), [wb0, wb1, wb2, wb3] = this.worldBox, rim = RIM * this.D;
+    const covered = aW0 >= 1 && cam.x - (W / 2 + 12) / cam.s > wb0 + rim && cam.x + (W / 2 + 12) / cam.s < wb1 - rim &&
+      cam.y - (H / 2 + 12) / cam.s > wb2 + rim && cam.y + (H / 2 + 12) / cam.s < wb3 - rim;
     if (!covered) this.drawFog(ctx, Wd, Hd, cam, dpr, shx, shy, drift);
     // 2. the fixed world (atlas tiles)
     const aWorld = 1 - sstep(T_WORLD_OUT[0], T_WORLD_OUT[1], t);

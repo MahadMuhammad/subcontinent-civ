@@ -2,10 +2,22 @@
    "now playing" music credit (CC BY 4.0). */
 .osm-credit { display: inline-block; margin-top: 4px; font-size: 10.5px; text-shadow: 0 1px 2px #000; color: var(--parch); opacity: 0.75; text-decoration: none; white-space: nowrap; }
 .osm-credit:hover, .osm-credit:focus-visible { opacity: 1; text-decoration: underline; }
+/* (complete here, in look.css's own values: the prologue shows this credit before the app's sheets are here) */
 .now-playing { position: fixed; left: 50%; bottom: 84px; z-index: 45; transform: translate(-50%, 8px); max-width: calc(100vw - 32px);
-  padding: 5px 12px; border-radius: 14px; background: rgba(9, 24, 35, 0.92); border: 1px solid rgba(201, 162, 39, 0.6);
-  color: var(--parch); font-size: 12px; line-height: 1.35; text-align: center; opacity: 0; pointer-events: none;
+  padding: 5px 12px; border-radius: 999px; background: linear-gradient(180deg, #12232f, #0f1f2b 120px); border: 1px solid rgba(233, 226, 204, 0.11);
+  box-shadow: 0 1px 0 rgba(255, 240, 205, 0.09) inset, 0 0 0 1px rgba(0, 0, 0, 0.35), 0 10px 30px rgba(0, 0, 0, 0.38);
+  color: #ddd8c8; font-size: 12px; font-variant-numeric: lining-nums; line-height: 1.35; text-align: center; opacity: 0; pointer-events: none;
   transition: opacity 0.4s ease, transform 0.4s ease; }
 .now-playing.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .now-playing a { color: inherit; }
+/* the years, the months and a tour card stand where it would be: it goes up under the top bar, and never takes a click
+   meant for them */
+body.era-on .now-playing, body.monsoon-on .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 14px); }
+/* phones: a page in the sheet says something at that height too; the credit stands under the search box, small */
+@media (max-width: 820px) and (min-height: 501px) { body:is(.era-on, .monsoon-on, .panel-open) .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 66px); width: max-content; padding: 4px 12px; font-size: var(--t1); } body.tour-on .now-playing { display: none; } }
+/* on its side: into the free corner beside the search bar, or beside the open page */
+@media (max-height: 500px) {
+  body:is(.era-on, .monsoon-on):not(.panel-open) .now-playing { left: auto; right: max(8px, var(--sar)); top: 10px; bottom: auto; max-width: 46vw; transform: none; }
+  body.panel-open .now-playing { left: max(12px, var(--sal)); right: auto; top: auto; bottom: calc(60px + var(--sab)); max-width: 40vw; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) { .now-playing { transition: none; } }

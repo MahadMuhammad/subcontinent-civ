@@ -32,23 +32,21 @@ export function shortSourceName(d: Data, id: string): string {
 
 /** The deck, by the opening words of each fact. The order keeps every subject (the word on the left) at least a week
  *  apart, also where the deck starts again. For the first sixty days (from PLACE_EPOCH) no card is about what a place
- *  asked within three days of it is about; chess and the cholera drink are left to ui/places.ts. */
+ *  asked within two days of it is about; chess and the cholera drink are left to ui/places.ts. */
 const DECK: readonly (readonly [subject: string, starts: string])[] = [
   ['peak', 'Mount Everest is'],
   ['maths', 'Kerala school infinite series'],
-  ['name', 'Dhaka is nicknamed'],
-  ['animal', 'The Bengal tiger is an official'],
-  ['food', 'Crystallised sugar'],
-  ['metal', 'Zinc distillation'],
   ['ancient', 'Ornamental buttons'],
+  ['animal', 'The Bengal tiger is an official'],
+  ['name', 'Dhaka is nicknamed'],
+  ['metal', 'Zinc distillation'],
   ['prize', 'Abdus Salam'],
-  ['script', 'District main languages here'],
-  ['name', 'Delhi is nicknamed'],
-  ['animal', 'The Markhor is an official'],
   ['listed', 'The region\'s first World Heritage'],
+  ['food', 'Crystallised sugar'],
+  ['physics', 'Bose-Einstein statistics'],
+  ['animal', 'The Markhor is an official'],
   ['heritage', '30 traditions from'],
   ['metal', 'Wootz crucible steel'],
-  ['physics', 'Bose-Einstein statistics'],
   ['prize', 'Chandrasekhara Venkata Raman'],
 ];
 /** Published facts the Civilopedia's "Did you know?" list leaves out, by their opening words: they shame a place, rank

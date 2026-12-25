@@ -14,7 +14,9 @@
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
 // (390×844) and tablet (768×1024) layouts, and graceful failure when data files are missing.
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 
 const root = resolve(process.argv[2] || 'out/pages');
@@ -23,6 +25,10 @@ const failures = [];
 const notes = [];
 const check = (ok, msg) => { if (!ok) failures.push(msg); else if (verbose) console.log('  ok', msg); };
 const log = (...a) => console.log(...a);
+
+// flashing light in the homecoming, every city, worked out without the browser (tests/flash.mjs)
+try { log(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', fileURLToPath(new URL('./flash.mjs', import.meta.url))], { encoding: 'utf8' }).trim()); }
+catch (e) { failures.push(String(e.stderr || e.message).trim()); }
 
 const srv = await startServer({ root });
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -266,6 +272,22 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await p3.page.close();
   });
 
+  await step('Skip, then type at once: every letter goes into the search box', async () => {
+    const p4 = await open(ctx, `?intro=${encodeURIComponent(intros[0])}`);
+    await ready(p4.page);
+    await p4.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    const sound = await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed');
+    await p4.page.getByRole('button', { name: 'Skip intro' }).click();
+    await p4.page.keyboard.type('Mumbai', { delay: 60 });
+    const typed = await p4.page.locator('#search-input').inputValue();
+    check(typed === 'Mumbai', `"Mumbai" is in the box ("${typed}")`);
+    check(!(await visible(p4.page, '#panel')) && !(await visible(p4.page, '#pedia')) && !(await visible(p4.page, '#menu')), 'no letter opened anything');
+    check((await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed')) === sound, 'nor touched the sound');
+    check(/Mumbai/.test(await p4.page.locator('#search-results [data-k="0"]').textContent()), 'the city is offered first');
+    await collect(p4.page, p4.problems, 'skip and type');
+    await p4.page.close();
+  });
+
   const sent = [...srv.stats.entries()];
   const sum = (re) => sent.filter(([k]) => re.test(k)).reduce((a, [, v]) => a + v, 0);
   notes.push(`transferred (gzip): JS ${(sum(/\.js$/) / 1024).toFixed(0)} kB, CSS ${(sum(/\.css$/) / 1024).toFixed(0)} kB, fonts ${(sum(/\.woff2?$/) / 1024).toFixed(0)} kB, data ${(sum(/^\/data\//) / 1024).toFixed(0)} kB, audio requests ${sent.filter(([k]) => /^\/audio\//.test(k)).length}`);
@@ -321,6 +343,28 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
       check(!(await early.page.locator('#loading, .ix-gate, .ix-hold, .ob-cap, canvas.ix-drift').count()), 'nothing of the opening is left');
       await collect(early.page, early.problems, 'early gate');
     } finally { go(); await ctx2.close(); }
+  });
+  await step('Back in a film ends it as Skip does, then closes the search list; "Watch silently" is kept', async () => {
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx2.addInitScript(() => { window.__sccCine = true; });
+    const b = await open(ctx2);
+    const back = async () => { await b.page.evaluate(() => history.back()); await b.page.waitForTimeout(900); };
+    try {
+      await b.page.getByRole('button', { name: /Watch silently/ }).tap({ timeout: 60000 });
+      await b.page.locator('canvas.ix-drift').waitFor({ state: 'attached', timeout: 20000 });
+      await ready(b.page);
+      await back();
+      check(b.page.url().startsWith(srv.url), 'Back stays on the site');
+      await b.page.locator('.ix-door-tip').waitFor({ state: 'visible', timeout: 20000 });
+      check(!(await b.page.evaluate(() => window.civ.onboardingState().active)), 'Back ended the film');
+      check(await b.page.evaluate(() => JSON.parse(localStorage.getItem('scc.sound.v1')).on === false), 'the silent choice is kept for the next visit');
+      await b.page.locator('#search-input').fill('Laho');
+      await b.page.locator('#search-results [data-k]').first().waitFor({ state: 'visible' });
+      await b.page.waitForTimeout(700);
+      await back();
+      check(b.page.url().startsWith(srv.url) && !(await visible(b.page, '#search-results')), 'Back closed the search list');
+      await collect(b.page, b.problems, 'Back in a film');
+    } finally { await ctx2.close(); }
   });
   await step('the film locks to its music; a stray key does not cut the prologue; rewind runs back on black in a hush', async () => {
     const p3 = await open(ctx, '?intro=rewind');
@@ -591,6 +635,24 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await page.waitForTimeout(800);
     for (const [q, want] of [['ঢাকা', 'Dhaka'], ['لاہور', 'Lahore'], ['कोलकाता', 'Kolkata'], ['சென்னை', 'Chennai'], ['Trivandrum', 'Thiruvananthapuram'], ['Phagwara', 'Phagwara']]) check((await first(q)).includes(want), `"${q}" finds ${want} (${await first(q)})`);
     for (const [q, want] of [['Kerala', /STATE/i], ['Orissa', /Odisha/], ['NWFP', /Khyber/]]) check(want.test(await first(q)) && /STATE/i.test(await first(q)), `"${q}" finds the state first (${await first(q)})`);
+    for (const [q, want] of [['Lahore Pakistan', /^\S* ?Lahore Punjab, Pakistan/], ['dhaka, bd', /Dhaka/], ['hyderabad pakistan', /Hyderabad Sindh/], ['bhutan', /Bhutan The whole country/]]) check(want.test(await first(q)), `"${q}" finds the place (${await first(q)})`);
+    check(!(await first('Berlin')) && /beyond this map/.test(await page.locator('#search-results').innerText()), 'a city elsewhere is told to be beyond this map');
+  });
+  await step('city: an address the site does not have opens the map', async () => {
+    const lost = await ctx.newPage();
+    await lost.goto(new URL('/c/Lahore', page.url()).href);
+    await lost.waitForFunction(() => window.__civApp && !document.getElementById('panel').hidden, null, { timeout: 60000 });
+    check((await lost.locator('#panel h2').innerText()).toLowerCase() === 'lahore', '/c/Lahore leads to Lahore');
+    await lost.waitForFunction(() => !document.querySelector('.home-film'), null, { timeout: 30000 });
+    await lost.waitForTimeout(2500);
+    await lost.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
+    await lost.locator('#panel [data-send]').tap();
+    await lost.locator('#send-card').waitFor({ state: 'visible' });
+    await lost.waitForTimeout(500);
+    await lost.evaluate(() => history.back());
+    await lost.waitForTimeout(900);
+    check(await lost.evaluate(() => !document.querySelector('#send-card') && !document.getElementById('panel').hidden), 'Back closes the Send card and only the card');
+    await lost.close();
   });
   await step('city: Send makes a picture and a link', async () => {
     await page.keyboard.press('Escape');
@@ -601,6 +663,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await pic.waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => { const i = document.querySelector('.send-card img'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1350; }, null, { timeout: 15000 });
     check(true, 'the picture is 1080 x 1350');
+    check(!(await page.evaluate(() => [...document.querySelectorAll('a[href]')].some((a) => /wa\.me|\/c\//.test(a.href)))), 'no link in the page carries the name of the place');
     await page.keyboard.press('Escape');
   });
   await step('city: "I\u2019ve been here" and the map of places', async () => {
@@ -670,7 +733,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(text.includes(`?clue=${id}`) && !text.includes(name), `the message for a friend carries the question, not the name (${text})`);
     await page.locator('.td-step').click();
     await page.waitForTimeout(1500);
-    check(await page.evaluate(() => !!window.__civApp.panel), '"Step into" opens something');
+    check(await page.evaluate(() => !!window.__civApp.panel || !document.getElementById('popup').hidden), '"Step into" opens something');
     await collect(page, problems, "today's place");
     await ctx.close();
   });

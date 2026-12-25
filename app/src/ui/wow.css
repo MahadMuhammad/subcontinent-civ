@@ -51,6 +51,8 @@ body.pedia-open .tour-card { top: auto; bottom: 28px; left: 40px; }
 }
 body.panel-open .fact-card, body.pedia-open .fact-card, .fact-card.tour-hidden, body.cmp-open .fact-card { display: none; }
 body.monsoon-on .fact-card, body.era-on .fact-card { bottom: 178px; }
+/* one that comes by itself does not come over the years or the rains */
+body:is(.monsoon-on, .era-on):not(.fact-asked) .fact-card { display: none; }
 .fc-head { display: flex; align-items: center; gap: 7px; }
 .fc-t { font-family: var(--display); font-size: 12.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold2); }
 .fc-cat { font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -238,4 +240,3 @@ body.cmp-picking .map-canvas { cursor: crosshair !important; }
 .w-rule { margin: -2px 0 8px; font-size: 13px; }
 .w-chip { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; font-weight: 700; color: var(--gold2); border: 1px solid var(--gold-dim); vertical-align: 1px; }
 .w-desc { font-family: var(--serif); font-size: 15px; color: var(--text); line-height: 1.3; }
-@media (min-width: 821px) { body.tour-on .bottom-left .legend { max-height: max(120px, calc(100vh - 560px)); max-height: max(120px, calc(100dvh - 560px)); overflow-y: auto; scrollbar-width: thin; } }

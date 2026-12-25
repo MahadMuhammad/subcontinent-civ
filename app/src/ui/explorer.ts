@@ -45,7 +45,7 @@ export class Explorer {
       let num = 0, tot = 0;
       for (let i = 0; i < a.length && tot < 200; i++) if (a[i] != null) { tot++; if (typeof a[i] === 'number') num++; }
       if (!tot || num / tot < 0.9) continue;
-      if (/^(x_lon|x_lat|census_code|state_code|census_year|rel_year)$/.test(k)) continue;
+      if (/^(x_lon|x_lat|census_code|state_code|census_year|rel_year)$/.test(k) || /^(x_)?(rel|religion)_/.test(k)) continue; // (faiths are not measured against anything)
       const info = d.columns.district[k] || {};
       this.opts.push({ key: k, label: info.label || k.replace(/^x_/, '').replace(/_/g, ' '), group: info.group || 'Other', info });
     }

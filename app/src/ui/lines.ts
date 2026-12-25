@@ -20,7 +20,12 @@ const list = (v: unknown): string[] => (Array.isArray(v) ? v : []).map((x) => (x
 /** a nickname has to say something in English, and stand on its own feet rather than on another city's */
 const NICK = /\b(City|Capital|Queen|Prince|Jewel|Bride|Heart|Gateway|Garden|Land|Town|Venice|Crown|Granary|Abode|Island|Bowl|Paradise)\b/;
 const NICK_NO = /Manchester|Detroit|Paris|Oxford|Silicon|Switzerland|Scotland|Holland|Little |Mini |California|Vegas|Ruhr|Mumbai|Constantinople|Martyr|Warrior|Soldier|Minister|Lions|twelve|Below|Jerusalem|\]|\(|&|\/|Industrial|Commercial|Petrochem|Power|Energy|Chemical|Fertilizer|udicial|Coaching|IT |Pub |Dollar|Second|Tri-City|Cracker|Millennium|Medi |Education|Knitwear|Health|Sports|Tiger|Pump|education|Steel|Coal|Black Gold|Seed|Company|Arunachal|Djinns|Spiritual|Cows|Garden City$|Valley|Birds|Street Food|Bardoli|and |Devotion|^City of Life|, |Mindfulness|Pensioner|Retreat|Scindias|Benne|Dhulian/;
+/** what the published lists leave out (each read in the city's Wikipedia article) */
+const CALLED: Record<string, string> = { Ratnapura: 'the City of Gems' };
+const HOME_OF: Record<string, string> = { Trincomalee: 'the Koneswaram Temple', Ratnapura: 'the Maha Saman Devalaya temple' };
 export function nickname(info: InfoLike | null | undefined): string | null {
+  const own = CALLED[String(info?.name)];
+  if (own) return own;
   const n = list(info?.nicknames).find((s) => NICK.test(s) && !NICK_NO.test(s) && !/\b(of|to)$/i.test(s) && s.length <= 40);
   if (!n) return null;
   const t = n.replace(/^the /i, '').replace(/^heart/, 'Heart').replace(/\b(city|lake|hills|town)\b/g, (w) => w[0].toUpperCase() + w.slice(1)).replace(/Of/g, 'of').replace('Tourist', 'Tourism').replace(/^Cultural capital/, 'Cultural Capital').replace(/of Arabian sea/i, 'of the Arabian Sea').replace('victory', 'Victory').replace('granites', 'Granites');
@@ -38,6 +43,40 @@ function largest(c: CityLike, pool: CityLike[]): boolean {
 
 /** the published founding year is a fort, a temple or a town plan; the place itself is older or was named later */
 const OLDER = /^(Thanjavur|Kannur|Vellore|Aizawl|Belgaum|Warangal|Amravati|Buxar)$/;
+/**
+ * Published as "documented founding", but the year is that of a district, a town council, a merger, a new name, a move
+ * of the capital, a fort or a guess: read one by one against the evidence printed beside each. No founding is claimed.
+ */
+const NOT_FOUNDED = new Set(('Ahmedabad|Aligarh|Amaravati|Araria|Asansol|Basirhat|Beed|Begusarai|Bhusawal|Birendranagar|Birgunj|Budaun|Chakradharpur|Chandpur|Chandrapur|'
+  + 'Chhatrapati Sambhajinagar|Chhindwara|Cumilla|Dhanbad|Dhulian|Dindigul|Gelephu|Ghorahi|Godawari|Gujar Khan|Gujrat|Hubli–Dharwad|Itanagar|Jalgaon|'
+  + 'Jalpaiguri|Jamalpur|Jamshedpur|Jind|Jitpursimara|Jorhat|Kannur|Khairpur|Khulna|Kohima|Kollam|Kushtia|Larkana|Latur|Leh|Machilipatnam|Maunath Bhanjan|'
+  + 'Medininagar|Mehsana|Motihari|Munger|Murwara|Mymensingh|Nagaon|Nagapattinam|Nanded Waghala|Nandurbar|Panaji|Puducherry|Purnia|Purulia|Quetta|Saharsa|'
+  + 'Shakargarh|Silvassa|Sitamarhi|Siwan|Tando Adam|Tangail|Thanjavur|Tirupati|Tonk|Triyuga|Tulsipur|Vellore').split('|'));
+
+export interface Founding { kind: 'founded' | 'remains' | 'record' | 'told' | 'status'; label: string; text: string; /** the years since then are the age of the place */ aged: boolean }
+/**
+ * What the published date says, in its own words. Most of the dates are the first one the place's article gives, or the
+ * year it got a town council: those are never called a founding, and never turned into an age.
+ */
+export function founding(info: InfoLike | null | undefined): Founding | null {
+  const conf = String(info?.confidence ?? ''), y = info?.founded_year;
+  const raw = String(info?.founded_text ?? '');
+  let text = raw.replace(/^first dated reference\s+|^existed by\s+/i, '')
+    .replace(/\s*\((?:municipal\/administrative status|earliest dated reference in the article|Incorporated.*|Granted municipality status|Years ago)\)$/i, '')
+    .replace(/\s+—\s+….*$/, '').replace(/(\d)\(/g, '$1 (').replace(/(\d)(BCE?|CE|AD)\b/g, '$1 $2').trim();
+  if (!text && typeof y === 'number') text = y < 0 ? `${-y} BCE` : String(y);
+  text = text.replace(/ \(Wikipedia estimate\)|, Wikipedia infobox 'Settled'|^In (?=\d)/g, '').replace(/(\d(?:st|nd|rd|th))-(?=century)/g, '$1 ').replace(/^(\d+th) centuries/, '$1 century')
+    .replace(/\bCentury\b/g, 'century').replace(/^(?=beginning)/, 'the ');
+  if (!text) return null;
+  if (/^documented|planned/.test(conf)) return NOT_FOUNDED.has(String(info?.name ?? '')) ? null : { kind: 'founded', label: 'Founded', text, aged: true };
+  if (conf === 'archaeological') return { kind: 'remains', label: 'Oldest remains', text, aged: !/caves|megaliths/.test(text) };
+  if (conf === 'municipal status') return /Preceded/.test(text) ? null : { kind: 'status', label: 'Municipal status since', text, aged: false };
+  if (/^tradition|unverified|nearby|estimated/.test(conf)) return { kind: 'told', label: 'Said to go back to', text, aged: false };
+  // an article whose first date is a modern one says nothing about when the place began; a year like "33 CE" is a legend's
+  if (typeof y === 'number' && y >= 1800 && /^first dated|^existed by/i.test(raw)) return null;
+  if (/^\d{1,2} (CE|AD)$/.test(text)) return { kind: 'told', label: 'Said to go back to', text, aged: false };
+  return { kind: 'record', label: 'On record by', text, aged: false };
+}
 const metres = (m: number) => Math.round(m).toLocaleString('en-US');
 export const elevationOf = (info: InfoLike | null | undefined): number | null => { const v = Number(info?.elevation_m); return Number.isFinite(v) && info?.elevation_m != null ? v : null; };
 
@@ -54,7 +93,7 @@ export function proudLine(c: CityLike, info: InfoLike | null | undefined, cities
   if (m != null && m >= 1200) return `${metres(m)} m above the sea.`;
   const y = info?.founded_year, first = Number(info?.first_mention_year ?? NaN);
   if (typeof y === 'number' && y >= 1000 && y <= 1850 && y % 100 > 1 && /^(documented founding|modern planned city)$/.test(String(info?.confidence))
-    && String(info?.founded_text ?? '').includes(String(y)) && !(first < y) && !OLDER.test(c.name)) return `Founded in ${y}.`;
+    && String(info?.founded_text ?? '').includes(String(y)) && !(first < y) && !OLDER.test(c.name) && !NOT_FOUNDED.has(c.name)) return `Founded in ${y}.`;
   return null;
 }
 
@@ -95,6 +134,8 @@ export function sight(info: InfoLike | null | undefined): string | null {
 }
 
 export function warmLine(info: InfoLike | null | undefined): string | null {
+  const own = HOME_OF[String(info?.name)];
+  if (own) return `Home of ${own}.`;
   if ((info?.curated_fields || []).includes('famous_food')) {
     const f = list(info?.famous_food).filter((x) => !/ and |namak mandi/i.test(x)).map(dish).filter((x, k, a) => !a.some((o, j) => j < k && o.toLowerCase().includes(x.toLowerCase()))).slice(0, 2);
     if (f.length) return `Come hungry for ${f.join(' and ')}.`;

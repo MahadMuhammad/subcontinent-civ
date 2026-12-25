@@ -5,8 +5,8 @@ import type { Data } from '../data';
 import { esc, fmt, hasValue, safeUrl } from '../format';
 import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
 import { districtStyle, greatPersonIcon, hazardIcon, icon, wonderSign } from './icons';
-import { ageText, fmtYear, normName, type CityInfo } from './v2data';
-import { rainSparkHTML } from './monsoon';
+import { ageText, cityInfoFor, fmtYear, normName, type CityInfo } from './v2data';
+import { founding } from './lines';
 import { contested, whereCity } from './spot';
 import { wonderFame } from '../map/fame';
 import { countedSaid, plainLabel } from './names';
@@ -83,7 +83,7 @@ export function cites(d: Data, ids: string[] | undefined, country?: string | nul
 
 /** yield chips for the yields that are present (a zero yield on a city or hex means "nothing recorded");
  *  '' when there is none, so the caller can drop the whole section */
-function yieldChips(d: Data, y: Record<string, number | null | undefined> | undefined, opt: { small?: boolean } = {}): string {
+export function yieldChips(d: Data, y: Record<string, number | null | undefined> | undefined, opt: { small?: boolean } = {}): string {
   const ys = (d.meta.yields || []).filter((t) => { const v = y?.[t.key]; return typeof v === 'number' && Number.isFinite(v) && v !== 0; });
   if (!ys.length) return '';
   return `<div class="yields">${ys.map((t) => `<span class="ychip" title="${esc(t.name)}"><i style="background:${t.color}">${t.icon}</i>${esc(fmt(y![t.key] as number, 'compact'))}${opt.small ? '' : ` <small>${esc(t.name)}</small>`}</span>`).join('')}</div>`;
@@ -192,10 +192,10 @@ export function chronicleHTML(d: Data, c: City, info: CityInfo | null | undefine
   const food = strList(info.famous_food);
   const langs = strList(info.languages);
   const lms = (Array.isArray(info.landmarks) ? info.landmarks : []).map((l) => (typeof l === 'string' ? { name: l, qid: null } : l)).filter((l) => l && l.name);
-  const founded = info.founded_text || (typeof info.founded_year === 'number' ? fmtYear(info.founded_year) : '');
+  const from = founding(info), founded = from?.text ?? '';
   const para = (t: unknown) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join('');
   const out: string[] = [];
-  out.push(`<div class="chron-top">${founded || age ? `<div class="founded"><div class="hourglass">⌛</div><div>${founded ? `<div class="kicker">Founded</div><div class="f-when">${esc(founded)}</div>` : ''}${age ? `<div class="f-age">${esc(age)}</div>` : ''}</div></div>` : ''}
+  out.push(`<div class="chron-top">${founded || age ? `<div class="founded"><div class="hourglass">⌛</div><div>${founded ? `<div class="kicker">${from!.label}</div><div class="f-when">${esc(founded)}</div>` : ''}${age ? `<div class="f-age">${esc(age)}</div>` : ''}</div></div>` : ''}
     ${nick.length ? `<div class="nicks">${nick.map((n) => `<span class="nick">“${esc(n)}”</span>`).join('')}</div>` : ''}</div>`);
   if (info.summary) out.push(`<div class="lede">${para(info.summary)}</div>`);
   if (kf.length) out.push(`<h4>Known for</h4><ul class="known">${kf.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`);
@@ -350,17 +350,7 @@ const CITY_LABELS: Record<string, ColumnInfo> = {
   pop_urban_region: { label: 'People in the wider city', format: 'int' },
 };
 
-// ------------------------------------------------------------------ Hex inspector
-const HEX_SKIP = new Set(['id', 'q', 'r', 'x', 'y', 'admin', 'scope', 'water', 'terrain', 'feature', 'relief', 'river', 'dispute', 'district', 'city', 'owner', 'pov_ind', 'pov_pak', 'pov_chn', 'pov_npl', 'pov_bgd', 'gdp_admin']);
-
-export function hexTitle(d: Data, i: number): string {
-  const t = d.meta.terrain[d.terrainKeys[d.terrain[i]]]?.name || d.terrainKeys[d.terrain[i]] || '';
-  const rel = d.relief[i] === 1 ? ' Hills' : d.relief[i] === 2 ? ' Mountains' : '';
-  const fk = d.featureKeys[d.feature[i]];
-  const f = fk && fk !== 'none' ? ', ' + (d.meta.features[fk]?.name || fk) : '';
-  return `${t}${d.water[i] ? '' : rel}${f}`;
-}
-
+// ------------------------------------------------------------------ whose ground (the page of a piece of land is ui/land.ts)
 export function disputeText(d: Data, i: number): string | null {
   const k = d.dispute[i];
   if (k < 0) return null;
@@ -368,67 +358,6 @@ export function disputeText(d: Data, i: number): string | null {
   const adm = z.administered_by ? `administered by ${z.administered_by}` : 'no single administrator';
   const cl = (z.claimed_by || []).filter(Boolean);
   return `Disputed: ${z.name} — ${adm}${cl.length ? `; claimed by ${cl.join(' and ')}` : ''}`;
-}
-
-export function hexInspector(d: Data, i: number, worldview: string): string {
-  const out: string[] = [];
-  const cc = d.countryOf(i, worldview);
-  const col = cc ? d.meta.countries[cc]?.color || '#888' : '#556';
-  const id = d.ids[i];
-  out.push(`<div class="ph"><div class="stripe" style="background:${col}"></div>
-    <div class="sub">One piece of the land</div>
-    <h2>${esc(hexTitle(d, i))}</h2>
-    ${d.river[i] ? '<div class="sub">〰 River</div>' : ''}
-  </div>`);
-  const rows: string[] = [];
-  if (cc) rows.push(`<tr><td>${worldview === 'defacto' ? 'Run by' : 'Country, on these borders'}</td><td class="v">${countryName(d, cc)}</td></tr>`);
-  if (worldview !== 'defacto' && d.countryOf(i) && d.countryOf(i) !== cc) rows.push(`<tr><td>Run by</td><td class="v">${countryName(d, d.countryOf(i))}</td></tr>`);
-  const dz = disputeText(d, i);
-  if (dz) {
-    const z = d.meta.disputes[d.dispute[i]];
-    const cl = (z.claimed_by || []).filter(Boolean).join(', ');
-    const sub = [z.administered_by ? `Administered by ${esc(z.administered_by)}` : '', cl ? `claimed by ${esc(cl)}` : ''].filter(Boolean).join('; ');
-    rows.push(`<tr><td>Disputed area</td><td class="v" style="color:#ffb3a8">${esc(z.name)}${sub || z.note ? `<br><span class="small">${sub}${z.note ? `${sub ? '<br>' : ''}${esc(z.note)}` : ''}</span>` : ''}</td></tr>`);
-    const wvs = (d.meta.worldviews || []).filter((w) => w.key !== 'defacto').map((w) => `${esc(w.name.replace(/^As claimed by /, ''))}: ${countryName(d, d.countryOf(i, w.key))}`);
-    if (wvs.length) rows.push(`<tr><td>As each government draws it</td><td class="v small">${wvs.join('<br>')}</td></tr>`);
-  }
-  const di = d.district[i];
-  if (di >= 0) rows.push(`<tr><td>District</td><td class="v"><span class="link"${go({ type: 'district', id: di })}>${esc(d.districtName(di))}</span>${d.districtValue('admin1', di) ? `<br><span class="small">${esc(d.districtValue('admin1', di))}</span>` : ''}</td></tr>`);
-  const own = d.owner[i];
-  if (own >= 0) { const c = d.cityRef(own); if (c) rows.push(`<tr><td>Worked by city</td><td class="v"><span class="link"${go({ type: 'city', id: c.id })}>${esc(c.name)}</span></td></tr>`); }
-  const ci = d.city[i];
-  if (ci >= 0 && ci !== own) { const c = d.cityRef(ci); if (c) rows.push(`<tr><td>City centre</td><td class="v"><span class="link"${go({ type: 'city', id: c.id })}>${esc(c.name)}</span></td></tr>`); }
-  rows.push(`<tr><td>Area</td><td class="v">${esc(fmt(d.meta.hex?.area_km2 ?? 346.4, 'float1'))} km²</td></tr>`);
-  const lon = d.hexValue('lon', i), lat = d.hexValue('lat', i);
-  if (typeof lon === 'number' && typeof lat === 'number') rows.push(`<tr><td>Where it is</td><td class="v">${Math.abs(lat).toFixed(2)}° ${lat < 0 ? 'south' : 'north'}, ${lon.toFixed(2)}° east</td></tr>`);
-  out.push(`<div class="sec"><h3>Overview</h3><table class="kv">${rows.join('')}</table></div>`);
-  const yc = yieldChips(d, hexYields(d, i));
-  const ap = d.hexValue('appeal', i);
-  if (yc || hasValue(ap)) out.push(`<div class="sec"><h3>What the land gives</h3>${yc}${hasValue(ap) ? `<div class="small muted" style="margin-top:6px">Beauty: <b style="color:var(--parch)">${esc(fmt(ap))}</b></div>` : ''}</div>`);
-  // all hex columns grouped
-  const yieldKeys = new Set((d.meta.yields || []).map((y) => y.key).concat(['appeal']));
-  const groups = new Map<string, string[]>();
-  const keys = Object.keys(d.cols).filter((k) => !HEX_SKIP.has(k) && !yieldKeys.has(k) && k !== 'lon' && k !== 'lat' && !k.startsWith('monsoon_'));
-  // monthly rainfall (monsoon.json, loaded with the Monsoon lens): a 12-bar chart instead of 12 rows
-  if (d.cols.monsoon_m1 && !d.water[i]) {
-    const v = Array.from({ length: 12 }, (_, k) => { const x = d.cols[`monsoon_m${k + 1}`]?.[i]; return typeof x === 'number' ? x : NaN; });
-    if (v.some(Number.isFinite)) {
-      const on = d.cols.monsoon_onset?.[i];
-      const mi = typeof on === 'string' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].indexOf(on) + 1 : 0;
-      out.push(`<div class="sec"><h3>Rainfall by month</h3>${rainSparkHTML(v, 0, d.columns.hex.monsoon_m1?.unit || 'mm', mi)}<div class="rain-months">${'JFMAMJJASOND'.split('').map((m) => `<span>${m}</span>`).join('')}</div>${cites(d, d.columns.hex.monsoon_m1?.sources)}</div>`);
-    }
-  }
-  for (const k of keys) {
-    const info = d.columns.hex[k] || {};
-    const row = rowFor(d, k, d.hexValue(k, i), info, d.countryOf(i));
-    if (!row) continue;
-    const g = info.group || 'Other';
-    if (!groups.has(g)) groups.set(g, []);
-    groups.get(g)!.push(row);
-  }
-  if (groups.size) out.push(`<div class="sec"><h3>More about this land</h3><table class="kv">${[...groups.entries()].map(([g, r]) => `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>${r.join('')}`).join('')}</table></div>`);
-  if (di >= 0) out.push(districtTable(d, di));
-  return out.join('');
 }
 
 /** one table row, or '' when the value is missing (rows without data are left out entirely) */
@@ -453,8 +382,12 @@ export function districtTable(d: Data, di: number): string {
   const groups = new Map<string, string[]>();
   const country = String(d.districtValue('country', di) ?? '') || null;
   const seen = new Set<string>();
-  for (const k of Object.keys(d.districts.cols)) {
-    if (D_SKIP.has(k)) continue;
+  // faiths in the order of the alphabet, and none of them named the largest
+  const says = (k: string) => String(d.columns.district[k]?.label || k), all = Object.keys(d.districts.cols), faith = (k: string) => /^rel_(?!year|other)/.test(k);
+  const faiths = all.filter(faith).sort((a, b) => says(a).localeCompare(says(b)));
+  for (let k of all) {
+    if (D_SKIP.has(k) || k.startsWith('religion_major')) continue;
+    if (faith(k)) k = faiths.shift()!;
     const info = d.columns.district[k] || {};
     const row = rowFor(d, k, d.districtValue(k, di), info, country);
     if (!row) continue;
@@ -499,18 +432,23 @@ export function advisorView(d: Data, a: Advisor): string {
   out.push(`<div class="adv-strip">${d.advisors.map((x) => `<button class="adv-mini${x.key === a.key ? ' on' : ''}" data-go="advisor:${esc(x.key)}" title="${esc(x.name)} — ${esc(x.title || '')}">${esc(x.icon || x.name[0])}</button>`).join('')}<button class="adv-mini all" data-go="council:all" title="All advisors">☰</button></div>`);
   out.push(`<div class="adv-head"><div class="portrait">${esc(a.icon || a.name?.[0] || '?')}</div><div><div class="small muted" style="letter-spacing:.12em;text-transform:uppercase">Advisor</div><h2>${esc(a.name)}</h2>${a.title ? `<div class="sub">${esc(a.title)}</div>` : ''}</div></div>`);
   if (a.intro) out.push(`<div class="quote">“${esc(a.intro)}”</div>`);
-  if (a.insights?.length) {
-    out.push(`<div class="sec"><h3>Counsel</h3>${a.insights.map((s) => {
+  // faiths are not set against one another: no counts of followers, no "most", places in the order of the alphabet
+  const even = a.key === 'religion', said = even ? (a.insights || []).filter((s) => !/adherents|largest|most /i.test(s.text)) : a.insights || [];
+  if (said.length) {
+    out.push(`<div class="sec"><h3>Counsel</h3>${said.map((s) => {
       const clickable = s.ref && s.ref.type;
       return `<div class="insight${clickable ? ' clickable' : ''}"${go(s.ref)}><span>${esc(s.text)}</span>${clickable ? `<span class="go">${s.ref!.type === 'city' ? '🏙' : s.ref!.type === 'district' ? '🗺' : '⬡'} Show</span>` : ''}</div>`;
     }).join('')}</div>`);
   }
-  for (const rk of a.rankings || []) {
+  const lists = !even ? a.rankings || [] : (a.rankings || []).filter((r) => !String(r.column || '').startsWith('rel_'))
+    .map((r) => ({ ...r, title: r.title.replace(/^Most renowned /, '').replace(/ \(Wikipedia editions\)$/, '').replace(/^./, (c) => c.toUpperCase()), rows: [...(r.rows || [])].sort((x, y) => String(x.name).localeCompare(String(y.name))) }))
+    .sort((x, y) => x.title.localeCompare(y.title));
+  for (const rk of lists) {
     const info: ColumnInfo = { ...(rk.column ? d.colInfo(rk.column, rk.table === 'district' ? 'district' : rk.table === 'city' ? 'city' : 'hex') : {}), ...(rk.format ? { format: rk.format } : {}), ...(rk.unit ? { unit: plainLabel(rk.unit) } : {}) };
     const rows = (rk.rows || []).filter((r) => r && hasValue(r.name) && hasValue(r.value));
     if (!rows.length) continue;
     out.push(`<div class="sec"><div class="rank-title">${esc(plainLabel(rk.title))}</div><table class="rank">${rows.map((r, k) =>
-      `<tr class="${r.ref ? 'clickable' : ''}"${go(r.ref)}${r.ref?.type === 'district' ? ` data-hl-district="${esc(r.ref.id)}"` : ''}><td class="n">${k + 1}</td><td>${esc(r.name)}</td><td class="v">${esc(fmt(r.value, info))}</td></tr>`).join('')}</table></div>`);
+      `<tr class="${r.ref ? 'clickable' : ''}"${go(r.ref)}${r.ref?.type === 'district' ? ` data-hl-district="${esc(r.ref.id)}"` : ''}>${even ? '' : `<td class="n">${k + 1}</td>`}<td>${esc(r.name)}</td>${even ? '' : `<td class="v">${esc(fmt(r.value, info))}</td>`}</tr>`).join('')}</table></div>`);
   }
   return out.join('');
 }
@@ -522,7 +460,8 @@ export const CITY_RULE = 'Every city of 100,000 people or more, every capital, a
 /** "All cities" directory (opened from the 🏙️ counter): every city on the map, filtered by the country selector */
 export function citiesView(d: Data, country: string | null, sort: CitySort): string {
   const cs = d.cities.filter((c) => !country || c.country === country);
-  const founded = (c: City) => (c as City & { founded_year?: number | null }).founded_year;
+  // the year of a town council says nothing about how old the place is
+  const founded = (c: City) => { const i = cityInfoFor(c), k = i && founding(i)?.kind; return i && (!k || k === 'status') ? null : (c as City & { founded_year?: number | null }).founded_year; };
   const rows = [...cs].sort((a, b) =>
     sort === 'name' ? a.name.localeCompare(b.name)
       : sort === 'old' ? (founded(a) ?? 1e9) - (founded(b) ?? 1e9) || (b.pop || 0) - (a.pop || 0)
@@ -539,9 +478,9 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
       return `<li class="city-row" data-name="${esc(normName(c.name))}"${go({ type: 'city', id: c.id })}>
         <span class="cr-rank">${k + 1}</span><span class="cr-size" title="City size">${c.size}</span>
         <span class="cr-name"><b>${esc(c.name)}${c.capital === 'national' ? ' <span class="cr-cap" title="National capital">★</span>' : ''}</b><span class="small muted">${esc(meta)}</span></span>
-        <span class="cr-val">${sort === 'old' ? (fy != null ? esc(fmtYear(fy)) : '<span class="muted" title="Founding date not recorded">—</span>') : c.pop ? fmt(c.pop, 'compact') : ''}</span></li>`;
+        <span class="cr-val">${sort === 'old' ? (fy != null ? esc(fmtYear(fy)) : '<span class="muted" title="No early date known">—</span>') : c.pop ? fmt(c.pop, 'compact') : ''}</span></li>`;
     }).join('')}</ol>
-    <div class="small muted" style="margin-top:8px">Populations: the last official count, carried forward to 2025, for the city and its suburbs. Founding years are approximate for ancient cities.</div>`;
+    <div class="small muted" style="margin-top:8px">Populations: the last official count, carried forward to 2025, for the city and its suburbs. The years under Oldest are when a place was founded or first written about, and approximate for ancient cities.</div>`;
 }
 
 export function wondersView(d: Data): string {

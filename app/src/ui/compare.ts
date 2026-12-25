@@ -2,6 +2,7 @@
 // panel starts a pick (search box, or click a city / hex on the map); the card opens with what the two
 // share and then sets their figures side by side. Nobody wins, and faith is never compared. URL: ?compare=a,b (city id or name; "d:<district_id>" for a
 // district). Closes with ✕, Esc or a click on the backdrop.
+import { coarsePointer } from './prefs';
 import type { App } from './app';
 import type { City } from '../types';
 import { esc, fmt, hasValue } from '../format';
@@ -11,6 +12,7 @@ import { cityYields, gpList } from './panels';
 import { cityColor, whereCity } from './spot';
 import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
+import { founding } from './lines';
 
 export type Side = { kind: 'city'; c: City } | { kind: 'district'; di: number };
 interface Row { label: string; icon?: string; a: number | string | null; b: number | string | null; fa?: string; fb?: string; bars?: boolean; tip?: string }
@@ -73,7 +75,7 @@ export class Compare {
     el.className = 'cmp-pick card ui';
     const what = first.kind === 'city' ? 'city' : 'district';
     el.innerHTML = `<span class="cp-ic">⚖</span><div class="cp-main"><div class="cp-t">Compare <b>${esc(this.name(first))}</b> with…</div>
-      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or tap one on the map</span></div>
+      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or ${coarsePointer() ? 'tap' : 'click'} one on the map</span></div>
       <div class="cp-res" id="cp-res" role="listbox" aria-label="Matching ${what === 'city' ? 'cities' : 'districts'}" hidden></div></div><button class="cp-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>`;
     if (!this.pickEl) { $('#app').appendChild(el); this.pickEl = el; }
     document.body.classList.add('cmp-picking');
@@ -251,13 +253,14 @@ export class Compare {
     const gp = gpc && typeof gpc === 'object' ? Object.values(gpc).reduce((a, b) => a + (+b || 0), 0) : gpList(c).length;
     const gdp = typeof c.gdp_usd_bn === 'number' ? c.gdp_usd_bn as number : typeof c.gdp === 'number' ? (c.gdp as number) / 1e9 : null;
     const pt = typeof c.pop_territory === 'number' ? c.pop_territory as number : c.pop;
-    const founded = info && typeof info.founded_year === 'number' ? info.founded_year : typeof c.founded_year === 'number' ? c.founded_year as number : null;
-    // approximate dates (estimates, archaeology, first mentions) read "c. …" rather than a precise year
-    const approx = !!info && !['documented founding', 'modern planned city', 'municipal status'].includes(String((info as any).confidence || ''));
+    // only a founding is compared as one: a first mention or the year of a town council says nothing about age
+    const from = info ? founding(info) : null;
+    const founded = from?.aged && typeof info!.founded_year === 'number' ? info!.founded_year : null;
+    const approx = from?.kind !== 'founded';
     return {
       pop: c.pop && c.pop > 0 ? c.pop : null, size: c.size, gdp: gdp && gdp > 0 ? gdp : null, gpc: gdp && pt ? gdp * 1e9 / pt : null,
       lit: wmean('literacy_rate'), gp: gp || null, wonders: ((c.wonders || []) as unknown[]).filter(hasValue).length || null,
-      founded, approx, age: info ? ageText(info) : founded != null ? ageText({ founded_year: founded }) : '', yields: cityYields(D, c),
+      founded, approx, age: info ? ageText(info) : '', yields: cityYields(D, c),
     };
   }
 
@@ -332,6 +335,6 @@ export class Compare {
       ${shared ? `<p class="cmp-shared">${esc(shared)}</p>` : ''}
       <div class="cmp-head">${this.head(a, 'a')}<button class="cmp-swap" title="Swap sides">⇄</button>${this.head(b, 'b')}</div>
       <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">Nothing to set side by side yet</div>'}</div>
-      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}Tap a name to go there</div>`;
+      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}${coarsePointer() ? 'Tap' : 'Click'} a name to go there</div>`;
   }
 }

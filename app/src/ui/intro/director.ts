@@ -46,6 +46,7 @@ import { esc } from '../../format';
 import { $ } from '../dom';
 import { closeDoors, flight, gateLeaves, gateTapped, openGate, type Gate } from './gate';
 import { automatedBrowser, reducedMotion, storeGet, storeSet } from '../prefs';
+import { closeFilm, openFilm } from '../back';
 import { state } from '../../state';
 import { MONSOON_LENS_KEY } from '../keys';
 import { fmtYear, lonLatToXY } from '../v2data';
@@ -362,6 +363,7 @@ export class IntroDirector {
   leave() {
     if (this.mapUp || this.leaving || !this.active) return;
     this.leaving = true;
+    closeFilm();
     if (!this.film) void import('./drift').then((m) => m.dropDrift()).catch(() => { /* never came */ });
     this.lineFree();
     this.token++;
@@ -549,7 +551,7 @@ export class IntroDirector {
       this.entered = new Promise<void>((r) => { this.enter = r; });
     }
     this.gate = openGate({
-      go: (muted) => this.go3(muted),
+      go: (muted) => this.go3(!muted),
       skip: () => {
         // skipped at the gate: the visitor never asked for sound, so the map opens muted (the sound button turns it on)
         if (this.phase === 'gate') this.app.sound.setSession(false);
@@ -575,20 +577,23 @@ export class IntroDirector {
     } else gone();
   }
 
-  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `muted`:
-   *  "Watch silently" (this session only; the sound button or M turns it back on) */
-  private go3(muted = false) {
+  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `sound`:
+   *  what the gate's button said, kept for the next visit too ("Watch silently" until the visitor turns sound on again).
+   *  Without a button (a replay, a key at the gate) the visitor's own setting stands */
+  private go3(sound?: boolean) {
     if (!this.active || this.prologueP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
     const v = this.variant!;
     const s = this.app.sound;
-    if (muted) s.setSession(false);
-    else s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
+    if (sound === false) s.toggle(false);
+    else if (sound && !s.enabled) s.toggle(true);
+    if (sound !== false) s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
     s.unlockNow();
     // without the prologue the music starts where the film's first scene sits in it
     s.playIntro(v.music, this.withPrologue ? 0 : (v.musicStart ?? MUSIC_START));
     this.music = true;
     s.hit('whoosh'); // (the one drum of the prologue is the collision)
     this.graceUntil = performance.now() + GRACE_MS;
+    openFilm(() => this.finish());
     this.phase = 'prologue';
     this.still = false;
     document.body.classList.add('ix-film');
@@ -666,6 +671,7 @@ export class IntroDirector {
     if (!this.mapUp) { this.leave(); return; }
     const id = this.filmStarted && this.phase === 'film' ? this.variant?.id ?? '' : '';
     this.active = false;
+    closeFilm();
     this.token++;
     this.phase = 'idle';
     this.filmStarted = false;
@@ -722,7 +728,7 @@ export class IntroDirector {
     this.ctl?.remove();
     this.ctl = null;
     // every ending has the same door (at the end of a film it is open already)
-    if (remember && clean && !this.doorEnd) this.door(false);
+    if (remember && clean && !this.doorEnd) this.door(finePointer());
     this.releaseFilm(900);
     const d = this.done;
     this.done = null;
@@ -773,7 +779,7 @@ export class IntroDirector {
     const tip = document.createElement('div');
     tip.className = 'ix-door-tip';
     tip.setAttribute('aria-hidden', 'true');
-    tip.innerHTML = '<b>Where are you from?</b><span>type a name, or touch the map</span>';
+    tip.innerHTML = `<b>Where are you from?</b><span>type a name, or ${finePointer() ? 'click' : 'touch'} the map</span>`;
     tip.style.left = `${Math.round(Math.max(12, r.left))}px`;
     tip.style.top = `${Math.round(r.bottom + 10)}px`;
     document.body.appendChild(tip);
@@ -791,7 +797,17 @@ export class IntroDirector {
       window.setTimeout(() => tip.remove(), 400);
     };
     // input that belongs to the intro itself (its last seconds) does not close the door
-    const onAny = (e: Event) => { if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end(); };
+    const onAny = (e: Event) => {
+      // while the question stands, a letter is the beginning of an answer, never a shortcut
+      if (e.type === 'keydown' && e.target !== inp && !this.active) {
+        const k = e as KeyboardEvent;
+        if (/^[\p{L}\p{N}?]$/u.test(k.key) && !k.ctrlKey && !k.metaKey && !k.altKey && !(e.target as Element | null)?.closest?.('input, textarea, select')) {
+          e.stopPropagation();
+          try { inp.focus({ preventScroll: true }); } catch { /* detached */ }
+        }
+      }
+      if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end();
+    };
     // armed after this event loop turn, so the click / key that ended the intro does not close it at once
     window.setTimeout(() => { if (this.doorEnd === end) for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(t, onAny, { capture: true, passive: true }); }, 0);
     this.doorEnd = end;
@@ -876,7 +892,7 @@ export class IntroDirector {
       const cues: Cue[] = [
         // one hit, on the contact; the picture alone for nearly a second; then the words
         { at: 0.2, text: 'It lay beside Africa', hit: 'none', kicker: true },
-        { at: ev.rift ?? 1.4, text: 'Then it broke away', hit: 'none', kicker: true },
+        { at: ev.rift ?? 1.4, text: 'Then it broke free', hit: 'none', kicker: true },
         { at: ev.breakAway ?? 2.6, text: 'and raced north', hit: 'none', kicker: true },
         { at: ev.deccan ?? 4.6, text: 'Volcanoes flooded the Deccan', hit: 'none', kicker: true },
         { at: impact - BREATH - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
@@ -986,7 +1002,7 @@ export class IntroDirector {
           } else if (cur?.kicker && this.cap) {
             const kEl = $('.ob-cap-k', this.cap) as HTMLElement;
             const kt = kicker(t);
-            if (kEl.textContent !== kt) kEl.textContent = kt;
+            if (kEl.textContent !== kt) { kEl.setAttribute('aria-hidden', 'true'); kEl.textContent = kt; } // (read out once, not at every step)
           }
           // the film holds its last (home-view) frame until the last line has been read (and, on the music, until
           // the track reaches the film's first scene; never more than a few seconds)
@@ -1005,6 +1021,7 @@ export class IntroDirector {
       });
     } finally {
       if (this.driftEnd === end) this.driftEnd = null;
+      this.cap?.querySelector('.ob-cap-k')?.removeAttribute('aria-hidden');
       this.still = true;
       if (alive() && !this.filmStarted && !this.holding) this.waiting(true); // (no prologue, and no map yet)
       if (alive()) this.releaseFilm(900); // (a stopped intro: finish() releases it)
@@ -1396,6 +1413,8 @@ export class IntroDirector {
   private async prime(next: Scene, card?: Extract<Scene, { kind: 'title' }>) {
     const a = this.app;
     this.setAncient(!!card?.ancient || ('ancient' in next && !!next.ancient) || (next.kind === 'history' && next.from < DEEP_YEAR) || (!!card?.keep && this.erasDeep()));
+    // from a black card to the year counter: its black is up before the card goes, and the map never shows between them
+    if (next.kind === 'history' && next.black && card) this.blackout().classList.add('under');
     if (next.kind === 'fact' && next.dark) this.darkness(next.dark === 'open' ? HOLE[0] : 0).classList.toggle('ember', next.dark === 'ember');
     if (next.kind === 'fact' && next.dark === 'ember') {
       // the land at night waits under the black for the hand-over
@@ -1566,6 +1585,7 @@ export class IntroDirector {
         await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text))); if (!alive()) return;
         await this.within(ready, 2500); if (!alive()) return;
         card.classList.add('out');
+        if (next?.kind === 'history' && next.black) card.classList.add('quick');
         document.body.classList.remove('ix-title-on');
         this.timers.push(window.setTimeout(() => { card.remove(); if (this.card === card) this.card = null; }, 450));
         return;
@@ -1758,7 +1778,7 @@ export class IntroDirector {
         // on full black (or carrying on from the year on screen) the caption is on the beat and the map catches
         // up unseen; otherwise the map shows the first year before the caption names it
         const early = !!sc.black || (a.eras.active && a.eras.year === a.eras.years[a.eras.nearest(sc.from)]);
-        if (sc.black) { const y = $('.ix-black-y', this.blackout()) as HTMLElement; if (!y.textContent) y.textContent = fmtYear(sc.from, { era: true }); }
+        if (sc.black) { const y = $('.ix-black-y', this.blackout()) as HTMLElement; if (!y.textContent) y.textContent = fmtYear(sc.from, { era: true }); y.classList.add('on'); }
         if (early) { this.say(sc.kicker, sc.text); this.hit(sc.hit); }
         await this.within(a.eras.setYear(sc.from), 4000); if (!alive()) return;
         const seq = this.historySeq(sc);
@@ -1949,6 +1969,7 @@ export class IntroDirector {
     const a = this.app;
     const cta = v.scenes.find((s): s is Extract<Scene, { kind: 'cta' }> => s.kind === 'cta');
     this.phase = 'film';
+    openFilm(() => this.finish());
     markIntroSeen(v.id);
     document.body.classList.add('ix-film');
     this.showCtl();

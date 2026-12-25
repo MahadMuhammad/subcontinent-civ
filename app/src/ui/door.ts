@@ -61,7 +61,7 @@ try { asked = !!localStorage.getItem(ASKED); } catch { /* private window: asked 
 export function tourAskHTML(): string {
   if (asked || !app?.tour.available || app.tour.active) return '';
   queueMicrotask(watchAsk);
-  return `<div class="tour-ask"><p>There are seven countries on this map.</p><button type="button" class="ctl" data-tour-ask>${icon('play')}See them all on the tour</button></div>`;
+  return `<div class="tour-ask"><p>There are seven countries on this map.</p><button type="button" class="ctl" data-tour-ask>${icon('play')}Take the tour</button></div>`;
 }
 export function tourAsked() { asked = true; try { localStorage.setItem(ASKED, '1'); } catch { /* as above */ } }
 let watch: IntersectionObserver | null = null;

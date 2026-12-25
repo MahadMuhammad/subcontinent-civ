@@ -442,14 +442,18 @@ export class MapView {
   private pinned = new Set<string>();
   private genSeen = -1;
   private genAt = 0;
+  private baseL = 2;
+  private base() {
+    if (this.pinned.size) return this.pinned;
+    // about 12 tiles; 4 on devices with little memory
+    const b = this.d.meta.bounds, L = this.baseL = this.budget <= 36 ? 1 : 2, sl = BASE * 2 ** L;
+    for (let j = Math.floor((-b.maxy * sl) / T); j <= Math.floor((-b.miny * sl) / T); j++) for (let i = Math.floor((b.minx * sl) / T); i <= Math.floor((b.maxx * sl) / T); i++) this.pinned.add(this.tileKey(L, i, j));
+    return this.pinned;
+  }
   private fillBase() {
     if (this.genSeen !== this.gen) { this.genSeen = this.gen; this.genAt = performance.now(); }
     if (performance.now() - this.genAt < 350) return;
-    if (!this.pinned.size) {
-      // about 12 tiles; 4 on devices with little memory
-      const b = this.d.meta.bounds, L = this.budget <= 36 ? 1 : 2, sl = BASE * 2 ** L;
-      for (let j = Math.floor((-b.maxy * sl) / T); j <= Math.floor((-b.miny * sl) / T); j++) for (let i = Math.floor((b.minx * sl) / T); i <= Math.floor((b.maxx * sl) / T); i++) this.pinned.add(this.tileKey(L, i, j));
-    }
+    this.base();
     for (const key of this.pinned) { const t = this.tiles.get(key); if (!t || t.gen !== this.gen) { this.renderTile(key); return; } }
   }
 
@@ -572,10 +576,20 @@ export class MapView {
     this.drawFog(ctx, Wd, Hd);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = k > 1.5 ? 'low' : 'medium';
+    // a film never shows two looks side by side: where the new one is not painted yet, its coarse tile is painted now,
+    // unless the picture before still covers everything (crossfade)
+    const gh = this.ghost, covered = !!gh && this.ghostT(gh) === 0 && gh.x === this.cam.x && gh.y === this.cam.y && gh.s === this.cam.s;
+    const oneLook = !!this.film && !covered;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const t = this.tiles.get(this.tileKey(L, i, j));
+      let t = this.tiles.get(this.tileKey(L, i, j));
       const dx = (i * T - lx0) * k, dy = (j * T - ly0) * k, sz = T * k;
       if (t && t.gen === this.gen) { t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
+      if (oneLook) { // (the kids below are sharper, but they may be of the look before)
+        const pins = this.base(), up = Math.max(0, L - this.baseL), f = 2 ** up, key = this.tileKey(L - up, Math.floor(i / f), Math.floor(j / f));
+        if ((!up || pins.has(key)) && this.tiles.get(key)?.gen !== this.gen) this.renderTile(key);
+        if (!up) t = this.tiles.get(key);
+        if (t && t.gen === this.gen) { t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
+      }
       const coarser = (current: boolean) => {
         for (let up = 1; L - up >= 0; up++) {
           const f = 2 ** up;
@@ -591,8 +605,8 @@ export class MapView {
       // zooming out: the finer tiles that were just on screen are sharper than anything coarser, if all four are there
       const kids = [0, 1, 2, 3].map((n) => this.tiles.get(this.tileKey(L + 1, i * 2 + (n >> 1), j * 2 + (n & 1))));
       if (kids.every((c) => c && c.gen === this.gen)) { kids.forEach((c, n) => blit(ctx, c!.c, 0, 0, T, dx + (n >> 1) * sz / 2, dy + (n & 1) * sz / 2, sz / 2)); continue; }
-      if (coarser(true) || coarser(false)) continue;
-      kids.forEach((c, n) => { if (c) blit(ctx, c.c, 0, 0, T, dx + (n >> 1) * sz / 2, dy + (n & 1) * sz / 2, sz / 2); });
+      if (coarser(true) || (!oneLook && coarser(false))) continue;
+      kids.forEach((c, n) => { if (c && (!oneLook || c.gen === this.gen)) blit(ctx, c.c, 0, 0, T, dx + (n >> 1) * sz / 2, dy + (n & 1) * sz / 2, sz / 2); });
     }
   }
 
@@ -664,6 +678,7 @@ export class MapView {
     }
     // yields, then city centres + districts on top
     if (state.showYields && R >= 56) this.drawYields();
+    this.quarters = [];
     if (!this.ancient && !this.film) this.drawCityTiles();
     // selected / hover
     if (state.selectedHex >= 0) {
@@ -689,6 +704,7 @@ export class MapView {
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
     const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], this.nations) : [];
+    if (this.quarters.length) this.drawQuarters([...rects, ...wrects, ...lrects]);
     if (!this.ancient && !this.film) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
@@ -798,15 +814,23 @@ export class MapView {
       const spr = this.sign(signName(st.icon), st.color, sz);
       const py = py0 - R * 0.62;
       this.stamp(spr, px, py);
-      if (R >= 64) {
-        ctx.font = `600 11px ${UI_FONT}`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(10,20,30,0.75)';
-        const tw = ctx.measureText(dd.type).width;
-        ctx.fillRect(px - tw / 2 - 4, py0 + R * 0.62, tw + 8, 15);
-        ctx.fillStyle = '#fff4d6';
-        ctx.fillText(dd.type, px, py0 + R * 0.62 + 11);
-      }
+      if (R >= 64) this.quarters.push({ t: dd.type, x: px, y: py0 + R * 0.62 });
+    }
+  }
+
+  private quarters: { t: string; x: number; y: number }[] = [];
+  /** the words under the quarters of a city, where no name of a place stands in the way */
+  private drawQuarters(taken: [number, number, number, number][]) {
+    const ctx = this.ctx;
+    ctx.font = `600 11px ${UI_FONT}`;
+    ctx.textAlign = 'center';
+    for (const { t, x, y } of this.quarters) {
+      const w = ctx.measureText(t).width / 2 + 4;
+      if (taken.some((r) => r[0] < x + w + 3 && r[2] > x - w - 3 && r[1] < y + 17 && r[3] > y - 2)) continue;
+      ctx.fillStyle = 'rgba(10,20,30,0.75)';
+      ctx.fillRect(x - w, y, w * 2, 15);
+      ctx.fillStyle = '#fff4d6';
+      ctx.fillText(t, x, y + 11);
     }
   }
 

@@ -38,7 +38,7 @@ const ROWS: Row[] = [
     'It is called mitti attar, the scent of earth. A small bottle takes about fifteen days to make.',
     'https://en.wikipedia.org/wiki/Mitti_attar'],
   [2, 'wonder', 'Umerkot', 'Sindh, Pakistan', 69.74, 25.36, 'c446',
-    'A runaway king found shelter in this desert town, and his son Akbar was born here.',
+    'A king in flight found shelter in this desert town, and his son Akbar was born here.',
     'The Hindu rana of Umerkot took in Humayun and his wife Hamida Banu. Akbar was born here on 15 October 1542.',
     'https://en.wikipedia.org/wiki/Umerkot'], // also /wiki/Akbar
   [3, 'nature', 'Narail', 'Khulna Division, Bangladesh', 89.50, 23.17, 'c150',
@@ -54,7 +54,7 @@ const ROWS: Row[] = [
     'The hills were too steep to climb straight, so the line circles round and passes through a tunnel right below Demodara station.',
     'https://en.wikipedia.org/wiki/Demodara_railway_station'],
   [6, 'sport', 'Thimphu', 'Bhutan', 89.64, 27.47, 'c499',
-    'On World Cup final day in 2002, the two lowest-ranked teams on earth played here.',
+    'On World Cup final day in 2002, a nation won its first football match ever, here.',
     'They called it the Other Final. In Thimphu, Bhutan beat Montserrat, the only team ranked below them, 4–0.',
     'https://en.wikipedia.org/wiki/The_Other_Final'],
   [7, 'music', 'Kongthong', 'Meghalaya, India', 91.83, 25.33, 'c433',
@@ -74,7 +74,7 @@ const ROWS: Row[] = [
     'Romesh Ram Gour says he invented it at his tea shop in Sreemangal. Each layer is a different tea, and the heavier ones stay below.',
     'https://en.wikipedia.org/wiki/Seven-color_tea'],
   [11, 'wonder', 'Khumjung', 'Solukhumbu, Nepal', 86.71, 27.82, 'w0',
-    'A monastery here keeps what it calls a yeti’s scalp. In 1960 it flew to Chicago.',
+    'A monastery here keeps a relic it holds to be a yeti’s scalp. In 1960 it flew to Chicago.',
     'Edmund Hillary borrowed it from Khumjung to have it tested. The yeti relics he brought back turned out to come from bears and goats.',
     'https://en.wikipedia.org/wiki/1960%E2%80%9361_Silver_Hut_expedition'], // also /wiki/Khumjung
   [12, 'invention', 'Thumba', 'Kerala, India', 76.86, 8.53, 'c26',
@@ -176,7 +176,7 @@ const ROWS: Row[] = [
     'https://en.wikipedia.org/wiki/Ima_Market'],
   [37, 'faith', 'Janakpur', 'Nepal', 85.925, 26.73, 'c423',
     'Every year this town celebrates the wedding of its own princess to Ram.',
-    'She is Sita, and the story goes that she married him here in Janakpur. Crowds come for the day in November or December.',
+    'She is Sita, and by tradition she married him here in Janakpur. Crowds come for the day in November or December.',
     'https://en.wikipedia.org/wiki/Vivaha_Panchami'], // also /wiki/Janakpur
   [38, 'faith', 'Siolim', 'Goa, India', 73.76, 15.62, 'c557',
     'Every 24 June people here jump into wells, and decorated boats come to the chapel.',
@@ -255,13 +255,26 @@ const ROWS: Row[] = [
     'It was built at Kitulgala for the film, and blown up with a train on it in 1957. Its footings are still in the river.',
     'https://en.wikipedia.org/wiki/Kitulgala'], // also /wiki/The_Bridge_on_the_River_Kwai
   [59, 'letters', 'Bikrampur', 'Dhaka Division, Bangladesh', 90.51, 23.53, 'c0',
-    'A monk said to be from here crossed the mountains to Tibet, and taught there until he died.',
+    'A monk said to be from here crossed the mountains to Tibet and taught there until he died.',
     'He was Atisha, most probably born in Bikrampur. He wrote his best-known book in Tibet, and died there in about 1054.',
     'https://en.wikipedia.org/wiki/Ati%C5%9Ba'],
   [60, 'nature', 'Fuvahmulah', 'Maldives', 73.4236, -0.2932, 'c574',
     'Big female tiger sharks gather around this island, and many of them are expecting pups.',
     'Fuvahmulah is an atoll with only one island in it. It also has two freshwater lakes, in the middle of the salt sea.',
     'https://en.wikipedia.org/wiki/Fuvahmulah'],
+  // ------------------------------------------------------------------ added later: always at the end
+  [61, 'letters', 'Srinagar', 'Jammu and Kashmir', 74.86, 34.09, 'w102',
+    'Letters here can be posted on the water: the post office floats on a lake.',
+    'It is on Dal Lake in Srinagar, and there is a small museum inside.',
+    'https://en.wikipedia.org/wiki/Dal_Lake'],
+  [62, 'wonder', 'Bandarban', 'Chittagong Hill Tracts, Bangladesh', 92.22, 22.20, 'c14',
+    'Every year a king here leads a three-day festival. It has been held since 1875.',
+    'He is the Bohmong raja of Bandarban, and the festival is called Raj Punnah.',
+    'https://en.wikipedia.org/wiki/Bohmong_Circle'],
+  [63, 'faith', 'Shravanabelagola', 'Karnataka, India', 76.486, 12.855, 'w80',
+    'A giant carved from one rock here is bathed in milk and saffron every twelve years.',
+    'He is Bahubali, revered by the Jains. At Shravanabelagola he stands 17 metres tall.',
+    'https://en.wikipedia.org/wiki/Gommateshwara_statue'],
 ];
 
 export const PLACES: readonly Place[] = ROWS.map(([id, theme, name, where, lon, lat, open, line, told, src]) => ({

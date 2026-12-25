@@ -257,6 +257,10 @@ export class PlaceMap {
       if (d.far) return;
       // runs before the map's own handler: this tap is a guess, it opens nothing
       m.suppressTaps(80);
+      // the second half of a double click is not another guess
+      const now = performance.now(), l = this.lastGuess;
+      if (l && now - l.t < 450 && Math.hypot(d.x - l.x, d.y - l.y) < 24) { l.t = now; return; }
+      this.lastGuess = { x: d.x, y: d.y, t: now };
       const [x, y] = m.toWorld(d.x, d.y);
       void this.guess(x, y, e.pointerType !== 'mouse');
     });
@@ -265,6 +269,8 @@ export class PlaceMap {
     this.off.push(bus.on('frame', () => this.paint()));
     this.paint();
   }
+
+  private lastGuess: { x: number; y: number; t: number } | null = null;
 
   /** finish whatever is moving */
   private skip() {

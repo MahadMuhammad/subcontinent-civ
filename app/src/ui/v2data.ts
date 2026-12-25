@@ -3,6 +3,7 @@
 // malformed file and resolves to an empty structure.
 import type { Data } from '../data';
 import { relabel } from '../relabel';
+import { founding } from './lines';
 import { FIXTURES, params } from '../data';
 import type { City, Ref } from '../types';
 
@@ -158,7 +159,9 @@ export function fmtRange(a: number | null | undefined, b: number | null | undefi
 }
 
 export const REF_YEAR = 2025;
+/** "≈ 980 years old", only where the date is a founding or the oldest remains (founding() in lines.ts) */
 export function ageText(info: CityInfo): string {
+  if (!founding(info)?.aged) return '';
   let age = typeof info.age === 'number' ? info.age : typeof info.founded_year === 'number' ? REF_YEAR - info.founded_year : null;
   if (age == null || !Number.isFinite(age) || age <= 0) return '';
   const r = age < 200 ? Math.round(age) : age < 1000 ? Math.round(age / 10) * 10 : Math.round(age / 100) * 100;

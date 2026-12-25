@@ -4,6 +4,7 @@ import type { App } from './app';
 import { placeOfDay, type Place } from './places';
 import { esc } from '../format';
 import { coarsePointer } from './prefs';
+import { whatsapp } from './share';
 
 export const placeLink = (p: Place): string => `${location.origin}${location.pathname}?clue=${p.id}`;
 
@@ -24,9 +25,10 @@ export async function sharePlace(app: App, p: Place, touches: { km: number; foun
   box.id = 'place-send';
   box.className = 'place-send';
   box.innerHTML = `<textarea readonly rows="3" aria-label="Message for your friend">${esc(`${text}\n${url}`)}</textarea>
-    <div class="td-acts"><button type="button" class="ps-copy">Copy</button><a class="ps-wa" href="https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>`;
+    <div class="td-acts"><button type="button" class="ps-copy">Copy</button><button type="button" class="ps-wa">WhatsApp</button></div>`;
   btn.closest('.td-acts')!.after(box);
   const area = box.querySelector('textarea')!, copy = box.querySelector('.ps-copy') as HTMLButtonElement;
+  (box.querySelector('.ps-wa') as HTMLButtonElement).onclick = () => whatsapp(`${text}\n${url}`);
   copy.focus({ preventScroll: true });
   copy.onclick = async () => {
     try { await navigator.clipboard.writeText(area.value); copy.textContent = 'Copied'; app.announce('Copied. Paste it to a friend.'); }

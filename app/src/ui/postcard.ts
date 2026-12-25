@@ -76,7 +76,8 @@ function wrap(c: CanvasRenderingContext2D, text: string, width: number, max: num
 
 /** the two lines under the name: the ruler line where there is one, else the proud or the warm one */
 export function pictureLines(o: Opening): string[] {
-  const counted = /^At least \d/.test(o.past);
+  // a realm of its own is said before a height or a year
+  const counted = /^At least \d/.test(o.past) || (!!o.past && /above the sea\.$|^Founded in /.test(o.proud ?? ''));
   const all = counted ? [o.past, o.proud, o.warm] : [o.proud, o.past, o.warm];
   return all.filter((x): x is string => !!x).slice(0, 2);
 }
