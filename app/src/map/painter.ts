@@ -303,6 +303,7 @@ export class Painter {
     }
     // night comes before the borders, which stay as clear as by day
     const sky = lights ? NIGHT : lens ? null : this.sky;
+    if (this.lit && !lens) this.calm(ctx, list, X, Y, R);
     if (sky) nightfall(ctx, sky, d, this.dv.cityCentres, list, s, ox, oy, T, R);
     // 6. disputes
     this.disputes(ctx, list, X, Y, R);
@@ -448,9 +449,9 @@ export class Painter {
   private relief(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, lens: boolean) {
     const d = this.d, rel = d.relief[i];
     if (!rel || d.water[i]) return;
-    if (rel === 1) { if (R >= (this.lit ? 20 : 9)) { const v = this.pick(i, 4); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
+    if (rel === 1) { if (R >= (this.lit ? 60 : 9)) { const v = this.pick(i, 4); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
     const high = this.summit(i);
-    if (!high && (R < 5 || (this.lit && (lens || R < 20)))) return;
+    if (!high && (R < 5 || (this.lit && (lens || R < 60)))) return;
     const e = d.elev && Number.isFinite(d.elev[i]) ? d.elev[i] : 2500, top = Math.max(e, this.num('elev_max', i));
     const v = this.pick(i, high ? 5 : 8), tn = d.terrainKeys[d.terrain[i]];
     const snow = lens ? 0 : e > 5000 || (high && top > 7000) ? 3 : e > 4300 || top > 6200 ? 2 : tn === 'snow' || top > 4900 ? 1 : 0;
@@ -472,6 +473,21 @@ export class Painter {
     if (d.relief[i] === 2) { if (R >= 10) this.put(ctx, `foot${kind}.${v}`, cx, cy + R * 0.5, R, 1.1, 0.8, 1.1, 0.6, (g) => N.copse(g, R, v, kind)); return; }
     const dens = share > 0.62 || kind === 2 ? 2 : share > 0.34 ? 1 : 0, gap = !!d.river[i] && kind !== 2;
     this.put(ctx, `wood${kind}.${dens}.${gap ? 1 : 0}.${v}`, cx, cy, R, 1.3, 1.45, 1.4, 1.2, (g) => N.wood(g, R, v, kind, dens, gap));
+  }
+
+  /** disputed areas: the relief is held back under the hatching, so that the stripes read as clearly as on flat ground */
+  private calm(ctx: CanvasRenderingContext2D, list: number[], X: (i: number) => number, Y: (i: number) => number, R: number) {
+    const d = this.d;
+    ctx.beginPath();
+    for (const i of list) {
+      if (d.dispute[i] < 0 || this.surface.wet[i]) continue;
+      const cx = X(i), cy = Y(i);
+      ctx.moveTo(cx + CORNERS[0][0] * R, cy + CORNERS[0][1] * R);
+      for (let k = 1; k < 6; k++) ctx.lineTo(cx + CORNERS[k][0] * R, cy + CORNERS[k][1] * R);
+      ctx.closePath();
+    }
+    ctx.fillStyle = 'rgba(168,160,132,0.17)';
+    ctx.fill();
   }
 
   /** improvements, villages and infrastructure on open land */
