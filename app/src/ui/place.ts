@@ -19,7 +19,7 @@ const FINGER_PX = 24, MOUSE_PX = 8, FINGER_MAX_KM = 260;
 const GOLD = '240,205,120';
 
 export interface Guess { x: number; y: number; km: number; found: boolean; from?: string }
-interface Ring extends Guess { /** share of the full radius drawn, 0..1 */ k: number; label: number }
+interface Ring extends Guess { /** share of the full radius drawn, 0..1 */ k: number; /** where on it the distance is written: the angle, and px in or out of the line */ label: number; off?: number }
 
 export interface PlaceEvents {
   /** a ring has reached its full size and the round goes on */
@@ -40,6 +40,14 @@ export const windFrom = (x0: number, y0: number, x1: number, y1: number): string
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const easeIn = (t: number) => t ** 3;
 
+interface Box { x0: number; y0: number; x1: number; y1: number }
+/** the space a distance takes on the map, "600 km" or "1,880 km", with a little air */
+const pill = (x: number, y: number, km: number): Box => {
+  const w = km >= 995 ? 42 : 36;
+  return { x0: x - w, y0: y - 14, x1: x + w, y1: y + 14 };
+};
+const meet = (a: Box, b: Box): boolean => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
 export class PlaceMap {
   phase: 'off' | 'ask' | 'reveal' | 'shown' = 'off';
   rings: Ring[] = [];
@@ -56,6 +64,8 @@ export class PlaceMap {
   private skipping = false;
   private flying = false;
   private nameW = 0;
+  private labelled = '';
+  private labelTimer = 0;
   private font = '';
   /** nobody guesses this one (a door): a touch only hurries it along */
   watch = false;
@@ -109,6 +119,8 @@ export class PlaceMap {
     const g: Ring = { x, y, km: raw, found, from, k: 0, label: 0 };
     this.rings.push(g);
     g.label = this.labelAngle(g);
+    const cam = this.app.map.cam;
+    this.labelled = `${cam.x.toFixed(1)},${cam.y.toFixed(1)},${cam.s.toFixed(4)}`;
     const n = this.rings.length, last = found || n >= MAX_TOUCHES;
     if (n === 1) this.ev?.touched();
     const token = this.token;
@@ -169,11 +181,13 @@ export class PlaceMap {
 
   /** a ring that starts at a town and ends at the place (the door on a city page) */
   async ringFrom(x: number, y: number): Promise<void> {
-    if (this.phase !== 'ask') return;
+    const token = this.token;
+    // the camera has just stopped: let the town names settle, the distance keeps clear of them
+    await new Promise((done) => setTimeout(done, 120));
+    if (token !== this.token || this.phase !== 'ask') return;
     const g: Ring = { x, y, km: Math.hypot(this.at[0] - x, this.at[1] - y), found: false, k: 0, label: 0 };
     this.rings.push(g);
     g.label = this.labelAngle(g);
-    const token = this.token;
     await this.run(800, (t) => { g.k = easeOut(t); });
     if (token === this.token) await this.reveal();
   }
@@ -259,32 +273,57 @@ export class PlaceMap {
   }
 
   // ------------------------------------------------------------------ drawing
-  /** where the ring's distance is written: on the part of the ring that is on screen, clear of the other labels */
+  /** where the ring's distance is written: a part of the ring that is on screen and clear of the other distances,
+   *  the names of towns and the card, reached (while the ring grows) without crossing another distance */
   private labelAngle(g: Ring): number {
     const m = this.app.map, [sx, sy] = m.toScreen(g.x, g.y), r = g.km * m.cam.s;
-    const card = document.getElementById('welcome')?.getBoundingClientRect(), top = m.canvas.getBoundingClientRect().top;
-    const taken = this.rings.filter((o) => o !== g).map((o) => this.labelAt(o));
-    let best = -Math.PI / 2, score = Infinity;
-    for (let k = 0; k < 32; k++) {
-      const a = -Math.PI / 2 + (k * Math.PI) / 16;
-      const x = sx + Math.cos(a) * r, y = sy + Math.sin(a) * r;
-      let s = Math.hypot(x - m.W / 2, y - m.H * 0.4) + (Math.min(Math.abs(k), 32 - k)) * 4;
-      if (x < 50 || x > m.W - 50 || y < 120 || y > m.H - 80) s += 2000;
-      if (card && card.height && x > card.left - 50 && x < card.right + 50 && y + top > card.top - 24 && y + top < card.bottom + 24) s += 1500;
-      for (const [ox, oy] of taken) if (Math.hypot(ox - x, oy - y) < 70) s += 900;
-      if (s < score) { score = s; best = a; }
+    const top = m.canvas.getBoundingClientRect().top;
+    const covers = ['welcome', 'search', 'legend', 'topbar'].map((id) => document.getElementById(id)?.getBoundingClientRect())
+      .filter((q): q is DOMRect => !!q && q.height > 0).map((q) => ({ x0: q.left, y0: q.top - top, x1: q.right, y1: q.bottom - top }));
+    const taken = this.rings.filter((o) => o !== g && !o.found && o.km * m.cam.s >= 26).map((o) => { const [x, y] = this.labelAt(o, 1); return pill(x, y, o.km); });
+    const towns = m.hits.filter((h) => h.kind === 'city');
+    let best = -Math.PI / 2, off = 0, score = Infinity;
+    // on the line itself where there is room, else a little inside or outside it
+    for (const d of [0, 14, -14, 26, -26]) for (let k = 0; k < 96; k++) {
+      if (r + d < 26) continue;
+      const a = -Math.PI / 2 + (k * Math.PI) / 48;
+      const x = sx + Math.cos(a) * (r + d), y = sy + Math.sin(a) * (r + d), p = pill(x, y, g.km);
+      let s = Math.hypot(x - m.W / 2, y - m.H * 0.4) + Math.abs(d) * 60;
+      if (p.x0 < 4 || p.x1 > m.W - 4 || p.y0 < 4 || p.y1 > m.H - 4) s += 20000;
+      for (const q of covers) if (meet(p, q)) s += 10000;
+      for (const q of taken) {
+        if (meet(p, q)) s += 5000;
+        else for (let j = 1; j < 12; j++) if (meet(pill(sx + (x - sx) * j / 12, sy + (y - sy) * j / 12, g.km), q)) { s += 600; break; }
+      }
+      for (const q of towns) if (meet(p, q)) s += 3000;
+      if (s < score) { score = s; best = a; off = d; }
     }
+    g.off = off;
     return best;
   }
 
-  private labelAt(g: Ring): [number, number] {
-    const m = this.app.map, [sx, sy] = m.toScreen(g.x, g.y), r = g.km * m.cam.s * g.k;
+  private labelAt(g: Ring, k = g.k): [number, number] {
+    const m = this.app.map, [sx, sy] = m.toScreen(g.x, g.y), r = (g.km * m.cam.s + (g.off ?? 0)) * k;
     return [sx + Math.cos(g.label) * r, sy + Math.sin(g.label) * r];
+  }
+
+  /** after a pan or zoom the distances find new places, once the map is still */
+  private relabel() {
+    const c = this.app.map.cam, at = `${c.x.toFixed(1)},${c.y.toFixed(1)},${c.s.toFixed(4)}`;
+    if (at === this.labelled || this.phase !== 'ask' || !this.rings.length) return;
+    this.labelled = at;
+    window.clearTimeout(this.labelTimer);
+    this.labelTimer = window.setTimeout(() => {
+      if (this.phase !== 'ask') return;
+      for (const r of this.rings) if (r.k >= 1) r.label = this.labelAngle(r);
+      this.paint();
+    }, 180);
   }
 
   private paint() {
     const c = this.canvas, m = this.app.map;
     if (!c) return;
+    this.relabel();
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(m.W * dpr), H = Math.round(m.H * dpr);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; c.style.width = m.W + 'px'; c.style.height = m.H + 'px'; }
     const g = c.getContext('2d')!;
