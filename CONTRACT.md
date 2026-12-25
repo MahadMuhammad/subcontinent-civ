@@ -59,7 +59,7 @@ from lib import hexgrid as H
 7. Scripts must be reproducible end-to-end from an empty `data/raw` (downloads via `H.fetch`
    or documented commands). No manual steps unless documented in NOTES.md.
 
-## District table (shared schema for the two census agents)
+## District table (shared schema for the two census pipelines)
 District = second-level admin unit ("county" equivalent): India districts, Pakistan
 districts, Bangladesh zilas, Nepal districts, Sri Lanka districts, Bhutan dzongkhags,
 Maldives atolls (+ Malé city).  Output per country group:

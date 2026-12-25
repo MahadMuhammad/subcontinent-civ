@@ -11,8 +11,7 @@ Wikidata and more than a hundred other sources are translated into Civ vocabular
 Gold is GDP, Food is crop value, Science is research output, and every city's districts and epithet come from
 its real economy. Every number in the app is cited in its "?" panel.
 
-It was built with Claude Code: a lead agent coordinating parallel data, front-end and QA agents. The full story is
-in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built-a-lead-agent-plus-a-fleet-of-agents).
+The full story is in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built).
 
 **Live: [maps.mmahad.com](https://maps.mmahad.com)**
 
