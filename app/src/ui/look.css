@@ -1,4 +1,4 @@
-/* The look of the interface. Loaded last (main.ts): the other stylesheets say where things go, this one says what
+/* The look of the interface. Loaded last (the last import of ui/app.ts): the other stylesheets say where things go, this one says what
    they are made of. Everything new should take its values from the variables here.
 
      surfaces  --ink-0 behind a window · --ink-1 a panel, card or menu · --ink-2 something raised on it · --ink-3 touched
@@ -200,7 +200,7 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .zoom-ctl button { width: 40px; height: 40px; border: 0; border-radius: var(--r2); background: none; color: var(--parch); display: grid; place-items: center; padding: 0; }
 .zoom-ctl button:hover { background: var(--ink-3); }
 .wv-badge { border: 0; background: rgba(8, 19, 28, 0.78); }
-.legend .desc { max-height: none; } .legend .srcs { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.legend .cl { white-space: normal; line-height: 1.25; text-align: left; } .legend .desc { max-height: none; } .legend .srcs { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .osm-credit { opacity: 1; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 6px #000; }
 
 /* ---------------------------------------------------------------- the views along the bottom */
@@ -292,7 +292,10 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   /* the disputed note and the map's credit share one line */
   #bottom-left { flex-direction: row; align-items: center; gap: var(--s3); }
   .legend.compact .muted { display: none; }
+  #bottom-left { margin-bottom: 3px; }
   .fact-card { bottom: calc(76px + var(--sab)); }
+  /* (the line above the bar already names the realms) */
+  .era-bar:not(.monsoon-bar) .era-title { visibility: hidden; }
   .bottom-left .map-controls { display: none; } #bottom-left > .osm-credit { margin: 0; padding: 0; }
   #way-home:not([hidden]) { background: rgba(13, 27, 38, 0.95); border: 1px solid var(--line-2); }
   /* the ink under the sheet covers the gap while it settles to a lower height (sheet.ts) */
@@ -302,6 +305,7 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   .sec { padding: var(--s4) var(--s4) var(--s2); } .ranks { padding: var(--s3) var(--s4); } .cities-tools, .city-list, .city-list + .small { padding: 0 var(--s4); }
   .adv-head, .quote { padding-left: var(--s4); padding-right: var(--s4); }
   .cmp-card { padding: var(--s4) var(--s3); }
+  .beside { padding-left: var(--s4); padding-right: var(--s4); }
 }
 @media (pointer: coarse) {
   .sheet-grip::after { content: ''; position: absolute; inset: 0 0 -12px; }
@@ -310,6 +314,7 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 @media (max-width: 820px) { .pedia { padding: 0; } .pedia-frame { border: 0; border-radius: 0; padding-top: var(--sat); } .cmp-wrap { padding-top: calc(8px + var(--sat)); } }
 
 .search input { text-overflow: ellipsis; }
+.beside .cmp-btn { margin-left: 0; }
 /* a reader who has set much larger text (these widths are never met otherwise): signs instead of words where words no longer fit */
 @media (min-width: 1001px) and (max-width: 62.5rem) {
   .brand-text, .adv-btn.wide b, .lens-dock .ctl:not(.on) .lbl, .lens-dock .ctl.toggle .lbl { display: none !important; }
