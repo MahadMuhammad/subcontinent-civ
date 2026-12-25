@@ -33,6 +33,7 @@ import { Sound } from './sound';
 import { Onboarding } from './onboarding';
 import { Today } from './today';
 import { installSheet } from './sheet';
+import { OWN_ENTRY } from './arrival';
 import { trackEvent, trackLens } from '../analytics';
 
 type PanelKind = 'city' | 'hex' | 'district' | 'advisor' | 'council' | 'wonders' | 'cities' | 'help' | 'explorer' | 'polity' | null;
@@ -823,7 +824,7 @@ export class App {
     const push = this.lastNavSig != null && sig !== this.lastNavSig && performance.now() >= this.noPushUntil && !this.tour.active && !this.automated;
     this.lastNavSig = sig;
     if (u.toString() === location.href) return;
-    try { if (push) history.pushState(null, '', u.toString()); else history.replaceState(null, '', u.toString()); } catch { /* sandboxed */ }
+    try { if (push) history.pushState(OWN_ENTRY, '', u.toString()); else history.replaceState(OWN_ENTRY, '', u.toString()); } catch { /* sandboxed */ }
   }
 
   openHelp(tab = this.helpTab, flashSource?: string) {
