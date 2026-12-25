@@ -10,6 +10,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "flash": "node --experimental-strip-types tests/flash.mjs",
     "smoke": "node tests/smoke.mjs ../out/pages"
   },
   "devDependencies": {

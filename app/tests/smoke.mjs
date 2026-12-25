@@ -14,7 +14,9 @@
 // (focus trap, Esc), compare, monsoon, a tour step, keyboard focus, prefers-reduced-motion, phone
 // (390×844) and tablet (768×1024) layouts, and graceful failure when data files are missing.
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 
 const root = resolve(process.argv[2] || 'out/pages');
@@ -23,6 +25,10 @@ const failures = [];
 const notes = [];
 const check = (ok, msg) => { if (!ok) failures.push(msg); else if (verbose) console.log('  ok', msg); };
 const log = (...a) => console.log(...a);
+
+// flashing light in the homecoming, every city, worked out without the browser (tests/flash.mjs)
+try { log(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', fileURLToPath(new URL('./flash.mjs', import.meta.url))], { encoding: 'utf8' }).trim()); }
+catch (e) { failures.push(String(e.stderr || e.message).trim()); }
 
 const srv = await startServer({ root });
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});

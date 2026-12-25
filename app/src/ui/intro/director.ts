@@ -1002,7 +1002,7 @@ export class IntroDirector {
           } else if (cur?.kicker && this.cap) {
             const kEl = $('.ob-cap-k', this.cap) as HTMLElement;
             const kt = kicker(t);
-            if (kEl.textContent !== kt) kEl.textContent = kt;
+            if (kEl.textContent !== kt) { kEl.setAttribute('aria-hidden', 'true'); kEl.textContent = kt; } // (read out once, not at every step)
           }
           // the film holds its last (home-view) frame until the last line has been read (and, on the music, until
           // the track reaches the film's first scene; never more than a few seconds)
@@ -1021,6 +1021,7 @@ export class IntroDirector {
       });
     } finally {
       if (this.driftEnd === end) this.driftEnd = null;
+      this.cap?.querySelector('.ob-cap-k')?.removeAttribute('aria-hidden');
       this.still = true;
       if (alive() && !this.filmStarted && !this.holding) this.waiting(true); // (no prologue, and no map yet)
       if (alive()) this.releaseFilm(900); // (a stopped intro: finish() releases it)

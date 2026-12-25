@@ -173,6 +173,9 @@ export class App {
     // the boot (main.ts applies the deep link) never adds history entries; after it, opened things do
     this.map.idle().then(() => {
       this.noPushUntil = performance.now() + 1500;
+      // (what a hand opens in that time is its own, and Back closes it)
+      const boot = this.noPushUntil, own = () => { if (this.noPushUntil === boot) this.noPushUntil = 0; };
+      for (const t of ['pointerdown', 'keydown', 'input'] as const) window.addEventListener(t, own, { capture: true, once: true });
       this.bootExtras();
       const whenShown = () => { if (document.getElementById('loading')) window.setTimeout(whenShown, 250); else window.setTimeout(() => this.checkDeepLink(), 400); };
       whenShown();
@@ -2062,6 +2065,7 @@ export class App {
     const t = e.target as HTMLElement;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === ' ' && t?.closest?.('button, a[href], summary, [role="button"]')) return; // Space presses what has the focus
     if (e.key === 'm' || e.key === 'M') { this.sound.toggle(); e.preventDefault(); return; }
     if (e.key === 'Escape' && this.sound.menuOpen) { this.sound.closeMenu(true); e.preventDefault(); return; }
     // the first-run intro hands over on the first key (its own capture listener ends it before this runs)

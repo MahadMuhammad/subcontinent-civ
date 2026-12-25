@@ -12,16 +12,17 @@ import { bus, state } from '../state';
 import { esc } from '../format';
 import { parseColor } from '../color';
 import type { App } from './app';
-import { cityGround, hexGround, longestReign, ownLine, pastLine, yearsShown, type Ground, type Reign } from './ground';
+import { cityGround, hexGround, longestReign, ownLine, pastLine, yearsShown, type Ground } from './ground';
 import { filmAnswer, proudLine, warmLine } from './lines';
 import { filmFor } from './opening';
 import { reducedMotion } from './prefs';
+import { beats, between, comeIn, tintOf, type RGB, type Tint } from './roll';
 import { peekOf } from './sheet';
 import { todayName, type Spot } from './spot';
 import { fmtYear, loadCityInfo, cityInfoFor } from './v2data';
 import './homecoming.css';
 
-const OUTLINE = 700, NAME_AT = 280, YEARS_AT = 950, NAMED = 1000, PASSING = 450, TODAY = 950, PEEK_AT = 2800, HOLD = 2300;
+const OUTLINE = 700, NAME_AT = 280, YEARS_AT = 950, PEEK_AT = 2800, HOLD = 2300;
 /** the height of the words on a low screen (homecoming.css) */
 const SHORT = 138;
 /** where the maps show no years: light fills the land and the line comes with it */
@@ -31,7 +32,6 @@ const LIMIT = 20000;
 /** how long the name stands alone while the years are on their way (a slow line) */
 const PATIENCE = 8000;
 
-interface Step { from: number; to: number; year: number | null; label: string; realm: string | null; rgb: [number, number, number] | null }
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const easeOut = (t: number) => 1 - (1 - clamp01(t)) ** 3;
@@ -44,7 +44,7 @@ export class Homecoming {
   private run = 0;
   private finish: (() => void) | null = null;
   private el: HTMLElement | null = null;
-  private view = { shade: 0, line: 0, tint: null as [number, number, number] | null, tintA: 0, was: null as [number, number, number] | null, glow: 0 };
+  private view = { shade: 0, line: 0, tint: null as Tint | null, tintA: 0, was: null as Tint | null, glow: 0 };
   private loops: Float32Array[] = [];
   private spot: Spot | null = null;
   /** "Place names" as the visitor has it */
@@ -271,7 +271,7 @@ export class Homecoming {
     if (g === 'skip' || !live()) return;
     const l = last(g);
     setLine(l);
-    const steps = plan(g?.reigns ?? [], todayName(a.d, s));
+    const steps = g ? beats(g.reigns, longestReign({ hex: 0, reigns: g.reigns, held: 0, sameSince: null })) : [];
     if (await until(wait(Math.max(0, YEARS_AT - (performance.now() - t0)))) === 'skip' || !live()) return;
     const end = steps.length ? steps[steps.length - 1].to : 0;
     const year = q('.hf-year'), realm = q('.hf-realm');
@@ -285,13 +285,15 @@ export class Homecoming {
       const x = steps[k];
       if (k !== at) {
         at = k;
-        this.view.was = this.view.tint; this.view.tint = x.rgb;
-        year.textContent = x.label;
-        realm.textContent = x.realm ?? '';
-        realm.classList.toggle('on', !!x.realm);
+        const v = this.view;
+        v.was = v.tint;
+        v.tint = x.r ? tintOf(parseColor(x.r.color) as RGB, x.named) : null;
+        year.textContent = x.r ? fmtYear(x.r.year) : 'Today';
+        realm.textContent = !x.named ? '' : x.r ? x.r.name : todayName(a.d, s);
+        realm.classList.toggle('on', x.named);
       }
-      this.view.tintA = clamp01((now - x.from) / Math.min(180, (x.to - x.from) * 0.8));
-      this.view.glow = x.year == null ? clamp01((now - x.from) / 300) * (1 - clamp01((now - x.from - 300) / 800)) : 0;
+      this.view.tintA = comeIn(x, now);
+      this.view.glow = !x.r ? clamp01((now - x.from) / 300) * (1 - clamp01((now - x.from - 300) / 800)) : 0;
     }]], live);
     if (!steps.length) this.track([[0, LIGHT, (t) => { this.view.glow = 1.9 * easeOut(t * 3.2) * (1 - clamp01((t - 0.42) / 0.58) ** 2); }]], live);
     const peek = wait(Math.max(0, PEEK_AT - (performance.now() - t0))).then(() => { if (live() && this.spot === s) { show(); a.sheet.peek(); } });
@@ -350,17 +352,15 @@ export class Homecoming {
     path();
     ctx.fillStyle = `rgba(3, 10, 16, ${(0.68 * v.shade).toFixed(3)})`;
     ctx.fill('evenodd');
-    const wash = (c: [number, number, number] | null, a: number) => {
-      if (!c || a <= 0) return;
+    const tint = between(v.was, v.tint, v.tintA);
+    if (tint && tint.a > 0) {
       ctx.beginPath(); path();
-      ctx.fillStyle = `rgb(${c.join(',')})`;
+      ctx.fillStyle = `rgb(${tint.rgb.map(Math.round).join(',')})`;
       // the colour takes the land, its hills and rivers stay visible through it
-      ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = a; ctx.fill();
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * 0.26; ctx.fill();
+      ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = tint.a; ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = tint.a * tint.soft; ctx.fill();
       ctx.globalAlpha = 1;
-    };
-    wash(v.was, 1 - v.tintA);
-    wash(v.tint, v.tintA);
+    }
     if (v.glow > 0) { ctx.beginPath(); path(); ctx.fillStyle = `rgba(255, 244, 214, ${(0.16 * v.glow).toFixed(3)})`; ctx.fill(); }
     if (v.line > 0) {
       ctx.beginPath();
@@ -389,25 +389,6 @@ export class Homecoming {
     }
     ctx.restore();
   }
-}
-
-/** first, longest and today by name for about a second each; the rest pass as colour */
-function plan(reigns: Reign[], today: string): Step[] {
-  if (!reigns.length) return [];
-  const named = new Set<Reign>([reigns[0]]);
-  if (reigns.length <= 3) reigns.forEach((r) => named.add(r));
-  else { const l = longestReign({ hex: 0, reigns, held: 0, sameSince: null }); if (l) named.add(l); }
-  const passing = reigns.length - named.size;
-  const each = passing ? Math.max(70, Math.min(170, (PASSING * 2) / passing)) : 0;
-  const out: Step[] = [];
-  let t = 0;
-  for (const r of reigns) {
-    const ms = named.has(r) ? NAMED : each;
-    out.push({ from: t, to: t + ms, year: r.year, label: fmtYear(r.year), realm: named.has(r) ? r.name : null, rgb: parseColor(r.color) as [number, number, number] });
-    t += ms;
-  }
-  out.push({ from: t, to: t + TODAY, year: null, label: 'Today', realm: today, rgb: null });
-  return out;
 }
 
 /** the border of a set of squares as closed lines (map km), each starting at its northernmost point */
