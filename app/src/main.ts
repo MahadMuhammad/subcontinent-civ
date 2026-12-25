@@ -240,7 +240,7 @@ async function boot() {
   const hideUI = params.get('ui') === '0';
   // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
   // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
-  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
+  // (ui/today.ts: today's place and "Watch a film you haven't seen"). ?intro=<id> forces that film,
   // ?intro=any (or any other value) forces the gate and a film not seen yet.
   const introParam = params.get('intro');
   const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
@@ -269,6 +269,8 @@ async function boot() {
     A.tour.start(stop, stop === 0);
     return;
   }
+  // a place a friend sent (?place=17): the same question, unspoiled (ui/today.ts)
+  if (params.has('place') && A.today.openSent(Number(params.get('place')))) return;
   if (intro) {
     await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
     if (A.automated || A.tour.active) { A.onboarding.finish(false); return; }
@@ -279,7 +281,7 @@ async function boot() {
     return;
   }
   if (today) {
-    // a moment after the map is theirs; "Did you know?" waits until the Today card has gone (facts.ts)
+    // a moment after the map is theirs; "Did you know?" waits until one place has been opened (facts.ts)
     await new Promise((r) => setTimeout(r, reducedMotion() ? 300 : 900));
     if (A.automated || A.tour.active || A.onboarding.active) return;
     await A.today.show();

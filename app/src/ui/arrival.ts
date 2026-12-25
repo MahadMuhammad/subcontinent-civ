@@ -11,7 +11,7 @@ const own = ((): boolean => {
 })();
 
 /** what an address can name besides the camera and the look of the map */
-const OPENS = ['city', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'pedia', 'era', 'compare', 'tour'];
+const OPENS = ['city', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'pedia', 'era', 'compare', 'tour', 'place'];
 const LOOKS = ['view', 'lens'];
 
 /** The visitor came for something in particular (a shared link, or a reload with something open), so nothing
