@@ -1,7 +1,7 @@
 // The full film: 16:9, about 78 s. One thought: this land was not always here. Back through the years in the dark, the
 // strike, the empires, the seven countries, tonight's lights, one home. Music: "Dhaka", then "Naraina" (films.cjs).
 const { BEAT, piece, smooth, maKeys, reading, facts } = require('./films.cjs');
-const F = facts(), PEAK = F.everest;
+const F = facts(), EVEREST = F.everest;
 const FPS = 30, T_END = 78.5;
 const HIT = 40, k = (i) => HIT + i * BEAT;             // Naraina's great hit
 const LAND = [1230, 105, 0.193];                       // the whole land on the left, words on the right; the camera stays
@@ -52,7 +52,9 @@ const shots = [
     { type: 'title', t0: k(-6), t1: k(-2), in: 0.25, out: 0.2, y: 0.115, lines: [{ text: 'IT BECAME AN ISLAND.', size: 112 }] }] },
   { name: 'strike', t0: k(0), t1: k(5), cam: { from: LAND, to: LAND }, drift: AFTER, setup: { hide: '^(?!(ASIA|AFRICA)$)' }, items: [
     { type: 'title', t0: k(1), t1: k(5), y: 0.84, lines: [{ text: 'IT HIT ASIA.', size: 170 }] }] },
-  { name: 'everest', t0: k(5), t1: k(9), cam: { from: [PEAK[0] + 25, PEAK[1] + 4, 14.5], to: [PEAK[0] + 23.8, PEAK[1] + 3.8, 15.4], ease: 'linear' }, setup: { plain: true }, items: [
+  // the whole snow line at first light, one lamp on the true summit; a slow push towards it while the sun comes along the range
+  { name: 'everest', t0: k(5), t1: k(9), cam: { from: [EVEREST[0] + -76.8 / 1.08, EVEREST[1] + 172.8 / 1.08, 1.08], to: [EVEREST[0] + -38.4 / 1.22, EVEREST[1] + 165.6 / 1.22, 1.22], ease: 'linear' }, daylight: [[k(5), 5.72], [k(9), 6.08]], setup: { range: true }, items: [
+    { type: 'lamp', t0: k(5), t1: k(9), at: EVEREST, r: 300, size: 1.5, room: false },
     left(0.27, [{ text: 'THE TOP', size: 112 }, { text: 'OF EVEREST', size: 112 }, { text: 'WAS SEABED.', size: 112, at: k(6.5) }], { t0: k(5), t1: k(9), x: 0.52 })] },
   { name: 'mauryas', t0: k(9), t1: k(13), cam: { from: LAND, to: LAND }, setup: { era: -250, hide: '.' }, items: [
     left(0.5, [{ text: '250 BCE', size: 46, k: 1 }, { text: 'THE MAURYAS', size: 88, gap: 12 }, { text: '86%', size: 200, at: k(10) }, { text: 'OF THIS LAND', size: 80, at: k(10) }], { t0: k(9), t1: k(13) })] },

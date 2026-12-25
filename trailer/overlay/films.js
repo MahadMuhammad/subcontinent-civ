@@ -52,13 +52,13 @@
     build(el, it) {
       el.innerHTML = '<div class="full"></div><div class="full"></div><div class="flm-e f"></div>';
       const f = el.children[2];
-      f.style.cssText += `width:${17 * U}px;height:${22 * U}px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 64%, #fff3cf, #ffb648 45%, #d9541a 85%)`;
+      f.style.cssText += `width:${17 * U * (it.size || 1)}px;height:${22 * U * (it.size || 1)}px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 64%, #fff3cf, #ffb648 45%, #d9541a 85%)`;
       for (const d of [el.children[0], el.children[1]]) { d.style.position = 'absolute'; d.style.inset = 0; }
     },
     set(el, it, t, cam) {
       const [x, y] = toScreen(it.at, cam), r = it.r * U, fl = .86 + .08 * Math.sin(t * 7.1) + .06 * Math.sin(t * 12.7 + 1), h = hold(it, t), [dark, warm, f] = el.children;
       const d = 1 - (1 - (it.dark ?? .74)) * h * (.9 + .1 * fl), at = `circle at ${x}px ${y}px`;
-      dark.style.background = `radial-gradient(${at}, rgba(0,0,0,${d}) 0, rgba(0,0,0,${d + (1 - d) * .45}) ${r * .5}px, #000 ${r}px)`;
+      if (it.room !== false) dark.style.background = `radial-gradient(${at}, rgba(0,0,0,${d}) 0, rgba(0,0,0,${d + (1 - d) * .45}) ${r * .5}px, #000 ${r}px)`;
       warm.style.background = `radial-gradient(${at}, rgba(255,150,50,.30), rgba(200,80,20,.11) ${r * .38}px, transparent ${r * .8}px)`;
       warm.style.opacity = h * fl; f.style.opacity = h;
       f.style.left = x + 'px'; f.style.top = y + 'px';

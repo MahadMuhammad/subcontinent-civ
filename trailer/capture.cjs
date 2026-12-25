@@ -171,9 +171,51 @@ function writeTimeline() {
       // plain: the land by itself, without borders, squares, roads or towns
       const m = window.__civApp.map;
       window.__lines ??= [...m.style.lineLayers]; window.__maxS ??= m.maxS;
-      for (const q of [m.painter]) { if (s.plain) q.borders = () => {}; else delete q.borders; }
-      m.maxS = s.plain ? 30 : window.__maxS; civ.setYields(!s.plain);
-      m.setStyle({ admin: !s.plain, grid: !s.plain, improvements: !s.plain, lineLayers: s.plain ? window.__lines.filter((k) => /river/.test(k)) : window.__lines });
+      const q = m.painter;
+      for (const k of ['borders', 'relief', 'disputes', 'calm', 'flat', 'woods']) delete q[k];
+      if (s.plain || s.range) q.borders = () => {};
+      // range: the painted mountains alone, their far edge worn soft into the dark instead of ending in steps
+      window.__land ??= q.surface.landPath;
+      q.surface.landPath = window.__land;
+      if (s.range) {
+        for (const k of ['relief', 'disputes', 'calm', 'flat', 'woods']) q[k] = () => {};
+        const { d } = m, ridge = (window.__ridge ??= softEdge(d));
+        q.surface.landPath = ridge;
+        q.borders = (g, list, X, Y, R) => {
+          const z = R / (20 / Math.sqrt(3));
+          g.save(); g.setTransform(z, 0, 0, z, X(0) - d.x[0] * z, Y(0) + d.y[0] * z);
+          g.globalCompositeOperation = 'destination-out'; g.lineJoin = 'round';
+          for (let w = 1; w <= 18; w += 1) { g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,.12)'; g.stroke(ridge); }
+          g.restore();
+        };
+      }
+      const bare = s.plain || s.range;
+      function softEdge(d) {
+        const next = new Map(), S = 20 / Math.sqrt(3);
+        const at = (i, k) => { const a = (Math.PI / 180) * (60 * k - 90), x = d.x[i] + Math.cos(a) * S, y = -d.y[i] + Math.sin(a) * S; return [x, y, Math.round(x) + ',' + Math.round(y)]; };
+        const land = (i) => i >= 0 && !d.water[i];
+        for (let i = 0; i < d.n; i++) if (land(i)) for (let k = 0; k < 6; k++) {
+          const a = at(i, k), b = at(i, (k + 1) % 6), mx = (a[0] + b[0]) / 2, my = -(a[1] + b[1]) / 2;
+          let out = true;
+          for (let n = 0; n < 6; n++) { const j = d.neighbors[i * 6 + n]; if (land(j) && Math.hypot((d.x[i] + d.x[j]) / 2 - mx, (d.y[i] + d.y[j]) / 2 - my) < 3) out = false; }
+          if (out) next.set(a[2], b);
+        }
+        const path = new Path2D();
+        while (next.size) {
+          const pts = []; let c = next.keys().next().value;
+          while (next.has(c)) { const n = next.get(c); next.delete(c); pts.push(n); c = n[2]; }
+          const N = pts.length, w = N < 24 ? 1 : 4, fine = [];
+          const sm = pts.map((_, i) => { let x = 0, y = 0, t = 0; for (let j = -w; j <= w; j++) { const q = pts[(i + j + N * 9) % N], g = Math.exp(-(j * j) / (w * w * .5)); x += q[0] * g; y += q[1] * g; t += g; } return [x / t, y / t]; });
+          // a little outward, as much as the soft edge takes away again
+          const area = sm.reduce((t, p, i) => { const q = sm[(i + 1) % N]; return t + p[0] * q[1] - q[0] * p[1]; }, 0), o = N < 24 ? 0 : 9 * Math.sign(area);
+          const wide = sm.map((p, i) => { const a = sm[(i + N - 2) % N], b = sm[(i + 2) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + ((b[1] - a[1]) / l) * o, p[1] - ((b[0] - a[0]) / l) * o]; });
+          wide.forEach((p, i) => { const q = wide[(i + 1) % N]; for (let u = 0; u < 5; u++) { const k = u / 5, x = p[0] + (q[0] - p[0]) * k, y = p[1] + (q[1] - p[1]) * k; const h = (f, o) => Math.sin(x * f + o) * Math.cos(y * f * 1.27 + o * 2); fine.push([x + 2.4 * h(.21, 1) + 1.3 * h(.53, 2), y + 2.4 * h(.19, 4) + 1.3 * h(.61, 5)]); } });
+          fine.forEach((p, i) => (i ? path.lineTo(p[0], p[1]) : path.moveTo(p[0], p[1]))); path.closePath();
+        }
+        return path;
+      }
+      m.maxS = bare ? 30 : window.__maxS; civ.setYields(!bare);
+      m.setStyle({ admin: !bare, grid: !bare, improvements: !bare, lineLayers: bare ? window.__lines.filter((k) => /river/.test(k)) : window.__lines });
       window.__bare(s.era == null);
       civ.setEra(s.era ?? null); if (s.era == null) civ.setLens(null);
     }, s);
@@ -192,12 +234,15 @@ function writeTimeline() {
     if (era !== applied.era) { await page.evaluate((y) => { civ.setEra(y); }, era); applied.era = era; }
     const dl = shot.daylight == null ? 'day' : Array.isArray(shot.daylight) ? smooth(shot.daylight, t) : shot.daylight;
     const free = shot.home && shot._done?.has('home');      // from the frame after the arrival is asked for, the site flies by itself
-    await page.evaluate(({ dl, cam, free }) => {
+    await page.evaluate(({ dl, cam, free, plain }) => {
       const m = window.__civApp.map;
-      if (m.daylight !== dl) { m.daylight = dl; m.invalidate(); }
+      if (m.daylight !== dl) {
+        m.daylight = dl; m.invalidate();
+        if (plain && m.painter.sky) m.painter.sky.dark = () => 0;      // low sun without the lights of the towns
+      }
       if (!free) civ.flyTo(cam[0], cam[1], cam[2], 0);
       if (free) window.__civApp.automated = false;
-    }, { dl, cam: camAt(shot, t), free });
+    }, { dl, cam: camAt(shot, t), free, plain: !!shot.setup?.range });
     if (shot.drift) {
       const v = keyedV(shot.driftView, t);
       await page.evaluate(([td, v]) => window.civ.driftFrame(td, v ? { zoom: v[0], dx: v[1], dy: v[2] } : undefined), [smooth(shot.drift, t), v]);

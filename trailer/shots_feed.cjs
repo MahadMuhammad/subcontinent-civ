@@ -1,7 +1,7 @@
 // The feed film for X: 4:5, about 28 s, understood without sound. One thought: this land was an island, it hit Asia, and
 // tonight your city is one of its lights. Music: "Naraina" alone; every cut stands on its beat (films.cjs).
 const { BEAT, piece, smooth, reading, facts } = require('./films.cjs');
-const F = facts(), DHAKA = F.at('Dhaka'), PEAK = F.everest;
+const F = facts(), DHAKA = F.at('Dhaka'), EVEREST = F.everest;
 const FPS = 30, T_END = 28.6;
 const HIT = 4 * BEAT, k = (i) => HIT + i * BEAT;       // the strike is four beats in: two of swell, two of silence
 const LAND = [-61, -200, 0.15];                        // the whole land, the seven countries, room for words under it
@@ -17,7 +17,9 @@ const shots = [
     { type: 'title', t0: 0, t1: k(0), y: 0.835, lines: [{ text: '60 MILLION YEARS AGO', size: 40, k: 1 }, { text: 'THIS WAS', size: 116, gap: 10 }, { text: 'AN ISLAND.', size: 116 }] }] },
   { name: 'strike', t0: k(0), t1: k(5), cam: { from: LAND, to: LAND }, drift: D2, driftView: [[0, 1.0, 0, -62]], setup: { hide: '^(?!ASIA$)' }, items: [
     { type: 'title', t0: k(1), t1: k(5), y: 0.855, out: 0.1, lines: [{ text: 'IT HIT ASIA.', size: 128 }] }] },
-  { name: 'everest', t0: k(5), t1: k(9), cam: { from: [PEAK[0] + 1.2, PEAK[1] + 9, 13.6], to: [PEAK[0] + 1, PEAK[1] + 8.4, 14.4], ease: 'linear' }, setup: { plain: true }, items: [
+  // the whole snow line at first light, one lamp on the true summit; a slow push towards it while the sun comes along the range
+  { name: 'everest', t0: k(5), t1: k(9), cam: { from: [EVEREST[0] + -75.6 / 0.86, EVEREST[1] + 135 / 0.86, 0.86], to: [EVEREST[0] + -54 / 0.98, EVEREST[1] + 121.5 / 0.98, 0.98], ease: 'linear' }, daylight: [[k(5), 5.72], [k(9), 6.08]], setup: { range: true }, items: [
+    { type: 'lamp', t0: k(5), t1: k(9), at: EVEREST, r: 300, size: 1.5, room: false },
     { type: 'title', t0: k(5), t1: k(9), y: 0.19, lines: [{ text: 'THE TOP OF EVEREST', size: 74 }, { text: 'WAS SEABED.', size: 116, gap: 8, at: k(6.5) }] }] },
   { name: 'dusk', t0: k(9), t1: k(17), cam: { from: LAND, to: LAND }, daylight: NIGHT, items: [
     { type: 'title', t0: k(12.5), t1: k(17), ...big(0.875), lines: [{ text: 'NEARLY 1 IN 4 HUMANS', size: 70 }, { text: 'LIVES HERE NOW.', size: 70, gap: 6 }] }] },
