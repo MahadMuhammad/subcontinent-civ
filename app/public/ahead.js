@@ -2,6 +2,7 @@
 // does without: its opening film needs the line first (src/main.ts), and the map comes behind it.
 (function () {
   var seen = false, q = location.search, page = document.documentElement.dataset;
+  if (page.asked) return; // this file came late: the app has asked for them itself, and asking again would fetch them twice
   try { seen = !!(localStorage.getItem('scc.onboarded.v1') || localStorage.getItem('scc.intro.seen.v1')); } catch (e) { /* blocked */ }
   if (/[?&]intro=/.test(q) || !(seen || q.length > 1 || page.city || page.invite)) return;
   ['hexes', 'cities'].forEach(function (n) {

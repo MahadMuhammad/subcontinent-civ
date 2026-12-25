@@ -227,6 +227,7 @@ export class Data {
       return t;
     };
     progress(0, label());
+    document.documentElement.dataset.asked = '1'; // (public/ahead.js then keeps still)
     const texts = await Promise.all(files.map(([f]) => get(f)));
     const T: Record<string, string | null> = {};
     files.forEach(([f], i) => (T[f] = texts[i]));
