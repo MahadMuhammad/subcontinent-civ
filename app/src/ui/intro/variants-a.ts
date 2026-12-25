@@ -323,7 +323,7 @@ export const VARIANTS_A: IntroVariant[] = [
         { text: 'Stamps that play music', sub: 'Bhutan, 1973', at: { city: 'Thimphu', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Jagadish_Chandra_Bose — his birthplace is given as Mymensingh or as his family's Bikrampur near Dhaka, both in today's Bangladesh; "the first to
         // use semiconductor junctions to detect radio waves" (facts-history bd-jcbose)
-        { text: 'Semiconductors, first used for radio', sub: "J. C. Bose · born in today's Bangladesh", at: { city: 'Dhaka', zoom: 1.1 } },
+        { text: 'The first crystal to catch radio', sub: "J. C. Bose · born in today's Bangladesh", at: { city: 'Dhaka', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Waldemar_Haffkine — "recognized as the first microbiologist who developed and used
         // vaccines against… bubonic plague"; made at Grant Medical College, Bombay, self-tested 10 January 1897
         { text: 'The first plague vaccine', sub: 'Mumbai, 1897', at: { city: 'Mumbai', zoom: 1.1 } },

@@ -507,8 +507,8 @@ export class Eras {
     el.className = 'era-bar card';
     el.innerHTML = `<div class="era-head"><button class="era-play" title="Play through the eras (space)">▶</button>
       <div class="era-year"><span class="y">…</span></div><div class="era-title"><span class="kicker">History of the subcontinent</span><b class="era-realm">Loading the chronicles…</b></div>
-      <div class="era-nav"><button data-step="-1" title="Previous era ([)">‹</button><button data-step="1" title="Next era (])">›</button></div>
-      <button class="era-x" title="Back to the plain map">✕</button></div>
+      <div class="era-nav"><button data-step="-1" title="Previous era ([)" aria-label="Previous era">‹</button><button data-step="1" title="Next era (])" aria-label="Next era">›</button></div>
+      <button class="era-x" title="Back to the plain map" aria-label="Back to the plain map">✕</button></div>
       <div class="era-track"><div class="era-events"></div><div class="era-rail"><div class="era-fill"></div><div class="era-stops"></div><div class="era-thumb"></div></div><div class="era-ticks"></div></div>`;
     const area = $('#lens-area');
     area.insertBefore(el, $('#lens-dock'));
@@ -595,8 +595,8 @@ export class Eras {
       ($('.era-events', el) as HTMLElement).dataset.sig = '';
     }
     this.renderEvents();
-    // thin out tick labels to fit the track (about 92 px per label: the first and the last stand inside the track's ends)
-    const every = Math.max(1, Math.ceil(ys.length * 92 / Math.max(120, tk.clientWidth || 800)));
+    // thin out tick labels to fit the track (about 92 px per label, more when the reader's text is larger: the first and the last stand inside the track's ends)
+    const every = Math.max(1, Math.ceil(ys.length * 92 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1) / Math.max(120, tk.clientWidth || 800)));
     for (const s of tk.children) {
       const j = +(s as HTMLElement).dataset.k!;
       s.classList.toggle('on', j === k);
@@ -782,7 +782,7 @@ export class Eras {
     if (!g) return false;
     const v = g[i];
     if (v < 0) {
-      this.app.showPanel('polity', `-1@${i}`, `<div class="ph"><div class="kicker">${esc(this.yl(this.year))}</div><h2>No recorded realm</h2><div class="sub">The historical sources used here assign this hex to no state ${esc(this.yIn(this.year))}.</div></div>${this.othersHTML()}`);
+      this.app.showPanel('polity', `-1@${i}`, `<div class="ph"><div class="kicker">${esc(this.yl(this.year))}</div><h2>No recorded realm</h2><div class="sub">The histories used here name no realm for this land ${esc(this.yIn(this.year))}.</div></div>${this.othersHTML()}`);
       return true;
     }
     this.openPolity(v);
@@ -827,7 +827,7 @@ export class Eras {
       ${p.summary ? `<div class="sec"><p class="lede">${esc(p.summary)}</p></div>` : ''}
       ${p.impact ? `<div class="sec"><h3>World impact</h3><div class="quote impact">${esc(p.impact)}</div></div>` : ''}
       ${rulers.length ? `<div class="sec"><h3>Rulers</h3><ol class="rulers">${rulers.map((r) => `<li><span class="rn">${wikidataUrl(r.qid) ? `<a href="${esc(wikidataUrl(r.qid))}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>` : esc(r.name)}</span>${r.reign ? `<span class="rr">${esc(r.reign)}</span>` : ''}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
-      <div class="sec">${p.wikidata || p.sources?.length ? `<h3>Sources</h3><div class="small muted">${wikidataUrl(p.wikidata) ? `<a href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(p.wikidata)}</a> ` : ''}${cites(D, p.sources || undefined)}</div>` : ''}
+      <div class="sec">${p.wikidata || p.sources?.length ? `<h3>Sources</h3><div class="small muted">${wikidataUrl(p.wikidata) ? `<a href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Read more ↗</a> ` : ''}${cites(D, p.sources || undefined)}</div>` : ''}
       <div class="small muted" style="margin-top:4px">Territories are approximate snapshots, not surveyed borders.</div></div>
       ${this.othersHTML(k)}`;
     if (refresh && this.app.panel !== 'polity') return;

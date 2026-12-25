@@ -267,7 +267,7 @@ export class Monsoon {
       <div class="era-year mon-month"><span class="y">…</span></div>
       <div class="era-title"><span class="kicker">Monsoon · monthly rainfall</span><b class="era-realm">Loading the rains…</b></div>
       <div class="mon-mode" role="group" aria-label="Monsoon view"><button data-mode="rain" class="on">Rain</button><button data-mode="onset">Arrival</button></div>
-      <button class="era-x" title="Back to the plain map">✕</button></div>
+      <button class="era-x" title="Back to the plain map" aria-label="Back to the plain map">✕</button></div>
       <div class="era-track"><div class="mon-spark"></div><div class="era-rail"><div class="era-fill"></div><div class="era-stops"></div><div class="era-thumb"></div></div><div class="era-ticks"></div></div>`;
     $('#lens-area').insertBefore(el, $('#lens-dock'));
     this.bar = el;

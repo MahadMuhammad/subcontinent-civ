@@ -87,7 +87,7 @@ function partialNotice(files: string[]) {
   const el = document.createElement('div');
   el.className = 'data-notice card ui';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<span>⚠ Some map data could not be loaded (${esc(all.slice(0, 4).join(', '))}${all.length > 4 ? ` +${all.length - 4}` : ''}). Parts of the map may be empty.</span>
+  el.innerHTML = `<span>⚠ Part of the map could not be loaded (${esc(all.slice(0, 4).join(', '))}${all.length > 4 ? ` +${all.length - 4}` : ''}). Parts of the map may be empty.</span>
     <button type="button" class="dn-retry">Reload</button><button type="button" class="dn-x" aria-label="Dismiss">✕</button>`;
   $('#app').appendChild(el);
   ($('.dn-retry', el) as HTMLElement).onclick = () => location.reload();

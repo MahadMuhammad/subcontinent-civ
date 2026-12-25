@@ -114,7 +114,7 @@ export const VARIANTS_B: IntroVariant[] = [
         { text: "Beijing's White Stupa", sub: "Built by Nepal's Araniko", at: { city: 'Kathmandu', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Gross_National_Happiness — 1972, "more important than Gross Domestic Product"; 2011 UN
         // resolution 65/309 urged "member nations to follow the example of Bhutan and measure happiness"
-        { text: 'Happiness before GDP', sub: 'Bhutan, 1972. The UN followed.', at: { city: 'Thimphu', zoom: 1.1 } },
+        { text: 'Happiness before wealth', sub: 'Bhutan, 1972. The UN followed.', at: { city: 'Thimphu', zoom: 1.1 } },
       ] },
       // https://en.wikipedia.org/wiki/Nalanda_mahavihara — "Widely considered to be among the greatest centres of learning in the
       // ancient world and often referred to as 'the world's first residential university'"; students and pilgrims came from

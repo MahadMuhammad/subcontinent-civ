@@ -16,7 +16,7 @@ import { MapLabels } from './labels';
 import { cameraFor, measureInsets, type FrameOptions, type FrameTarget, type Insets } from './frame';
 import { FAR, Overview, type Dot, type Nation, type Rect } from './overview';
 import { reducedMotion } from '../ui/prefs';
-import { districtStyle } from '../ui/icons';
+import { districtStyle, iconPath, signName, wonderSign, type IconName } from '../ui/icons';
 
 const T = 512; // tile size (device px)
 const BASE = 1 / 16; // level 0 scale, device px per km
@@ -48,7 +48,6 @@ interface Anim { from: [number, number, number]; to: [number, number, number]; i
 
 export const DISPLAY_FONT = "'Cinzel', 'Cormorant Garamond', Georgia, serif";
 export const UI_FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
-const EMOJI_FONT = "'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
 
 export class MapView {
   canvas: HTMLCanvasElement;
@@ -119,7 +118,7 @@ export class MapView {
     // the canvas is one picture to assistive tech; everything it shows is also reachable from the
     // search box, panels and Civilopedia
     this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'Hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka. Drag or use the arrow keys to pan, + and − to zoom; search for any place with /.');
+    this.canvas.setAttribute('aria-label', 'Map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka. Drag or use the arrow keys to pan, + and − to zoom; search for any place with the / key.');
     host.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d', { alpha: false })!;
     this.painter = new Painter(d);
@@ -796,9 +795,9 @@ export class MapView {
       if (!dd) continue;
       const [px, py0] = this.toScreen(d.x[i], d.y[i]);
       const st = districtStyle(dd.type);
-      const spr = this.sprite(`dist:${dd.type}`, () => medallion(st.icon, st.color, 13, this.dpr));
+      const spr = this.sign(signName(st.icon), st.color, sz);
       const py = py0 - R * 0.62;
-      ctx.drawImage(spr, px - sz / 2, py - sz / 2, sz, sz);
+      this.stamp(spr, px, py);
       if (R >= 64) {
         ctx.font = `600 11px ${UI_FONT}`;
         ctx.textAlign = 'center';
@@ -856,6 +855,18 @@ export class MapView {
     return s;
   }
 
+  /** a drawn sign at the size it is shown at, to the device pixel: never enlarged or shrunk, so its lines stay sharp */
+  private sign(name: IconName, colour: string | null, sz: number) {
+    const px = Math.round(sz * this.dpr);
+    return this.sprite(`sign:${name}:${colour}:${px}`, () => (colour ? medallion(name, colour, px, this.dpr) : wonderSprite(name, px, this.dpr)));
+  }
+
+  /** put a sign down with its middle at a place, on whole device pixels */
+  private stamp(spr: HTMLCanvasElement, x: number, y: number) {
+    const k = this.dpr, w = spr.width / k;
+    this.ctx.drawImage(spr, Math.round((x - w / 2) * k) / k, Math.round((y - w / 2) * k) / k, w, w);
+  }
+
   clearSprites() { this.spriteCache.clear(); this.dirty = true; }
 
   private drawFeatures() {
@@ -868,7 +879,7 @@ export class MapView {
       const L: FeatureLayer | undefined = d.features[key];
       if (!L || !L.items) continue;
       const color = L.color || layerColor(key);
-      const spr = this.sprite(`feat:${key}`, () => medallion(L.icon || '•', color, 11, this.dpr));
+      const spr = this.sign(signName(L.icon), color, 22);
       const cells = new Map<string, { i: number; n: number; x: number; y: number }>();
       L.items.forEach((it, idx) => {
         if (it.x < x0 || it.x > x1 || it.y < y0 || it.y > y1) return;
@@ -879,7 +890,7 @@ export class MapView {
       });
       const sz = 22;
       for (const c of cells.values()) {
-        ctx.drawImage(spr, c.x - sz / 2, c.y - sz / 2, sz, sz);
+        this.stamp(spr, c.x, c.y);
         if (c.n > 1) {
           const t = c.n > 999 ? Math.round(c.n / 1000) + 'k' : String(c.n);
           ctx.font = `700 9px ${UI_FONT}`;
@@ -931,8 +942,8 @@ export class MapView {
     const ctx = this.ctx;
     const labels: [number, number, number, number][] = [...placed];
     for (const { w, sx, sy, sz, yOff } of list) {
-      const spr = this.sprite(`wonder:${w.icon || '★'}`, () => wonderSprite(w.icon || '★', this.dpr));
-      ctx.drawImage(spr, sx - sz / 2, sy - sz / 2 + yOff, sz, sz);
+      const spr = this.sign(wonderSign(w), null, sz);
+      this.stamp(spr, sx, sy + yOff);
       this.hits.push({ x0: sx - sz / 2, y0: sy - sz / 2 + yOff, x1: sx + sz / 2, y1: sy + sz / 2 + yOff, kind: 'wonder', id: w });
       if (this.cam.s >= 0.9) {
         ctx.font = `italic 600 13px 'Cormorant Garamond', Georgia, serif`;
@@ -1390,46 +1401,46 @@ export function layerColor(key: string): string {
   return `hsl(${h},55%,55%)`;
 }
 
-export function medallion(icon: string, color: string, r: number, dpr: number): HTMLCanvasElement {
-  const size = (r * 2 + 4) * dpr;
+/** the icon in the middle of a disc: one line weight whatever its size, a shade behind it so that it reads on the disc */
+function inkIcon(g: CanvasRenderingContext2D, name: IconName, m: number, size: number, dpr: number, ink: string) {
+  const k = size / 24, path = iconPath(name);
+  g.save();
+  g.translate(m - size / 2, m - size / 2); g.scale(k, k);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(1.7, (1.15 * dpr) / k); g.strokeStyle = ink;
+  g.stroke(path);
+  g.restore();
+}
+
+/** a small sign: a dark disc in a ring of its own colour, `px` device pixels across */
+export function medallion(name: IconName, color: string, px: number, dpr: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(size);
+  c.width = c.height = px;
   const g = c.getContext('2d')!;
-  g.scale(dpr, dpr);
-  const m = r + 2;
-  g.beginPath(); g.arc(m, m + 0.8, r, 0, 6.283); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
-  const gr = g.createRadialGradient(m - r * 0.3, m - r * 0.3, 1, m, m, r);
-  gr.addColorStop(0, '#24465e'); gr.addColorStop(1, '#0d2233');
-  g.beginPath(); g.arc(m, m, r, 0, 6.283); g.fillStyle = gr; g.fill();
-  g.lineWidth = 2; g.strokeStyle = color; g.stroke();
-  g.font = `${Math.round(r * 1.05)}px ${EMOJI_FONT}`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#fff';
-  g.fillText(icon, m, m + r * 0.08);
+  const m = px / 2, line = Math.max(1.4 * dpr, px * 0.065), r = m - dpr - line / 2;
+  g.beginPath(); g.arc(m, m + 0.6 * dpr, r + line / 2, 0, 6.283); g.fillStyle = 'rgba(4,12,18,0.5)'; g.fill();
+  g.beginPath(); g.arc(m, m, r, 0, 6.283); g.fillStyle = '#10222f'; g.fill();
+  g.lineWidth = line; g.strokeStyle = color; g.stroke();
+  inkIcon(g, name, m, r * 1.36, dpr, '#fbf3dc');
   return c;
 }
 
-function wonderSprite(icon: string, dpr: number): HTMLCanvasElement {
-  const r = 22;
-  const size = (r * 2 + 6) * dpr;
+/** a wonder's sign: the same disc in a gold band with a fine line inside it, and a little light around it */
+function wonderSprite(name: IconName, px: number, dpr: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(size);
+  c.width = c.height = px;
   const g = c.getContext('2d')!;
-  g.scale(dpr, dpr);
-  const m = r + 3;
-  g.shadowColor = 'rgba(255,210,120,0.8)'; g.shadowBlur = 6;
+  const m = px / 2, r = m * 0.88;
+  g.shadowColor = 'rgba(255,210,120,0.75)'; g.shadowBlur = m * 0.16;
   g.beginPath(); g.arc(m, m, r, 0, 6.283);
-  const gr = g.createLinearGradient(0, 0, 0, 2 * m);
-  gr.addColorStop(0, '#fbe7a1'); gr.addColorStop(0.5, '#c99a3a'); gr.addColorStop(1, '#7a5a1c');
-  g.fillStyle = gr; g.fill();
+  const band = g.createLinearGradient(0, 0, 0, px);
+  band.addColorStop(0, '#f6e2a4'); band.addColorStop(0.5, '#c9a64a'); band.addColorStop(1, '#80601f');
+  g.fillStyle = band; g.fill();
   g.shadowBlur = 0;
-  g.beginPath(); g.arc(m, m, r - 4, 0, 6.283);
-  const gi = g.createRadialGradient(m - 5, m - 6, 2, m, m, r);
-  gi.addColorStop(0, '#2c5470'); gi.addColorStop(1, '#0b1d2b');
-  g.fillStyle = gi; g.fill();
-  g.font = `${r}px ${EMOJI_FONT}`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(icon, m, m + 1.5);
+  const inner = r - Math.max(1.6 * dpr, r * 0.13);
+  g.beginPath(); g.arc(m, m, inner, 0, 6.283); g.fillStyle = '#0e202d'; g.fill();
+  if (px > 30 * dpr) { g.beginPath(); g.arc(m, m, inner - 1.8 * dpr, 0, 6.283); g.lineWidth = 0.7 * dpr; g.strokeStyle = 'rgba(236,210,140,0.45)'; g.stroke(); }
+  inkIcon(g, name, m, inner * 1.36, dpr, '#f4dc9a');
   return c;
 }
 

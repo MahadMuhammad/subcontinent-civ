@@ -70,6 +70,8 @@ export interface ColumnInfo {
 }
 
 export interface Lens {
+  /** its description is the app's own sentence (ui/names.ts) */
+  said?: boolean;
   key: string;
   name: string;
   group?: string;

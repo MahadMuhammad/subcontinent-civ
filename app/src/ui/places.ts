@@ -255,8 +255,8 @@ const ROWS: Row[] = [
     'It was built at Kitulgala for the film, and blown up with a train on it in 1957. Its footings are still in the river.',
     'https://en.wikipedia.org/wiki/Kitulgala'], // also /wiki/The_Bridge_on_the_River_Kwai
   [59, 'letters', 'Bikrampur', 'Dhaka Division, Bangladesh', 90.51, 23.53, 'c0',
-    'A monk born here went over the mountains to teach in Tibet, and never came home.',
-    'He was Atisha, most probably from Bikrampur. He wrote his best-known book in Tibet, and died there in about 1054.',
+    'A monk said to be from here crossed the mountains to Tibet, and taught there until he died.',
+    'He was Atisha, most probably born in Bikrampur. He wrote his best-known book in Tibet, and died there in about 1054.',
     'https://en.wikipedia.org/wiki/Ati%C5%9Ba'],
   [60, 'nature', 'Fuvahmulah', 'Maldives', 73.4236, -0.2932, 'c574',
     'Big female tiger sharks gather around this island, and many of them are expecting pups.',

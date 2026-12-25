@@ -4,6 +4,7 @@ import type {
 import { SQ3 } from './map/geom';
 import { openedAddress } from './ui/link';
 import { relabel } from './relabel';
+import { plainLabel } from './ui/names';
 import type { LateReply, LateRequest } from './data-worker';
 
 export const params = openedAddress();
@@ -644,5 +645,7 @@ function normalizeColumns(raw: Record<string, unknown>, data: Data): ColumnDict 
       }
     }
   }
+  // the short names people read: a row's, its group's and its unit's
+  for (const t of [out.hex, out.district, out.city]) for (const [k, i] of Object.entries(t)) if (i) t[k] = { ...i, ...(i.label ? { label: plainLabel(i.label) } : {}), ...(i.group ? { group: plainLabel(i.group) } : {}), ...(i.unit ? { unit: plainLabel(i.unit) } : {}) };
   return out;
 }
