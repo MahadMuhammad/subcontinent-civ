@@ -355,8 +355,9 @@ export class Explorer {
     });
     const lim = rows.slice(0, 400);
     const C = (d.districts.cols.country || []) as string[];
-    const arrow = (k: string) => (this.sortKey === k ? (this.sortDir > 0 ? ' ▲' : ' ▼') : '');
-    $('table', $('.ex-table', this.root)).innerHTML = `<thead><tr><th tabindex="0" data-k="name">District${arrow('name')}</th><th tabindex="0" data-k="admin1">State / province${arrow('admin1')}</th><th tabindex="0" class="num" data-k="x">${esc(this.label(this.x))}${arrow('x')}</th><th tabindex="0" class="num" data-k="y">${esc(this.label(this.y))}${arrow('y')}</th></tr></thead><tbody>
+    const arrow = (k: string) => (this.sortKey === k ? `<span aria-hidden="true"> ${this.sortDir > 0 ? '▲' : '▼'}</span>` : '');
+    const by = (k: string) => (this.sortKey === k ? ` aria-sort="${this.sortDir > 0 ? 'ascending' : 'descending'}"` : '');
+    $('table', $('.ex-table', this.root)).innerHTML = `<thead><tr><th tabindex="0" data-k="name"${by('name')}>District${arrow('name')}</th><th tabindex="0" data-k="admin1"${by('admin1')}>State / province${arrow('admin1')}</th><th tabindex="0" class="num" data-k="x"${by('x')}>${esc(this.label(this.x))}${arrow('x')}</th><th tabindex="0" class="num" data-k="y"${by('y')}>${esc(this.label(this.y))}${arrow('y')}</th></tr></thead><tbody>
       ${lim.map((i) => `<tr data-i="${i}"><td><span class="dot" style="background:${d.meta.countries[C[i]]?.color || '#888'}"></span><span data-tap role="link" tabindex="0">${esc(d.districtName(i))}</span></td><td class="muted">${esc(d.districtValue('admin1', i) ?? '')}</td><td class="num">${esc(fmt(d.districtValue(this.x, i), this.info(this.x)))}</td><td class="num">${esc(fmt(d.districtValue(this.y, i), this.info(this.y)))}</td></tr>`).join('')}
       ${rows.length > lim.length ? `<tr><td colspan="4" class="muted small">… ${rows.length - lim.length} more (sort them, or draw a box, to see fewer)</td></tr>` : ''}</tbody>`;
   }

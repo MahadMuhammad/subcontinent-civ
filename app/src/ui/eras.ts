@@ -582,8 +582,8 @@ export class Eras {
       ($('.era-events', el) as HTMLElement).dataset.sig = '';
     }
     this.renderEvents();
-    // thin out tick labels to fit the track (about 92 px per label: the first and the last stand inside the track's ends)
-    const every = Math.max(1, Math.ceil(ys.length * 92 / Math.max(120, tk.clientWidth || 800)));
+    // thin out tick labels to fit the track (about 92 px per label, more when the reader's text is larger: the first and the last stand inside the track's ends)
+    const every = Math.max(1, Math.ceil(ys.length * 92 * (parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1) / Math.max(120, tk.clientWidth || 800)));
     for (const s of tk.children) {
       const j = +(s as HTMLElement).dataset.k!;
       s.classList.toggle('on', j === k);

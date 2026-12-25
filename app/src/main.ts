@@ -84,7 +84,7 @@ function partialNotice(files: string[]) {
   const el = document.createElement('div');
   el.className = 'data-notice card ui';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<span>⚠ Part of the map did not arrive (${esc(all.slice(0, 4).join(', '))}${all.length > 4 ? ` +${all.length - 4}` : ''}). Parts of the map may be empty.</span>
+  el.innerHTML = `<span>⚠ Part of the map could not be loaded (${esc(all.slice(0, 4).join(', '))}${all.length > 4 ? ` +${all.length - 4}` : ''}). Parts of the map may be empty.</span>
     <button type="button" class="dn-retry">Reload</button><button type="button" class="dn-x" aria-label="Dismiss">✕</button>`;
   $('#app').appendChild(el);
   ($('.dn-retry', el) as HTMLElement).onclick = () => location.reload();
@@ -354,7 +354,7 @@ boot().catch((e) => {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (e instanceof DataLoadError) {
     console.warn('[boot]', e.message);
-    fatal('The map did not arrive', `${offline ? 'You seem to be offline. ' : ''}${e.files.join(' and ')} did not arrive intact. Check your connection and try again.`);
+    fatal('The map could not be loaded', `${offline ? 'You seem to be offline. ' : ''}${e.files.join(' and ')} did not arrive intact. Check your connection and try again.`);
   } else {
     console.error(e);
     fatal('Something went wrong while drawing the map', `${offline ? 'You seem to be offline. ' : ''}Reloading usually fixes it. (${String(e?.message || e).slice(0, 160)})`);

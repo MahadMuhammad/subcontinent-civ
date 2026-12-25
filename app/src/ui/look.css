@@ -281,6 +281,7 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   .adv-menu { width: min(620px, calc(100vw - 24px)); display: grid; grid-template-columns: 1.1fr 1.7fr .7fr; align-content: start; } .am-g { align-content: start; } .am-g + .am-g { margin: 0 0 0 var(--s2); padding: 0 0 0 var(--s2); border-top: 0; border-left: 1px solid var(--line); } .am-last { grid-template-columns: 1fr; }
   .search-results { max-height: calc(100svh - 80px); }
   .panel, .panel.wide { top: calc(8px + var(--sat)); border-radius: var(--r3); }
+  .panel.wide { --panel-w: min(70vw, 720px, max(50vw, 100vw - 390px)); } /* beside the search line, never under it */
   /* the disputed note and the map's credit in one line above the views; a key stands in the corner under the search */
   body:not(.era-on) #bottom-left:has(> .legend.compact:not([hidden])) { top: auto; bottom: calc(68px + var(--sab)); left: max(12px, var(--sal)); flex-direction: row; align-items: center; gap: var(--s3); }
   .bottom-left { top: calc(var(--tbh) + 4px); left: max(12px, var(--sal)); max-height: calc(100dvh - var(--tbh) - 72px - var(--sab)); }
@@ -353,6 +354,15 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 
 .legend button.srcs { display: inline-block; padding: var(--s1) 0; margin-top: var(--s2); background: none; border: 0; color: var(--gold2); font: 400 var(--t1) var(--ui); cursor: pointer; text-align: left; }
 .legend button.srcs:hover { text-decoration: underline; }
+/* an icon beside words is as wide as it is drawn: it never lies under them when the text is large */
+.sr .ic, .mitem .ic, .pn-item .ic { width: auto; min-width: 20px; flex: none; }
+.been-card :has(> small) { flex-wrap: wrap; }
+@media (min-width: 1001px) and (max-width: 62.5rem), (max-width: 16rem) {
+  .menu select, .cmp-title i, .cmp-title { font-size: var(--t2); } .legend .ticks span:nth-child(even) { visibility: hidden; }
+  .cr .cl, .cr .cv { white-space: normal; overflow: visible; } .been-card small { flex: 1 0 100%; }
+  .td-film { flex-wrap: wrap; } .td-film-t { display: block; } .td-film-t small { display: block; }
+}
+@media (min-width: 1001px) and (max-width: 62.5rem) { .osm-credit { max-width: 9rem; white-space: normal; } }
 /* a fact's footnote marks */
 .cite { display: inline-block; margin-left: 2px; padding: 0 3px; font-variant-numeric: lining-nums; color: var(--gold); vertical-align: super; line-height: 1; }
 /* the tour, offered once at the foot of a city page */
