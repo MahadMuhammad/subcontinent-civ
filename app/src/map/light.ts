@@ -31,6 +31,7 @@ export function loadLight(name: LightName): Promise<boolean> {
     try {
       const f = LIGHT_FRAMES[name], img = new Image();
       img.decoding = 'async';
+      img.fetchPriority = 'low'; // never ahead of anything the page needs
       img.src = `light/${name}.webp`;
       await img.decode();
       if (img.naturalWidth !== f.w || img.naturalHeight !== f.h) return false; // a picture from another release
