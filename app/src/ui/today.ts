@@ -135,6 +135,7 @@ export class Today {
     this.hovered = false; this.focused = false;
     el.hidden = false;
     document.body.classList.add('today-on');
+    document.body.style.setProperty('--td-h', `${el.offsetHeight}px`);
     if (!reducedMotion()) { void el.offsetWidth; el.classList.add('td-in'); }
     const pop = document.getElementById('popup');
     if (pop) pop.hidden = true;
@@ -170,7 +171,11 @@ export class Today {
     const m = this.app.map.canvas.getBoundingClientRect(), r = this.el?.getBoundingClientRect();
     if (!r || !r.height) return {};
     // (offset* ignores the card's entrance animation)
-    if (r.width > m.width * 0.6) return { bottom: Math.round(m.bottom - r.top) + 6 };
+    if (r.width > m.width * 0.6) {
+      // the "Disputed" note stands on the card (place.css), and the Maldives stay above the note
+      const note = document.getElementById('legend')?.getBoundingClientRect();
+      return { bottom: Math.round(m.bottom - r.top) + 6 + (note?.height ? Math.round(note.height) + 6 : 0) };
+    }
     if (r.left + r.width / 2 < m.left + m.width / 2) return { left: Math.round(r.right - m.left) };
     const s = document.getElementById('search')?.getBoundingClientRect();
     return { right: Math.round(m.right - r.left), ...(s?.height ? { top: Math.round(s.bottom - m.top) } : {}) };
@@ -320,6 +325,7 @@ export class Today {
     };
     if (this.wired) return;
     this.wired = true;
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (el.offsetHeight) document.body.style.setProperty('--td-h', `${el.offsetHeight}px`); }).observe(el);
     el.addEventListener('mouseenter', () => { this.hovered = true; });
     el.addEventListener('mouseleave', () => { this.hovered = false; });
     el.addEventListener('focusin', () => { this.focused = true; });

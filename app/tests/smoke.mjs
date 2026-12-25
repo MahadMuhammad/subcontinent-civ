@@ -413,6 +413,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(!(await p2.page.evaluate(() => window.civ.onboardingState().active)), `${vp.name}: no intro on a return visit`);
     const box = await p2.page.locator('#welcome').boundingBox();
     check(box && box.x >= 0 && box.x + box.width <= vp.width + 1 && box.height < vp.height * 0.5, `${vp.name}: the Today card fits and covers under half the screen (${JSON.stringify(box)})`);
+    if (vp.name === 'phone') check(await p2.page.evaluate(() => { const r = document.querySelector('#legend').getBoundingClientRect(), c = document.querySelector('#welcome').getBoundingClientRect(); return r.height > 0 && r.bottom <= c.top && !!document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)?.closest('#legend'); }), 'phone: the "Disputed" note shows above the Today card');
     // a city banner above the card (read through the app object: a civ.* call would retire the card)
     const banner = () => p2.page.evaluate(() => {
       const a = window.__civApp, el = document.querySelector('#welcome'), top = el.hidden ? innerHeight - 90 : el.getBoundingClientRect().top;

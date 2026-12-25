@@ -43,6 +43,10 @@ body.place-on .tooltip { display: none; }
 .today.td-turn .td-body > :nth-child(2) { animation-delay: 0.14s; }
 .today.td-turn .td-body > :nth-child(n+3) { animation-delay: 0.26s; }
 @keyframes td-rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+/* phones: the "Disputed" note and the map credit stand on top of the card instead of behind it */
+@media (max-width: 820px) and (min-height: 501px) {
+  body.today-on .bottom-left:has(> .legend.compact) { bottom: calc(70px + var(--td-h, 200px) + var(--sab, 0px)); right: max(8px, var(--sar, 0px)); flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+}
 /* the name of the music, when a new track starts, keeps clear of the card */
 body.today-on .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 14px); }
 @media (max-width: 820px) { body.today-on .now-playing { top: calc(var(--tbh, 52px) + 62px); } }
