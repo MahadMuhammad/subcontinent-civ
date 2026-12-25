@@ -21,8 +21,11 @@ import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
-import { cameForSomething, wholeLand } from './ui/arrival';
+import { cameForSomething, own, wholeLand } from './ui/arrival';
 import { entryView } from './ui/back';
+import { sentPlace } from './ui/link';
+import { parseTown } from './ui/towns';
+import { citySpot, type Spot } from './ui/spot';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
 
@@ -92,7 +95,7 @@ function deepLinkNeeds(d: Data): LatePart[] {
   const key = params.get('lens');
   const lens = key ? d.lenses.find((l) => l.key === key) : null;
   if (lens && (lens.table === 'district' || !(lens.column in d.cols))) need.add('districts');
-  if (params.has('explorer') || params.has('compare')) need.add('districts');
+  if (params.has('explorer') || params.has('compare') || params.has('place')) need.add('districts');
   // tour stops switch feature and line layers on
   if (params.has('tour')) { need.add('features'); need.add('lines'); }
   return [...need];
@@ -211,13 +214,20 @@ async function boot() {
   // initial view: ?view=x,y,zoom (zoom = CSS px per km) else whole subcontinent
   // (this entry's own camera after a reload; a named place frames itself, whatever camera the sender had)
   const kept = entryView();
-  const v = (kept || (params.has('city') || wholeLand(params) ? '' : params.get('view')) || '').split(',').map(Number);
-  if (v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
+  const v = (kept || (params.has('city') || params.has('place') || wholeLand(params) ? '' : params.get('view')) || '').split(',').map(Number);
+  // a friend's link to a place: the map starts from the whole land and brings them there (ui/homecoming.ts),
+  // framed for this screen rather than the sender's
+  let home: Spot | null = null;
+  if (sentPlace(params, own)) {
+    const c = params.get('city') ? app.findCity(params.get('city')!) : undefined;
+    home = c ? citySpot(d, c) : parseTown(app, params.get('place'));
+  }
+  if (!home && v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
   else await app.home(0);
   if (params.get('worldview')) app.setWorldview(params.get('worldview')!);
   if (params.get('lens')) app.setLens(params.get('lens'));
   if (params.get('ui') === '0') app.setUI(false);
-  if (params.get('city')) {
+  if (params.get('city') && !home) {
     const c = app.findCity(params.get('city')!);
     // a shared city link without a camera position flies to the city
     if (c && !kept) void app.spotlightCity(c, 0);
@@ -263,6 +273,13 @@ async function boot() {
   if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;
+  if (home && !A.automated) {
+    // nothing else greets them: the place, then "Now find yours"
+    await A.arrive(home);
+    if (!A.automated) A.askYours(home.city ?? null);
+    return;
+  }
+  if (params.has('been') && !A.automated) { A.been.open(!own); return; }
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
   await Promise.all([A.tour.ensure(), A.facts.ensure()]);
   if (A.automated) return;

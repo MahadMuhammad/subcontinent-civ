@@ -18,3 +18,6 @@ pnpm install --frozen-lockfile
 pnpm run build --outDir "$root/out/pages" --emptyOutDir
 test -s "$root/out/pages/index.html"
 diff -qr public/data "$root/out/pages/data"
+
+# A page for every city (/c/<name>), so a link shows the city's own name before it is opened.
+node --experimental-strip-types "$root/scripts/pages/city-pages.mjs" "$root/out/pages"

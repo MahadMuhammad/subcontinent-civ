@@ -15,7 +15,14 @@ const SHEET_MQ = '(max-width: 820px) and (min-height: 501px)';
 /** px of movement before a press on the grip counts as a drag (not a tap) */
 const SLOP = 6;
 
-export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () => void) {
+export interface Sheet {
+  /** phones in portrait: hold the open sheet at its lowest height, so the map stays in view */
+  peek(): void;
+  /** new content was put in the panel: a sheet that was being flicked away stays */
+  opened(): void;
+}
+
+export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () => void): Sheet {
   let mq: MediaQueryList | null = null;
   try { mq = window.matchMedia(SHEET_MQ); } catch { /* old browser */ }
   const isSheet = () => !!mq?.matches && !panel.hidden;
@@ -46,6 +53,10 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
     label();
   };
 
+  /** the sheet is on its way out: something else opened in it before it left stays */
+  let closing: (() => void) | null = null;
+  const cancelClose = () => closing?.();
+
   /** animate to a snap point (or away: 'close') */
   const settle = (to: Snap | 'close') => {
     const h = heights();
@@ -54,10 +65,14 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
     panel.style.transition = reducedMotion() ? 'none' : 'height 0.24s cubic-bezier(0.2, 0.8, 0.2, 1)';
     void panel.offsetHeight;
     panel.style.height = `${target}px`;
+    cancelClose();
     if (to === 'close') {
-      const done = () => { panel.removeEventListener('transitionend', done); window.clearTimeout(t); if (!panel.hidden) dismiss(); clear(); };
-      const t = window.setTimeout(done, reducedMotion() ? 0 : 300);
-      panel.addEventListener('transitionend', done);
+      const end = () => { cancelClose(); if (!panel.hidden) dismiss(); clear(); };
+      // only the sheet's own height ends the close: buttons inside it have transitions of their own
+      const onEnd = (e: TransitionEvent) => { if (e.target === panel && e.propertyName === 'height') end(); };
+      const t = window.setTimeout(end, reducedMotion() ? 0 : 300);
+      panel.addEventListener('transitionend', onEnd);
+      closing = () => { window.clearTimeout(t); panel.removeEventListener('transitionend', onEnd); closing = null; };
       return;
     }
     snap = to;
@@ -150,4 +165,8 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
   };
   try { mq?.addEventListener('change', relayout); } catch { /* Safari < 14: resize below covers it */ }
   window.addEventListener('resize', relayout);
+  return {
+    peek: () => { if (isSheet() && !drag) settle('peek'); },
+    opened: () => { if (closing) { cancelClose(); settle('half'); } },
+  };
 }

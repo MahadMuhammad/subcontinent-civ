@@ -27,3 +27,7 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/c/*
+  Cache-Control: no-cache
+/been*
+  Cache-Control: no-cache

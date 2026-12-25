@@ -2,10 +2,11 @@ import type {
   Advisor, City, ColumnInfo, Columnar, FeatureLayer, Lens, LineItem, Meta, Scalar, Source, Wonder,
 } from './types';
 import { SQ3 } from './map/geom';
+import { openedAddress } from './ui/link';
 import { relabel } from './relabel';
 import type { LateReply, LateRequest } from './data-worker';
 
-export const params = new URLSearchParams(location.search);
+export const params = openedAddress();
 // dev builds only: a shared ?fixtures=1 link must not load the (absent) synthetic files in production
 export const FIXTURES = import.meta.env.DEV && params.get('fixtures') === '1';
 
