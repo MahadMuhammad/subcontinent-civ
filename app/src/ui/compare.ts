@@ -8,6 +8,7 @@ import { esc, fmt, hasValue } from '../format';
 import type { ColumnInfo } from '../types';
 import { $, $$, trapFocus, tween } from './dom';
 import { cityYields, gpList } from './panels';
+import { cityColor, whereCity } from './spot';
 import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
 
@@ -303,8 +304,8 @@ export class Compare {
     const D = this.app.d;
     if (s.kind === 'city') {
       const c = s.c;
-      const col = D.meta.countries[c.country]?.color || '#888';
-      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(c.country))}${c.admin1 ? ' · ' + esc(c.admin1) : ''}</div>
+      const col = cityColor(D, c);
+      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(whereCity(D, c))}</div>
         <button class="cmp-chg" data-change="${side}">change</button></div></div>`;
     }
     const cc = String(D.districtValue('country', s.di) ?? '');

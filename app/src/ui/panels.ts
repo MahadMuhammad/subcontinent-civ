@@ -6,6 +6,7 @@ import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
 import { districtStyle, greatPersonIcon, hazardIcon } from './icons';
 import { ageText, fmtYear, normName, type CityInfo } from './v2data';
 import { rainSparkHTML } from './monsoon';
+import { contested, whereCity } from './spot';
 import { wonderFame } from '../map/fame';
 
 const go = (r: Ref | null | undefined) => (r && r.type && r.id !== undefined && r.id !== null ? ` data-go="${esc(r.type)}:${esc(r.id)}"` : '');
@@ -244,7 +245,7 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
   if (cz.length) {
     const max = Math.max(0.0001, ...cz.map((z) => Math.max(z.share || 0, z.nat_share || 0)));
     num.push(`<div class="sec"><h3>Citizens</h3>
-      <div class="legend-mini"><span><i style="background:linear-gradient(90deg,#a47a26,#f0d68a)"></i>${esc(c.name)}</span><span><i style="background:#6f8794"></i>${countryName(d, c.country)} average</span></div>
+      <div class="legend-mini"><span><i style="background:linear-gradient(90deg,#a47a26,#f0d68a)"></i>${esc(c.name)}</span><span><i style="background:#6f8794"></i>${contested(d, d.indexById(c.hex || '')) ? 'Country' : countryName(d, c.country)} average</span></div>
       <div class="bars">${cz.map((z) => {
         const a = (z.share || 0) / max * 100, b = (z.nat_share || 0) / max * 100;
         const lq = z.share != null && z.nat_share ? z.share / z.nat_share : null;
@@ -517,7 +518,7 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
       <div class="cities-sort" role="group" aria-label="Sort cities">${tab('pop', 'Biggest')}${tab('old', 'Oldest')}${tab('name', 'A–Z')}</div></div>
     <ol class="city-list">${rows.map((c, k) => {
       const fy = founded(c);
-      const meta = [c.admin1 || '', country ? '' : d.countryName(c.country)].filter(Boolean).join(' · ');
+      const meta = country ? c.admin1 || '' : whereCity(d, c, ' · ');
       return `<li class="city-row" data-name="${esc(normName(c.name))}"${go({ type: 'city', id: c.id })}>
         <span class="cr-rank">${k + 1}</span><span class="cr-size" title="City size">${c.size}</span>
         <span class="cr-name"><b>${esc(c.name)}${c.capital === 'national' ? ' <span class="cr-cap" title="National capital">★</span>' : ''}</b><span class="small muted">${esc(meta)}</span></span>

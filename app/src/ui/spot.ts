@@ -51,11 +51,24 @@ export function townSpot(d: Data, t: Town, native?: string): Spot {
   return { name: t.name, native, country: t.country, admin1: now ? String(now) : t.admin1, x: t.x, y: t.y, hex, hexes: hex >= 0 ? [hex] : [], town: t };
 }
 
-/** "Punjab, Pakistan"; a town on disputed ground is placed by its region alone */
+/** the ground is in one of the map's own disputed areas (meta.disputes): places there are named by region alone,
+ *  the same on every side */
+export const contested = (d: Data, hex: number): boolean => hex >= 0 && d.dispute[hex] >= 0;
+const hexOf = (d: Data, c: City) => { const i = d.indexById(c.hex || ''); return i >= 0 ? i : d.pick(c.x, c.y); };
+
+/** "Punjab, Pakistan"; on disputed ground "Ladakh" */
 export function whereOf(d: Data, s: Spot): string {
-  const land = s.town && s.hex >= 0 && d.dispute[s.hex] >= 0 ? '' : d.countryName(s.country);
-  return [s.admin1 && s.admin1 !== s.name ? s.admin1 : '', land].filter(Boolean).join(', ');
+  const land = contested(d, s.hex) ? '' : d.countryName(s.country);
+  return [s.admin1 && (s.admin1 !== s.name || !land) ? s.admin1 : '', land].filter(Boolean).join(', ');
 }
+/** the same for a city in a list; `sep` between region and country */
+export function whereCity(d: Data, c: City, sep = ', '): string {
+  const land = contested(d, hexOf(d, c)) ? '' : d.countryName(c.country), a = String(c.admin1 || '');
+  return [a && (a !== c.name || !land) ? a : '', land].filter(Boolean).join(sep);
+}
+/** the country's colour, or gold where naming a country would take a side */
+export const placeColor = (d: Data, country: string, hex: number): string => (contested(d, hex) ? '#c9a64a' : d.meta.countries[country]?.color || '#888');
+export const cityColor = (d: Data, c: City): string => placeColor(d, c.country, hexOf(d, c));
 
 /** what "Today" is called on this ground: the country cities.json gives, or the region on disputed ground */
 export function todayName(d: Data, s: Spot): string {
