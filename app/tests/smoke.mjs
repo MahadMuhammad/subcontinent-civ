@@ -494,12 +494,13 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     for (let i = 0; i < 3; i++) {
       await page.keyboard.type(far);
       await page.keyboard.press('Enter');
-      await page.waitForTimeout(1900);
       if (i === 0) {
+        await page.waitForFunction(() => /kilometres to/.test([...document.querySelectorAll('[role="status"], [aria-live]')].map((e) => e.textContent).join(' ')), null, { timeout: 8000 }).catch(() => {});
         check(/somewhere on this ring/.test(await card(page).innerText()), 'the first ring says what it means');
         const said = await page.evaluate(() => [...document.querySelectorAll('[role="status"], [aria-live]')].map((e) => e.textContent).join(' '));
         check(/kilometres to the (north|south|east|west)/.test(said), `a screen reader hears the distance and direction (${said.slice(0, 120)})`);
       }
+      await page.waitForTimeout(1900);
     }
     await page.locator('.td-name').waitFor({ state: 'visible', timeout: 5000 });
     check(!/wrong|miss|fail|attempt|guesses left|score|streak/i.test(await card(page).innerText()), 'the card never counts misses');
