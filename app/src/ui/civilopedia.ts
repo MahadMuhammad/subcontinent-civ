@@ -18,6 +18,7 @@ import {
 } from './v2data';
 import './pedia.css';
 import { factIcon, kindFacts } from './facts';
+import { founding } from './lines';
 
 const yr = (v: unknown) => (typeof v === 'number' && v < 0 ? fmtYear(v) : String(v));
 const GROUP_ORDER = ['The Story', 'History', 'The Land', 'Places', 'Nature', 'The People', 'Culture', 'Society', 'Economy', 'This map'];
@@ -335,9 +336,10 @@ export class Civilopedia {
     const rows: { c: City; y: number; it: PediaItem }[] = [];
     for (const c of this.app.d.cities) {
       const ci = cityInfoFor(c);
-      if (!ci || typeof ci.founded_year !== 'number') continue;
+      const from = founding(ci);
+      if (!ci || !from || typeof ci.founded_year !== 'number') continue;
       const age = ageText(ci);
-      const sub = [ci.founded_text ? `Founded ${ci.founded_text}` : `Founded ${fmtYear(ci.founded_year)}`, age, this.app.d.countryName(c.country)].filter(Boolean).join(' · ');
+      const sub = [`${from.label} ${from.text}`, age, this.app.d.countryName(c.country)].filter(Boolean).join(' · ');
       const txt = ci.summary || ci.history || '';
       rows.push({ c, y: ci.founded_year, it: { name: c.name, sub, text: txt.length > 260 ? txt.slice(0, 255).replace(/\s+\S*$/, '') + '…' : txt, ref: { type: 'city', id: c.id }, url: ci.wiki_url || null } });
     }

@@ -46,7 +46,7 @@ try {
     await Promise.all(['700 70px Cinzel', '600 34px "Cormorant Garamond"', '600 24px Inter'].map((f) => document.fonts.load(f)));
     c.fillStyle = '#f3d58a'; c.font = '700 66px Cinzel'; c.fillText('The story of', 64, 226); c.fillText('your ground', 64, 304);
     c.fillStyle = '#d9b04f'; c.fillRect(66, 338, 92, 3);
-    c.fillStyle = '#f8efda'; c.font = '600 36px "Cormorant Garamond"'; c.fillText('Every realm that has held it,', 64, 398); c.fillText('from the first cities to today.', 64, 442);
+    c.fillStyle = '#f8efda'; c.font = '600 36px "Cormorant Garamond"'; c.fillText('The realms that held it,', 64, 398); c.fillText('from the first cities to today.', 64, 442);
     c.fillStyle = '#e3bd5f'; c.font = '600 24px Inter'; c.fillText('Find your city · maps.mmahad.com', 64, 540);
     c.fillStyle = 'rgba(243,232,205,.8)'; c.font = '500 15px Inter'; c.textAlign = 'right'; c.fillText('© OpenStreetMap contributors', W - 24, H - 20);
     return out.toDataURL('image/jpeg', 0.86);

@@ -35,6 +35,17 @@
   .hf-year { font-size: var(--t5); } .hf-realm { font-size: var(--t5); min-height: 36px; }
   .hf-line { font-size: var(--t5); bottom: 44px; }
 }
+/* a phone on its side: everything a size smaller, so that the last line stands clear of the edge */
+@media (max-height: 500px) {
+  .home-film { height: 138px; }
+  .home-on #bottom-left > .osm-credit { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); top: 8px; bottom: auto; }
+  .hf-name, .hf-name.sm { font-size: var(--t5); } .hf-name.xs { font-size: var(--t4); }
+  .hf-native { font-size: var(--t3); }
+  .hf-years { margin-top: 2px; } .hf-year, .hf-realm { font-size: var(--t4); line-height: 1.15; } .hf-realm { min-height: 24px; }
+  .hf-line { font-size: var(--t4); bottom: 22px; } .hf-note { bottom: 2px; }
+}
+#opening-lines { transition: opacity 0.4s ease; }
+.home-untold #opening-lines { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .home-on .ui:not(#panel), .home-back .ui:not(#panel), .home-film, .home-film * { transition: none !important; animation: none !important; }
 }

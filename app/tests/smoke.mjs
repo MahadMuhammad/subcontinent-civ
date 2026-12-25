@@ -591,6 +591,24 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await page.waitForTimeout(800);
     for (const [q, want] of [['ঢাকা', 'Dhaka'], ['لاہور', 'Lahore'], ['कोलकाता', 'Kolkata'], ['சென்னை', 'Chennai'], ['Trivandrum', 'Thiruvananthapuram'], ['Phagwara', 'Phagwara']]) check((await first(q)).includes(want), `"${q}" finds ${want} (${await first(q)})`);
     for (const [q, want] of [['Kerala', /STATE/i], ['Orissa', /Odisha/], ['NWFP', /Khyber/]]) check(want.test(await first(q)) && /STATE/i.test(await first(q)), `"${q}" finds the state first (${await first(q)})`);
+    for (const [q, want] of [['Lahore Pakistan', /^\S* ?Lahore Punjab, Pakistan/], ['dhaka, bd', /Dhaka/], ['hyderabad pakistan', /Hyderabad Sindh/], ['bhutan', /Bhutan The whole country/]]) check(want.test(await first(q)), `"${q}" finds the place (${await first(q)})`);
+    check(!(await first('Berlin')) && /beyond this map/.test(await page.locator('#search-results').innerText()), 'a city elsewhere is told to be beyond this map');
+  });
+  await step('city: an address the site does not have opens the map', async () => {
+    const lost = await ctx.newPage();
+    await lost.goto(new URL('/c/Lahore', page.url()).href);
+    await lost.waitForFunction(() => window.__civApp && !document.getElementById('panel').hidden, null, { timeout: 60000 });
+    check((await lost.locator('#panel h2').innerText()).toLowerCase() === 'lahore', '/c/Lahore leads to Lahore');
+    await lost.waitForFunction(() => !document.querySelector('.home-film'), null, { timeout: 30000 });
+    await lost.waitForTimeout(2500);
+    await lost.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
+    await lost.locator('#panel [data-send]').tap();
+    await lost.locator('#send-card').waitFor({ state: 'visible' });
+    await lost.waitForTimeout(500);
+    await lost.evaluate(() => history.back());
+    await lost.waitForTimeout(900);
+    check(await lost.evaluate(() => !document.querySelector('#send-card') && !document.getElementById('panel').hidden), 'Back closes the Send card and only the card');
+    await lost.close();
   });
   await step('city: Send makes a picture and a link', async () => {
     await page.keyboard.press('Escape');
@@ -601,6 +619,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     await pic.waitFor({ state: 'visible', timeout: 15000 });
     await page.waitForFunction(() => { const i = document.querySelector('.send-card img'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1350; }, null, { timeout: 15000 });
     check(true, 'the picture is 1080 x 1350');
+    check(!(await page.evaluate(() => [...document.querySelectorAll('a[href]')].some((a) => /wa\.me|\/c\//.test(a.href)))), 'no link in the page carries the name of the place');
     await page.keyboard.press('Escape');
   });
   await step('city: "I\u2019ve been here" and the map of places', async () => {
@@ -670,7 +689,7 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
     check(text.includes(`?clue=${id}`) && !text.includes(name), `the message for a friend carries the question, not the name (${text})`);
     await page.locator('.td-step').click();
     await page.waitForTimeout(1500);
-    check(await page.evaluate(() => !!window.__civApp.panel), '"Step into" opens something');
+    check(await page.evaluate(() => !!window.__civApp.panel || !document.getElementById('popup').hidden), '"Step into" opens something');
     await collect(page, problems, "today's place");
     await ctx.close();
   });

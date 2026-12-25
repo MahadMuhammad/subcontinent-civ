@@ -7,7 +7,7 @@
 .send-wait { font: italic 500 var(--t3) var(--serif); color: var(--muted); }
 .send-tip, .send-said { margin: 9px 0 0; text-align: center; font: 400 var(--t2)/1.45 var(--ui); color: var(--muted); }
 .send-said:empty { display: none; }
-.send-said a { color: var(--gold2); overflow-wrap: anywhere; -webkit-touch-callout: default; user-select: all; }
+.send-url { color: var(--gold2); overflow-wrap: anywhere; -webkit-touch-callout: default; user-select: all; }
 .send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .send-row > * { flex: 1 1 auto; justify-content: center; text-align: center; }
 .send-row > .send-btn { flex-basis: 100%; }

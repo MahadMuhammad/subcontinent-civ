@@ -10,6 +10,9 @@
 // under prefers-reduced-motion. Landscape phones and wider screens keep the side panel: nothing here runs.
 import { reducedMotion } from './prefs';
 
+/** a third of the screen, and on a small phone enough for a place's lines and what can be done there */
+export const peekOf = (vh: number) => Math.max(274, Math.round(vh * 0.34));
+
 type Snap = 'peek' | 'half' | 'full';
 const SHEET_MQ = '(max-width: 820px) and (min-height: 501px)';
 /** px of movement before a press on the grip counts as a drag (not a tap) */
@@ -41,7 +44,7 @@ export function installSheet(panel: HTMLElement, body: HTMLElement, dismiss: () 
     const tb = document.getElementById('topbar')?.getBoundingClientRect().bottom ?? 56;
     const full = Math.max(200, Math.round(vh - tb - 8));
     const half = Math.min(full, Math.round(vh * 0.64));
-    const peek = Math.min(half - 40, Math.round(vh * 0.34));
+    const peek = Math.min(half - 40, peekOf(vh));
     return { peek, half, full };
   };
   const label = () => grip.setAttribute('aria-label', snap === 'full' ? 'Shrink the panel' : 'Expand the panel');

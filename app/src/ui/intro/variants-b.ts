@@ -105,8 +105,8 @@ export const VARIANTS_B: IntroVariant[] = [
         { text: 'Chess', sub: 'India · from chaturanga', at: { country: 'IND' } },
         // https://en.wikipedia.org/wiki/Cotton — "The earliest evidence of the use of cotton in the Old World… was found in a
         // string of eight copper beads at the Neolithic site of Mehrgarh… Balochistan, Pakistan" (facts-history pk-cotton, high;
-        // hedge kept: "Old World", "known")
-        { text: "Old World's oldest known cotton", sub: 'Mehrgarh, Pakistan', at: { lonlat: MEHRGARH, zoom: 1.1 } },
+        // hedge: "some of": cotton of about that age is reported from the Jordan valley too)
+        { text: "Some of the oldest cotton known", sub: 'Mehrgarh, Pakistan', at: { lonlat: MEHRGARH, zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Cinnamomum_verum — "true cinnamon or Ceylon cinnamon… native to Sri Lanka"
         { text: 'True cinnamon', sub: 'Native to Sri Lanka', at: { country: 'LKA' } },
         // https://en.wikipedia.org/wiki/Araniko — born in the Kathmandu Valley, "known for building the White Stupa at the
@@ -140,8 +140,9 @@ export const VARIANTS_B: IntroVariant[] = [
       // comes back at 17.3 s with the land of lights; the card keeps the whole breath so the reveal stays on the return)
       { kind: 'title', text: 'First, one lamp.', ms: 4700, hush: true },
       // AWE. lenses.json "lights" (night lights seen from space); encyclopedia.json arts "Diwali / Deepavali"
-      // (festival of lights of Hindus, Jains and Sikhs) and "Tihar" (Nepal's five-day festival of lights)
-      { kind: 'lens', lens: 'lights', kicker: 'Diwali · Deepavali · Tihar', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400, glow: true },
+      // (festival of lights of Hindus, Jains and Sikhs) and "Tihar" (Nepal's five-day festival of lights);
+      // lamps, candles and lanterns too on https://en.wikipedia.org/wiki/Vesak and https://en.wikipedia.org/wiki/Mid-Sha%27ban
+      { kind: 'lens', lens: 'lights', kicker: 'Diwali · Tihar · Vesak · Shab-e-Barat', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400, glow: true },
       // DISBELIEF. https://en.wikipedia.org/wiki/2025_Prayag_Maha_Kumbh_Mela — 13 Jan–26 Feb 2025, "spanning 45 days",
       // "more than 660 million (66 crores) people had taken a dip", at the Triveni Sangam (Ganges, Yamuna, Saraswati);
       // encyclopedia.json arts "Kumbh Mela": "among the largest peaceful gatherings on Earth" (the count is the official one,
@@ -169,8 +170,9 @@ export const VARIANTS_B: IntroVariant[] = [
           { text: 'Mahavira, born in Bihar', sub: 'Jainism · India', at: { lonlat: VAISHALI, zoom: 0.7 } },
           // https://en.wikipedia.org/wiki/Nankana_Sahib — Guru Nanak "was born and based here"; encyclopedia arts "Guru Nanak Gurpurab"
           { text: "Nankana Sahib: Guru Nanak's birthplace", sub: 'Pakistan', at: { lonlat: NANKANA, zoom: 0.7 } },
-          // encyclopedia.json arts "Holi": "Spring festival of colours", sub "North India and Nepal"
-          { text: 'Holi: a festival of colours', sub: 'India and Nepal', at: { lonlat: [81.5, 27.2], zoom: 0.5 } },
+          // https://en.wikipedia.org/wiki/Christianity_in_Kerala — "Cosmas Indicopleustes wrote of Syrian Christians he met in
+          // Malabar and Sri Lanka in the 6th century" (Malabar: today's Kerala)
+          { text: 'Christians here since the 500s', sub: 'Kerala, India', at: { lonlat: [76.4, 9.95], zoom: 0.6 } },
           // https://en.wikipedia.org/wiki/Mal%C3%A9_Friday_Mosque — "Completed in 1658", built of coral stone; cityinfo.json Malé
           { text: 'A mosque of coral, 1658', sub: 'Malé, Maldives', at: { city: 'Malé', zoom: 0.6 } },
           // https://en.wikipedia.org/wiki/Paro_Taktsang — "clings to a cliff about 900 m above the Paro valley" (facts-nature
@@ -207,7 +209,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // West Bengal); "tigers live here and swim among the mangrove islands". A card over the painted map (the mangrove hexes
       // in their own dark green). (Not the "protected" lens: it is WDPA-derived and the public build leaves it out, so the
       // scene played with no caption; not "forest" either: the land-cover survey counts mangroves apart from trees.)
-      { kind: 'fact', kicker: 'Bangladesh · India', text: 'Here, tigers swim between islands.', sub: "The Sundarbans, Earth's largest mangroves.",
+      { kind: 'fact', kicker: 'Bangladesh · India', text: 'Here, tigers swim between islands.', sub: "The Sundarbans, Earth's largest mangrove forest.",
         at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, ms: 3100 }, // (the tigers' count lands on the downbeat at 20.0 s)
       // https://en.wikipedia.org/wiki/Bengal_tiger — "As of 2022, the Bengal tiger population was estimated at 3,167–3,682
       // individuals in India"; "It is the national animal of India and Bangladesh" (facts.json #34); encyclopedia.json

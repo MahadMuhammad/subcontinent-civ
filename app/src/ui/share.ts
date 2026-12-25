@@ -24,7 +24,15 @@ export function linkOf(s: Spot, cities: City[]): string {
 export function textOf(s: Spot, o: Opening): string {
   const [first] = pictureLines(o);
   const counted = /^At least \d/.test(first || '');
-  return `${s.name}. ${first ? first + ' ' : ''}${counted ? 'How many has yours seen?' : 'Find yours:'}`;
+  return `${s.name}. ${first ? first + ' ' : ''}${counted ? 'What has yours seen?' : 'Find yours:'}`;
+}
+
+/** Opened by a button, never by a link in the page: a link's address can be read by the statistics, and this one holds
+ *  the name of the place. An app's own browser that opens no second page goes there itself. */
+export function whatsapp(message: string) {
+  const to = `https://wa.me/?text=${encodeURIComponent(message)}`;
+  const w = window.open(to, '_blank');
+  if (w) { try { w.opener = null; } catch { /* already apart */ } } else location.assign(to);
 }
 
 const fileName = (name: string) => `${name.normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'my-city'}.jpg`;
@@ -75,6 +83,10 @@ function save(b: Blob, name: string) {
   window.setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+let shut: (() => void) | null = null;
+/** Back closes the card, and only the card */
+export function closeSend() { shut?.(); }
+
 function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   $('#send-card')?.remove();
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -85,7 +97,7 @@ function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
     <button type="button" class="send-x" aria-label="Close">✕</button>
     <div class="send-pic"><span class="send-wait">Making your picture…</span></div>
     ${touch ? '<p class="send-tip">Press and hold the picture to save or send it.</p>' : ''}
-    <div class="send-row">${touch ? `<a class="send-btn" data-wa href="https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>` : ''}
+    <div class="send-row">${touch ? '<button type="button" class="send-btn" data-wa>Send on WhatsApp</button>' : ''}
     <button type="button" class="${touch ? 'send-more' : 'send-btn'}" data-copy>Copy link</button><button type="button" class="send-more" data-save>Save the picture</button></div>
     <p class="send-said" role="status" aria-live="polite"></p></div>`;
   document.body.appendChild(el);
@@ -93,6 +105,7 @@ function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   const release = trapFocus(inner, $('.send-btn', el));
   let href = '';
   const close = () => {
+    shut = null;
     window.removeEventListener('keydown', onKey, true);
     release();
     el.id = '';
@@ -101,6 +114,7 @@ function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   window.addEventListener('keydown', onKey, true);
+  shut = close;
   void made.then((b) => {
     const pic = $('.send-pic', el);
     if (!b) { pic.remove(); $('.send-tip', el)?.remove(); $('[data-save]', el)?.remove(); return; }
@@ -114,9 +128,10 @@ function card({ name, heading, text, url, made: { blob: made } }: Parcel) {
   el.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t === el || t.closest('.send-x')) { close(); return; }
+    if (t.closest('[data-wa]')) { whatsapp(`${text} ${url}`); return; }
     if (t.closest('[data-save]')) { void made.then((b) => { if (b) { save(b, fileName(name)); said.textContent = 'Saved. Now send it.'; } }); return; }
     if (t.closest('[data-copy]')) {
-      const refused = () => { said.innerHTML = `Press and hold the link to copy it.<br><a href="${esc(url)}">${esc(url.replace(/^https?:\/\//, ''))}</a>`; };
+      const refused = () => { said.innerHTML = `Press and hold the link to copy it.<br><span class="send-url">${esc(url)}</span>`; };
       if (!navigator.clipboard?.writeText) { refused(); return; }
       navigator.clipboard.writeText(`${text} ${url}`).then(() => { said.textContent = 'Copied. Now send it.'; }, refused);
     }

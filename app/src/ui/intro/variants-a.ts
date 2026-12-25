@@ -88,8 +88,8 @@ export const VARIANTS_A: IntroVariant[] = [
       // research facts-nature.json np-everest-seabed (rank 1, high; https://en.wikipedia.org/wiki/Mount_Everest#Geology):
       // the summit limestone holds fragments of trilobites and sea lilies (hedge: tiny fragments, in summit rock)
       { kind: 'title', kicker: 'Look up', text: 'The top of Everest was seabed.', hit: 'boom', ms: 3000 },
-      // facts.json #19 Everest 8,849 m, on the Nepal–China border (kicker names Nepal); same np-everest-seabed fact
-      { kind: 'fact', kicker: 'Nepal · Everest', count: { to: 8849, suffix: ' m' }, text: 'the highest point on Earth',
+      // facts.json #19 Everest 8,849 m, on the Nepal–China border (kicker: its names in Nepal and in Tibetan); same np-everest-seabed fact
+      { kind: 'fact', kicker: 'Sagarmatha · Chomolungma · Everest', count: { to: 8849, suffix: ' m' }, text: 'the highest point on Earth',
         sub: 'Fossil sea creatures lie in its summit rock.', at: { lonlat: EVEREST, zoom: 2.4, tilt: true }, hit: 'braam', ms: 5300 },
       // features.json natural "Tirich Mir" (elevation_m 7,708, range "Hindu Kush", country "Pakistan", hex -90_106);
       // https://en.wikipedia.org/wiki/Tirich_Mir — "the highest mountain of the Hindu Kush… the highest mountain outside of
@@ -143,7 +143,7 @@ export const VARIANTS_A: IntroVariant[] = [
     music: 'intro-rewind-2',
     stills: [
       { text: 'Before the British…', black: true },
-      { kicker: 'One empire ruled', text: '86% of this land.', black: true },
+      { kicker: 'One empire spanned', text: '86% of this land.', black: true },
       { kicker: '250 BCE · One empire', num: '86%', text: 'The Mauryas.', sub: "Ashoka's pillar still stands at Lumbini, Nepal.", year: -250 },
     ],
     scenes: [
@@ -151,7 +151,7 @@ export const VARIANTS_A: IntroVariant[] = [
       // hexes of today's seven countries"; the British Raj came later (#123: 92% in 1946), hence "before the British"
       // (hush: the two cards and the black time-run sit in the track's breakdown, 13.4–25.1 s)
       { kind: 'title', text: 'Before the British…', ms: 1900, hush: true },
-      { kind: 'title', kicker: 'One empire ruled', text: '86% of this land.', ms: 2800, hush: true },
+      { kind: 'title', kicker: 'One empire spanned', text: '86% of this land.', ms: 2800, hush: true },
       // eras.json years 2024 → 1700 (12 snapshots: independence, the Raj, the Company, the Marathas, the Mughals)
       { kind: 'history', from: 2024, to: 1700, dwell: 270, kicker: 'Rewind', text: 'Past the British.', black: true, hush: true },
       // eras.json years 1700 → 250 BCE (18 snapshots: the Mughals, the Sultanate, the Cholas, the Guptas, the Kushans).
@@ -230,7 +230,7 @@ export const VARIANTS_A: IntroVariant[] = [
           // for the monsoon. They also help confine it to the subcontinent." (central Nepal Himalaya, 85.3 E 28.1 N)
           { text: 'The Himalayas hold it in', sub: 'Nepal · Bhutan · India', at: { lonlat: [85.3, 28.1], zoom: 1.0 } },
           // https://en.wikipedia.org/wiki/Ganges_Delta — "the world's largest river delta"; research bd-delta (high)
-          { text: "Earth's largest delta fills", sub: 'Bangladesh', at: { country: 'BGD' } },
+          { text: "Earth's largest delta fills", sub: 'Bangladesh and India', at: { country: 'BGD' } },
           // https://en.wikipedia.org/wiki/Tarbela_Dam — "It is the largest earth-filled dam in the world"; its reservoir stores
           // water "capturing monsoon flows and releasing water during the low-flow winter period" (facts-history pk-tarbela,
           // high). Dam at 72.698 E 34.088 N
@@ -272,7 +272,7 @@ export const VARIANTS_A: IntroVariant[] = [
       { kind: 'fact', kicker: 'Nepal · Mustang', count: { to: 10000 }, text: 'caves. Who dug them?',
         at: { lonlat: MUSTANG, zoom: 2.2, tilt: true }, ms: 3200 },
       // the held silence: black, no hit, the music down to santur and strings
-      { kind: 'title', text: 'Beneath the fields of Sindh…', hit: 'none', ms: 2100, hush: true, ancient: true },
+      { kind: 'title', text: 'Beneath the dust of Sindh…', hit: 'none', ms: 2100, hush: true, ancient: true },
       // https://en.wikipedia.org/wiki/Mohenjo-daro — "built around 2500 BCE"; "With an estimated population of at least 40,000
       // people"; https://en.wikipedia.org/wiki/Great_Bath,_Mohenjo-daro — "is called the 'earliest public water tank of the
       // ancient world'" (facts-history pk-greatbath, high; hedge: "called the earliest"); wonders.json "Mohenjo-daro".
@@ -294,7 +294,7 @@ export const VARIANTS_A: IntroVariant[] = [
         // cityinfo.json Bogura founded_text "3rd century BCE (identified with Pundranagara/Mahasthangarh, capital of Pundravardhana)"
         { text: 'Bogura: 2,300 years', sub: 'Bangladesh', at: { city: 'Bogura', zoom: 1.6 } },
         // cityinfo.json Varanasi founded_text "c. 800 BCE (artefacts from excavations in the city)"
-        { text: 'Varanasi: 2,800 years', sub: 'India', at: { city: 'Varanasi', zoom: 1.6 } },
+        { text: 'Varanasi: 2,800+ years', sub: 'India', at: { city: 'Varanasi', zoom: 1.6 } },
         // cityinfo.json Multan founded_text "c. 3000 BCE (early Harappan sites around the city, Wikipedia infobox 'Settled')"
         // (settled, not a city that old: hence "roots")
         { text: 'Multan: roots 5,000 years deep', sub: 'Pakistan', at: { city: 'Multan', zoom: 1.6 } },
@@ -307,7 +307,7 @@ export const VARIANTS_A: IntroVariant[] = [
 
   // ───────────────────────────────────────────────────────────────── 6. firsts the world forgot
   // Spine: disbelief and rush. A burst of modern firsts on the beat, then famous things traced back to where they began,
-  // each further back in time: a 17th-century diamond, ancient steel, a held black card, and 7,500 years. Music:
+  // each further back in time: a 17th-century diamond, ancient steel, a held black card, and 7,000 years. Music:
   // intro-naraina (81 bpm, bar 2.97 s): the full groove under the burst and the cards, a one-bar break (near silence) under
   // the black card, and the oldest first lands on the bass's return.
   {
@@ -328,7 +328,7 @@ export const VARIANTS_A: IntroVariant[] = [
         // vaccines against… bubonic plague"; made at Grant Medical College, Bombay, self-tested 10 January 1897
         { text: 'The first plague vaccine', sub: 'Mumbai, 1897', at: { city: 'Mumbai', zoom: 1.1 } },
         // encyclopedia.json history 1960 "World's first woman prime minister: Sirimavo Bandaranaike… Ceylon"
-        { text: 'First woman prime minister', sub: 'Sri Lanka, 1960', at: { city: 'Colombo', zoom: 1.1 } },
+        { text: "World's first woman prime minister", sub: 'Sri Lanka, 1960', at: { city: 'Colombo', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Mohamed_Nasheed — "the world's first underwater cabinet meeting on 17 October 2009"
         { text: 'A cabinet meeting underwater', sub: 'Maldives, 2009', at: { city: 'Malé', zoom: 1.1 } },
       ] },
@@ -348,9 +348,9 @@ export const VARIANTS_A: IntroVariant[] = [
       { kind: 'title', text: 'Further back.', hit: 'none', ms: 2970, hush: true, ancient: true },
       // https://en.wikipedia.org/wiki/Mehrgarh — "eleven drilled molar crowns from nine adults discovered in a Neolithic graveyard
       // in Pakistan that dates from 7,500 to 9,000 years ago" (Nature, 2006: "the oldest… evidence for the drilling of human
-      // teeth in vivo"); facts.json "evidence of drilled teeth (early dentistry)". 7,500+ is the safe floor of that range
-      // (older single teeth are known elsewhere, so no "oldest").
-      { kind: 'fact', kicker: "The dentist's drill", count: { to: 7500, suffix: '+ years ago' }, text: 'teeth were drilled here',
+      // teeth in vivo"); facts.json "evidence of drilled teeth (early dentistry)". The same page quotes new dating of the
+      // graves (2025): the cemetery began 5200–4900 BCE, hence "about 7,000" (and no "oldest").
+      { kind: 'fact', kicker: "The dentist's drill", count: { to: 7000, prefix: 'About ', suffix: ' years ago' }, text: 'teeth were drilled here',
         sub: 'Mehrgarh, Pakistan. In living patients.', at: { lonlat: MEHRGARH, zoom: 2, tilt: true }, hit: 'boom', ms: 5930,
         cue: 34.9, ancient: true, glow: true }, // (cue: the bass's return after intro-naraina's break, 33.05–34.85 s)
       { kind: 'cta', kicker: 'Your turn', text: 'What began near you?', ms: 3000 },

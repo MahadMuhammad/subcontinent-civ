@@ -5,7 +5,8 @@ import type { Data } from '../data';
 import { esc, fmt, hasValue, safeUrl } from '../format';
 import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
 import { districtStyle, greatPersonIcon, hazardIcon, icon, wonderSign } from './icons';
-import { ageText, fmtYear, normName, type CityInfo } from './v2data';
+import { ageText, cityInfoFor, fmtYear, normName, type CityInfo } from './v2data';
+import { founding } from './lines';
 import { rainSparkHTML } from './monsoon';
 import { contested, whereCity } from './spot';
 import { wonderFame } from '../map/fame';
@@ -192,10 +193,10 @@ export function chronicleHTML(d: Data, c: City, info: CityInfo | null | undefine
   const food = strList(info.famous_food);
   const langs = strList(info.languages);
   const lms = (Array.isArray(info.landmarks) ? info.landmarks : []).map((l) => (typeof l === 'string' ? { name: l, qid: null } : l)).filter((l) => l && l.name);
-  const founded = info.founded_text || (typeof info.founded_year === 'number' ? fmtYear(info.founded_year) : '');
+  const from = founding(info), founded = from?.text ?? '';
   const para = (t: unknown) => String(t).split(/\n\s*\n/).map((x) => `<p>${esc(x.trim())}</p>`).join('');
   const out: string[] = [];
-  out.push(`<div class="chron-top">${founded || age ? `<div class="founded"><div class="hourglass">⌛</div><div>${founded ? `<div class="kicker">Founded</div><div class="f-when">${esc(founded)}</div>` : ''}${age ? `<div class="f-age">${esc(age)}</div>` : ''}</div></div>` : ''}
+  out.push(`<div class="chron-top">${founded || age ? `<div class="founded"><div class="hourglass">⌛</div><div>${founded ? `<div class="kicker">${from!.label}</div><div class="f-when">${esc(founded)}</div>` : ''}${age ? `<div class="f-age">${esc(age)}</div>` : ''}</div></div>` : ''}
     ${nick.length ? `<div class="nicks">${nick.map((n) => `<span class="nick">“${esc(n)}”</span>`).join('')}</div>` : ''}</div>`);
   if (info.summary) out.push(`<div class="lede">${para(info.summary)}</div>`);
   if (kf.length) out.push(`<h4>Known for</h4><ul class="known">${kf.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`);
@@ -522,7 +523,8 @@ export const CITY_RULE = 'Every city of 100,000 people or more, every capital, a
 /** "All cities" directory (opened from the 🏙️ counter): every city on the map, filtered by the country selector */
 export function citiesView(d: Data, country: string | null, sort: CitySort): string {
   const cs = d.cities.filter((c) => !country || c.country === country);
-  const founded = (c: City) => (c as City & { founded_year?: number | null }).founded_year;
+  // the year of a town council says nothing about how old the place is
+  const founded = (c: City) => { const i = cityInfoFor(c), k = i && founding(i)?.kind; return i && (!k || k === 'status') ? null : (c as City & { founded_year?: number | null }).founded_year; };
   const rows = [...cs].sort((a, b) =>
     sort === 'name' ? a.name.localeCompare(b.name)
       : sort === 'old' ? (founded(a) ?? 1e9) - (founded(b) ?? 1e9) || (b.pop || 0) - (a.pop || 0)
@@ -539,9 +541,9 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
       return `<li class="city-row" data-name="${esc(normName(c.name))}"${go({ type: 'city', id: c.id })}>
         <span class="cr-rank">${k + 1}</span><span class="cr-size" title="City size">${c.size}</span>
         <span class="cr-name"><b>${esc(c.name)}${c.capital === 'national' ? ' <span class="cr-cap" title="National capital">★</span>' : ''}</b><span class="small muted">${esc(meta)}</span></span>
-        <span class="cr-val">${sort === 'old' ? (fy != null ? esc(fmtYear(fy)) : '<span class="muted" title="Founding date not recorded">—</span>') : c.pop ? fmt(c.pop, 'compact') : ''}</span></li>`;
+        <span class="cr-val">${sort === 'old' ? (fy != null ? esc(fmtYear(fy)) : '<span class="muted" title="No early date known">—</span>') : c.pop ? fmt(c.pop, 'compact') : ''}</span></li>`;
     }).join('')}</ol>
-    <div class="small muted" style="margin-top:8px">Populations: the last official count, carried forward to 2025, for the city and its suburbs. Founding years are approximate for ancient cities.</div>`;
+    <div class="small muted" style="margin-top:8px">Populations: the last official count, carried forward to 2025, for the city and its suburbs. The years under Oldest are when a place was founded or first written about, and approximate for ancient cities.</div>`;
 }
 
 export function wondersView(d: Data): string {

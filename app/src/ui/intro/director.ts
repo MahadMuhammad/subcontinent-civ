@@ -876,7 +876,7 @@ export class IntroDirector {
       const cues: Cue[] = [
         // one hit, on the contact; the picture alone for nearly a second; then the words
         { at: 0.2, text: 'It lay beside Africa', hit: 'none', kicker: true },
-        { at: ev.rift ?? 1.4, text: 'Then it broke away', hit: 'none', kicker: true },
+        { at: ev.rift ?? 1.4, text: 'Then it broke free', hit: 'none', kicker: true },
         { at: ev.breakAway ?? 2.6, text: 'and raced north', hit: 'none', kicker: true },
         { at: ev.deccan ?? 4.6, text: 'Volcanoes flooded the Deccan', hit: 'none', kicker: true },
         { at: impact - BREATH - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
