@@ -973,6 +973,7 @@ export class App {
     // a coloured view of some region. A place frames itself, and an address copied after just looking around stays
     // the plain address, so whoever gets it is greeted like any other visitor. The Share card adds the camera.
     const view = this.cameraParam();
+    set('clue', this.today?.param ?? null);
     const names = NAV_KEYS.some((k) => k !== 'era' && u.searchParams.has(k));
     set('view', u.searchParams.has('lens') && !names && !this.atHome() ? view : null);
     // opening something adds a history entry and closing it steps back over it (ui/back.ts); camera moves, another
@@ -1480,7 +1481,7 @@ export class App {
     const tour = !($('[data-adv="__tour"]') as HTMLElement).hidden;
     m.innerHTML = `<label class="am-land"><span>${icon('flag')}</span><select aria-label="Show one country">${$('#country-select').innerHTML}</select></label>` +
       (tour ? item('tour', 'play', 'Take the tour') : '') + item('council', 'advisor', 'Advisors') + item('explorer', 'bars', 'Explorer') + item('wonders', 'monument', 'Wonders') +
-      item('pedia', 'book', 'Civilopedia') + item('cities', 'city', 'All cities') + item('been', 'pin', 'Places I’ve been') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') +
+      item('pedia', 'book', 'Civilopedia') + item('cities', 'city', 'All cities') + item('place', 'compass', 'Today’s place') + item('been', 'pin', 'Places I’ve been') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') +
       item('share', 'share', 'Share this view') + item('sound', 'music', 'Sound settings') + item('about', 'help', 'About & sources');
     $('#app').appendChild(m);
     anchor.setAttribute('aria-expanded', 'true');
@@ -1498,6 +1499,7 @@ export class App {
       const k = b.dataset.m;
       if (k === 'tour') void this.tour.start(0, true); else if (k === 'council') this.openCouncil(); else if (k === 'pedia') this.pedia.open(null); else if (k === 'cities') void this.openCities();
       else if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
+      else if (k === 'place') this.today.open();
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
   }

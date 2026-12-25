@@ -98,7 +98,7 @@ function deepLinkNeeds(d: Data): LatePart[] {
   const key = params.get('lens');
   const lens = key ? d.lenses.find((l) => l.key === key) : null;
   if (lens && (lens.table === 'district' || !(lens.column in d.cols))) need.add('districts');
-  if (params.has('explorer') || params.has('compare') || params.has('place')) need.add('districts');
+  if (params.has('explorer') || params.has('compare') || params.has('place') || params.has('clue')) need.add('districts');
   // tour stops switch feature and line layers on
   if (params.has('tour')) { need.add('features'); need.add('lines'); }
   return [...need];
@@ -256,7 +256,7 @@ async function boot() {
   const hideUI = params.get('ui') === '0';
   // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
   // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
-  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
+  // (ui/today.ts: today's place and "Watch a film you haven't seen"). ?intro=<id> forces that film,
   // ?intro=any (or any other value) forces the gate and a film not seen yet.
   const introParam = params.get('intro');
   const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
@@ -292,6 +292,8 @@ async function boot() {
     A.tour.start(stop, stop === 0);
     return;
   }
+  // a place a friend sent (?clue=17): the same question, unspoiled (ui/today.ts)
+  if (params.has('clue') && A.today.openSent(Number(params.get('clue')))) return;
   if (intro) {
     await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
     if (A.automated || A.tour.active) { A.onboarding.finish(false); return; }
@@ -302,7 +304,7 @@ async function boot() {
     return;
   }
   if (today) {
-    // a moment after the map is theirs; "Did you know?" waits until the Today card has gone (facts.ts)
+    // a moment after the map is theirs; "Did you know?" waits until one place has been opened (facts.ts)
     await new Promise((r) => setTimeout(r, reducedMotion() ? 300 : 900));
     if (A.automated || A.tour.active || A.onboarding.active) return;
     await A.today.show();

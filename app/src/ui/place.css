@@ -1,0 +1,76 @@
+/* today's place (ui/today.ts, ui/place.ts), the door (ui/door.ts) and sending a place (ui/place-share.ts).
+   Colours, sizes and spaces are the shared ones (ui/look.css) */
+.place-rings { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+#map .place-name { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; width: 0; height: 0; opacity: 0; white-space: nowrap; display: flex; justify-content: center; align-items: flex-start;
+  font-family: var(--display); font-size: var(--t5); font-weight: 700; line-height: 1.2; letter-spacing: 0.03em; color: #fff3d0; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 6px #000, 0 0 18px rgba(0,0,0,0.9); }
+.place-name span { flex: none; margin-top: var(--s1); padding: 6px var(--s5) 10px; background: radial-gradient(closest-side, rgba(3,10,16,0.82), rgba(3,10,16,0.5) 60%, transparent); }
+#map .place-name.on { opacity: 1; }
+.place-name.on span { animation: pl-name 0.3s var(--ease) both; }
+@keyframes pl-name { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+body.place-ask #map canvas:first-of-type { cursor: crosshair !important; }
+body.place-on .tooltip { display: none; }
+
+/* the question is the largest thing on the card; what to do with it comes second */
+.td-line { margin: var(--s1) 0 var(--s2); font-family: var(--serif); font-size: var(--t4); font-weight: 600; line-height: 1.26; color: var(--parch); text-wrap: pretty; }
+.td-hint { margin: 0 0 var(--s3); font-size: var(--t2); line-height: 1.4; color: var(--muted); }
+.td-hint:empty { display: none; }
+.td-hint b { color: var(--parch); font-weight: 600; }
+.td-small .td-line { font-size: var(--t3); margin: 2px 0 var(--s2); color: var(--text); }
+.td-small .td-film { display: none; }
+.td-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.td-tell, .td-send, .ps-copy, .ps-wa { min-height: 40px; padding: 0 var(--s4); border: 0; font: 600 var(--t2) var(--ui); text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+.td-type { min-height: 40px; padding: 0 var(--s2); border: 0; background: none; color: var(--text); font: 600 var(--t2) var(--ui); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; text-decoration-color: var(--line-2); cursor: pointer; }
+.td-type:hover { text-decoration-color: currentColor; }
+/* a door on a city page asks nothing: its ring is already growing */
+.td-door:not(.td-shown) .td-body { display: none; }
+.td-guess { position: relative; margin-top: var(--s2); }
+.td-guess input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 var(--s3); font: 16px var(--ui); }
+.td-guess ul { list-style: none; margin: var(--s1) 0 0; padding: 0; }
+.td-guess li { padding: var(--s2) var(--s3); border-radius: var(--r1); font-size: var(--t2); color: var(--parch); cursor: pointer; }
+.td-guess li small { font-size: var(--t1); color: var(--muted); }
+.td-guess li.td-none { cursor: default; color: var(--muted); }
+
+.td-name { margin: var(--s2) 0 var(--s1); font-family: var(--display); font-size: var(--t5); font-weight: 700; line-height: 1.12; letter-spacing: 0.02em; color: var(--gold2); outline: none; }
+.td-name small { display: block; margin-top: var(--s1); font-family: var(--ui); font-size: var(--t2); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.td-told { margin: var(--s2) 0 var(--s3); font-family: var(--serif); font-size: var(--t3); line-height: 1.42; color: var(--parch); text-wrap: pretty; }
+.td-told b { color: var(--gold2); }
+.td-more { font-family: var(--ui); font-size: var(--t1); color: var(--muted); white-space: nowrap; text-underline-offset: 3px; }
+.td-step { min-height: 44px; padding: 0 var(--s4); border: 0; font: 700 var(--t2) var(--ui); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.td-tmrw { margin: var(--s2) 0 0; font-size: var(--t1); color: var(--muted); }
+.today.td-turn .td-body > * { animation: td-rise 0.24s var(--ease) both; }
+@keyframes td-rise { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+/* phones: the "Disputed" note and the map credit stand on top of the card instead of behind it */
+@media (max-width: 820px) and (min-height: 501px) {
+  body.today-on #bottom-left:has(> .legend.compact) { top: auto; bottom: calc(84px + var(--td-h, 200px) + var(--sab, 0px)); right: max(12px, var(--sar, 0px)); }
+}
+/* the name of the music, when a new track starts, keeps clear of the card */
+body.today-on .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 14px); }
+.place-send { margin-top: var(--s2); }
+.place-send textarea { width: 100%; box-sizing: border-box; margin-bottom: var(--s2); padding: var(--s2) var(--s3); resize: none; font: var(--t2)/1.4 var(--ui); }
+
+/* wide screens: beside the land, over the Arabian Sea, so Sri Lanka and the Maldives stay open to a guess */
+@media (min-width: 821px) and (min-height: 501px) {
+  .today { left: 12px; right: auto; transform: none; bottom: auto; top: calc(var(--tbh, 52px) + 64px); width: 340px; }
+}
+
+/* a question at the foot of a city page, and at the end of the tour */
+.door { display: block; box-sizing: border-box; width: calc(100% - 2 * var(--s5)); margin: var(--s4) var(--s5); padding: var(--s3) var(--s4) var(--s4); border-radius: var(--r2); border: 0; text-align: left; cursor: pointer; color: var(--parch); background: var(--ink-2); box-shadow: 0 1px 0 rgba(255, 240, 205, 0.07) inset; }
+.tc-door .door { width: 100%; margin: var(--s2) 0 0; }
+.door:hover { background: var(--ink-3); }
+.door small { display: block; font: 400 var(--t1) var(--ui); color: var(--muted); }
+.door span { display: block; margin: var(--s1) 0 var(--s2); font: 600 var(--t3)/1.32 var(--serif); text-wrap: pretty; }
+.door b { font: 600 var(--t2) var(--ui); color: var(--gold2); }
+
+@media (pointer: coarse) {
+  .td-tell, .td-send, .td-step, .td-type, .ps-copy, .ps-wa { min-height: 44px; }
+  .td-guess li { padding: var(--s3); }
+}
+@media (max-width: 820px) {
+  .td-line { font-size: var(--t3); }
+  .td-small .td-line { font-size: var(--t2); }
+  .td-name { font-size: var(--t4); }
+  .door { width: calc(100% - 2 * var(--s4)); margin: var(--s4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .place-name.on span, .today.td-turn .td-body > * { animation: none; }
+}

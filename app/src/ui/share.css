@@ -14,4 +14,10 @@
 .send-more { min-height: 44px; padding: 9px 14px; border: 0; border-radius: var(--r2); background: var(--ink-2); color: var(--parch); font: 600 var(--t2)/1.2 var(--ui); cursor: pointer; }
 .send-more:hover { background: var(--ink-3); color: #fff; }
 @media (min-width: 821px) { .send-card { width: 348px; } }
-@media (max-height: 560px) { .send-card { width: min(560px, 100%); } .send-pic { max-height: 56vh; aspect-ratio: auto; } .send-pic img { width: auto; height: 56vh; } }
+/* low windows: the picture on one side, what to do with it on the other */
+@media (max-height: 560px) {
+  .send-card { width: auto; max-width: 100%; display: grid; grid-template-columns: auto minmax(200px, 260px); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--s5); }
+  .send-pic { grid-column: 1; grid-row: 1 / -1; aspect-ratio: auto; min-width: 180px; } .send-pic img { width: auto; height: min(calc(100dvh - 60px), 440px); }
+  .send-tip { grid-row: 1; align-self: end; margin: 0 var(--s6) 0 0; text-align: left; } .send-row { grid-row: 2; } .send-said { grid-row: 3; }
+  .send-row > * { flex-basis: 100%; }
+}

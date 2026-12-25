@@ -60,10 +60,10 @@ h1, h2, h3, h4 { letter-spacing: 0.02em; }
 .gp-badge { padding: 0; background: none; box-shadow: none; color: var(--gold2); font-weight: 600; }
 
 /* ---------------------------------------------------------------- things to press */
-.ctl, .tc-ctl button, .cmp-btn, .pi-btn, .fc-go, .td-go, .td-film, .td-tell, .td-send, .ps-copy, .ps-wa, .mon-mode button, .combo-btn, .era-chip, .pt-toc a, .pill, .cbtn {
+.ctl, .tc-ctl button, .cmp-btn, .pi-btn, .fc-go, .td-tell, .td-send, .ps-copy, .ps-wa, .mon-mode button, .combo-btn, .era-chip, .pt-toc a, .pill, .cbtn {
   background: var(--ink-2); border: 1px solid transparent; color: var(--parch); box-shadow: none; font-family: var(--ui); font-weight: 600; border-radius: var(--r2);
 }
-.ctl:hover, .tc-ctl button:hover:not(:disabled), .cmp-btn:hover, .pi-btn:hover, .fc-go:hover, .td-go:hover, .td-film:hover, .td-tell:hover, .td-send:hover, .ps-copy:hover, .ps-wa:hover, .combo-btn:hover, .era-chip:hover, .pt-toc a:hover, .pill.link-pill:hover {
+.ctl:hover, .tc-ctl button:hover:not(:disabled), .cmp-btn:hover, .pi-btn:hover, .fc-go:hover, .td-tell:hover, .td-send:hover, .ps-copy:hover, .ps-wa:hover, .combo-btn:hover, .era-chip:hover, .pt-toc a:hover, .pill.link-pill:hover {
   background: var(--ink-3); border-color: transparent; color: #fff; box-shadow: none;
 }
 .ctl span { font-family: inherit; }
@@ -176,8 +176,6 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .tc-dots i { background: var(--line-2); border: 0; } .tc-dots i.past { background: var(--gold); opacity: 0.6; } .tc-dots i.on { background: var(--gold2); box-shadow: none; }
 .tour-card .tc-narr.on { background: var(--wash); color: var(--gold2); box-shadow: none; border-color: transparent; }
 .fact-card { padding: var(--s3) var(--s4); }
-.td-play { background: none; border: 0; box-shadow: none; color: var(--gold2); padding: 0; }
-.td-film { border-radius: var(--r2); padding: 6px var(--s3) 6px var(--s2); }
 .popup { padding: var(--s3) var(--s4); }
 
 /* ---------------------------------------------------------------- history and rain */
@@ -276,7 +274,10 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   .adv-menu { width: 440px; display: grid; grid-template-columns: 1fr 1fr; } .am-land { grid-column: 1 / -1; }
   .search-results { max-height: calc(100svh - 80px); }
   .panel, .panel.wide { top: calc(8px + var(--sat)); border-radius: var(--r3); }
-  .bottom-left { top: auto; bottom: calc(10px + var(--sab)); flex-direction: row; align-items: center; gap: var(--s3); }
+  /* the disputed note and the map's credit in one line above the views; a key stands in the corner under the search */
+  body:not(.era-on) #bottom-left:has(> .legend.compact:not([hidden])) { top: auto; bottom: calc(68px + var(--sab)); left: max(12px, var(--sal)); flex-direction: row; align-items: center; gap: var(--s3); }
+  .bottom-left { top: calc(var(--tbh) + 4px); left: max(12px, var(--sal)); max-height: calc(100dvh - var(--tbh) - 72px - var(--sab)); }
+  .bottom-left > .osm-credit { margin: 0; padding: 0; } .legend.compact .muted { display: none; }
 }
 @media (max-width: 820px) and (min-height: 501px) {
   /* the views: a word under each, nothing cut off */
@@ -289,7 +290,7 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   /* the disputed note and the map's credit share one line */
   #bottom-left { flex-direction: row; align-items: center; gap: var(--s3); }
   .legend.compact .muted { display: none; }
-  .today, .fact-card { bottom: calc(76px + var(--sab)); }
+  .fact-card { bottom: calc(76px + var(--sab)); }
   .bottom-left .map-controls { display: none; } #bottom-left > .osm-credit { margin: 0; padding: 0; }
   #way-home:not([hidden]) { background: rgba(13, 27, 38, 0.95); border: 1px solid var(--line-2); }
   /* the ink under the sheet covers the gap while it settles to a lower height (sheet.ts) */
@@ -322,20 +323,20 @@ button.mitem.on { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .today.td-in { animation: none; }
 
 /* ---------------------------------------------------------------- every text on one of the six sizes */
-.nodata small, .analytics-control, .analytics-settings small, .sr .k, .ph .sub, .badge, .big-stat .lbl, .ychip i, .ychip small, .ditem .why, .bars, .bar2 span, .legend-mini, .kv, .kv tr.grp td, .cite, .pill, .small, .insight .go, table.rank, .wonder .rule, .wonder .metric, .tab, .md table, .md code, table.src, table.src th, kbd, .ctl, .scalebar, .wv-badge, .legend, .legend .ticks, .legend .srcs, .menu h4, .mitem, .mitem .cnt, .tooltip, .popup, .ex-controls label, .combo-btn, .combo-list .g, .combo-list .o, .ex-opts, .cbtn, .ex-stats, .ex-table table, .ex-table th, .lens-dock .ctl, .lens-dock .ctl.more .car, .lbtn, .lbtn .tag, .legend.compact, .legend .cats .cn, .kicker, .epithet-pill, .rk small, .cmember .why, .cmember kbd, .share-pop .ctl, .tooltip .ep b, .map-key, .adv-btn.tour-btn span, .tc-kicker, .tc-n, .tc-x, .tc-ctl button, .fc-t, .fc-cat, .fc-dice, .fc-x, .fc-go, .fc-body .cite, .mon-mode button, .rain-months, .cmp-btn, .cp-or, .cmp-kicker, .ch .kicker, .ch .epithet-pill, .cmp-chg, .cmp-tally small, .cl, .chip .ppp, .totals .ygrid .chip.y, .totals .ygrid .chip.y .ic, .w-chip, button.mitem, .adv-btn.snd-more, .snd-row small, .snd-credit, .data-notice button, .cr-rank, .cr-size, .gp-all, .search-results .sr-hint, .fc-src, .td-k span, .td-src, .td-film-t small, .pn-group h5, .pn-item .soon, .pt-toc a, .pt-src, .pi-sub, .pi-btn, .pi-row span, .pi-rulers, .pi-rulers i, .cdir-item .aged, .gp-badge, .era-x, .era-events .ev, .ev-n, .ev-list .yr, .era-ticks, .realm-row .cn, .era-now, .era-chip, ol.rulers .rr, ol.rulers .why, .chronicle h4, .attrib, .pt-toc-fold > summary, .chronicle .era-h, .osm-credit, .now-playing, .td-more, .td-tmrw, .door small { font-size: var(--t1); }
-html, body, #country-select, .chip, .chip .ic, .adv-btn.wide, .search input, .panel-close, .sec h3, .ditem b, .insight, .rank-title, .wonder b, .md h3, .ctl span, .legend h4, .legend .rule, .tooltip .t, .popup h4, .toast, .adv-btn.council-btn .faces i, .lens-dock .ctl .ic, .lp-head h3, .lbtn .ic, .epithet-why, .rk span, .adv-mini, .share-pop h4, .tooltip .ep, .adv-btn.dice, .adv-menu button, .cp-row input, .cp-res .sr, .cv, .cr.nobar .cv, .w-rule, .adv-btn.snd-btn, .snd-pop h4, .snd-row, .snd-vol, .data-notice, .slip p, .slip-b .ctl, .slip-x, .td-k, .td-x, .td-go, .td-ann, .td-play, .td-film-t b, .pedia-search input, .pedia-close, .pn-item, .pn-item .ic, .pt-sec > h3, .pi-name, .pi-btn.era-cta, .pi-impact, .cdir-group h4, .hit b, .era-play, .era-year small, .ev-list .ic, .realm-row .cl, .ev-pop h4, ol.rulers .rn, .f-age, .td-hint, .td-small .td-line, .td-tell, .td-send, .ps-copy, .ps-wa, .td-type, .td-guess li, .td-guess li.td-none, .td-name small, .td-step, .place-send textarea, .door b { font-size: var(--t2); }
-.brand-text, .adv-btn, .ph .epithet, .medal, ul.facts li, .adv-head .sub, .quote, .md, .md h2, .zoom-ctl button, .adv-btn.help, .adv-btn[data-adv="__share"], .cmember b, .tc-text, .fc-body p, .cp-t, .ch .size-hex.district span, .cmp-swap, .pi-card.fact .pi-text, .w-desc, .slip-t, .td-fact, .pedia-loading, .pt-intro, .pedia .md, .pedia-empty, .pi-text, .pi-row b, .cdir-item, .hit .ic, .hit-snip, .era-title b, .era-nav button, .ev-list .tt, .ev-text, p.lede, .lede p, .quote.impact, .f-when, .nick, ul.known li, .chronicle .hist p, .td-guess input, .td-told, .door span { font-size: var(--t3); }
-.ph h2, .adv-head h2, .wonder .medal, .md h1, .size-hex span, .portrait.sm, .tc-title, .cp-ic, .ch .size-hex span, .ch h3, .pedia-brand .scroll, .pedia-brand h1, body.panel-open .era-year .y, .founded .hourglass, .td-line { font-size: var(--t4); }
-.big-stat .num, .ph-main h2, .cmp-tally span, .pt-icon, .pt-head h2, .era-year .y, .polity-crest span, .td-name { font-size: var(--t5); }
+.nodata small, .analytics-control, .analytics-settings small, .sr .k, .ph .sub, .badge, .big-stat .lbl, .ychip i, .ychip small, .ditem .why, .bars, .bar2 span, .legend-mini, .kv, .kv tr.grp td, .cite, .pill, .small, .insight .go, table.rank, .wonder .rule, .wonder .metric, .tab, .md table, .md code, table.src, table.src th, kbd, .ctl, .scalebar, .wv-badge, .legend, .legend .ticks, .legend .srcs, .menu h4, .mitem, .mitem .cnt, .tooltip, .popup, .ex-controls label, .combo-btn, .combo-list .g, .combo-list .o, .ex-opts, .cbtn, .ex-stats, .ex-table table, .ex-table th, .lens-dock .ctl, .lens-dock .ctl.more .car, .lbtn, .lbtn .tag, .legend.compact, .legend .cats .cn, .kicker, .epithet-pill, .rk small, .cmember .why, .cmember kbd, .share-pop .ctl, .tooltip .ep b, .map-key, .adv-btn.tour-btn span, .tc-kicker, .tc-n, .tc-x, .tc-ctl button, .fc-t, .fc-cat, .fc-dice, .fc-x, .fc-go, .fc-body .cite, .mon-mode button, .rain-months, .cmp-btn, .cp-or, .cmp-kicker, .ch .kicker, .ch .epithet-pill, .cmp-chg, .cmp-tally small, .cl, .chip .ppp, .totals .ygrid .chip.y, .totals .ygrid .chip.y .ic, .w-chip, button.mitem, .adv-btn.snd-more, .snd-row small, .snd-credit, .data-notice button, .cr-rank, .cr-size, .gp-all, .search-results .sr-hint, .fc-src, .pn-group h5, .pn-item .soon, .pt-toc a, .pt-src, .pi-sub, .pi-btn, .pi-row span, .pi-rulers, .pi-rulers i, .cdir-item .aged, .gp-badge, .era-x, .era-events .ev, .ev-n, .ev-list .yr, .era-ticks, .realm-row .cn, .era-now, .era-chip, ol.rulers .rr, ol.rulers .why, .chronicle h4, .attrib, .pt-toc-fold > summary, .chronicle .era-h, .osm-credit, .now-playing { font-size: var(--t1); }
+html, body, #country-select, .chip, .chip .ic, .adv-btn.wide, .search input, .panel-close, .sec h3, .ditem b, .insight, .rank-title, .wonder b, .md h3, .ctl span, .legend h4, .legend .rule, .tooltip .t, .popup h4, .toast, .adv-btn.council-btn .faces i, .lens-dock .ctl .ic, .lp-head h3, .lbtn .ic, .epithet-why, .rk span, .adv-mini, .share-pop h4, .tooltip .ep, .adv-btn.dice, .adv-menu button, .cp-row input, .cp-res .sr, .cv, .cr.nobar .cv, .w-rule, .adv-btn.snd-btn, .snd-pop h4, .snd-row, .snd-vol, .data-notice, .slip p, .slip-b .ctl, .slip-x, .pedia-search input, .pedia-close, .pn-item, .pn-item .ic, .pt-sec > h3, .pi-name, .pi-btn.era-cta, .pi-impact, .cdir-group h4, .hit b, .era-play, .era-year small, .ev-list .ic, .realm-row .cl, .ev-pop h4, ol.rulers .rn, .f-age { font-size: var(--t2); }
+.brand-text, .adv-btn, .ph .epithet, .medal, ul.facts li, .adv-head .sub, .quote, .md, .md h2, .zoom-ctl button, .adv-btn.help, .adv-btn[data-adv="__share"], .cmember b, .tc-text, .fc-body p, .cp-t, .ch .size-hex.district span, .cmp-swap, .pi-card.fact .pi-text, .w-desc, .slip-t, .pedia-loading, .pt-intro, .pedia .md, .pedia-empty, .pi-text, .pi-row b, .cdir-item, .hit .ic, .hit-snip, .era-title b, .era-nav button, .ev-list .tt, .ev-text, p.lede, .lede p, .quote.impact, .f-when, .nick, ul.known li, .chronicle .hist p { font-size: var(--t3); }
+.ph h2, .adv-head h2, .wonder .medal, .md h1, .size-hex span, .portrait.sm, .tc-title, .cp-ic, .ch .size-hex span, .ch h3, .pedia-brand .scroll, .pedia-brand h1, body.panel-open .era-year .y, .founded .hourglass { font-size: var(--t4); }
+.big-stat .num, .ph-main h2, .cmp-tally span, .pt-icon, .pt-head h2, .era-year .y, .polity-crest span { font-size: var(--t5); }
 .portrait { font-size: var(--t6); }
 @media (max-width: 1000px) {
   .adv-btn { font-size: var(--t2); }
 }
 @media (max-width: 820px) {
   #country-select, .mon-mode button, .monsoon-bar .era-ticks span, .fact-card .fc-t { font-size: var(--t1); }
-  .monsoon-bar .era-title b, .era-legend h4, .realm-row .cl, .fact-card .fc-body p, .pn-item, .td-small .td-line { font-size: var(--t2); }
-  .tc-title, .tc-text, .ch h3, .era-title b, .td-fact, .pedia-brand h1, .pt-intro, .td-line, .td-told { font-size: var(--t3); }
-  .pt-icon, .pt-head h2, .era-year .y, .td-name { font-size: var(--t4); }
+  .monsoon-bar .era-title b, .era-legend h4, .realm-row .cl, .fact-card .fc-body p, .pn-item { font-size: var(--t2); }
+  .tc-title, .tc-text, .ch h3, .era-title b, .pedia-brand h1, .pt-intro { font-size: var(--t3); }
+  .pt-icon, .pt-head h2, .era-year .y { font-size: var(--t4); }
 }
 @media (max-width: 1560px) and (min-width: 1201px) {
   .brand-text { font-size: var(--t2); }
@@ -345,20 +346,18 @@ html, body, #country-select, .chip, .chip .ic, .adv-btn.wide, .search input, .pa
 }
 @media (pointer: coarse) {
   .era-chip { font-size: var(--t1); }
-  .panel-close, .cmp-btn, .tc-x, .fc-x, .fc-dice, .era-events .ev, .ev-n, .td-x, .td-go { font-size: var(--t2); }
+  .panel-close, .cmp-btn, .tc-x, .fc-x, .fc-dice, .era-events .ev, .ev-n { font-size: var(--t2); }
   #country-select, .search input, .filter, .combo-pop input, .pedia-search input, .cp-row input, .adv-mini, .menu select, #search-input { font-size: var(--t3); }
 }
 @media (max-width: 820px), (max-height: 500px) {
   .legend .ticks, .legend .cats .cn, .legend .srcs, .realm-row .cn, .small, .osm-credit, .wv-badge, .scalebar, .rk small, .kicker, .badge, .bar2 span, .ychip small, .cite, .mitem .cnt, .sr .k, .sr small, .lbtn .tag, .rain-months, .era-ticks, .monsoon-bar .era-ticks span, .legend-mini, .fc-cat, .tc-kicker, .tc-n, .cmp-kicker, .ch .kicker, .cmp-chg, .cmp-tally small, .cl, .snd-credit, .snd-row small, .attrib, .pi-row span, .pi-sub, .pi-btn, .era-chip, ol.rulers .rr, .pn-item .soon, .gp-badge, .epithet-pill, .w-chip, kbd, .cmember kbd, .map-key, .ex-controls label, .combo-list .g, .cbtn, .ex-table th, table.src th, .nodata small, .pt-src, .menu h4, .tooltip .ep b, .insight .go, .chronicle h4, .legend.compact, .cmp-btn, .fc-go, .ex-stats, .ex-table table, table.src, .kv, .bars, .legend, .tooltip, .popup, .ch .epithet-pill, .tag, .legend .keyrow, .map-key dt, .map-key dd, .map-key summary { font-size: var(--t1); }
 }
 @media (max-width: 359px) {
-  .td-ann { font-size: var(--t2); }
-  .td-fact { font-size: var(--t3); }
   .era-year .y { font-size: var(--t4); }
 }
 @media (max-height: 500px) {
   .era-title b { font-size: var(--t2); }
-  .tc-title, .tc-text, .td-fact { font-size: var(--t3); }
+  .tc-title, .tc-text { font-size: var(--t3); }
   .ph-main h2, .era-year .y { font-size: var(--t4); }
 }
 @media (max-width: 820px) and (min-height: 501px) {
