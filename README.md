@@ -29,14 +29,15 @@ in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built-a-lead-agent-plus-a-f
   - Cities: districts come from each city's real specialisations, and epithets from its census workforce.
     Bengaluru is "Silicon City"; Firozabad is "Glass City", with 20× the national share of glassworkers.
   - Great People: notable people from Wikidata, placed by birthplace.
-- **Intro films.** A first visit without a deep link opens with a "Tap to enter" gate and one of eleven short films
-  played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the oldest living
-  cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and islands and coasts.
-  It begins with a **continental-drift prologue** drawn in the map's own hex style: India breaks away from Africa,
-  races north and crashes into Asia, and the Himalaya rise. The first click, drag, scroll, touch or key hands the map
-  over; Skip or `Esc` ends the film. Returning visitors go straight to the map with a small **Today** card (a fact
-  of the day and, when the year is a round anniversary of a timeline event, that event) and an opt-in "Watch a film
-  you haven't seen"; `?intro=<id>` picks a film; `I` replays. A calm version plays under reduced motion.
+- **Intro films.** A first visit without a deep link opens on the land just before sunrise and offers one of eleven
+  short films played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the
+  oldest living cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and
+  islands and coasts. It begins with a **continental-drift prologue** drawn in the map's own hex style: India breaks
+  away from Africa, races north and crashes into Asia, and the Himalaya rise. Only Skip or `Esc` ends a film; every
+  ending returns to the whole land and asks "Where are you from?". Returning visitors go straight to the map with a
+  small **Today** card (a fact of the day and, when the year is a round anniversary of a timeline event, that event)
+  and an opt-in "Watch a film you haven't seen"; `?intro=<id>` picks a film; `I` replays. A calm version plays under
+  reduced motion.
 - **Cities and City View.** The city counter opens a sortable, filterable list of all 577 cities (over 100,000
   people). Selecting a city puts it in a spotlight: its territory is lit with a gold border, the rest of the map
   dims, and City View shows its districts, epithet, workforce, chronicle and Great People.
@@ -99,6 +100,7 @@ The intro films' data and audio are committed; rebuild them only when you change
 | Asset | Command | Notes |
 |---|---|---|
 | `app/public/intro/drift.json` (continental-drift film) | `bash pipeline/run_all.sh drift` | Needs the `grid` and `app` stages' outputs. Fetches the NASA Blue Marble textures if they are missing; see [`pipeline/80_drift/NOTES.md`](pipeline/80_drift/NOTES.md). |
+| `app/public/intro/dawn.webp` (the opening picture) | `python3 pipeline/86_dawn.py [height.npy]` | Needs the elevation grid written by the light stage (`pipeline/85_light`). |
 | `app/public/audio/intro-*.mp3` (intro music) | `python3 trailer/make_intro_audio.py` | Needs the source tracks in `data/raw/incompetech/` and the beat grid in `trailer/build/music.json`: run `bash trailer/make_trailer.sh` once first. |
 | `trailer/sfx/*.wav`, `trailer/sfx/sfx.json`, `app/public/audio/hits/*.mp3` (recorded hits) | `python3 trailer/make_sfx.py` | Downloads missing source tracks. See [trailer/README.md](trailer/README.md#site-audio-and-the-sample-library) for which hits the site ships. |
 

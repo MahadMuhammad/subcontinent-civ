@@ -43,10 +43,11 @@ src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
 src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), recorded intro hits and drum strokes, narration
-src/ui/onboarding.ts  "Tap to enter" gate, cinematic 3D opener and intro hand-over (the films are in src/ui/intro/)
-src/ui/intro/         intro films: director.ts (gate, selection, music and hits, hand-over), drift.ts (the
-                      continental-drift prologue), registry.ts, types.ts (scene vocabulary), variants-a.ts and
-                      variants-b.ts (the ten films)
+src/ui/onboarding.ts  the first visit's film: what the rest of the app calls (the films are in src/ui/intro/)
+src/ui/early.ts       runs the gate and the prologue before the app and its data are here
+src/ui/intro/         intro films: gate.ts + gate.css (the opening picture and its buttons), director.ts (selection,
+                      music and hits, hand-over), drift.ts (the continental-drift prologue), registry.ts, types.ts
+                      (scene vocabulary), variants-a.ts and variants-b.ts (the eleven films)
 src/ui/civilopedia.ts Civilopedia (topics, entries, Sources, About with credits and the analytics choice)
 src/ui/eras.ts        History mode (eras time slider, polity cards, timeline)
 src/ui/v2data.ts      lazy loaders for the v2 data (eras, encyclopedia, city info)
@@ -241,12 +242,17 @@ A first visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel
 `lens`) and without `?ui=0` opens with an intro film (`src/ui/intro/`, played by `IntroDirector`). Returning
 visitors land straight on the map (see "Returning visitors" below):
 
-- **Gate.** A "Tap to enter" screen takes over from the loading screen (`onboarding.prelude`), because browsers
-  allow sound only after a gesture. The tap unlocks the audio and starts the intro music.
+- **Gate.** The loading screen is the gate: one picture (`public/intro/dawn.webp`, built by `pipeline/86_dawn.py`;
+  laid out in `gate.css` with the map's own opening framing, `App.homeView`), one line, and "Watch with sound",
+  "Watch silently" and "Skip, find my city". Browsers allow sound only after a gesture, so the tap starts the music.
+  On a first visit the buttons answer before the map is ready (`early.ts`): the prologue's file is fetched first, the
+  app and its data load behind it, heavy steps wait while the prologue moves (`Data.pause`), and if the map is still
+  not ready the prologue holds its last frame, the music held. Skip before then returns to the picture until the map
+  opens. `public/ahead.js` asks early for the two big data files on every other kind of visit.
 - **Drift prologue.** Every film opens on the continental-drift film (`src/ui/intro/drift.ts`, data
   `public/intro/drift.json`): India breaks from Africa, races north, hits Asia and the Himalaya rise, with a falling
-  "million years ago" caption and hits on its story beats. It ends exactly on the map's home view, so the real map
-  takes over without a jump. Any key or touch skips it.
+  "million years ago" caption. The music hushes just before the collision and the one big hit lands on it. It ends
+  exactly on the map's home view, so the real map takes over without a jump.
 - **Films.** Eleven variants (`variants-a.ts`, `variants-b.ts`): `seven-nations`, `roof-of-the-world`, `rewind`,
   `monsoon`, `ancient-cities`, `firsts-and-wonders`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
   `islands-and-coasts`. Each drives the real map through a few scenes (cities, lenses, the monsoon, history) with one
@@ -267,8 +273,10 @@ visitors land straight on the map (see "Returning visitors" below):
   one just shown. The card is a labelled region first in the tab order, never takes focus, and goes away on the
   first touch, click, scroll or key on the map, when anything opens, on ✕ / Esc, or after 20 s on screen (paused
   while hovered, focused or touched). "Did you know?" waits until it has gone.
-- **Hand-over.** The visitor's first click, drag, scroll, touch or key hands the map over where it is; Skip or Esc
-  end the film and return to a clean map.
+- **Hand-over.** Only Skip or Esc ends a film; a stray click, key, drag or scroll just brings Skip forward. Every
+  ending returns to the whole land with the search box asking "Where are you from?", and nothing else comes up by
+  itself until the visitor has opened a place. The window event `film:ended` carries `{ id, how: 'finished' | 'left' }`
+  (`id` is empty when the visitor left before a film began).
 - **Reduced motion.** Under `prefers-reduced-motion` a calm version runs: no gate, no 3D, no camera moves, a few
   captions.
 - **Automation.** No gate in automated browsers (Playwright) unless `window.__sccCine` is set; any other `civ.*`
@@ -276,7 +284,7 @@ visitors land straight on the map (see "Returning visitors" below):
 - **Replay.** Key `I`, Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`. The "seen at least
   one" flag is `localStorage['scc.onboarded.v1']`.
 
-The first intro card also carries the analytics choice (see below).
+The films carry no analytics question; the choice is in Civilopedia → About (see below).
 
 ## Cities list and city spotlight
 
@@ -293,7 +301,7 @@ Set `VITE_GA4_MEASUREMENT_ID` to the public `G-…` measurement ID in the Cloudf
 build environment. The integration runs only on production builds served from `maps.mmahad.com`.
 Disable Enhanced Measurement and Google Signals for the GA4 stream so the map controls its interaction reporting.
 
-Visitors can opt in on the first intro card and change their choice in **Civilopedia → About**. The tag
+Visitors opt in, and change their choice, in **Civilopedia → About**. The tag
 loads only with consent. The map sends a single `page_view` per opted-in page load with the canonical
 map URL and, if available, the referring site's origin. Opting out stops future GA4 events.
 
