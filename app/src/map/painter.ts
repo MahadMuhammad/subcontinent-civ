@@ -249,7 +249,7 @@ export class Painter {
       } else if (land) {
         ctx.save();
         if (rim) { ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.landPath); ctx.setTransform(1, 0, 0, 1, 0, 0); }
-        this.surface.paint(ctx, s, ox, oy, T, this.lit && R > 2 && R < 4 ? 4 : st, true, false, this.lit);
+        this.surface.paint(ctx, s, ox, oy, T, this.lit && R > 2 && R < 8 ? 4 : st, true, false, this.lit);
         paintSnow(ctx, s, ox, oy, T); paintDay(ctx, s, ox, oy, T);
         if (R >= 10) { ctx.fillStyle = this.grain!; ctx.fillRect(0, 0, T, T); }
         if (sea && rim && R >= 5) { // sand along the water
