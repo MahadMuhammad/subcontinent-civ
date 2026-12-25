@@ -51,14 +51,15 @@ WANT=$(python3 -c "import json;print(json.load(open('build/timeline_$CUT.json'))
 
 python3 $([[ $CUT == feed ]] && echo mix_films.py || echo mix_audio.py)
 MP4=$OUT/subcontinent_civ_$CUT$R.mp4
-MUSIC=$([[ $CUT == feed ]] && echo '"Naraina"' || echo '"Jalandhar", "Dhaka", "Naraina"')
+MUSIC=$([[ $CUT == feed ]] && echo '"Naraina", "Mountain Emperor"' || echo '"Jalandhar", "Dhaka", "Naraina", "Ambush", "Mountain Emperor", "Sneak '"'n"' Get Caught"')
 # the frames are full-range BT.601 JPEGs: they are converted to BT.709 and tagged so. A trace of grain keeps the dark smooth.
 ffmpeg -v error -y -framerate 30 -i "$FR/f%05d.jpg" -i build/music_mix_$CUT.wav -map 0:v -map 1:a \
   -vf "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,crop=trunc(iw/2)*2:trunc(ih/2)*2,noise=c0s=2:c0f=t,format=yuv420p" \
   -c:v libx264 "${ENC[@]}" -profile:v high -level 4.2 -pix_fmt yuv420p -g 60 -keyint_min 30 -flags +cgop \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
   -c:a aac -b:a 320k -ar 48000 -ac 2 -movflags +faststart -shortest -bsf:v filter_units=remove_types=6 -fflags +bitexact -flags:v +bitexact+cgop -flags:a +bitexact \
-  -metadata title="Subcontinent Civ" -metadata comment="Music: $MUSIC by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited. Hits from other recordings by the same. Map data (c) OpenStreetMap contributors. maps.mmahad.com" "$MP4"
+  -metadata title="Subcontinent Civ" -metadata comment="Music: $MUSIC by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited. Map data (c) OpenStreetMap contributors. maps.mmahad.com" build/enc_$CUT.mp4
+ffmpeg -v error -y -i build/enc_$CUT.mp4 -map 0 -c copy -map_metadata:g 0:g -map_metadata:s -1 -fflags +bitexact -movflags +faststart "$MP4"; rm -f build/enc_$CUT.mp4
 PF=$(python3 -c "import json;print('%05d'%round(json.load(open('build/timeline_$CUT.json'))['poster']*30))")
 ffmpeg -v error -y -i "$FR/f$PF.jpg" "$OUT/subcontinent_civ_${CUT}${R}_poster.png"
 python3 contact_sheet_times.py "$FR" "$OUT/contact_$CUT$R.jpg"

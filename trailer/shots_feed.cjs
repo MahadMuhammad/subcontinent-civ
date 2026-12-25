@@ -40,7 +40,7 @@ add('yourcity', k(17), k(21), { lamps: false }, LAND, mid(1 / 3), [fact(k(17), k
 add('pins', k(21), k(29), { lamps: false }, mid(1 / 3), NEAR, [
   { type: 'pins', t0: k(17), t1: k(29), cutOut: true, size: 36, pins: PINS.map(([n, side, lx], i) => { const p = at(n); return { x: p[0], y: p[1], label: n.toUpperCase(), side, lx, t: k(PIN_AT[i]) }; }) }], { daylight: 22 });
 add('end', k(29), T_END, {}, NEAR, LAND, [
-  fact(k(29), T_END + 1, 'YOUR TURN.', 124, { kick: 'SUBCONTINENT CIV', sub: '<span style="font-size:66px;color:#ffe9b0;letter-spacing:.02em">maps.mmahad.com</span><br><span style="font:600 23px/1.5 TrlCinzel;letter-spacing:.04em;opacity:.8;display:inline-block;margin-top:14px">Music: “Naraina” by Kevin MacLeod (incompetech.com), CC BY 4.0<br>Map data © OpenStreetMap contributors</span>', dy: 40 }), burst(k(29), 520, 4021),
+  fact(k(29), T_END + 1, 'YOUR TURN.', 124, { kick: 'SUBCONTINENT CIV', sub: '<span style="font-size:66px;color:#ffe9b0;letter-spacing:.02em">maps.mmahad.com</span><br><span style="font:600 23px/1.5 TrlCinzel;letter-spacing:.04em;opacity:.8;display:inline-block;margin-top:14px">Music: “Naraina”, “Mountain Emperor” by Kevin MacLeod<br>(incompetech.com), CC BY 4.0, edited<br>Map data © OpenStreetMap contributors</span>', dy: 40 }), burst(k(29), 520, 4021),
 ], { daylight: 22, flash: [[k(29) - 0.001, 0], [k(29), 1], [k(29) + 0.6, 0]], black: [[T_END - 0.7, 0], [T_END - 0.05, 1]] });
 
 module.exports = {

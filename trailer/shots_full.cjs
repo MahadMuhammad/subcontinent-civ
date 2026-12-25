@@ -194,7 +194,7 @@ add('end', T_HIT, T_END, {}, [1950, -240, 0.236], [1950, -240, 0.23], [
   burst('b8', T_HIT, 470, { n: 48, power: 900, x: 1400 }),
   { type: 'end', t0: T_HIT, t1: T_END + 1, title: 'YOUR TURN.', titlePx: 120, dx: 440, noBd: true, noEmblem: true, tag: ['Share what surprised you.'], tagPx: 50, tw: [T_HIT + 0.55], creditsPx: 28,
     cta: 'SUBCONTINENT CIV<br><span class="url" style="margin:26px 0 0">maps.mmahad.com</span>', tcta: T_HIT + 0.3, tc: T_HIT + 1.0,
-    credits: ['<span class="lbl">Music</span>“Jalandhar”, “Dhaka”, “Naraina” and hits', 'from other recordings by Kevin MacLeod (incompetech.com), CC BY 4.0',
+    credits: ['<span class="lbl">Music</span>“Jalandhar”, “Dhaka”, “Naraina”, “Ambush”, “Mountain Emperor”,', '“Sneak ’n Get Caught” by Kevin MacLeod (incompetech.com), CC BY 4.0, edited',
       '<span class="lbl">Map</span>© OpenStreetMap contributors'] },
 ], { daylight: 22, flash: [[T_HIT - 0.001, 0], [T_HIT, 1], [T_HIT + 0.6, 0]],
   black: [[T_FADE, 0], [T_FADE + 0.6, 0.12], [T_FADE + 1.2, 0.4], [T_FADE + 1.7, 0.78], [T_END - 0.08, 1]] });
