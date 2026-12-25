@@ -71,7 +71,7 @@ export class Civilopedia {
     el.hidden = false;
     this.app.closeMenu();
     if (!was) {
-      this.app.sound.fx('click');
+      this.app.sound.play('open');
       this.release?.();
       const narrow = window.innerWidth <= 820;
       this.release = trapFocus($('.pedia-frame', el), narrow ? $('.pedia-close', el) : $('.pedia-search input', el));
@@ -286,7 +286,7 @@ export class Civilopedia {
     const meta = (key: string, title: string, tab: string, intro: string) => { const t = get(key, title); t.intro = t.intro || intro; t.sections.push({ html: helpBody(d, tab) }); };
     meta('about', 'About this map', 'about', '');
     get('about', 'About this map').sections.push({ title: 'Music & intro', html: `<div class="md pedia-credits"><p>${musicCreditsHTML()}</p>
-      <p>Sound effects are synthesized in the browser. Press <kbd>M</kbd> to mute, or use the 🔊 menu in the top bar for music, effects, narration and volume.</p>
+      <p>Press <kbd>M</kbd> to mute, or use the 🔊 menu in the top bar for music, effects, narration and volume.</p>
       <p><button type="button" class="pi-btn" data-intro>↺ Replay the intro</button> <span class="small muted">(key <kbd>I</kbd>)</span></p></div>` });
     meta('sources', `Sources (${d.sources.length})`, 'sources', 'Every dataset behind the map, with licences. Citations like [id] anywhere link here.');
     meta('rules', 'Civ rules', 'rules', 'How real data becomes yields, terrain and districts.');

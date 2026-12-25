@@ -115,7 +115,7 @@ export class Tour {
     const s = this.data.stops[i];
     this.dwellMs = Math.max(2000, (typeof s.dwell === 'number' && s.dwell > 0 ? s.dwell : 7) * 1000);
     this.renderCard(true);
-    this.app.sound.fx('bell');
+    this.app.sound.play('arrive');
     this.narrate();
     await this.applyStop(s, token);
     if (token !== this.token || !this.active) return;

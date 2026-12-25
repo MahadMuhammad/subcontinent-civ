@@ -1,6 +1,7 @@
 // Sound: background music (exploration playlist ↔ History track ↔ tour track, ~1.5 s crossfades), the
 // first-screen intro films' music (an 'intro' override over the mode playlist) and their cinematic hits (real
-// recorded one-shots, audio/hits/), quiet synthesized UI effects (Web Audio) and optional tour narration (Web Speech API).
+// recorded one-shots, audio/hits/), the map's own three soft drum strokes (play()) and optional tour narration (Web Speech
+// API). Nothing is synthesized: every sound is cut from a real recording (trailer/make_sfx.py).
 //
 // Browser rules: nothing plays before the first user gesture; the AudioContext is created inside that
 // gesture. Files load lazily (preload="none") from audio/, same origin (CSP media-src 'self'); a file that
@@ -14,7 +15,10 @@ import { automatedBrowser, storeJSON, storeSet } from './prefs';
 import './credits.css';
 
 export type SoundMode = 'explore' | 'history' | 'tour';
-export type Effect = 'click' | 'chime' | 'whoosh' | 'bell';
+/** the map's own sounds, for sound.play(): one soft recorded drum stroke each, well under the music.
+ *  `open`: a card or panel opens (0.4 s, light); `arrive`: the map lands on a place (1 s, low, ringing out);
+ *  `place`: a choice is set down (0.4 s, light and higher). Buttons, menus and hovers stay silent. */
+export type UISound = 'open' | 'arrive' | 'place';
 
 /** a music file and the piece(s) in it (all by Kevin MacLeod, CC BY 4.0); `with`: a second piece in the same file */
 export interface MusicTrack { file: string; title: string; with?: string }
@@ -66,8 +70,16 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
 const HIT_FILES: Record<string, string[]> = {
   braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
 };
+/** the map's own sounds (play()): single drum strokes between rests, all from “Western Streets” */
+const UI_FILES: Record<UISound, string> = { open: 'open-1', arrive: 'arrive-1', place: 'place-1' };
+/** their levels on the effects bus. The files are matched at (momentary max) open and place −22, arrive −20 LUFS;
+ *  at the default volume that is about −38, −39 and −34 LUFS, under the music's −29 */
+const UI_LEVEL: Record<UISound, number> = { open: 0.18, arrive: 0.22, place: 0.16 };
+/** the same stroke again within this time (ms), or a light one on top of an arrival, is dropped */
+const UI_GAP = 140;
 /** the pieces the site's hits are cut from (credited with the music) — braam: “Ambush”; boom: “Naraina”;
- *  riser: “Western Streets” (an unpitched drum roll); whoosh: “Redletter” */
+ *  riser: “Western Streets” (an unpitched drum roll); whoosh: “Redletter”; the map's open / arrive / place strokes:
+ *  “Western Streets” */
 export const HIT_SOURCES = ['Ambush', 'Naraina', 'Western Streets', 'Redletter'];
 
 /** HTML credit line (sound menu + Civilopedia "About") */
@@ -75,7 +87,7 @@ export function musicCreditsHTML(): string {
   const fx = HIT_SOURCES.filter((t) => !PIECES.includes(t));
   return `Music: Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed under
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> —
-    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}. The intro films' sound effects are cut from these and from his
+    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}. The drums and other sound effects are cut from these and from his
     ${fx.map((t) => `“${esc(t)}”`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
 }
 
@@ -124,7 +136,7 @@ export class Sound {
   private hitLoads = new Map<string, Promise<AudioBuffer | null>>();
   private hitNext: Record<string, number> = {};
   private hitsQueued = false;
-  private noise: AudioBuffer | null = null;
+  private uiAt = 0;
   private mode: SoundMode = 'explore';
   private cur: Track | null = null;
   private tracks = new Map<string, Track>();
@@ -582,6 +594,14 @@ export class Sound {
   hit(kind: string): void {
     if (kind === 'none' || !(kind in HIT_LEVEL)) return;
     if (!this.hitAllowed()) return;
+    const name = this.pickHit(kind);
+    if (!name) return;
+    this.emit(name, HIT_LEVEL[kind]);
+    this.loadHits();
+  }
+
+  /** play a recorded one-shot at `level` now, or as soon as its file is in (at most HIT_LATE late) */
+  private emit(name: string, level: number) {
     try {
       this.ensureCtx();
       const ctx = this.ctx;
@@ -589,16 +609,13 @@ export class Sound {
       // a resume() requested by this gesture may still be pending: schedule anyway (it plays on resume), but
       // never queue hits up in a context that stays suspended
       if (ctx.state !== 'running' && !(ctx.state === 'suspended' && performance.now() - this.resumeAt < 1000)) return;
-      const name = this.pickHit(kind);
-      if (!name) return;
-      this.loadHits(name);
       const buf = this.hitBufs.get(name);
-      if (buf) { this.playHit(kind, buf); return; }
+      if (buf) { this.playHit(level, buf); return; }
       const asked = performance.now();
-      void this.hitLoads.get(name)?.then((b) => {
-        if (b && performance.now() - asked <= HIT_LATE * 1000 && this.hitAllowed()) this.playHit(kind, b);
+      void this.loadHit(name)?.then((b) => {
+        if (b && performance.now() - asked <= HIT_LATE * 1000 && this.hitAllowed()) this.playHit(level, b);
       });
-    } catch { /* never let an accent break the intro */ }
+    } catch { /* never let an accent break the page */ }
   }
 
   private hitAllowed(): boolean {
@@ -616,45 +633,45 @@ export class Sound {
     return names.find((f) => this.hitBufs.get(f)) ?? want;
   }
 
-  /** start loading the hit files: `first` now, then the rest one after another (decoded once, kept) */
-  private loadHits(first: string) {
+  /** load and decode one file (once; kept). Null without an AudioContext. */
+  private loadHit(name: string): Promise<AudioBuffer | null> | null {
     const ctx = this.ctx;
-    if (!ctx) return;
-    const one = (name: string): Promise<AudioBuffer | null> => {
-      let p = this.hitLoads.get(name);
-      if (p) return p;
-      p = fetch(`audio/hits/${name}.mp3`)
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
-        .then((ab) => new Promise<AudioBuffer>((res, rej) => {
-          // the callback form for older Safari; the promise form elsewhere (whichever settles first wins)
-          const q = ctx.decodeAudioData(ab, res, rej) as Promise<AudioBuffer> | undefined;
-          if (q && typeof q.then === 'function') q.then(res, rej);
-        }))
-        .then((b) => { this.hitBufs.set(name, b); return b; }, () => { this.hitBufs.set(name, null); return null; });
-      this.hitLoads.set(name, p);
-      return p;
-    };
-    void one(first);
-    if (this.hitsQueued) return;
-    this.hitsQueued = true;
-    const all = Object.values(HIT_FILES).flat();
-    void all.reduce<Promise<unknown>>((prev, name) => prev.then(() => one(name)), one(first));
+    if (!ctx) return null;
+    let p = this.hitLoads.get(name);
+    if (p) return p;
+    p = fetch(`audio/hits/${name}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then((ab) => new Promise<AudioBuffer>((res, rej) => {
+        // the callback form for older Safari; the promise form elsewhere (whichever settles first wins)
+        const q = ctx.decodeAudioData(ab, res, rej) as Promise<AudioBuffer> | undefined;
+        if (q && typeof q.then === 'function') q.then(res, rej);
+      }))
+      .then((b) => { this.hitBufs.set(name, b); return b; }, () => { this.hitBufs.set(name, null); return null; });
+    this.hitLoads.set(name, p);
+    return p;
   }
 
-  private playHit(kind: string, buf: AudioBuffer) {
+  /** the rest of the film's hits, one after another, once the first has been asked for */
+  private loadHits() {
+    if (this.hitsQueued || !this.ctx) return;
+    this.hitsQueued = true;
+    void Object.values(HIT_FILES).flat().reduce<Promise<unknown>>((prev, name) => prev.then(() => this.loadHit(name)), Promise.resolve());
+  }
+
+  private playHit(level: number, buf: AudioBuffer) {
     const ctx = this.ctx, bus = this.hitIn();
     if (!ctx || !bus) return;
     try {
       // the effects bus stops growing above the default volume while the music keeps growing: keep hits in
       // the same proportion to the music at every volume
-      this.renderHit(ctx, bus, kind, buf, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
+      this.renderHit(ctx, bus, level, buf, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
     } catch { /* ignore */ }
   }
 
   /** one hit at its level into `dest` (any BaseAudioContext: tests can render it offline); returns its end time */
-  private renderHit(ctx: BaseAudioContext, dest: AudioNode, kind: string, buf: AudioBuffer, t0: number, scale = 1): number {
+  private renderHit(ctx: BaseAudioContext, dest: AudioNode, level: number, buf: AudioBuffer, t0: number, scale = 1): number {
     const g = ctx.createGain();
-    g.gain.value = (HIT_LEVEL[kind] ?? 0) * scale;
+    g.gain.value = level * scale;
     g.connect(dest);
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -676,59 +693,16 @@ export class Sound {
     return this.hitBus;
   }
 
-  /** 2 s of white noise (the UI whoosh) */
-  private noiseBuf(ctx: BaseAudioContext): AudioBuffer {
-    if (this.noise && this.noise.sampleRate === ctx.sampleRate && this.noise.length >= 2 * ctx.sampleRate) return this.noise;
-    const n = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
-    const a = n.getChannelData(0);
-    for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
-    this.noise = n;
-    return n;
-  }
-
-  // ------------------------------------------------------------------ effects (synthesized, very quiet)
-  fx(kind: Effect) {
-    if (!this.enabled || !this.prefs.effects || !this.unlocked || document.hidden) return;
-    this.ensureCtx();
-    const ctx = this.ctx, bus = this.fxBus;
-    if (!ctx || !bus || ctx.state !== 'running') return;
-    try {
-      const now = ctx.currentTime + 0.005;
-      const env = (peak: number, attack: number, decay: number) => {
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(peak, now + attack);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
-        g.connect(bus);
-        return g;
-      };
-      const tone = (type: OscillatorType, f0: number, f1: number, dest: AudioNode, at: number, dur: number) => {
-        const o = ctx.createOscillator();
-        o.type = type;
-        o.frequency.setValueAtTime(f0, now + at);
-        if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, now + at + dur);
-        o.connect(dest);
-        o.start(now + at); o.stop(now + at + dur + 0.05);
-      };
-      if (kind === 'click') {
-        tone('triangle', 1500, 900, env(0.05, 0.004, 0.07), 0, 0.08);
-      } else if (kind === 'chime') {
-        tone('sine', 1046.5, 1046.5, env(0.04, 0.01, 1.1), 0, 1.15);
-        const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime(0.035, now + 0.09); g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.3); g2.connect(bus);
-        tone('sine', 1568, 1568, g2, 0.08, 1.25);
-      } else if (kind === 'bell') {
-        const g = env(0.045, 0.006, 1.6);
-        tone('sine', 784, 784, g, 0, 1.65);
-        tone('sine', 1976, 1976, env(0.012, 0.004, 0.7), 0, 0.75);
-      } else {
-        // whoosh: band-passed noise sweeping up and back down
-        const s = ctx.createBufferSource(); s.buffer = this.noiseBuf(ctx);
-        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9;
-        f.frequency.setValueAtTime(260, now); f.frequency.exponentialRampToValueAtTime(1100, now + 0.32); f.frequency.exponentialRampToValueAtTime(220, now + 0.75);
-        s.connect(f); f.connect(env(0.06, 0.25, 0.5));
-        s.start(now); s.stop(now + 0.8);
-      }
-    } catch { /* never let an effect break the UI */ }
+  // ------------------------------------------------------------------ the map's own sounds
+  /** one soft recorded drum stroke: `open`, `arrive` or `place` (see UISound). Safe to call from anywhere: silent when
+   *  sound or effects are off, before the first gesture, in a hidden tab, under automation and during an intro film. */
+  play(kind: UISound): void {
+    const name = UI_FILES[kind];
+    if (!name || this.intro || !this.hitAllowed()) return;
+    const at = performance.now();
+    if (at - this.uiAt < UI_GAP) return;
+    this.uiAt = at;
+    this.emit(name, UI_LEVEL[kind]);
   }
 
   // ------------------------------------------------------------------ narration (Web Speech API)
@@ -796,7 +770,7 @@ export class Sound {
         const t = e.target as HTMLInputElement;
         const k = t.dataset.k;
         if (k === 'on') this.toggle(t.checked);
-        else if (k === 'music' || k === 'effects' || k === 'narration') { this.set(k, t.checked); if (t.checked && k === 'effects') this.fx('click'); }
+        else if (k === 'music' || k === 'effects' || k === 'narration') { this.set(k, t.checked); if (t.checked && k === 'effects') this.play('arrive'); }
       });
       m.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.k === 'volume') this.setVolume(+t.value / 100); });
       m.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.closeMenu(true); } });
@@ -835,7 +809,7 @@ export class Sound {
     m.innerHTML = `<h4>Sound</h4>
       ${sw('on', 'Sound', on, 'Key <kbd>M</kbd> mutes everything')}
       ${sw('music', 'Music', p.music, 'Intro, exploration, History and tour themes', !on)}
-      ${sw('effects', 'Effects', p.effects, 'Quiet clicks and chimes', !on)}
+      ${sw('effects', 'Effects', p.effects, 'A soft drum when you reach a place', !on)}
       ${this.speechSupported ? sw('narration', 'Narration', p.narration, 'Reads tour stops aloud', !on) : ''}
       <label class="snd-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" value="${Math.round(p.volume * 100)}" data-k="volume" aria-label="Volume"${on ? '' : ' disabled'} /></label>
       <div class="snd-credit">${musicCreditsHTML()}</div>`;

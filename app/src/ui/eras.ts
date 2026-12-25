@@ -226,7 +226,6 @@ export class Eras {
     if (!this.active || !this.data || !this.years.length) return;
     k = clamp(Math.round(k), 0, this.years.length - 1);
     if (k === this.idx && !force && this.app.eraLens) return;
-    if (k !== this.idx && this.app.eraLens) this.app.sound.fx('whoosh');
     this.idx = k;
     if (!this.playing) this.thumbPos = k;
     this.changedAt = performance.now();

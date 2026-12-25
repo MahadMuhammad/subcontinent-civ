@@ -98,7 +98,6 @@ export class Onboarding {
     }
     b.innerHTML = parts.join('');
     document.body.appendChild(b);
-    this.app.sound.fx('chime');
     window.setTimeout(() => b.remove(), 1600);
   }
 }

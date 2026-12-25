@@ -49,7 +49,7 @@ in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built-a-lead-agent-plus-a-f
   head-to-head **comparison** of two cities or districts.
 - **Sound.** Music by Kevin MacLeod: intro themes, an exploration playlist, a History theme and a tour theme. The
   intro films' accents are real recorded hits (orchestral, drum and cymbal one-shots cut from his recordings) on
-  the films' story beats, not synthesis. Nothing plays before the first tap; mute with one click or `M`. Optional
+  the films' story beats, and the map itself has three soft recorded drum strokes; nothing is synthesized. Nothing plays before the first tap; mute with one click or `M`. Optional
   narration of tour stops uses the browser's speech synthesis (off by default).
 - **Disputed borders, shown neutrally.** The default view is de facto administration with disputed areas hatched.
   The Worldview menu redraws the map as India, Pakistan, China or Nepal officially claims it.
@@ -193,7 +193,7 @@ enabled for the site. Details: [app/README.md](app/README.md#analytics).
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "Dhaka", "Jalandhar", "Hidden Wonders", "Our Story
   Begins", "Vadodora", "Naraina" and "Discovery Hit". The intro films use looping excerpts.
 - **Sound effects** (same licence): the site's intro hits are one-shots cut from Kevin MacLeod's "Ambush",
-  "Naraina", "Western Streets" and "Redletter". The trailer's accents come from a larger library cut from his
+  "Naraina", "Western Streets" and "Redletter", and the map's three drum strokes from "Western Streets". The trailer's accents come from a larger library cut from his
   recordings; [`DATA_LICENSE.md`](DATA_LICENSE.md#music) lists which pieces each cut uses, and
   `trailer/sfx/sfx.json` gives every sample's source and timestamp.
 - **Imagery:** NASA Earth Observatory (Blue Marble, public domain). **Outlines:** Natural Earth (public domain).

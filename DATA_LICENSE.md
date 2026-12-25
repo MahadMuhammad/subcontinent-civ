@@ -40,7 +40,8 @@ level-matched, not otherwise changed.
 
 The intro films' sound effects (`app/public/audio/hits/`: `braam-4`, `boom-2`, `riser-3`, `whoosh-1`) are short
 one-shots cut from Kevin MacLeod recordings, under the same licence: "Ambush", "Naraina", "Western Streets" and
-"Redletter".
+"Redletter". The map's own three drum strokes (`open-1`, `arrive-1`, `place-1` in the same folder) are cut from
+"Western Streets".
 
 The trailer's sample library (`trailer/sfx/`, listed with the source and timestamp of every sample in
 `trailer/sfx/sfx.json`) is cut from Kevin MacLeod recordings under the same licence. The trailer cuts use samples from

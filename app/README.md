@@ -42,7 +42,7 @@ src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.js
 src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
-src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), intro hits (recorded samples), synthesized UI effects, narration
+src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), recorded intro hits and drum strokes, narration
 src/ui/onboarding.ts  "Tap to enter" gate, cinematic 3D opener and intro hand-over (the films are in src/ui/intro/)
 src/ui/intro/         intro films: director.ts (gate, selection, music and hits, hand-over), drift.ts (the
                       continental-drift prologue), registry.ts, types.ts (scene vocabulary), variants-a.ts and
@@ -223,8 +223,10 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   the audio is unlocked; a hit whose file is still loading plays if it is ready within 0.35 s.
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
-- **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),
-  a chime (City View), a low whoosh (era change), a bell (tour step). All very quiet.
+- **The map's own sounds**: `sound.play('open' | 'arrive' | 'place')`, one soft recorded drum stroke each, cut from
+  “Western Streets” (`open-1`, `arrive-1`, `place-1` in `public/audio/hits/`, 25 KB in all). `open`: a card or panel
+  opens; `arrive`: the map lands on a place; `place`: a choice is set down. Nothing is synthesized. Silent when muted,
+  before the first tap and during an intro film; buttons, menus and hovers make no sound.
 - **Narration** (off by default; sound menu or 🗣 on the tour card): reads each tour stop with the Web
   Speech API (prefers an en-IN, then en-GB voice), ducks the music to 40 %, cancels on step change / exit,
   and holds the stop's auto-advance until it has been read. Hidden where speech synthesis is unsupported.

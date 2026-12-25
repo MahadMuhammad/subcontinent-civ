@@ -159,11 +159,10 @@ Two scripts here also build the site's audio. Their outputs are committed; rerun
   source track into `TRAILER_MUSIC_DIR`) and writes the trailer's library `trailer/sfx/<kind>-<n>.wav`, its
   manifest `trailer/sfx/sfx.json` (source, timestamps, length, loudness, peak of every sample) and the site's hits
   `app/public/audio/hits/<kind>-<n>.mp3`. `--audit DIR` also writes spectrograms and an audition file per kind.
-  The site plays exactly four hits, set in `HIT_FILES` in `app/src/ui/sound.ts`: `braam-4` ("Ambush"), `boom-2`
-  ("Naraina", low-passed), `riser-3` ("Western Streets", an unpitched drum roll) and `whoosh-1` ("Redletter").
-  **Caution:** the script's `site` flags do not yet match that list (it marks more samples for the site and not
-  `braam-4`), so after a rerun keep only those four files in `app/public/audio/hits/` and check that `braam-4.mp3`
-  is still there.
+  The site ships exactly the samples marked `site`: the films' four hits, set in `HIT_FILES` in `app/src/ui/sound.ts`
+  (`braam-4` from "Ambush", `boom-2` from "Naraina", `riser-3` from "Western Streets", an unpitched drum roll, and
+  `whoosh-1` from "Redletter"), and the map's own three drum strokes from "Western Streets" (`open-1`, `arrive-1`,
+  `place-1`; `UI_FILES`). `--only a-1,b-2` rebuilds just those and keeps the other entries of the manifest.
 - **`python3 trailer/make_intro_audio.py`** writes the intro films' music, `app/public/audio/intro-*.mp3`: beat-aligned,
   loudness-matched, seamlessly looping excerpts of "Dhaka", "Jalandhar", "Naraina", "Vadodora" and "Discovery Hit"
   into "Vadodora". It needs those five tracks in `data/raw/incompetech/` and the beat grids in

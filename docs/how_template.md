@@ -235,8 +235,8 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
     lights the selected city's territory and dims the rest of the map.
   * Sound (`src/ui/sound.ts`): background music by Kevin MacLeod (CC BY 4.0, `app/public/audio/`) with
     crossfades between intro themes, an exploration playlist, a History theme and a tour theme; four real recorded
-    hits for the intro films (cut from his "Ambush", "Naraina", "Western Streets" and "Redletter"); quiet
-    synthesized UI effects; and optional tour narration through the Web Speech API (off by default). Nothing plays
+    hits for the intro films (cut from his "Ambush", "Naraina", "Western Streets" and "Redletter"); three
+    soft recorded drum strokes for the map itself ("Western Streets"); and optional tour narration through the Web Speech API (off by default). Nothing plays
     before the first user gesture, the sound button or `M` mutes everything, and preferences persist in
     `localStorage`.
   * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), one per visit after a

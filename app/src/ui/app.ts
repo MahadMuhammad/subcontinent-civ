@@ -102,7 +102,7 @@ export class App {
     this.buildMinimap();
     this.updateLegend();
     this.renderDock();
-    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.fx('click'); void this.selectLens(b.dataset.lens || null); } };
+    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.play('place'); void this.selectLens(b.dataset.lens || null); } };
     if (d.fixtures) $('#fixture-ribbon').hidden = false;
     // phones: the side panel is a bottom sheet that can be dragged between snap points (ui/sheet.ts)
     installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
@@ -616,7 +616,7 @@ export class App {
     document.body.classList.toggle('panel-wide', wide);
     this.syncURL();
     if (!was) {
-      if (kind !== 'city') this.sound.fx('click');
+      if (kind !== 'city') this.sound.play('open');
       p.hidden = false;
       // a display:none scroller ignores scrollTop: reset once it is shown, or the panel opens where the last one was left
       body.scrollTop = 0;
@@ -681,7 +681,7 @@ export class App {
         void tween(520, (t) => { if (state.selectedCity === c.id) { state.spotlight = from + (1 - from) * t; this.map.invalidate(); } });
       }
     }
-    if (this.panel !== 'city' || this.panelKey !== c.id) { this.sound.fx('chime'); this.announce(`${c.name}, City View`); }
+    if (this.panel !== 'city' || this.panelKey !== c.id) { this.sound.play('arrive'); this.announce(`${c.name}, City View`); }
     const info = cityInfoFor(c);
     if (info === undefined) loadCityInfo().then(() => {
       const el = document.getElementById('city-chronicle');
@@ -1087,7 +1087,7 @@ export class App {
       el.onclick = (e) => {
         if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
         const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
-        if (it) { this.sound.fx('click'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
+        if (it) { this.sound.play('place'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
       };
     } else {
       el.classList.remove('grid');
