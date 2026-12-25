@@ -200,7 +200,8 @@
         const ry = el.querySelector('.qz-ry'), rn = el.querySelector('.qz-rn');
         if (ry.dataset.cur !== cur[1]) { ry.textContent = cur[1]; ry.dataset.cur = cur[1]; rn.textContent = cur[2] || ''; const kk = el.querySelector('.qz-rk'); if (kk && cur.length > 3) kk.textContent = cur[3]; }
         const pv = eOut((t - cur[0]) / .1);
-        ry.style.transform = `perspective(1000px) rotateX(${(1 - pv) * 70}deg) scale(${1.12 - .12 * pv})`;
+        const before = it.steps[it.steps.indexOf(cur) - 1], quick = before && cur[0] - before[0] < .35;      // numbers that run do not turn over: no flicker
+        ry.style.transform = quick ? `scale(${1.04 - .04 * pv})` : `perspective(1000px) rotateX(${(1 - pv) * 70}deg) scale(${1.12 - .12 * pv})`;
         const was = it.steps[it.steps.indexOf(cur) - 1];
         rn.style.opacity = was && was[2] === cur[2] ? 1 : eOut((t - cur[0]) / .08);      // words that stay do not blink with the number
         const k = el.querySelector('.qz-rk'); if (k) k.style.opacity = eOut(u / .3);

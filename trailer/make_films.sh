@@ -57,7 +57,7 @@ ffmpeg -v error -y -framerate 30 -i "$FR/f%05d.jpg" -i build/music_mix_$CUT.wav 
   -vf "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd,crop=trunc(iw/2)*2:trunc(ih/2)*2,noise=c0s=2:c0f=t,format=yuv420p" \
   -c:v libx264 "${ENC[@]}" -profile:v high -level 4.2 -pix_fmt yuv420p -g 60 -keyint_min 30 -flags +cgop \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv \
-  -c:a aac -b:a 320k -ar 48000 -ac 2 -movflags +faststart -shortest \
+  -c:a aac -b:a 320k -ar 48000 -ac 2 -movflags +faststart -shortest -bsf:v filter_units=remove_types=6 -fflags +bitexact -flags:v +bitexact+cgop -flags:a +bitexact \
   -metadata title="Subcontinent Civ" -metadata comment="Music: $MUSIC by Kevin MacLeod (incompetech.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited. Hits from other recordings by the same. Map data (c) OpenStreetMap contributors. maps.mmahad.com" "$MP4"
 PF=$(python3 -c "import json;print('%05d'%round(json.load(open('build/timeline_$CUT.json'))['poster']*30))")
 ffmpeg -v error -y -i "$FR/f$PF.jpg" "$OUT/subcontinent_civ_${CUT}${R}_poster.png"
