@@ -17,12 +17,11 @@ import collections
 import json
 import pathlib
 import re
+import sys
 import time
 import unicodedata
 import urllib.parse
 import urllib.request
-
-import pandas as pd
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA = ROOT / 'app/public/data'
@@ -47,6 +46,23 @@ EXTRA = {
     'Addu City': ['Hithadhoo', 'Addu', 'Gan'], 'Bijapur': ['Vijayapura'], 'Hubli–Dharwad': ['Hubballi', 'Dharwad'], 'Nanded Waghala': ['Nanded'],
 }
 EXTRA_TOWNS = {('Lalitpur', 'NPL'): ['Patan'], ('Gurgaon', 'IND'): ['Gurugram'], ('Hugli-Chuchura', 'IND'): ['Hooghly'], ('Kanniyakumari', 'IND'): ['Kanyakumari']}
+# home towns people look for that are neither a mapped city nor a published birthplace; written by hand from the Wikidata
+# item named beside each (position and labels), so they need no query: `build_names.py --home` renews them alone
+HOME_TOWNS = [  # name, lon, lat, country, state or province, local-script names, other names
+    ['Batticaloa', 81.7, 7.7167, 'LKA', 'Eastern Province', ['மட்டக்களப்பு', 'මඩකලපුව'], ['Mattakkalappu', 'Madakalapuwa']],  # Q810963
+    ['Vavuniya', 80.4833, 8.75, 'LKA', 'Northern Province', ['வவுனியா', 'වවුනියාව'], []],  # Q1191330
+    ['Kilinochchi', 80.4086, 9.3833, 'LKA', 'Northern Province', ['கிளிநொச்சி', 'කිලිනොච්චිය'], []],  # Q303317
+    ['Mullaitivu', 80.8, 9.2833, 'LKA', 'Northern Province', ['முல்லைத்தீவு', 'මුලතිව්'], []],  # Q507144
+    ['Mannar', 79.9138, 8.9772, 'LKA', 'Northern Province', ['மன்னார்', 'මන්නාරම'], []],  # Q1280127
+    ['Bandarban', 92.2183, 22.1953, 'BGD', 'Chattogram Division', ['বান্দরবান'], ['Chittagong Hill Tracts']],  # Q806261
+    ['Khagrachhari', 91.97, 23.1078, 'BGD', 'Chattogram Division', ['খাগড়াছড়ি'], ['Chittagong Hill Tracts', 'Khagrachari']],  # Q1740472
+    ['Mawsynram', 91.5814, 25.2989, 'IND', 'Meghalaya', ['मौसिनराम', 'ماوسینرام', 'মৌচিনৰাম'], []],  # Q2708616
+    ['Churachandpur', 93.6972, 24.3458, 'IND', 'Manipur', ['चुराचांदपुर', 'ꯆꯨꯔꯆꯥꯟꯄꯧꯔ'], []],  # Q11680729
+    ['Ukhrul', 94.37, 25.12, 'IND', 'Manipur', ['उखरुल', 'اوکھارول', 'ꯎꯈ꯭ꯔꯨꯜ', 'উখরুল'], []],  # Q1025291
+    ['Dimapur', 93.80, 25.86, 'IND', 'Nagaland', ['दीमापुर', 'دیماپور'], []],  # Q867111, moved 8 km along its own road: the map's square under the station lies in Assam
+    ['Gwadar', 62.3225, 25.1264, 'PAK', 'Balochistan', ['گوادر'], ['Gwadur']],  # Q580533
+    ['Aliabad', 74.6178, 36.3078, 'PAK', 'Gilgit-Baltistan', ['علی آباد'], ['Hunza']],  # Q3611632
+]
 # nicknames, offices and slips in the alias lists: not names anyone would look for, or not this place's
 NOT_A_NAME = re.compile(
     r'\b(of|the|capital|city|municipality|nagar ?palika|upmahanagarpalika|gaunpalika|nagarasabha|gram|grama|tehsil|panchayat|gramapanchayath|mahanagar|mandal|hospital|nawab|sharef|'
@@ -114,13 +130,48 @@ def native(names, langs, aliases):
     return got
 
 
+# slips in the published labels, each checked in the place's Wikipedia article
+RESPELL = {'ཐིམ་ཕུུུུ': 'ཐིམ་ཕུ'}  # Thimphu District
+NOT_THE_CITY = {228: ['مانسہرہ', 'ضلع مانسہرہ']}  # Abbottabad under Mansehra's name
+
+
+def respell(cities):
+    return {i: [other, [RESPELL.get(n, n) for n in nat if n not in NOT_THE_CITY.get(int(i), [])]] for i, (other, nat) in cities.items()}
+
+
+def with_home(doc):
+    """the document with the hand-written towns in place"""
+    from pyproj import Transformer
+    proj = Transformer.from_crs('EPSG:4326', json.load(open(DATA / 'meta.json'))['hex']['proj'], always_xy=True)
+    home = {(t[0], t[3], t[4]) for t in HOME_TOWNS}
+    names = sorted(set(doc['admin1']) | {t[4] for t in HOME_TOWNS})
+    rows = [[*t[:4], names.index(doc['admin1'][t[4]]), *t[5:]] for t in doc['towns'] if (t[0], t[3], doc['admin1'][t[4]]) not in home]
+    for name, lon, lat, cc, a1, nat, other in HOME_TOWNS:
+        x, y = proj.transform(lon, lat)
+        rows.append([name, round(x / 1000), round(y / 1000), cc, names.index(a1), nat, other])
+    for t in rows:
+        if t[0] == 'Rangamati' and t[3] == 'BGD':
+            t[6] = ['Chittagong Hill Tracts']
+    return {**doc, 'cities': respell(doc['cities']), 'admin1': names, 'towns': sorted(rows, key=lambda t: (t[0], t[1]))}
+
+
+def write(doc):
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
+    import gzip
+    print(OUT, OUT.stat().st_size, 'bytes,', len(gzip.compress(OUT.read_bytes(), 9)), 'gzipped')
+
+
 def main():
+    if '--home' in sys.argv:
+        return write(with_home(json.load(open(OUT, encoding='utf-8'))))
     cities = json.load(open(DATA / 'cities.json'))
     hexes = json.load(open(DATA / 'hexes.json'))['cols']
     districts = json.load(open(DATA / 'districts.json'))['cols']
     people = json.load(open(DATA / 'features.json'))['layers']['great_people']['items']
     at = {h: i for i, h in enumerate(hexes['id'])}
 
+    import pandas as pd
     # published birthplaces: id from the interim table, position from the published file
     src = pd.read_parquet(ROOT / 'data/interim/culture/points_great_people.parquet')
     qid_of = {}
@@ -216,10 +267,7 @@ def main():
                 al.append(n)
         out_t.append([t['name'], t['x'], t['y'], t['cc'], admin.index(t['a1']), nat, (EXTRA_TOWNS.get((t['name'], t['cc']), []) + al)[:4]])
     doc = {'source': 'Wikidata labels and aliases, CC0 1.0 (pipeline/85_search/build_names.py)', 'admin1': admin, 'cities': out_c, 'towns': out_t}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8')
-    import gzip
-    print(OUT, OUT.stat().st_size, 'bytes,', len(gzip.compress(OUT.read_bytes(), 9)), 'gzipped')
+    write(with_home(doc))
 
 
 if __name__ == '__main__':

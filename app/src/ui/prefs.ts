@@ -29,3 +29,5 @@ export function storeJSON<T extends object>(key: string, fallback: T): T {
 
 /** touch-first device (coarse pointer, no hover) */
 export const coarsePointer = (): boolean => { try { return window.matchMedia('(pointer: coarse)').matches; } catch { return false; } };
+/** what this visitor does to the map: "Tap" with a finger, "Click" with a mouse */
+export const touchWord = (): string => (coarsePointer() ? 'Tap' : 'Click');

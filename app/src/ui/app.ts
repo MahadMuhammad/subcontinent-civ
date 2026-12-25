@@ -13,7 +13,7 @@ import {
   keyboardReachable, activateOnEnter, CITY_RULE,
 } from './panels';
 import { clamp } from '../map/geom';
-import { reducedMotion } from './prefs';
+import { reducedMotion, touchWord } from './prefs';
 import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
@@ -47,8 +47,9 @@ import { citySpot, townSpot, whereCity, whereOf, type Spot } from './spot';
 import { cityGround, hexGround } from './ground';
 import { linesHTML, openingHTML, openingOf } from './opening';
 import { goodName, parseTown, spotAt, townKey, townView } from './towns';
-import { prepare, send } from './share';
+import { closeSend, prepare, send } from './share';
 import { otherRegionNames } from '../search/regions';
+import { farAway, fits, LANDS, splitter, type Within } from '../search/where';
 import { isNative, latin, loadNames, native, sameSpelling } from '../search/names';
 import './city.css';
 import { trackEvent, trackLens } from '../analytics';
@@ -159,13 +160,14 @@ export class App {
     // Back / Forward re-open what was open (pushState entries are added by syncURL)
     this.back = new Back({
       sync: () => this.syncURL(true),
-      closeOver: () => { $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide(); },
+      closeOver: () => { $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide(); closeSend(); },
       apply: (p) => { void this.applyNav(p); },
     });
     // menus and small cards count as open too: whoever opens them, Back closes them first
     const over = new MutationObserver(() => { if (this.overOpen() !== this.wasOver) { this.wasOver = !this.wasOver; this.syncURL(); } });
     for (const id of ['#popup', '#share-pop', '#menu', '#slip']) over.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
     over.observe($('#app'), { childList: true });
+    over.observe(document.body, { childList: true }); // (the Send card)
     installWayHome(this);
     // the boot (main.ts applies the deep link) never adds history entries; after it, opened things do
     this.map.idle().then(() => {
@@ -239,7 +241,7 @@ export class App {
 
   private back!: Back;
   private wasOver = false;
-  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
+  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals', '#send-card'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
 
   /** what is open now, as Back sees it: History, the rains or a coloured view count once, whatever year or view */
   private openNow(p: URLSearchParams): string[] {
@@ -574,7 +576,8 @@ export class App {
     if (kind === 'dispute') { for (let i = 0; i < d.n; i++) if (d.dispute[i] === +id) hs.push(i); }
     else {
       const ds = new Set<number>();
-      for (let k = 0; k < d.districts.n; k++) if (String(d.districtValue('admin1', k)) === String(id)) ds.add(k);
+      const [name, cc] = String(id).split('|');
+      for (let k = 0; k < d.districts.n; k++) if (String(d.districtValue('admin1', k)) === name && (!cc || String(d.districtValue('country', k)) === cc)) ds.add(k);
       for (let i = 0; i < d.n; i++) if (ds.has(d.district[i])) hs.push(i);
     }
     if (!hs.length) return Promise.resolve();
@@ -766,7 +769,7 @@ export class App {
     if (this.panel !== 'town' || this.panelKey !== key) this.announce(s.name);
     this.spot = s; this.spotGround = null;
     this.homecoming.keep(s);
-    this.fillOpening(s, hexGround(this.d, s.hex, s.country), () => this.panel === 'town' && this.panelKey === key, false);
+    this.fillOpening(s, hexGround(this.d, s.hex, s), () => this.panel === 'town' && this.panelKey === key, false);
     return this.showPanel('town', key, townView(this, s, null, false));
   }
 
@@ -827,7 +830,7 @@ export class App {
     const el = document.createElement('div');
     el.className = 'spot-ask card ui';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span>Tap where <b>${esc(name)}</b> is.</span><button type="button" aria-label="Cancel">✕</button>`;
+    el.innerHTML = `<span>${touchWord()} where <b>${esc(name)}</b> is.</span><button type="button" aria-label="Cancel">✕</button>`;
     ($('button', el) as HTMLElement).onclick = () => this.askSpot(null);
     $('#app').appendChild(el);
     this.spotAsk = { name, el };
@@ -1590,7 +1593,7 @@ export class App {
     const d = this.d;
     // ARIA 1.2 combobox: the input owns a listbox of options; the highlighted one is its active descendant
     // built again when more of the map arrives: an invitation in the box stays
-    if (!/^(Now|Add)/.test(inp.placeholder)) inp.placeholder = 'Find your city or town…';
+    if (!/^(Now|Add)/.test(inp.placeholder)) inp.placeholder = innerWidth < 380 ? 'Find your town…' : 'Find your city or town…';
     inp.setAttribute('aria-label', 'Search cities, towns, districts, states, wonders, people, empires and maps, in any script');
     inp.setAttribute('role', 'combobox');
     inp.setAttribute('aria-autocomplete', 'list');
@@ -1624,21 +1627,36 @@ export class App {
       for (const n of Array.isArray(c.alt_names) ? c.alt_names as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 1 });
       for (const n of Array.isArray(c.includes) ? c.includes as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${whereIs(c)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
     }
-    // states / provinces and disputed areas (Kashmir)
-    const states = new Map<string, string>();
-    for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i); if (a != null && !states.has(String(a))) states.set(String(a), String(d.districtValue('country', i) ?? '')); }
-    for (const [a, cc] of states) {
-      add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+    // the seven countries, under their own names too
+    for (const l of LANDS) if (d.meta.countries[l.id]) add({ kind: 'country', name: d.countryName(l.id), sub: 'The whole country', icon: '🌏', ref: { type: 'country', id: l.id }, rank: 100, alt: [...l.other], nat: l.native });
+    // states / provinces and other areas of the map
+    // (there is a Punjab on both sides: each has its own row, "Punjab|PAK")
+    const states = new Map<string, [string, string]>();
+    for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i), cc = String(d.districtValue('country', i) ?? ''); if (a != null) states.set(`${a}|${cc}`, [String(a), cc]); }
+    for (const [id, [a, cc]] of states) {
+      add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id }, rank: 3 });
       // Orissa, Kerala / Keralam, NWFP…: found under each of its names, whichever one the map carries
-      for (const n of otherRegionNames(a)) add({ kind: 'state', name: n, sub: `on the map as ${a} · ${d.countryName(cc)}`, icon: '🗾', ref: { type: 'admin1', id: a }, rank: 2.5 });
+      for (const n of otherRegionNames(a)) add({ kind: 'state', name: n, sub: `on the map as ${a} · ${d.countryName(cc)}`, icon: '🗾', ref: { type: 'admin1', id }, rank: 2.5 });
     }
-    (d.meta.disputes || []).forEach((z, k) => add({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
+    const isState = new Set([...states.values()].flatMap(([a]) => [a, ...otherRegionNames(a)]).map(norm));
+    // found by their own name only, and without a word on who claims them: the map itself tells that
+    (d.meta.disputes || []).forEach((z, k) => { if (!isState.has(norm(z.name)) && !LANDS.some((l) => z.name.startsWith(l.name))) add({ kind: 'area', name: z.name, sub: 'An area of the map', icon: '🗾', ref: { type: 'dispute', id: k }, rank: 2 }); });
+    const split = splitter([...states.values()].map(([name, country]) => ({ name, country, other: otherRegionNames(name) })));
+    /** the place lies in the country or state named with it */
+    const inside = (it: SearchItem, w: Within[]) => {
+      const c = it.ref.type === 'city' ? d.cityById.get(Number(it.ref.id)) : undefined;
+      if (c) return fits(w, c.country, String(c.admin1 || ''));
+      if (it.spot) return fits(w, it.spot.country, it.spot.admin1);
+      if (it.ref.type === 'district') return fits(w, String(d.districtValue('country', Number(it.ref.id)) ?? ''), String(d.districtValue('admin1', Number(it.ref.id)) ?? ''));
+      const st = it.ref.type === 'admin1' ? states.get(String(it.ref.id)) : undefined;
+      return !!st && fits(w, st[1], st[0]);
+    };
     // map lenses by name and by what they answer ("rain", "wettest", "rich", "height"…)
     for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `See the land by… · ${l.group || 'More'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
     add({ kind: 'lens', name: 'History', sub: 'Who ruled where, through 4,000 years', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
     add({ kind: 'lens', name: 'Monsoon', sub: 'A year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
     // Civilopedia items (great people, dishes, festivals…) and the realms of the history map join on first use
-    let extraLoaded = false, storiesLoaded = false;
+    let extraLoaded = false, storiesLoaded = false, namesIn = false;
     const loadExtra = () => {
       if (extraLoaded) return;
       extraLoaded = true;
@@ -1661,8 +1679,9 @@ export class App {
         }
         // Rawalpindi, Howrah, Lalitpur… stand on their own ground, not on the neighbour they were counted with
         for (let k = items.length - 1; k >= 0; k--) if (items[k].sub.startsWith('part of') && towns.has(latin(items[k].name))) items.splice(k, 1);
+        namesIn = true;
         refresh();
-      }).catch(() => { extraLoaded = false; });
+      }).catch(() => { extraLoaded = false; namesIn = true; refresh(); });
       if (storiesLoaded) return;
       storiesLoaded = true;
       loadPedia().then((topics) => {
@@ -1680,7 +1699,7 @@ export class App {
         refresh();
       }).catch(() => {});
     };
-    const FUZZY = new Set(['city', 'town', 'district', 'state', 'disputed', 'wonder', 'empire', 'lens', 'person', 'advisor']);
+    const FUZZY = new Set(['city', 'town', 'district', 'state', 'country', 'area', 'wonder', 'empire', 'lens', 'person', 'advisor']);
     let active = 0;
     let shown: SearchItem[] = [];
     const close = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
@@ -1689,20 +1708,19 @@ export class App {
       if (shown.length && !res.hidden) inp.setAttribute('aria-activedescendant', `sr-opt-${active}`); else inp.removeAttribute('aria-activedescendant');
     };
     const row = (it: SearchItem, k: number) => `<div class="sr${k === active ? ' active' : ''}" id="sr-opt-${k}" role="option" aria-selected="${k === active}" data-k="${k}"><span class="ic" aria-hidden="true">${esc(it.icon)}</span><div>${esc(it.name)}<br><small>${esc(it.sub)}</small></div><span class="k">${esc(it.kind)}</span></div>`;
-    const render = () => {
-      const raw = inp.value.trim();
-      const q = norm(raw);
-      if (!q) { close(); return; }
-      const other = isNative(raw), nq = other ? native(raw) : '';
+    /** everything the text names, best first */
+    const find = (raw: string): { it: SearchItem; p: number }[] => {
+      const q = norm(raw), other = isNative(raw), nq = other ? native(raw) : '';
       // typed in Bengali, Urdu, Hindi, Tamil…: whole names first, then the start of one
       const spelled = (it: SearchItem) => { let best: string | undefined, p = 0; for (const x of it.nat ?? []) { const y = native(x); const v = y === nq ? 4 : nq.length >= 2 && y.startsWith(nq) ? 3 : 0; if (v > p) { p = v; best = x; } } return { p, best }; };
       const once = new Set<string>();
-      // a whole name typed out: the city or town first, then the monument that shares it (Kandy, Jaipur, Anuradhapura)
-      const home = (x: { it: SearchItem; p: number }) => Number(x.p === 4 && (x.it.kind === 'city' || x.it.kind === 'town'));
-      shown = items.map((it) => {
+      // a whole name typed out: the country, then the city or town, then the monument that shares it (Kandy, Jaipur, Anuradhapura)
+      const home = (x: { it: SearchItem; p: number }) => (x.p < 4 ? 0 : x.it.kind === 'country' ? 2 : Number(x.it.kind === 'city' || x.it.kind === 'town'));
+      const all = items.map((it) => {
         const n = it.n!;
         if (other) { const m = spelled(it); return { it: m.best ? { ...it, sub: `${m.best} · ${it.sub}` } : it, p: m.p }; }
         let p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0;
+        if (it.kind === 'country' && it.alt?.includes(q)) p = 4;
         if (it.spot && it.alt) { const k = it.alt.indexOf(q); if (k >= 0) return { it: p === 4 ? it : { ...it, sub: `also called ${it.spot.town?.other?.[k] ?? raw} · ${it.sub}` }, p: Math.max(p, 3.6) }; }
         if (!p && it.alt) for (const a of it.alt) { if (a === q) { p = 3; break; } if (q.length >= 3 && (a.startsWith(q) || a.includes(' ' + q))) p = Math.max(p, 1.5); }
         return { it, p };
@@ -1710,30 +1728,62 @@ export class App {
         // adding places to one's own map: only places are offered
         .filter((x) => !this.been.on || x.it.kind === 'city' || x.it.kind === 'town')
         // one row for a city or a state, under the name that fits best
-        .filter((x) => { if (x.it.kind !== 'city' && x.it.kind !== 'state') return true; const k = `${x.it.kind}:${x.it.ref.id}`; if (once.has(k)) return false; once.add(k); return true; }).slice(0, 12).map((x) => x.it);
+        .filter((x) => { if (x.it.kind !== 'city' && x.it.kind !== 'state') return true; const k = `${x.it.kind}:${x.it.ref.id}`; if (once.has(k)) return false; once.add(k); return true; });
+      return all.filter((x) => x.it.kind !== 'area' || x.p === 4 || (x.p >= 3 && all.every((y) => y.it.kind === 'area' || y.p < 3)));
+    };
+    const PLACE = new Set(['city', 'town', 'district', 'state']);
+    const rowOf = (c: City) => items.find((it) => it.kind === 'city' && Number(it.ref.id) === c.id)!;
+    const render = () => {
+      const raw = inp.value.trim();
+      if (!raw) { close(); return; }
+      let hits = find(raw);
+      // a country: itself, then its capital and largest cities, then whatever else carries the name
+      const names = (l: (typeof LANDS)[number]) => (isNative(raw) ? !!sameSpelling(l.native, raw) : [d.countryName(l.id), l.name, ...l.other].some((n) => norm(n) === norm(raw)));
+      const land = LANDS.find((l) => d.meta.countries[l.id] && names(l));
+      if (land) {
+        const own = d.cities.filter((c) => c.country === land.id).sort((a, b) => Number(b.capital === 'national') - Number(a.capital === 'national') || (b.pop || 0) - (a.pop || 0)).slice(0, 5).map((c) => ({ it: rowOf(c), p: 4 }));
+        const first = hits.filter((x) => x.it.kind === 'country' && x.it.ref.id === land.id);
+        hits = [...first, ...own, ...hits.filter((x) => !first.includes(x) && !own.some((o) => o.it.ref.id === x.it.ref.id && x.it.kind === 'city'))];
+      }
+      // "Lahore Pakistan", "dhaka, bd", "Sindh Hyderabad": the place, in the land named with it
+      const cut = land || hits.some((x) => x.p === 4) ? null : split(raw);
+      if (cut) {
+        const all = find(cut.rest).filter((x) => PLACE.has(x.it.kind) && x.p >= 3), there = all.filter((x) => inside(x.it, cut.within));
+        const best = there.length ? there : all.filter((x) => x.p >= 3.6);
+        if (best.length) hits = [...best, ...hits.filter((x) => !best.some((o) => o.it.ref.type === x.it.ref.type && o.it.ref.id === x.it.ref.id))];
+      }
+      const far = hits.some((x) => x.p >= 3.6 && (PLACE.has(x.it.kind) || x.it.kind === 'country')) ? null : farAway(raw);
+      if (far) hits = hits.filter((x) => x.p >= 3 && (x.it.kind === 'empire' || x.it.kind === 'wonder'));
+      shown = hits.slice(0, 12).map((x) => x.it);
       let head = '';
-      if (!shown.length) {
+      const nice = (s: string) => (s === s.toLowerCase() ? s.replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase()) : s);
+      if (far) head = `<div class="sr-hint" role="presentation"><b>${esc(/^(u[ks]|us?ae?|usa|ksa|nyc)$/i.test(far) ? far.toUpperCase() : nice(far))}</b> is beyond this map.${this.been.on ? '' : ' Where is your family from?'}</div>`;
+      else if (!shown.length && !namesIn && extraLoaded) head = '<div class="sr-hint" role="presentation">Looking…</div>'; // (names in other scripts and small towns are on their way)
+      else if (!shown.length) {
         // typo-tolerant fallback: "Mumbay" -> Did you mean Mumbai?
-        const near: { it: SearchItem; dd: number }[] = [];
+        const said = cut?.rest ?? raw, q = norm(said);
+        const near: { it: SearchItem; at: number }[] = [];
         if (q.length >= 4) {
-          const max = q.length <= 6 ? 1 : 2;
+          const max = q.length <= 4 ? 1 : 2;
           const seen = new Set<string>();
           for (const it of items) {
             if (!FUZZY.has(it.kind) || (this.been.on && it.kind !== 'city' && it.kind !== 'town')) continue;
+            if (cut && !inside(it, cut.within)) continue;
             const dd = nearMiss(q, it.n!, max);
-            if (dd > max) continue;
+            if (dd > max || (dd > 1 && q.length < 7 && it.kind !== 'city')) continue;
             const key = `${it.ref.type}:${it.ref.id}`;
             if (seen.has(key)) continue;
             seen.add(key);
-            near.push({ it, dd });
+            // one more slip is forgiven for a place many people come from ("lahoor" is Lahore before it is Lahor)
+            near.push({ it, at: dd * 10 - Math.min(it.rank, 24) + (it.n![0] === q[0] ? 0 : 6) });
           }
-          near.sort((a, b) => a.dd - b.dd || b.it.rank - a.it.rank);
+          near.sort((a, b) => a.at - b.at);
         }
         shown = near.slice(0, 6).map((x) => x.it);
-        const name = goodName(raw) ? (raw === raw.toLowerCase() ? raw.replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase()) : raw) : '';
-        head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(name || raw)} by name yet.${name ? ' Tap where it is and we’ll show you its story.' : ''}`}</div>`;
+        const name = goodName(said) ? nice(said) : '';
+        head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(name || raw)} by name yet.${name ? ` If it lies on this map, ${touchWord().toLowerCase()} its place and we’ll show you its story.` : ''}`}</div>`;
         // never a dead end: show us where it is, or look through the stories
-        if (name) shown.push({ kind: 'map', name: `Show ${name} on the map`, sub: 'Tap its place and we’ll show you its story', icon: '📍', ref: { type: 'spot', id: name }, rank: 0 });
+        if (name) shown.push({ kind: 'map', name: `Show ${name} on the map`, sub: `${touchWord()} its place and we’ll show you its story`, icon: '📍', ref: { type: 'spot', id: name }, rank: 0 });
         if (!this.been.on) shown.push({ kind: 'search', name: `Look for “${raw}” in the stories`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
       }
       active = 0;
@@ -1764,6 +1814,7 @@ export class App {
       inp.value = it.name;
       // a lens or an area changes the map but opens nothing: the cursor stays in the search box
       if (t === 'lens') { void this.selectLens(String(it.ref.id) || null); inp.select(); return; }
+      if (t === 'country') { inp.blur(); void this.selectCountry(String(it.ref.id)); return; }
       if (t === 'admin1' || t === 'dispute') { void this.flyToArea(t, it.ref.id); inp.select(); return; }
       // a panel opens: it takes focus, and Esc / ✕ bring focus back to the search box
       this.focusPanelUntil = performance.now() + 4000;
@@ -2039,7 +2090,7 @@ const CITY_ALIASES: Record<string, string> = {
   Belgaum: 'Belagavi', Cawnpore: 'Kanpur', Lyallpur: 'Faisalabad', Jessore: 'Jashore', Comilla: 'Cumilla', Barisal: 'Barishal', Bogra: 'Bogura',
   Tanjore: 'Thanjavur', Hubli: 'Hubballi', Gulbarga: 'Kalaburagi', Bijapur: 'Vijayapura', Vizag: 'Visakhapatnam', Waltair: 'Visakhapatnam',
   Patliputra: 'Patna', Pataliputra: 'Patna', Indraprastha: 'Delhi', 'New Delhi': 'Delhi',
-  Kantipur: 'Kathmandu', Ceylon: 'Colombo', Amdavad: 'Ahmedabad', Trichy: 'Tiruchirappalli', Tiruchi: 'Tiruchirappalli', Pondy: 'Puducherry',
+  Kantipur: 'Kathmandu', Amdavad: 'Ahmedabad', Trichy: 'Tiruchirappalli', Tiruchi: 'Tiruchirappalli', Pondy: 'Puducherry',
 };
 /** what a lens answers, for the search ("wettest" finds Rainfall) */
 const LENS_WORDS: Record<string, string[]> = {
