@@ -144,8 +144,8 @@ export class MapView {
 
   // ------------------------------------------------------------------ camera
   resize() {
-    const r = this.host.getBoundingClientRect();
-    this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
+    // the laid-out size, not the one on screen: a film scene may have the map tilted
+    this.W = Math.max(1, this.host.clientWidth); this.H = Math.max(1, this.host.clientHeight);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // sprites are rasterised at the device pixel ratio: redraw them after a DPR change (zoom, another monitor)
     if (dpr !== this.dpr) this.spriteCache.clear();
@@ -159,6 +159,8 @@ export class MapView {
     this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
     if (this.cam.s < this.minS) this.cam.s = this.minS;
     this.dirty = true;
+    // sizing a canvas clears it: draw again before that empty frame is shown
+    if (this.labels) this.draw();
   }
 
   /** the ResizeObserver misses a devicePixelRatio change at the same CSS size (window dragged to another
@@ -309,8 +311,24 @@ export class MapView {
       this.dirty = true;
       this.onView();
     }
-    if (!this.dirty && !this.queue.length) return;
+    if (!this.dirty && !this.queue.length) { this.fillBase(); return; }
     this.draw();
+  }
+
+  /** The whole map at a coarse level, never thrown away: wherever the camera jumps, a soft picture of the land is
+   *  there at once instead of a black patch. Painted, and repainted after a change of view, one tile per idle frame. */
+  private pinned = new Set<string>();
+  private genSeen = -1;
+  private genAt = 0;
+  private fillBase() {
+    if (this.genSeen !== this.gen) { this.genSeen = this.gen; this.genAt = performance.now(); }
+    if (performance.now() - this.genAt < 350) return;
+    if (!this.pinned.size) {
+      // about 12 tiles; 4 on devices with little memory
+      const b = this.d.meta.bounds, L = this.budget <= 36 ? 1 : 2, sl = BASE * 2 ** L;
+      for (let j = Math.floor((-b.maxy * sl) / T); j <= Math.floor((-b.miny * sl) / T); j++) for (let i = Math.floor((b.minx * sl) / T); i <= Math.floor((b.maxx * sl) / T); i++) this.pinned.add(this.tileKey(L, i, j));
+    }
+    for (const key of this.pinned) { const t = this.tiles.get(key); if (!t || t.gen !== this.gen) { this.renderTile(key); return; } }
   }
 
   private tileKey(L: number, i: number, j: number) { return `${L}/${i}/${j}`; }
@@ -322,9 +340,9 @@ export class MapView {
     if (!t) {
       // reuse an evicted canvas if over budget
       let c: HTMLCanvasElement | null = null;
-      if (this.tiles.size >= this.tileCap) {
+      if (this.tiles.size - this.pinned.size >= this.tileCap) {
         let oldest: Tile | null = null;
-        for (const tt of this.tiles.values()) if (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used)) oldest = tt;
+        for (const tt of this.tiles.values()) if (!this.pinned.has(tt.key) && (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used))) oldest = tt;
         if (oldest) { this.tiles.delete(oldest.key); c = oldest.c; }
       }
       if (!c) { c = document.createElement('canvas'); c.width = c.height = T; }
@@ -341,10 +359,10 @@ export class MapView {
   /** the budget shrank (rotation, smaller window): free the least recently used tiles beyond it, never one
    *  drawn in the last frame. A canvas sized 0×0 gives its pixel memory back at once. */
   private trimTiles() {
-    const old = [...this.tiles.values()].filter((t) => t.used < this.frameNo - 1)
+    const old = [...this.tiles.values()].filter((t) => t.used < this.frameNo - 1 && !this.pinned.has(t.key))
       .sort((a, b) => (a.gen !== this.gen ? a.used - 1e6 : a.used) - (b.gen !== this.gen ? b.used - 1e6 : b.used));
     for (const t of old) {
-      if (this.tiles.size <= this.tileCap) break;
+      if (this.tiles.size - this.pinned.size <= this.tileCap) break;
       this.tiles.delete(t.key);
       t.c.width = t.c.height = 0;
     }
@@ -366,7 +384,7 @@ export class MapView {
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
     this.tileCap = Math.max(this.budget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
-    if (this.tiles.size > this.tileCap + 8) this.trimTiles();
+    if (this.tiles.size - this.pinned.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
     const cxT = (i0 + i1) / 2, cyT = (j0 + j1) / 2;
@@ -400,7 +418,7 @@ export class MapView {
       const dx = (i * T - lx0) * k, dy = (j * T - ly0) * k, sz = T * k;
       if (t) { if (t.gen === this.gen) t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
       let drawn = false;
-      for (let up = 1; up <= 4 && L - up >= 0 && !drawn; up++) {
+      for (let up = 1; L - up >= 0 && !drawn; up++) {
         const f = 2 ** up;
         const pt = this.tiles.get(this.tileKey(L - up, Math.floor(i / f), Math.floor(j / f)));
         if (pt) {
