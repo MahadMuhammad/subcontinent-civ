@@ -47,12 +47,12 @@ const main = new Map([...slugs].map(([s, c]) => [c.id, s]));
 function page(c) {
   const url = `${site}c/${main.get(c.id)}`;
   const i = infoOf(c);
-  const ground = at.has(c.hex) ? readGround(squares, eras, at.get(c.hex), c.country) : null;
+  const ground = at.has(c.hex) ? readGround(squares, eras, at.get(c.hex), c) : null;
   // on ground the map marks as disputed, the region alone (the same rule as app/src/ui/spot.ts)
   const land = hex.dispute?.[at.get(c.hex)] ? '' : LAND[c.country];
   const where = [c.admin1 && (c.admin1 !== c.name || !land) ? c.admin1 : '', land].filter(Boolean).join(', ');
   const title = `${c.name}, ${where}: the story of this ground`;
-  const said = [pastLine(ground, c), proudLine(c, i, cities), warmLine(i)].filter(Boolean).slice(0, 2).join(' ');
+  const said = [pastLine(ground), proudLine(c, i, cities), warmLine(i)].filter(Boolean).slice(0, 2).join(' ');
   const text = `${said} Watch the years roll over ${c.name}, then find your own city.`.trim();
   let h = shell;
   h = swap(h, /<html lang="en">/, `<html lang="en" data-city="${c.id}" data-title="${homeTitle}">`);
@@ -110,6 +110,11 @@ for (const [s, all] of wants) {
   for (const [a, p] of [['property', 'og'], ['name', 'twitter']]) { h = meta(h, a, `${p}:title`, title); h = meta(h, a, `${p}:description`, text); }
   writeFileSync(join(root, 'been.html'), h);
 }
+
+// 404.html: the map again, for an address the site does not have. Without it Cloudflare Pages answers those with
+// index.html, whose files are then looked for beside the unknown address and never found.
+writeFileSync(join(root, '404.html'), swap(swap(shell, /<html lang="en">/, `<html lang="en" data-lost="1" data-title="${homeTitle}">`),
+  /<meta charset="utf-8" \/>/, '<meta charset="utf-8" />\n  <base href="/" />\n  <meta name="robots" content="noindex" />'));
 
 // the sitemap names each city once, under its main address
 const map = join(root, 'sitemap.xml');

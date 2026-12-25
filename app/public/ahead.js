@@ -4,7 +4,7 @@
   var seen = false, q = location.search, page = document.documentElement.dataset;
   if (page.asked) return; // this file came late: the app has asked for them itself, and asking again would fetch them twice
   try { seen = !!(localStorage.getItem('scc.onboarded.v1') || localStorage.getItem('scc.intro.seen.v1')); } catch (e) { /* blocked */ }
-  if (/[?&]intro=/.test(q) || !(seen || q.length > 1 || page.city || page.invite)) return;
+  if (/[?&]intro=/.test(q) || !(seen || /[?&](city|place|advisor|explorer|panel|district|hex|polity|pedia|era|compare|tour|been|clue|view|lens|ui)=/.test(q) || page.city || page.invite)) return;
   ['hexes', 'cities'].forEach(function (n) {
     var l = document.createElement('link');
     l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = 'data/' + n + '.json';
