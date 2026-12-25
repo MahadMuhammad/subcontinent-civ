@@ -266,6 +266,22 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await p3.page.close();
   });
 
+  await step('Skip, then type at once: every letter goes into the search box', async () => {
+    const p4 = await open(ctx, `?intro=${encodeURIComponent(intros[0])}`);
+    await ready(p4.page);
+    await p4.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    const sound = await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed');
+    await p4.page.getByRole('button', { name: 'Skip intro' }).click();
+    await p4.page.keyboard.type('Mumbai', { delay: 60 });
+    const typed = await p4.page.locator('#search-input').inputValue();
+    check(typed === 'Mumbai', `"Mumbai" is in the box ("${typed}")`);
+    check(!(await visible(p4.page, '#panel')) && !(await visible(p4.page, '#pedia')) && !(await visible(p4.page, '#menu')), 'no letter opened anything');
+    check((await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed')) === sound, 'nor touched the sound');
+    check(/Mumbai/.test(await p4.page.locator('#search-results [data-k="0"]').textContent()), 'the city is offered first');
+    await collect(p4.page, p4.problems, 'skip and type');
+    await p4.page.close();
+  });
+
   const sent = [...srv.stats.entries()];
   const sum = (re) => sent.filter(([k]) => re.test(k)).reduce((a, [, v]) => a + v, 0);
   notes.push(`transferred (gzip): JS ${(sum(/\.js$/) / 1024).toFixed(0)} kB, CSS ${(sum(/\.css$/) / 1024).toFixed(0)} kB, fonts ${(sum(/\.woff2?$/) / 1024).toFixed(0)} kB, data ${(sum(/^\/data\//) / 1024).toFixed(0)} kB, audio requests ${sent.filter(([k]) => /^\/audio\//.test(k)).length}`);
