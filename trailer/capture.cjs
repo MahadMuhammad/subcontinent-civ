@@ -238,11 +238,12 @@ function writeTimeline() {
     await page.clock.runFor(1200);
     await page.waitForTimeout(100);
     if (s.era == null) await page.evaluate(() => window.__bare(true));
-    await page.evaluate((on) => {   // towns: the towns stand on the land as drawn, still without their plates
+    await page.evaluate(([on, era]) => {   // towns: the towns stand on the land as drawn, still without their plates
       const m = window.__civApp.map;
       for (const k of ['layoutCities', 'drawFeatures']) delete m[k];
       if (on) { m.ancient = false; m.film = null; m.layoutCities = () => []; m.drawFeatures = () => {}; m.showLabels = false; m.invalidate(); }
-    }, !!s.towns);
+      if (era) { m.layoutCities = () => []; m.invalidate(); }      // borders of another time: no plates of today's towns
+    }, [!!s.towns, s.era != null && !!S.gold]);
     if (shot.home) await page.evaluate(({ insets: ins, size, bottom }) => {   // the arrival itself is the site's own; the words stand in the middle, as no page opens
       const a = window.__civApp; a.homecoming.insets = () => ins; a.automated = false; document.body.style.setProperty('--flm-home', size || 1); document.body.style.setProperty('--flm-home-b', `${bottom || 0}px`);
     }, shot.home);
