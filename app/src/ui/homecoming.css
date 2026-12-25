@@ -23,7 +23,7 @@
 .hf-realm { min-height: 28px; font: italic 600 21px/1.3 var(--serif); color: var(--parch); }
 .hf-realm.on { animation: hf-in 0.26s ease both; }
 .home-film.rolling .hf-years, .home-film.rolling .hf-note { opacity: 1; }
-.hf-line { position: absolute; left: 18px; right: 18px; bottom: 34px; font: italic 600 22px/1.25 var(--serif); }
+.hf-line { position: absolute; left: 18px; right: 18px; bottom: 34px; text-wrap: balance; font: italic 600 22px/1.25 var(--serif); }
 .hf-note { position: absolute; left: 0; right: 0; bottom: 8px; font: 400 11px/1.3 var(--ui); letter-spacing: 0.04em; color: #c8d0cf; }
 .home-film.said .hf-years { opacity: 0; transition-duration: 0.18s; }
 .home-film.said .hf-line { opacity: 1; transition: opacity 0.5s ease 0.15s; }

@@ -94,7 +94,7 @@ function deepLinkNeeds(d: Data): LatePart[] {
   const key = params.get('lens');
   const lens = key ? d.lenses.find((l) => l.key === key) : null;
   if (lens && (lens.table === 'district' || !(lens.column in d.cols))) need.add('districts');
-  if (params.has('explorer') || params.has('compare')) need.add('districts');
+  if (params.has('explorer') || params.has('compare') || params.has('place')) need.add('districts');
   // tour stops switch feature and line layers on
   if (params.has('tour')) { need.add('features'); need.add('lines'); }
   return [...need];

@@ -33,6 +33,10 @@ const NOW: Record<string, string> = {
   Bhutan: 'BTN', 'Sri Lanka (Ceylon)': 'LKA', 'Republic of Maldives': 'MDV',
 };
 
+const THE = /(Empire|Sultanate|[Kk]ingdoms?|[Dd]ynasty|Caliphate|Khanate|Raj|Confederacy|Civilisation|Company|Satraps|Shahis|Huns|Scythians|Kara-Khanids|Kara-Khitans)$|^(Kingdom|Sultanate|Emirate|Habbari|Nawabs|Nayaks|Chalukyas|Chahamanas|Kalachuris|Kidarites|Hill principalities|Yuezhi|Sinhalese)/;
+/** a realm's name inside a sentence: "the Mughal Empire", but "Kamarupa" and "Alexander’s empire" */
+export const theRealm = (name: string) => (THE.test(name) ? `the ${name}` : name);
+
 export const LAST = 1900;
 /** two archaeological cultures that name pottery and graves rather than a realm */
 export const NOT_SHOWN = /^(Vedic culture|Gandhara grave)/;

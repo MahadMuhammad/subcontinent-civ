@@ -8,7 +8,7 @@ import { esc, fmt, hasValue } from '../format';
 import type { ColumnInfo } from '../types';
 import { $, $$, trapFocus, tween } from './dom';
 import { cityYields, gpList } from './panels';
-import { cityGround, cityGroundNow, sharedRealm } from './ground';
+import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
 
 export type Side = { kind: 'city'; c: City } | { kind: 'district'; di: number };
@@ -304,12 +304,12 @@ export class Compare {
     if (s.kind === 'city') {
       const c = s.c;
       const col = D.meta.countries[c.country]?.color || '#888';
-      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(c.country))}${c.admin1 ? ' · ' + esc(c.admin1) : ''}</div><h3 data-cgo="${side}" title="Fly to ${esc(c.name)}">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)}</h3>
+      return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(c.country))}${c.admin1 ? ' · ' + esc(c.admin1) : ''}</div>
         <button class="cmp-chg" data-change="${side}">change</button></div></div>`;
     }
     const cc = String(D.districtValue('country', s.di) ?? '');
     const col = D.meta.countries[cc]?.color || '#888';
-    return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(cc))}${D.districtValue('admin1', s.di) ? ' · ' + esc(D.districtValue('admin1', s.di)) : ''}</div><h3 data-cgo="${side}" title="Fly to ${esc(this.name(s))}">${esc(this.name(s))}</h3><button class="cmp-chg" data-change="${side}">change</button></div></div>`;
+    return `<div class="ch ${side}" style="--cc:${esc(col)}"><div class="cn"><div class="kicker">${esc(D.countryName(cc))}${D.districtValue('admin1', s.di) ? ' · ' + esc(D.districtValue('admin1', s.di)) : ''}</div><button class="cmp-chg" data-change="${side}">change</button></div></div>`;
   }
 
   private html(a: Side, b: Side, loading = false): string {
@@ -330,9 +330,9 @@ export class Compare {
         <div class="cv b">${esc(fb) || '<span class="muted">—</span>'}</div></div>`;
     }).join('');
     const realm = a.kind === 'city' && b.kind === 'city' ? sharedRealm(this.app.d, a.c, b.c) : null;
-    const shared = realm ? `Both were once part of ${/^(the|British|Company)\b/i.test(realm) ? realm : 'the ' + realm}.` : '';
+    const shared = realm ? `Both were once part of ${theRealm(realm)}.` : '';
     return `<button class="cmp-x" title="Close (Esc)" aria-label="Close">✕</button>
-      <h2 class="cmp-title">${esc(this.name(a))} <i>and</i> ${esc(this.name(b))}</h2>
+      <h2 class="cmp-title"><button type="button" data-cgo="a" title="Go to ${esc(this.name(a))}">${esc(this.name(a))}</button> <i>and</i> <button type="button" data-cgo="b" title="Go to ${esc(this.name(b))}">${esc(this.name(b))}</button></h2>
       ${shared ? `<p class="cmp-shared">${esc(shared)}</p>` : ''}
       <div class="cmp-head">${this.head(a, 'a')}<button class="cmp-swap" title="Swap sides">⇄</button>${this.head(b, 'b')}</div>
       <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">Nothing to set side by side yet</div>'}</div>

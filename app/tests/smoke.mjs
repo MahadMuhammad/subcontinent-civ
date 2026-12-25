@@ -459,6 +459,55 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- 2c. a city: a sent link, the way home, sending, finding
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const { page, problems } = await open(ctx, 'c/jalandhar?sent=1');
+  const landed = () => page.waitForFunction(() => { const p = document.getElementById('panel'); return !p.hidden && !document.querySelector('.home-film:not(.out)'); }, null, { timeout: 20000 });
+  await step('city: a sent link opens on that city', async () => {
+    const html = await (await page.request.get(new URL('/c/jalandhar', page.url()).href)).text();
+    check(/<title>Jalandhar, Punjab, India/.test(html) && /og-city\.jpg/.test(html), 'the city page carries its own title and picture');
+    await ready(page);
+    check(!(await page.locator('.ob-cap:not([hidden]), .ix-gate').count()), 'no film in front of a sent city');
+    await page.waitForTimeout(600);
+    await page.touchscreen.tap(195, 260); // any touch ends the way home
+    await landed();
+    check((await page.locator('#panel h2').innerText()).toLowerCase() === 'jalandhar', 'the city is open');
+    check(!new URL(page.url()).pathname.includes('/c/'), `the address is the map's own again (${page.url()})`);
+    check(/realms have held this ground/.test(await page.locator('#opening-lines').innerText()), 'the count of realms is shown');
+    check(/Now find yours/.test(await page.locator('#search-input').getAttribute('placeholder')), 'the friend is asked for their own city');
+  });
+  await step('city: search finds it in other scripts and under old names', async () => {
+    const first = async (q) => { await page.locator('#search-input').fill(q); await page.waitForTimeout(150); const r = page.locator('#search-results .sr').first(); return (await r.count()) ? (await r.innerText()).replace(/\s+/g, ' ') : ''; };
+    await page.locator('#search-input').tap();
+    await page.locator('#search-input').fill('d');
+    await page.waitForResponse((r) => /names-.*\.json/.test(r.url()), { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    for (const [q, want] of [['ঢাকা', 'Dhaka'], ['لاہور', 'Lahore'], ['कोलकाता', 'Kolkata'], ['சென்னை', 'Chennai'], ['Trivandrum', 'Thiruvananthapuram'], ['Phagwara', 'Phagwara']]) check((await first(q)).includes(want), `"${q}" finds ${want} (${await first(q)})`);
+    for (const [q, want] of [['Kerala', /STATE/i], ['Orissa', /Odisha/], ['NWFP', /Khyber/]]) check(want.test(await first(q)) && /STATE/i.test(await first(q)), `"${q}" finds the state first (${await first(q)})`);
+  });
+  await step('city: Send makes a picture and a link', async () => {
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); window.civ.openCity('Dhaka'); });
+    await landed();
+    await page.locator('#panel [data-send]').tap();
+    const pic = page.locator('.send-card img');
+    await pic.waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForFunction(() => { const i = document.querySelector('.send-card img'); return i && i.naturalWidth === 1080 && i.naturalHeight === 1350; }, null, { timeout: 15000 });
+    check(true, 'the picture is 1080 x 1350');
+    await page.keyboard.press('Escape');
+  });
+  await step('city: a panel opened while another is leaving stays open', async () => {
+    const b = await page.locator('#panel').boundingBox();
+    await page.mouse.move(195, b.y + 10); await page.mouse.down(); await page.mouse.move(195, b.y + 140, { steps: 3 }); await page.mouse.move(195, 838, { steps: 2 }); await page.mouse.up();
+    await page.evaluate(() => window.civ.openCity('Paro'));
+    await page.waitForTimeout(900);
+    check(!(await page.evaluate(() => document.getElementById('panel').hidden)), 'the second panel is still open');
+  });
+  await collect(page, problems, 'city');
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- 3. prefers-reduced-motion
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });

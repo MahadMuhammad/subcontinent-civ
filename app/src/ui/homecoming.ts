@@ -13,6 +13,7 @@ import { parseColor } from '../color';
 import type { App } from './app';
 import { cityGround, hexGround, longestReign, pastLine, type Ground, type Reign } from './ground';
 import { filmAnswer } from './lines';
+import { filmFor } from './opening';
 import { reducedMotion } from './prefs';
 import { todayName, type Spot } from './spot';
 import { fmtYear, loadCityInfo, cityInfoFor } from './v2data';
@@ -26,10 +27,6 @@ const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 const easeOut = (t: number) => 1 - (1 - clamp01(t)) ** 3;
 const wait = (ms: number) => new Promise<void>((r) => { window.setTimeout(r, ms); });
 
-/** the film that ended before the first place was opened */
-let film: string | null = null;
-let opened = false;
-window.addEventListener('film:ended', (e) => { film = String((e as CustomEvent<{ id?: string }>).detail?.id ?? '') || null; opened = false; });
 
 export class Homecoming {
   private full = true;
@@ -42,6 +39,10 @@ export class Homecoming {
   private spot: Spot | null = null;
 
   constructor(private app: App) { bus.on('frame', () => this.draw()); }
+
+  /** a town has no plate on the map: while its page is open its ground stays lit, under its own name */
+  private kept: { s: Spot; loops: Float32Array[] } | null = null;
+  keep(s: Spot | null) { this.kept = s ? { s, loops: outline(this.app, s.hexes) } : null; this.app.map.invalidate(); }
 
   /** a place is being brought in: the map's own spotlight waits */
   get active(): boolean { return this.spot !== null; }
@@ -171,11 +172,7 @@ export class Homecoming {
 
   private async long(s: Spot, known: Promise<Ground | null>, until: <T>(p: Promise<T>) => Promise<T | 'skip'>, show: () => void, live: () => boolean, setLine: (l: string | null) => void) {
     const a = this.app, m = a.map, calm = reducedMotion();
-    const film1 = opened ? null : film;
-    opened = true;
-    if (film1) {
-      if (film1 === 'monsoon') void (a.monsoon as unknown as { ensure?: () => Promise<unknown> }).ensure?.();
-    }
+    const film1 = filmFor(s);
     document.body.classList.add('home-on');
     const ins = this.insets();
     const el = document.createElement('div');
@@ -282,9 +279,11 @@ export class Homecoming {
 
   /** drawn over the finished map frame: the shadow, the realm's colour on the land, the border */
   private draw() {
-    const s = this.spot;
+    const kept = !this.spot && this.app.panel === 'town' && !document.body.classList.contains('intro-on') ? this.kept : null;
+    const s = this.spot ?? kept?.s;
     if (!s) return;
-    const m = this.app.map, v = this.view, ctx = m.ctx, d = m.d;
+    const loops = kept?.loops ?? this.loops;
+    const m = this.app.map, v = kept ? { shade: 0.72, line: 1, tint: null, tintA: 0, was: null, glow: 0 } : this.view, ctx = m.ctx, d = m.d;
     if (!v.shade && !v.line) return;
     const R = m.R + 0.6;
     const path = () => {
@@ -308,7 +307,7 @@ export class Homecoming {
       ctx.fillStyle = `rgb(${c.join(',')})`;
       // the colour takes the land, its hills and rivers stay visible through it
       ctx.globalCompositeOperation = 'color'; ctx.globalAlpha = a; ctx.fill();
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * 0.34; ctx.fill();
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * 0.26; ctx.fill();
       ctx.globalAlpha = 1;
     };
     wash(v.was, 1 - v.tintA);
@@ -316,7 +315,7 @@ export class Homecoming {
     if (v.glow > 0) { ctx.beginPath(); path(); ctx.fillStyle = `rgba(255, 244, 214, ${(0.16 * v.glow).toFixed(3)})`; ctx.fill(); }
     if (v.line > 0) {
       ctx.beginPath();
-      for (const p of this.loops) {
+      for (const p of loops) {
         const n = p.length / 2 - 1, upto = n * v.line;
         for (let k = 0; k <= Math.min(n, Math.ceil(upto)); k++) {
           let wx = p[k * 2], wy = p[k * 2 + 1];
@@ -330,6 +329,14 @@ export class Homecoming {
       ctx.strokeStyle = 'rgba(255, 220, 130, 0.95)';
       ctx.lineWidth = Math.max(2, Math.min(5, m.R * 0.16));
       ctx.stroke();
+    }
+    if (kept) {
+      const [x, y] = m.toScreen(s.x, d.y[s.hex]);
+      ctx.font = '700 17px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(4, 13, 21, 0.85)'; ctx.fillStyle = '#f3d58a';
+      const ty = y - m.R - 10;
+      ctx.strokeText(s.name, x, ty); ctx.fillText(s.name, x, ty);
     }
     ctx.restore();
   }

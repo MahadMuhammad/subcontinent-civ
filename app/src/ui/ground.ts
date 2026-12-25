@@ -5,7 +5,7 @@ import type { City } from '../types';
 import { FOREIGN_RULE, gridOf, LAST, NOT_SHOWN, readGround, realmName, type Ground } from './reigns';
 import { erasCache, loadEras } from './v2data';
 
-export { heldLine, longestReign, pastLine, realmName, type Ground, type Reign } from './reigns';
+export { heldLine, longestReign, pastLine, realmName, theRealm, type Ground, type Reign } from './reigns';
 
 const hexOf = (d: Data, c: City) => { const i = d.indexById(c.hex || ''); return i >= 0 ? i : d.pick(c.x, c.y); };
 
@@ -38,6 +38,7 @@ export function sharedRealm(d: Data, a: City, b: City): string | null {
     if (!p || v !== g![B.hex] || FOREIGN_RULE.has(String(p.type)) || p.type === 'various' || NOT_SHOWN.test(p.name)) continue;
     n.set(v, (n.get(v) || 0) + 1);
   }
-  const best = [...n].sort((x, y) => y[1] - x[1])[0];
+  // one drawn year alone is too thin a claim to join two places by
+  const best = [...n].filter((x) => x[1] > 1).sort((x, y) => y[1] - x[1])[0];
   return best ? realmName(e.polities[best[0]]) : null;
 }

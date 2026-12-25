@@ -7,6 +7,8 @@ export interface Town {
   name: string; x: number; y: number; country: string; admin1: string;
   /** the name in local scripts */
   native?: string[];
+  /** old and other well-known names */
+  other?: string[];
 }
 
 export interface Spot {
@@ -44,7 +46,9 @@ export function citySpot(d: Data, c: City, native?: string): Spot {
 
 export function townSpot(d: Data, t: Town, native?: string): Spot {
   const hex = d.pick(t.x, t.y);
-  return { name: t.name, native, country: t.country, admin1: t.admin1, x: t.x, y: t.y, hex, hexes: hex >= 0 ? [hex] : [], town: t };
+  // the state's name as the map has it now; the one filed with the town until the districts are here
+  const now = hex >= 0 && d.district[hex] >= 0 && d.districts.n ? d.districtValue('admin1', d.district[hex]) : null;
+  return { name: t.name, native, country: t.country, admin1: now ? String(now) : t.admin1, x: t.x, y: t.y, hex, hexes: hex >= 0 ? [hex] : [], town: t };
 }
 
 /** "Punjab, Pakistan"; a town on disputed ground is placed by its region alone */

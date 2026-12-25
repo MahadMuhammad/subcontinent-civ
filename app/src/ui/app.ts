@@ -39,6 +39,7 @@ import { cityGround, hexGround } from './ground';
 import { linesHTML, openingHTML, openingOf } from './opening';
 import { goodName, parseTown, spotAt, townKey, townView } from './towns';
 import { prepare, send } from './share';
+import { otherRegionNames } from '../search/regions';
 import { isNative, latin, loadNames, native, sameSpelling } from '../search/names';
 import './city.css';
 import { OWN_ENTRY } from './arrival';
@@ -733,6 +734,7 @@ export class App {
     const key = townKey(s.town!);
     if (this.panel !== 'town' || this.panelKey !== key) this.announce(s.name);
     this.spot = s; this.spotGround = null;
+    this.homecoming.keep(s);
     this.fillOpening(s, hexGround(this.d, s.hex, s.country), () => this.panel === 'town' && this.panelKey === key, false);
     return this.showPanel('town', key, townView(this, s, null, false));
   }
@@ -1490,7 +1492,7 @@ export class App {
     // a place known by several names is found by each; the row only says how the map writes it
     const whereIs = (c: City) => `${c.admin1 && c.admin1 !== c.name ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`;
     const onMap = (c: City) => `on the map as ${c.name} · ${whereIs(c)}`;
-    for (const c of d.cities) add({ kind: 'city', name: c.name, sub: `${c.admin1 ? c.admin1 + ', ' : ''}${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
+    for (const c of d.cities) add({ kind: 'city', name: c.name, sub: whereIs(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     for (let i = 0; i < d.districts.n; i++) {
       const n = d.districtValue('name', i);
       if (n != null) add({ kind: 'district', name: String(n), sub: `${d.districtValue('admin1', i) ?? ''}${d.districtValue('country', i) ? ', ' + d.countryName(String(d.districtValue('country', i))) : ''}`, icon: '🗺', ref: { type: 'district', id: i }, rank: 1 });
@@ -1502,20 +1504,25 @@ export class App {
       const c = d.cities.find((x) => x.name.toLowerCase() === target.toLowerCase()) || d.cities.find((x) => x.name.toLowerCase().startsWith(target.toLowerCase()));
       if (c && c.name.toLowerCase() !== alias.toLowerCase()) add({ kind: 'city', name: alias, sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 2 });
     }
-    // towns merged into a metro (Gurgaon -> Delhi) and their Wikidata alternate names
+    // towns merged into a metro (Gurgaon -> Delhi), and a city's own other names
     const cityNames = new Set(d.cities.map((c) => c.name.toLowerCase()));
     for (const c of d.cities) {
-      const alts = [...(Array.isArray(c.includes) ? c.includes as string[] : []), ...(Array.isArray(c.alt_names) ? c.alt_names as string[] : [])];
-      for (const n of alts) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
+      // the city itself under another name: ahead of the district that still carries the old one
+      for (const n of Array.isArray(c.alt_names) ? c.alt_names as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: onMap(c), icon: '🏙', ref: { type: 'city', id: c.id }, rank: c.size + 1 });
+      for (const n of Array.isArray(c.includes) ? c.includes as string[] : []) if (n && !cityNames.has(String(n).toLowerCase())) add({ kind: 'city', name: String(n), sub: `part of ${c.name} · ${d.countryName(c.country)}`, icon: '🏙', ref: { type: 'city', id: c.id }, rank: 1 });
     }
     // states / provinces and disputed areas (Kashmir)
     const states = new Map<string, string>();
     for (let i = 0; i < d.districts.n; i++) { const a = d.districtValue('admin1', i); if (a != null && !states.has(String(a))) states.set(String(a), String(d.districtValue('country', i) ?? '')); }
-    for (const [a, cc] of states) add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+    for (const [a, cc] of states) {
+      add({ kind: 'state', name: a, sub: d.countryName(cc), icon: '🗾', ref: { type: 'admin1', id: a }, rank: 3 });
+      // Orissa, Kerala / Keralam, NWFP…: found under each of its names, whichever one the map carries
+      for (const n of otherRegionNames(a)) add({ kind: 'state', name: n, sub: `on the map as ${a} · ${d.countryName(cc)}`, icon: '🗾', ref: { type: 'admin1', id: a }, rank: 2.5 });
+    }
     (d.meta.disputes || []).forEach((z, k) => add({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
     // map lenses by name and by what they answer ("rain", "wettest", "rich", "height"…)
     for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `Map lens · ${l.group || 'Lenses'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
-    add({ kind: 'lens', name: 'History', sub: 'Map lens · who ruled each hex, with a time slider', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
+    add({ kind: 'lens', name: 'History', sub: 'Who ruled where, through 4,000 years', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
     add({ kind: 'lens', name: 'Monsoon', sub: 'Map lens · a year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
     // Civilopedia items (great people, dishes, festivals…) and the realms of the history map join on first use
     let extraLoaded = false, storiesLoaded = false;
@@ -1577,15 +1584,18 @@ export class App {
       // typed in Bengali, Urdu, Hindi, Tamil…: whole names first, then the start of one
       const spelled = (it: SearchItem) => { let best: string | undefined, p = 0; for (const x of it.nat ?? []) { const y = native(x); const v = y === nq ? 4 : nq.length >= 2 && y.startsWith(nq) ? 3 : 0; if (v > p) { p = v; best = x; } } return { p, best }; };
       const once = new Set<string>();
+      // a whole name typed out: the city or town first, then the monument that shares it (Kandy, Jaipur, Anuradhapura)
+      const home = (x: { it: SearchItem; p: number }) => Number(x.p === 4 && (x.it.kind === 'city' || x.it.kind === 'town'));
       shown = items.map((it) => {
         const n = it.n!;
         if (other) { const m = spelled(it); return { it: m.best ? { ...it, sub: `${m.best} · ${it.sub}` } : it, p: m.p }; }
         let p = n === q ? 4 : n.split(/[^a-z0-9]+/).includes(q) ? 3.5 : n.startsWith(q) ? 3 : n.includes(' ' + q) ? 2 : n.includes(q) ? 1 : 0;
+        if (it.spot && it.alt) { const k = it.alt.indexOf(q); if (k >= 0) return { it: p === 4 ? it : { ...it, sub: `also called ${it.spot.town?.other?.[k] ?? raw} · ${it.sub}` }, p: Math.max(p, 3.6) }; }
         if (!p && it.alt) for (const a of it.alt) { if (a === q) { p = 3; break; } if (q.length >= 3 && (a.startsWith(q) || a.includes(' ' + q))) p = Math.max(p, 1.5); }
         return { it, p };
-      }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || b.it.rank - a.it.rank)
-        // one row for a city, under the name that fits best
-        .filter((x) => { if (x.it.kind !== 'city') return true; const k = String(x.it.ref.id); if (once.has(k)) return false; once.add(k); return true; }).slice(0, 12).map((x) => x.it);
+      }).filter((x) => x.p > 0).sort((a, b) => b.p - a.p || home(b) - home(a) || b.it.rank - a.it.rank)
+        // one row for a city or a state, under the name that fits best
+        .filter((x) => { if (x.it.kind !== 'city' && x.it.kind !== 'state') return true; const k = `${x.it.kind}:${x.it.ref.id}`; if (once.has(k)) return false; once.add(k); return true; }).slice(0, 12).map((x) => x.it);
       let head = '';
       if (!shown.length) {
         // typo-tolerant fallback: "Mumbay" -> Did you mean Mumbai?
@@ -1605,10 +1615,10 @@ export class App {
           near.sort((a, b) => a.dd - b.dd || b.it.rank - a.it.rank);
         }
         shown = near.slice(0, 6).map((x) => x.it);
-        const name = goodName(raw) ? raw : '';
-        head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(raw)} by name yet.${name ? ' Tap where it is and we’ll show you its story.' : ''}`}</div>`;
+        const name = goodName(raw) ? (raw === raw.toLowerCase() ? raw.replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase()) : raw) : '';
+        head = `<div class="sr-hint" role="presentation">${shown.length ? 'Did you mean…' : `We don’t have ${esc(name || raw)} by name yet.${name ? ' Tap where it is and we’ll show you its story.' : ''}`}</div>`;
         // never a dead end: show us where it is, or look through the stories
-        if (name) shown.push({ kind: 'map', name: `Show ${raw} on the map`, sub: 'Tap its place and we’ll show you its story', icon: '📍', ref: { type: 'spot', id: raw }, rank: 0 });
+        if (name) shown.push({ kind: 'map', name: `Show ${name} on the map`, sub: 'Tap its place and we’ll show you its story', icon: '📍', ref: { type: 'spot', id: name }, rank: 0 });
         shown.push({ kind: 'search', name: `Look for “${raw}” in the stories`, sub: 'History, people, places, food, festivals…', icon: '📜', ref: { type: 'pedia-search', id: raw }, rank: 0 });
       }
       active = 0;

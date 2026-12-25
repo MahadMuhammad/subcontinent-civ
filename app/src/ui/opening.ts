@@ -2,24 +2,30 @@
 // same lines go into the picture that is sent to a friend.
 import type { App } from './app';
 import { esc } from '../format';
-import { cityGroundNow, pastLine, type Ground } from './ground';
-import { proudLine, warmLine } from './lines';
+import { cityGroundNow, pastLine, realmName, theRealm, type Ground } from './ground';
+import { filmAnswer, proudLine, warmLine } from './lines';
 import { whereOf, type Spot } from './spot';
 import { cityInfoFor, fmtYear } from './v2data';
-import { realmName } from './ground';
 
 export interface Opening { view: string | null; proud: string | null; past: string; warm: string | null }
+
+// a film ends on a question; the first place opened after it answers, on the way there and on its page
+let film: string | null = null, asked: string | null = null;
+window.addEventListener('film:ended', (e) => { film = String((e as CustomEvent<{ id?: string }>).detail?.id ?? '') || null; asked = null; });
+export function filmFor(s: Spot): string | null {
+  if (!film || !s.city) return null;
+  asked ??= String(s.city.id);
+  return asked === String(s.city.id) ? film : null;
+}
 
 /** `ground`: for a town, read beforehand (a city's is looked up here once the history is loaded) */
 export function openingOf(app: App, s: Spot, ground?: Ground | null): Opening {
   const g = ground ?? (s.city ? cityGroundNow(app.d, s.city) : null);
   const info = s.city ? cityInfoFor(s.city) : null;
-  return {
-    view: viewLine(app, s),
-    proud: s.city ? proudLine(s.city as never, info, app.d.cities as never) : null,
-    past: pastLine(g, s),
-    warm: warmLine(info),
-  };
+  const proud = s.city ? proudLine(s.city as never, info, app.d.cities as never) : null, past = pastLine(g, s), warm = warmLine(info);
+  const f = filmFor(s), rain = s.hex >= 0 ? app.d.cols.monsoon_onset?.[s.hex] : null;
+  const said = f ? filmAnswer(f, s.city as never, info, typeof rain === 'string' && rain !== 'none' ? rain : null, past) : null;
+  return { view: viewLine(app, s) ?? (said && ![proud, past, warm].includes(said) ? said : null), proud, past, warm };
 }
 
 /** a view is on: the page answers in it first */
@@ -29,8 +35,8 @@ function viewLine(app: App, s: Spot): string | null {
     const p = app.eras.polityAt(s.hex);
     const y = app.eras.year;
     if (!p || y >= 1947) return null;
-    const n = realmName(p);
-    return `${s.name} in ${fmtYear(y)}: ${n}`;
+    const n = theRealm(realmName(p));
+    return `${s.name} in ${fmtYear(y)}: ${n.startsWith('the ') && p.type !== 'culture' ? 'ruled by' : 'part of'} ${n}.`;
   }
   if (app.monsoon.active) {
     const m = app.d.cols.monsoon_onset?.[s.hex];

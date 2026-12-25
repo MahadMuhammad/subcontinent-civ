@@ -22,14 +22,16 @@ export interface LandPicture {
   shade?: number;
 }
 
-/** the painted land alone, without names, cards or markers */
+/** the painted land alone, without names, cards, markers or borders */
 export function landPicture(app: App, o: LandPicture): HTMLCanvasElement {
   const { w, h, s } = o, m = app.map;
   const T = Math.max(w, h);
   const land = document.createElement('canvas');
   land.width = land.height = T;
   const ox = o.x * s - o.ax, oy = -o.y * s - o.ay;
-  m.painter.paint(land.getContext('2d')!, s, ox, oy, T, { ...m.style, lens: null, worldview: 'defacto', grid: false });
+  // by day, and without borders of any kind: this is a picture of the land, not of whose it is today
+  const painter = Object.assign(Object.create(m.painter), { disputes() { /* none */ }, borders() { /* none */ }, sky: null }) as typeof m.painter;
+  painter.paint(land.getContext('2d')!, s, ox, oy, T, { ...m.style, lens: null, worldview: 'defacto', grid: false, admin: false, lineLayers: m.style.lineLayers.filter((k) => !/loc|control/i.test(k)) });
   const out = document.createElement('canvas');
   out.width = w; out.height = h;
   const c = out.getContext('2d')!;
@@ -99,6 +101,9 @@ export async function placePicture(app: App, sp: Spot, o: Opening): Promise<Blob
   c.font = '600 27px Inter, sans-serif'; c.fillStyle = '#e3bd5f';
   let y = CARD_H - 66;
   c.fillText(`Find yours · ${SITE}`, L, y);
+  c.font = '500 20px Inter, sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243, 232, 205, 0.8)';
+  c.fillText('© OpenStreetMap contributors', CARD_W - L, y);
+  c.textAlign = 'left';
   y -= 74;
   const [first, second] = pictureLines(o);
   if (second) {
@@ -122,7 +127,5 @@ export async function placePicture(app: App, sp: Spot, o: Opening): Promise<Blob
   y -= px * 0.86 + 20;
   c.font = '600 26px Inter, sans-serif'; c.fillStyle = 'rgba(243, 232, 205, 0.85)';
   c.fillText(whereOf(d, sp), L + 3, y);
-  c.font = '500 20px Inter, sans-serif'; c.textAlign = 'right'; c.fillStyle = 'rgba(243, 232, 205, 0.85)';
-  c.fillText('© OpenStreetMap contributors', CARD_W - 28, 40);
   return new Promise((r) => out.toBlob((b) => { out.width = out.height = 0; r(b); }, 'image/jpeg', 0.86));
 }

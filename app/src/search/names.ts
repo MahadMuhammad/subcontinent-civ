@@ -34,6 +34,8 @@ export function native(s: string): string {
     .replace(/[يىئ]/g, 'ی').replace(/ك|ڪ/g, 'ک').replace(/[ةھۃہۀ]/g, 'ه').replace(/ۍ|ې/g, 'ی').replace(/[أإآ]/g, 'ا')
     .replace(/[ङञणनम]\u094d(?=[क-म])/g, '\u0902').replace(/\u0901/g, '\u0902')
     .replace(/[ঙঞণনম]\u09cd(?=[ক-ম])/g, '\u0982').replace(/\u0981/g, '\u0982')
+    // joined and unjoined letters are written either way (হায়দ্রাবাদ, হায়দরাবাদ)
+    .replace(/[\u094d\u09cd\u0a4d\u0acd\u0b4d\u0c4d\u0ccd\u0d4d]/g, '')
     .replace(/[\s\u200b-\u200f\u00ad\-–—.·‘’'"]+/g, '')
     .toLowerCase();
 }
