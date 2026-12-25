@@ -31,6 +31,7 @@ import './wow.css';
 import './prod.css';
 import './ux.css';
 import { Sound } from './sound';
+import { opening } from './early';
 import { Onboarding } from './onboarding';
 import { Today } from './today';
 import { installSheet, type Sheet } from './sheet';
@@ -38,9 +39,10 @@ import { Back } from './back';
 import { Slip } from './slip';
 import { MapKey, only } from './key';
 import { installWayHome } from './wayhome';
-import { DOCK_NAMES, plainNames } from './names';
+import { DOCK_NAMES, plainLabel, plainNames } from './names';
 import { Homecoming } from './homecoming';
 import { Been } from './been';
+import { waitToAsk } from './ask';
 import { citySpot, townSpot, whereCity, whereOf, type Spot } from './spot';
 import { cityGround, hexGround } from './ground';
 import { linesHTML, openingHTML, openingOf } from './opening';
@@ -57,12 +59,15 @@ type SearchItem = { kind: string; name: string; sub: string; icon: string; ref: 
 
 /** what each side panel is called (its accessible name: "Delhi — City View") */
 const PANEL_NAMES: Record<string, string> = {
-  city: 'City View', hex: 'Hex', district: 'District', advisor: 'Advisor', council: 'Advisors', wonders: 'Wonders', cities: 'All cities',
+  city: 'City View', hex: 'This piece of land', district: 'District', advisor: 'Advisor', council: 'Advisors', wonders: 'Wonders', cities: 'All cities',
   help: 'Help', explorer: 'Explorer', polity: 'Realm', town: 'Town',
 };
 /** URL parameters that name something opened (a panel, a Civilopedia chapter, a comparison, a History
  *  year): a change of any of them adds a browser-history entry, everything else (camera, lens…) replaces it */
 const NAV_KEYS = ['city', 'place', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'compare', 'pedia', 'era', 'been'];
+
+/** main.ts, which must stay small, gets these with the app */
+export { citySpot, parseTown, waitToAsk };
 
 export class App {
   map: MapView;
@@ -89,7 +94,7 @@ export class App {
   facts!: Facts;
   compare!: Compare;
   /** music, UI effects, narration (ui/sound.ts) */
-  sound = new Sound();
+  sound = opening?.sound ?? new Sound();
   onboarding!: Onboarding;
   /** returning visitors: the "Today" card (fact of the day, an unseen film) */
   today!: Today;
@@ -98,7 +103,7 @@ export class App {
 
   constructor(public d: Data) {
     this.map = new MapView($('#map'), d);
-    this.onboarding = new Onboarding(this);
+    this.onboarding = opening ? opening.onboarding.adopt(this) : new Onboarding(this); // (a first visit's is already on: ui/early.ts)
     plainNames(d.lenses);
     this.slip = new Slip(this);
     this.mapKey = new MapKey(this);
@@ -125,7 +130,7 @@ export class App {
     this.buildMinimap();
     this.updateLegend();
     this.renderDock();
-    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.fx('click'); void this.selectLens(b.dataset.lens || null); } };
+    $('#lens-quick').onclick = (e) => { const b = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null; if (b) { this.closeMenu(); this.sound.play('place'); void this.selectLens(b.dataset.lens || null); } };
     if (d.fixtures) $('#fixture-ribbon').hidden = false;
     // phones: the side panel is a bottom sheet that can be dragged between snap points (ui/sheet.ts)
     this.sheet = installSheet($('#panel'), $('#panel-body'), () => this.closePanels());
@@ -254,7 +259,7 @@ export class App {
     const place = p.get('place');
     if (place != null && !parseTown(this, place)) bad.push('there is no such place on the map');
     const lens = p.get('lens');
-    if (lens != null && !['history', 'eras', MONSOON_LENS_KEY].includes(lens) && !this.d.lenses.some((l) => l.key === lens)) bad.push(`there is no “${q(lens)}” lens`);
+    if (lens != null && !['history', 'eras', MONSOON_LENS_KEY].includes(lens) && !this.d.lenses.some((l) => l.key === lens)) bad.push(`there is no way to see the land called “${q(lens)}”`);
     const era = p.get('era');
     if (era != null && !(era.trim() && Number.isFinite(Number(era)))) bad.push(`“${q(era)}” is not a year`);
     const adv = p.get('advisor');
@@ -266,7 +271,7 @@ export class App {
     const di = p.get('district');
     if (di != null && this.d.districts.n > 0 && !this.compare.parse('d:' + di)) bad.push(`there is no district “${q(di)}”`);
     const hx = p.get('hex');
-    if (hx != null && this.d.indexById(hx) < 0) bad.push(`there is no hex “${q(hx)}”`);
+    if (hx != null && this.d.indexById(hx) < 0) bad.push(`there is no piece of land called “${q(hx)}”`);
     if (!bad.length) return;
     const msg = `This link could not be opened in full: ${bad.join('; ')}.`;
     this.toast(msg[0].toUpperCase() + msg.slice(1), 6500);
@@ -670,7 +675,7 @@ export class App {
     document.body.classList.toggle('panel-wide', wide);
     this.syncURL();
     if (!was) {
-      if (kind !== 'city') this.sound.fx('click');
+      if (kind !== 'city') this.sound.play('open');
       p.hidden = false;
       // a display:none scroller ignores scrollTop: reset once it is shown, or the panel opens where the last one was left
       body.scrollTop = 0;
@@ -735,6 +740,7 @@ export class App {
     if (!c) return Promise.resolve();
     this.leaveExplorer();
     this.lightUp(c);
+    if ((this.panel !== 'city' || this.panelKey !== c.id) && !this.homecoming.active) this.sound.play('arrive');
     if (this.panel !== 'city' || this.panelKey !== c.id) this.announce(`${c.name}, City View`);
     const s = citySpot(this.d, c, this.typed);
     this.spot = s; this.spotGround = null;
@@ -742,7 +748,7 @@ export class App {
     const here = () => this.panel === 'city' && this.panelKey === c.id;
     if (info === undefined) loadCityInfo().then(() => {
       const el = document.getElementById('city-chronicle');
-      if (el && here()) el.outerHTML = chronicleHTML(this.d, c, cityInfoFor(c));
+      if (el && here()) { el.outerHTML = chronicleHTML(this.d, c, cityInfoFor(c)); keyboardReachable($('#panel-body')); }
     });
     const lines = openingOf(this, s);
     const known = info !== undefined && !!lines.past;
@@ -895,8 +901,8 @@ export class App {
     if (!el.hidden) { el.hidden = true; return; }
     this.closeMenu();
     this.syncURL(true);
-    el.innerHTML = `<h4>Share this view</h4><div class="small muted">The link reopens this exact view: camera, lens, borders and open city.</div>
-      <input class="filter" readonly value="${esc(this.shareLink())}" />
+    el.innerHTML = `<h4>Share this view</h4><div class="small muted">The link reopens this exact view: the same place, the same colours, the same borders, the same open city.</div>
+      <input class="filter" readonly aria-label="The link to this view" value="${esc(this.shareLink())}" />
       <div style="display:flex;gap:6px"><button class="ctl" data-act="copy">⧉ Copy link</button><button class="ctl" data-act="png">⬇ Download image</button></div>`;
     const r = anchor.getBoundingClientRect();
     el.style.top = r.bottom + 8 + 'px';
@@ -1162,7 +1168,7 @@ export class App {
   setExplorerLens(col: string | null, log: boolean) {
     if (!col) { this.explorerLensScale = null; this.applyLens(); this.updateLegend(); return; }
     const info = this.d.columns.district[col] || {};
-    const L: Lens = { key: '__explorer', name: info.label || col, icon: '📊', column: col, table: 'district', scale: log ? 'log' : 'seq', palette: 'Viridis', desc: `Explorer: X axis${info.desc ? ' — ' + info.desc : ''}`, sources: info.sources, unit: info.unit, format: info.format };
+    const L: Lens = { key: '__explorer', name: info.label || col, icon: '📊', column: col, table: 'district', scale: log ? 'log' : 'seq', palette: 'Viridis', desc: `From the Explorer${info.desc ? ' — ' + info.desc : ''}`, sources: info.sources, unit: info.unit, format: info.format };
     this.explorerLensScale = makeLensScale(this.d, L);
     this.applyLens();
     this.updateLegend();
@@ -1177,7 +1183,7 @@ export class App {
     this.drawMiniBase();
     if (this.menuKind === 'layers') this.renderMenu();
     const wv = this.d.meta.worldviews.find((w) => w.key === key);
-    $('#worldview-badge').textContent = `Borders: ${wv?.name || key}`;
+    $('#worldview-badge').textContent = badgeOf(wv?.name);
     this.syncURL();
   }
 
@@ -1267,8 +1273,8 @@ export class App {
       el.classList.add('grid');
       $('#btn-lens').classList.add('open');
       const groups = new Map<string, Lens[]>();
-      for (const l of d.lenses) { const g = l.group || 'Lenses'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(l); }
-      const btn = (l: Lens) => `<button class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
+      for (const l of d.lenses) { const g = l.group || 'More'; if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(l); }
+      const btn = (l: Lens) => `<button aria-pressed="${state.lens === l.key}" class="lbtn${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" title="${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="nm">${esc(l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`;
       el.innerHTML = `<div class="lp-head"><h3>See the land by…</h3><button type="button" class="x" data-close aria-label="Close this list">✕</button></div>
         <div class="lp-grid"><section><h4>The land</h4><div class="lp-btns"><button class="lbtn${!state.lens ? ' on' : ''}" data-lens=""><span class="ic">⛰️</span><span class="nm">The land as it is</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button><button class="lbtn" data-been-view title="The places you have marked, alight on the whole map"><span class="ic">✨</span><span class="nm">Places I’ve been</span><i class="sw" style="background:linear-gradient(90deg,#0a1c29,#ffe08c)"></i></button></div></section>` +
         [...groups.entries()].map(([g, ls]) => `<section><h4>${esc(g)}</h4><div class="lp-btns">${ls.map(btn).join('')}</div></section>`).join('') + '</div>';
@@ -1276,7 +1282,7 @@ export class App {
         if ((e.target as HTMLElement).closest('[data-close]')) { this.closeMenu(); return; }
         if ((e.target as HTMLElement).closest('[data-been-view]')) { this.closeMenu(); this.been.open(); return; }
         const it = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
-        if (it) { this.sound.fx('click'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
+        if (it) { this.sound.play('place'); void this.selectLens(it.dataset.lens || null); this.closeMenu(); }
       };
     } else {
       el.classList.remove('grid');
@@ -1285,19 +1291,21 @@ export class App {
       for (const [k, L] of Object.entries(d.features)) { const g = L.group || 'Places'; if (!fg.has(g)) fg.set(g, []); fg.get(g)!.push(k); }
       const lineKeys = Object.keys(d.lines);
       if (!lineKeys.includes('rivers')) lineKeys.unshift('rivers');
-      el.innerHTML = `<h4>Borders / worldview</h4><select id="wv-select">${(d.meta.worldviews || []).map((w) => `<option value="${esc(w.key)}"${w.key === state.worldview ? ' selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
-        <div class="small muted" style="margin:4px 2px">Disputed areas are always hatched. Default is de facto control.</div>
+      el.innerHTML = `<h3 class="menu-h">What to show</h3><h4>Whose borders</h4><select id="wv-select" aria-label="Whose borders to draw">${(d.meta.worldviews || []).map((w) => `<option value="${esc(w.key)}"${w.key === state.worldview ? ' selected' : ''}>${esc(plainLabel(w.name))}</option>`).join('')}</select>
+        <div class="small muted" style="margin:4px 2px">Disputed land is always striped. The map opens with each piece coloured by the country that runs it today.</div>
+        <h4>Day and night</h4><select id="light-select" aria-label="Day and night">${[['auto', 'As it is now'], ['day', 'Always day'], ['night', 'Always night']].map(([k, n]) => `<option value="${k}"${k === this.map.lightChoice ? ' selected' : ''}>${n}</option>`).join('')}</select>
         <h4>Map</h4>
-        ${this.toggleItem('yields', '🌾', 'Yield icons', state.showYields)}
+        ${this.toggleItem('yields', '🌾', 'What the land gives', state.showYields)}
         ${this.toggleItem('wonders', '🏛', `Wonders`, state.showWonders, d.wonders.length)}
-        ${this.toggleItem('grid', '⬡', 'Hex grid', state.showGrid)}
-        ${this.toggleItem('improvements', '🏘', 'Improvements & buildings', this.map.style.improvements !== false)}
+        ${this.toggleItem('grid', '⬡', 'Lines between the tiles', state.showGrid)}
+        ${this.toggleItem('improvements', '🏘', 'Fields, mines & buildings', this.map.style.improvements !== false)}
         ${this.toggleItem('admin', '┄', 'State & district borders', this.map.style.admin !== false)}
         ${this.toggleItem('labels', 'Aa', 'Place names', this.map.showLabels)}
         ${mapKeyHTML(esc)}
         <h4>Lines</h4>
-        ${lineKeys.map((k) => this.toggleItem(k, '', titleCase(k), state.lineLayers.has(k), d.lines[k]?.length, lineStyle(k).color)).join('')}
+        ${lineKeys.map((k) => this.toggleItem(k, '', k === 'border_disputed' ? 'Disputed borders' : titleCase(k), state.lineLayers.has(k), d.lines[k]?.length, lineStyle(k).color)).join('')}
         ${[...fg.entries()].map(([g, ks]) => `<h4>${esc(g)}</h4>${ks.map((k) => this.toggleItem(k, d.features[k].icon || '•', d.features[k].name || k, state.featureLayers.has(k), d.features[k].items?.length)).join('')}`).join('')}`;
+      ($('#light-select', el) as HTMLSelectElement).onchange = (e) => { this.map.lightChoice = (e.target as HTMLSelectElement).value as 'auto' | 'day' | 'night'; };
       ($('#wv-select', el) as HTMLSelectElement).onchange = (e) => this.setWorldview((e.target as HTMLSelectElement).value);
       el.onclick = (e) => {
         const it = (e.target as HTMLElement).closest('[data-layer]') as HTMLElement | null;
@@ -1323,11 +1331,11 @@ export class App {
       this.slip.refresh();
       el.hidden = false;
       el.classList.add('compact');
-      el.innerHTML = `<span class="sw dispute"></span><span>Disputed</span><span class="muted">· hover for claims</span>`;
+      el.innerHTML = `<span class="sw dispute"></span><span>Disputed</span><span class="muted">· who claims it?</span>`;
       el.setAttribute('role', 'button');
       el.tabIndex = 0;
       el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openHelp('borders'); } };
-      el.title = 'Striped ground is disputed. Point at it to see who runs it and who claims it; Layers can redraw the borders as each government shows them.';
+      el.title = 'Striped ground is disputed. Point at it to see who runs it and who claims it; Show can redraw the borders as each government shows them.';
       el.onclick = () => this.openHelp('borders');
       return;
     }
@@ -1400,13 +1408,15 @@ export class App {
       const stops = Array.from({ length: 11 }, (_, k) => sc.interp!(k / 10)).join(',');
       hatched = nd > 0;
       body = `<div class="hist">${bars}</div><div class="ramp" style="background:linear-gradient(90deg,${stops})"></div><div class="ticks">${ticks}</div>
-        <div class="small muted" style="margin-top:3px">${info.unit && info.unit !== 'share' ? `Unit: ${esc(info.unit)} · ` : ''}${sc.log ? 'log scale · ' : sc.sqrt ? '√ scale · ' : ''}</div>`.replace(' · </div>', '</div>');
+        <div class="small muted" style="margin-top:3px">${info.unit && !/^(share|%|\$)$/.test(info.unit) ? `In ${esc(info.unit)} · ` : ''}${sc.log ? 'small numbers spread out · ' : sc.sqrt ? 'small numbers spread out · ' : ''}</div>`.replace(' · </div>', '</div>');
     }
     const srcs = (L.sources?.length ? L.sources : info.sources || []).map((s: string) => d.sourceById.get(s)?.publisher ? `${d.sourceById.get(s)!.name}` : d.sourceById.get(s)?.name || s);
-    el.innerHTML = `<button type="button" class="x" title="Clear lens (back to the Civ map)" aria-label="Clear lens">✕</button><h4><span class="ic">${esc(L.icon || '◆')}</span>${esc(L.name)}${sc.table === 'district' ? ' <span class="badge" title="Values are per census district, painted on every hex of the district">district</span>' : ''}</h4>
-      ${L.desc ? `<div class="desc">${esc(L.desc)}</div>` : ''}${L.rule ? `<div class="rule">${esc(L.rule)}</div>` : ''}
-      ${body}<div class="small keyrow">${hatched ? '<span title="Hexes without a value for this measure"><span class="sw hatch"></span>not measured</span>' : ''}<span><span class="sw dispute"></span>disputed</span></div>
-      ${srcs.length ? `<div class="srcs" title="${esc(srcs.join('\n'))}">Source: ${srcs.slice(0, 3).map(esc).join('; ')}${srcs.length > 3 ? ` <span class="muted">+${srcs.length - 3} more</span>` : ''}</div>` : ''}`;
+    el.innerHTML = `<button type="button" class="x" title="Back to the plain map" aria-label="Back to the plain map">✕</button><h4><span class="ic">${esc(L.icon || '◆')}</span>${esc(L.name)}${sc.table === 'district' ? ' <span class="badge" title="One number for each district, painted over all of it">district</span>' : ''}</h4>
+      ${L.desc ? `<div class="desc">${esc(L.desc)}</div>` : ''}${L.rule && !L.said ? `<div class="rule">${esc(L.rule)}</div>` : ''}
+      ${body}<div class="small keyrow">${hatched ? '<span title="Nobody has measured this here"><span class="sw hatch"></span>not measured</span>' : ''}<span><span class="sw dispute"></span>disputed</span></div>
+      ${srcs.length ? `<button type="button" class="srcs link" title="${esc(srcs.join('\n'))}">Where this comes from</button>` : ''}`;
+    const from = $('.srcs', el) as HTMLElement | null;
+    if (from) from.onclick = (e) => { e.stopPropagation(); this.openHelp('sources', String((L.sources?.length ? L.sources : info.sources || [])[0])); };
     ($('.x', el) as HTMLElement).onclick = () => { if (this.explorerLensScale) this.closePanels(); else this.setLens(null); };
     ($('.x', el) as HTMLElement).addEventListener('click', (e) => e.stopPropagation()); // the key it closes is itself a button a moment later
     // the same key as one line (phones)
@@ -1426,7 +1436,7 @@ export class App {
     const bar = $('#advisor-bar');
     bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" aria-label="Take the guided tour" hidden title="Take the guided tour (T)"><span>${icon('play')}</span><b>Tour</b></button>` +
       `<button class="adv-btn wide council-btn" data-adv="__council" aria-label="Advisors" title="Your council of advisors (1–9)"><span>${icon('advisor')}</span><b>Advisors</b></button>` +
-      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: plot any district statistic against another (E)"><span>${icon('bars')}</span><b>Explorer</b></button>` +
+      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: pick two things and see where they go together (E)"><span>${icon('bars')}</span><b>Explorer</b></button>` +
       `<button class="adv-btn wide" data-adv="__wonders" aria-label="Wonders" title="Wonders (W)"><span>${icon('monument')}</span><b>Wonders</b></button>` +
       `<button class="adv-btn wide pedia-btn" data-adv="__pedia" aria-label="Civilopedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>${icon('book')}</span><b>Civilopedia</b></button>` +
       `<span class="adv-sep"></span>` +
@@ -1468,7 +1478,7 @@ export class App {
     $('#btn-glance').onclick = () => this.toggleGlance($('#totals').hidden);
     window.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest?.('#totals, #btn-glance')) this.toggleGlance(false); }, true);
     const wv = d.meta.worldviews.find((w) => w.key === state.worldview);
-    $('#worldview-badge').textContent = `Borders: ${wv?.name || 'de facto'}`;
+    $('#worldview-badge').textContent = badgeOf(wv?.name);
   }
 
   /** phones and short windows: everything the wide top bar holds, behind one button */
@@ -1480,14 +1490,16 @@ export class App {
     m.className = 'adv-menu card ui';
     const item = (key: string, ic: IconName, name: string) => `<button type="button" data-m="${key}"><span>${icon(ic)}</span>${name}</button>`;
     const tour = !($('[data-adv="__tour"]') as HTMLElement).hidden;
-    m.innerHTML = `<label class="am-land"><span>${icon('flag')}</span><select aria-label="Show one country">${$('#country-select').innerHTML}</select></label>` +
-      (tour ? item('tour', 'play', 'Take the tour') : '') + item('council', 'advisor', 'Advisors') + item('explorer', 'bars', 'Explorer') + item('wonders', 'monument', 'Wonders') +
-      item('pedia', 'book', 'Civilopedia') + item('cities', 'city', 'All cities') + item('place', 'compass', 'Today’s place') + item('been', 'pin', 'Places I’ve been') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') +
-      item('share', 'share', 'Share this view') + item('sound', 'music', 'Sound settings') + item('about', 'help', 'About & sources');
+    const group = (name: string, cls: string, html: string) => `<div role="group" aria-label="${name}" class="am-g ${cls}">${html}</div>`;
+    m.innerHTML =
+      group('Start here', 'am-first', (tour ? item('tour', 'play', 'Take the tour') : '') + item('place', 'compass', 'Today’s place') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') + item('been', 'pin', 'Places I’ve been')) +
+      group('Look things up', 'am-find', item('wonders', 'monument', 'Wonders') + item('cities', 'city', 'All cities') + item('pedia', 'book', 'Civilopedia') + item('explorer', 'bars', 'Explorer') + item('council', 'advisor', 'Advisors') +
+        `<label class="am-land"><span>${icon('flag')}</span><select aria-label="Show one country">${$('#country-select').innerHTML}</select></label>`) +
+      group('This map', 'am-last', item('share', 'share', 'Share') + item('sound', 'music', 'Sound') + item('about', 'help', 'About'));
     $('#app').appendChild(m);
     anchor.setAttribute('aria-expanded', 'true');
     const sel = $('select', m) as HTMLSelectElement;
-    sel.options[0].text = 'All seven countries';
+    sel.options[0].text = 'All countries';
     sel.value = state.country || '';
     const shut = () => { m.id = ''; leave(m); anchor.setAttribute('aria-expanded', 'false'); window.removeEventListener('pointerdown', outside, true); };
     const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
@@ -1549,13 +1561,12 @@ export class App {
     const row = (attrs: string, ic: string, name: string, value: string, title: string, on = false) =>
       `<span class="chip${on ? ' on' : ''}" role="button" tabindex="0" ${attrs} title="${esc(title)}"><span class="ic">${ic}</span><span>${esc(name)}</span><b>${value}</b></span>`;
     $('#totals').innerHTML = `<h4>${esc(state.country ? d.countryName(state.country) : 'All seven countries')}</h4>` +
-      (t.pop ? row('data-lens="density"', icon('people'), 'People', compact(t.pop), `${fmt(t.pop, 'int')} people in 2025 (WorldPop). Click to see where they live.`, state.lens === 'density') : '') +
+      (t.pop ? row('data-lens="density"', icon('people'), 'People', compact(t.pop), `${fmt(t.pop, 'int')} people in 2025. Click to see where they live.`, state.lens === 'density') : '') +
       row('data-act="cities"', icon('city'), 'Cities', 'See them all', `${CITY_RULE}. Click for the full list.`) +
-      (t.gdp_usd != null ? row('data-lens="gdp_pc"', icon('purse'), 'Economy (PPP)', `$${compact(t.gdp_usd)}`, `GDP at purchasing-power parity, 2025 (World Bank): $${compact(t.gdp_usd)}${t.pop ? `, $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map it per person.`, state.lens === 'gdp_pc') : '') +
+      (t.gdp_usd != null ? row('data-lens="gdp_pc"', icon('purse'), 'Economy', `$${compact(t.gdp_usd)}`, `Everything made and earned in 2025, in dollars that buy the same everywhere (World Bank): $${compact(t.gdp_usd)}${t.pop ? `, $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to see it per person.`, state.lens === 'gdp_pc') : '') +
       ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
-        const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key] || '';
-        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, compact(t[y.key] || 0), `${y.name}, added up over the whole land. ${rule}${lk ? ' Click to map it.' : ''}`, !!lk && state.lens === lk);
+        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, compact(t[y.key] || 0), `${y.name}, added up over the whole land.${lk ? ' Click to see where it is.' : ''}`, !!lk && state.lens === lk);
       }).join('');
     ($('#btn-glance .n') as HTMLElement).textContent = t.pop ? `${compact(t.pop)} people` : 'At a glance';
   }
@@ -1623,9 +1634,9 @@ export class App {
     }
     (d.meta.disputes || []).forEach((z, k) => add({ kind: 'disputed', name: z.name, sub: [z.administered_by ? `administered by ${z.administered_by}` : '', (z.claimed_by || []).length ? `claimed by ${(z.claimed_by || []).join(', ')}` : ''].filter(Boolean).join(' · '), icon: '⚠', ref: { type: 'dispute', id: k }, rank: 2 }));
     // map lenses by name and by what they answer ("rain", "wettest", "rich", "height"…)
-    for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `Map lens · ${l.group || 'Lenses'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
+    for (const l of d.lenses) add({ kind: 'lens', name: `${l.name}`, sub: `See the land by… · ${l.group || 'More'}`, icon: l.icon || '◈', ref: { type: 'lens', id: l.key }, rank: 4, alt: [l.key.replace(/_/g, ' '), ...(LENS_WORDS[l.key] || [])] });
     add({ kind: 'lens', name: 'History', sub: 'Who ruled where, through 4,000 years', icon: '⏳', ref: { type: 'lens', id: 'history' }, rank: 4, alt: ['empires', 'eras', 'rulers', 'timeline', 'kingdoms', 'past'] });
-    add({ kind: 'lens', name: 'Monsoon', sub: 'Map lens · a year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
+    add({ kind: 'lens', name: 'Monsoon', sub: 'A year of rain, month by month', icon: '🌧️', ref: { type: 'lens', id: MONSOON_LENS_KEY }, rank: 4, alt: ['rain by month', 'rainy season', 'monsoon onset', 'rains'] });
     // Civilopedia items (great people, dishes, festivals…) and the realms of the history map join on first use
     let extraLoaded = false, storiesLoaded = false;
     const loadExtra = () => {
@@ -1808,7 +1819,7 @@ export class App {
     const ys = (d.meta.yields || []).filter((t) => { const v = (c.yields as Record<string, number> | undefined)?.[t.key]; return typeof v === 'number' && v !== 0; });
     el.innerHTML = `<div class="t">${c.capital === 'national' ? '★ ' : ''}${esc(c.name)} <span class="muted" style="font-family:var(--ui);font-size:11px">size ${esc(c.size)}</span></div>
       <div class="muted">${esc(whereCity(d, c, ' · '))}${c.pop && c.pop > 0 ? ' · ' + fmt(c.pop, 'int') + ' people' : ''}</div>
-      ${c.epithet ? `<div class="ep"><b>${esc(c.epithet)}</b>${c.epithet_why ? ` — ${esc(c.epithet_why)}` : ''}</div>` : ''}
+      ${c.epithet ? `<div class="ep"><b>${esc(c.epithet)}</b>${c.epithet_why ? ` — ${esc(plainLabel(String(c.epithet_why)))}` : ''}</div>` : ''}
       ${ys.length ? `<div class="y">${ys.map((t) => `<span title="${esc(t.name)}"><i style="background:${t.color}"></i>${(c.yields as Record<string, number>)[t.key]}</span>`).join('')}</div>` : ''}
       <div class="muted small">Click to open the City View</div>`;
     this.placeTip(el, ev);
@@ -1870,6 +1881,7 @@ export class App {
     c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); drag(e); c.onpointermove = drag; });
     c.addEventListener('pointerup', () => { c.onpointermove = null; });
     this.drawMiniBase();
+    this.map.onLight = () => this.drawMiniBase();
   }
 
   private miniXform(w: number, h: number) {
@@ -1893,14 +1905,15 @@ export class App {
     const b = d.meta.bounds;
     const { k, ox, oy } = this.miniXform(w, h);
     const C = d.wvCountry[state.worldview] || d.wvCountry.defacto;
-    const sz = Math.max(1, 20 * k * 1.05);
     const st = { lens: this.lensScale && this.lensScale.lens.column !== 'terrain' ? this.lensScale : null, worldview: state.worldview, lineLayers: [], grid: false };
     for (let i = 0; i < d.n; i++) {
       const x = (d.x[i] - b.minx) * k + ox, y = (b.maxy - d.y[i]) * k + oy;
-      const c = this.map.painter.baseColor(i, st, 3);
+      const c0 = this.map.painter.baseColor(i, st, 3), c = c0 && !st.lens ? this.map.inLight(i, c0) : c0;
       const al = this.map.painter.alphaOf(i);
       g.fillStyle = c ? rgb(c, al) : '#5a5e64';
-      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      // edge to edge on whole pixels: overlaps and gaps showed as stripes
+      const px = (v: number) => Math.round(v * dpr) / dpr, x0 = px(x - 10 * k), y0 = px(y - 8.66 * k);
+      g.fillRect(x0, y0, Math.max(1 / dpr, px(x + 10 * k) - x0), Math.max(1 / dpr, px(y + 8.66 * k) - y0));
     }
     // country outlines
     g.fillStyle = 'rgba(255,240,200,0.75)';
@@ -2072,6 +2085,9 @@ function osa(a: string, b: string, max: number): number {
   return p[n];
 }
 const DEFAULT_PEDIA_ICON: Record<string, string> = { great_people: '⭐', cuisine: '🍛', arts: '🎭', crafts: '🧵', sports: '🏏', famous: '🏷️', architecture: '🕌', empires: '👑', history: '📜', mountains: '🏔️', wildlife: '🐅', languages: '🗣️', impact: '🌍', cities: '🏙️' };
+
+/** whose borders are drawn, under the small map: "Borders: as they stand today" */
+function badgeOf(name = 'As they stand today') { const n = plainLabel(name); return `Borders: ${n[0].toLowerCase()}${n.slice(1)}`; }
 
 function titleCase(k: string) {
   return k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());

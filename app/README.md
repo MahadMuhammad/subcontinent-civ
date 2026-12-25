@@ -42,11 +42,12 @@ src/ui/monsoon.ts     monthly rainfall lens + onset mode + month bar (monsoon.js
 src/ui/facts.ts       "Did you know?" card (facts.json)
 src/ui/compare.ts     head-to-head comparison of two cities / districts
 src/map/fame.ts       wonder fame (sitelinks) for ordering wonders on the map and in the panel
-src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), intro hits (recorded samples), synthesized UI effects, narration
-src/ui/onboarding.ts  "Tap to enter" gate, cinematic 3D opener and intro hand-over (the films are in src/ui/intro/)
-src/ui/intro/         intro films: director.ts (gate, selection, music and hits, hand-over), drift.ts (the
-                      continental-drift prologue), registry.ts, types.ts (scene vocabulary), variants-a.ts and
-                      variants-b.ts (the ten films)
+src/ui/sound.ts       music (exploration / History / tour / intro, crossfades), recorded intro hits and drum strokes, narration
+src/ui/onboarding.ts  the first visit's film: what the rest of the app calls (the films are in src/ui/intro/)
+src/ui/early.ts       runs the gate and the prologue before the app and its data are here
+src/ui/intro/         intro films: gate.ts + gate.css (the opening picture and its buttons), director.ts (selection,
+                      music and hits, hand-over), drift.ts (the continental-drift prologue), registry.ts, types.ts
+                      (scene vocabulary), variants-a.ts and variants-b.ts (the eleven films)
 src/ui/civilopedia.ts Civilopedia (topics, entries, Sources, About with credits and the analytics choice)
 src/ui/eras.ts        History mode (eras time slider, polity cards, timeline)
 src/ui/v2data.ts      lazy loaders for the v2 data (eras, encyclopedia, city info)
@@ -205,7 +206,7 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
 - **Intro music** (the first-screen films; the `IntroMusic` keys in `src/ui/intro/types.ts`): `intro-dhaka`,
   `intro-jalandhar`, `intro-naraina`, `intro-vadodara` and `intro-discovery` (“Discovery Hit” into “Vadodora”), plus
   the per-film cuts `intro-wonders` (“Hidden Wonders”), `intro-summit`, `intro-monsoon`, `intro-megacities`,
-  `intro-rewind` and `intro-seven` (“Jalandhar”), `intro-coasts` (“Dhaka”) and `intro-faiths` (“Vadodora”):
+  `intro-rewind-2` and `intro-seven` (“Jalandhar”), `intro-coasts` (“Dhaka”) and `intro-faiths` (“Vadodora”):
   40–59 s excerpts (suspense or a breakdown that a film's black cards sit in, then the groove) cut on bar lines so
   they loop seamlessly, levelled to −20 LUFS like the other tracks. A film locks to its track's clock: each scene
   starts at its planned track time (`cue`, `musicStart`), and `hush` ducks the music under a black card. `sound.playIntro(key)`
@@ -215,16 +216,18 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   Built by `trailer/make_intro_audio.py` (see trailer/README.md).
 - **Intro hits** (`public/audio/hits/`, four files, ~100 KB): real recorded one-shots cut from Kevin MacLeod
   recordings (CC BY 4.0, credited with the music) by `trailer/make_sfx.py`, which records each sample's source and
-  timestamp in `trailer/sfx/sfx.json`. One file per kind (`HIT_FILES` in `src/ui/sound.ts`): `braam-4` (the hit
-  from “Ambush”), `boom-2` (the final drum hit of “Naraina”, low-passed), `riser-3` (an unpitched snare and timpani
+  timestamp in `trailer/sfx/sfx.json`. One file per kind (`HIT_FILES` in `src/ui/sound.ts`): `braam-5` (the hit
+  from “Ambush”), `boom-4` (the final drum hit of “Naraina”, without its cymbal), `riser-3` (an unpitched snare and timpani
   roll from “Western Streets”) and `whoosh-1` (a cymbal swell from “Redletter”). The rule: only low, percussive hits
   that sit in key with the intro music, and only on the drift film's story beats; no chimes, gamelan, bells, gongs,
   cymbal crashes, orchestral hits with metallic partials or tick trains. They are fetched and decoded once, after
   the audio is unlocked; a hit whose file is still loading plays if it is ready within 0.35 s.
 - **Autoplay rules**: nothing plays before the first click / key / tap. First-time visitors have sound on:
   the music then fades in over ~2 s at volume 0.35. Music pauses while the tab is hidden and resumes after.
-- **Effects** are synthesized with the Web Audio API (no files): a soft click (lens / panel / Civilopedia),
-  a chime (City View), a low whoosh (era change), a bell (tour step). All very quiet.
+- **The map's own sounds**: `sound.play('open' | 'arrive' | 'place')`, one soft recorded drum stroke each, cut from
+  “Western Streets” (`open-1`, `arrive-1`, `place-1` in `public/audio/hits/`, 25 KB in all). `open`: a card or panel
+  opens; `arrive`: the map lands on a place; `place`: a choice is set down. Nothing is synthesized. Silent when muted,
+  before the first tap and during an intro film; buttons, menus and hovers make no sound.
 - **Narration** (off by default; sound menu or 🗣 on the tour card): reads each tour stop with the Web
   Speech API (prefers an en-IN, then en-GB voice), ducks the music to 40 %, cancels on step change / exit,
   and holds the stop's auto-advance until it has been read. Hidden where speech synthesis is unsupported.
@@ -239,12 +242,17 @@ A first visit without a deep link (`view`, `city`, `advisor`, `explorer`, `panel
 `lens`) and without `?ui=0` opens with an intro film (`src/ui/intro/`, played by `IntroDirector`). Returning
 visitors land straight on the map (see "Returning visitors" below):
 
-- **Gate.** A "Tap to enter" screen takes over from the loading screen (`onboarding.prelude`), because browsers
-  allow sound only after a gesture. The tap unlocks the audio and starts the intro music.
+- **Gate.** The loading screen is the gate: one picture (`public/intro/dawn.webp`, built by `pipeline/86_dawn.py`;
+  laid out in `gate.css` with the map's own opening framing, `App.homeView`), one line, and "Watch with sound",
+  "Watch silently" and "Skip, find my city". Browsers allow sound only after a gesture, so the tap starts the music.
+  On a first visit the buttons answer before the map is ready (`early.ts`): the prologue's file is fetched first, the
+  app and its data load behind it, heavy steps wait while the prologue moves (`Data.pause`), and if the map is still
+  not ready the prologue holds its last frame, the music held. Skip before then returns to the picture until the map
+  opens. `public/ahead.js` asks early for the two big data files on every other kind of visit.
 - **Drift prologue.** Every film opens on the continental-drift film (`src/ui/intro/drift.ts`, data
   `public/intro/drift.json`): India breaks from Africa, races north, hits Asia and the Himalaya rise, with a falling
-  "million years ago" caption and hits on its story beats. It ends exactly on the map's home view, so the real map
-  takes over without a jump. Any key or touch skips it.
+  "million years ago" caption. The music hushes just before the collision and the one big hit lands on it. It ends
+  exactly on the map's home view, so the real map takes over without a jump.
 - **Films.** Eleven variants (`variants-a.ts`, `variants-b.ts`): `seven-nations`, `roof-of-the-world`, `rewind`,
   `monsoon`, `ancient-cities`, `firsts-and-wonders`, `megacities`, `gifts-to-the-world`, `faiths-and-festivals`, `wild`,
   `islands-and-coasts`. Each drives the real map through a few scenes (cities, lenses, the monsoon, history) with one
@@ -265,8 +273,10 @@ visitors land straight on the map (see "Returning visitors" below):
   one just shown. The card is a labelled region first in the tab order, never takes focus, and goes away on the
   first touch, click, scroll or key on the map, when anything opens, on ✕ / Esc, or after 20 s on screen (paused
   while hovered, focused or touched). "Did you know?" waits until it has gone.
-- **Hand-over.** The visitor's first click, drag, scroll, touch or key hands the map over where it is; Skip or Esc
-  end the film and return to a clean map.
+- **Hand-over.** Only Skip or Esc ends a film; a stray click, key, drag or scroll just brings Skip forward. Every
+  ending returns to the whole land with the search box asking "Where are you from?", and nothing else comes up by
+  itself until the visitor has opened a place. The window event `film:ended` carries `{ id, how: 'finished' | 'left' }`
+  (`id` is empty when the visitor left before a film began).
 - **Reduced motion.** Under `prefers-reduced-motion` a calm version runs: no gate, no 3D, no camera moves, a few
   captions.
 - **Automation.** No gate in automated browsers (Playwright) unless `window.__sccCine` is set; any other `civ.*`
@@ -274,7 +284,7 @@ visitors land straight on the map (see "Returning visitors" below):
 - **Replay.** Key `I`, Civilopedia → About → "Replay the intro", or `civ.startOnboarding()`. The "seen at least
   one" flag is `localStorage['scc.onboarded.v1']`.
 
-The first intro card also carries the analytics choice (see below).
+The films carry no analytics question. It is asked once, after the visitor has opened a place (`src/ui/ask.ts`), and the choice stays in Civilopedia → About (see below).
 
 ## Cities list and city spotlight
 
@@ -291,7 +301,8 @@ Set `VITE_GA4_MEASUREMENT_ID` to the public `G-…` measurement ID in the Cloudf
 build environment. The integration runs only on production builds served from `maps.mmahad.com`.
 Disable Enhanced Measurement and Google Signals for the GA4 stream so the map controls its interaction reporting.
 
-Visitors can opt in on the first intro card and change their choice in **Civilopedia → About**. The tag
+Visitors opt in with a yes to one question (`src/ui/ask.ts`: asked once, never before they have opened a place, never over a
+film), or in **Civilopedia → About**, where they also change their choice. The tag
 loads only with consent. The map sends a single `page_view` per opted-in page load with the canonical
 map URL and, if available, the referring site's origin. Opting out stops future GA4 events.
 

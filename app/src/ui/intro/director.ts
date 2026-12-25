@@ -1,9 +1,14 @@
-// Plays one IntroVariant (ui/intro/types.ts) on the real map: a "Enter · best with sound" gate (browsers only
-// allow sound after a gesture), the continental-drift prologue (ui/intro/drift.ts), the intro music and its hits,
-// then the scenes with one caption each, and a hand-over that ends on one obvious next action (the search box:
-// "Find your city"). The visitor's first click, drag, scroll, touch or key hands the map over right where it is;
-// Skip / Esc end the intro and return to a clean map. Every async step re-checks a token, so a stopped intro
-// never touches the map again.
+// Plays one IntroVariant (ui/intro/types.ts) on the real map: a gate (browsers only allow sound after a gesture), the
+// continental-drift prologue (ui/intro/drift.ts), the intro music and its hits, then the scenes with one caption each,
+// and a hand-over that ends on one obvious next action (the search box: "Where are you from?"). A stray touch, scroll or
+// key never ends a film: it brings the way out forward ("Skip, find my city"). That button and Esc end it, and every
+// ending, skipped or not, returns to the whole land with the search box asking. `film:ended` (window CustomEvent, detail
+// { id, how: 'finished' | 'left' }) says so to the rest of the app; id is '' when no film had started. Every async step
+// re-checks a token, so a stopped intro never touches the map again.
+//
+// One light in the dark: while a film plays the map carries one subject at a time (MapView.film), and a close shot has a
+// soft hole of light around it. In a burst the light is a shutter: it closes just before the beat, the camera cuts in
+// the dark, and it opens on the beat.
 //
 // Timeline: prelude() puts the gate up straight from the loading screen and starts loading + preparing the
 // drift film behind it. The tap (go3) unlocks audio and starts the music; the gate stays up (pulsing) until the
@@ -35,14 +40,14 @@
 // prefers-reduced-motion a calm version runs instead: no gate, no prologue, no camera moves, a few captions.
 import type { App } from '../app';
 import type { Drift } from './drift';
-import type { Hit, IntroVariant, Scene, Target } from './types';
+import type { Hit, IntroVariant, Scene, Still, Target } from './types';
 import { allIntros } from './registry';
-import { analyticsControl } from '../../analytics';
 import { esc } from '../../format';
-import { $, trapFocus } from '../dom';
+import { $ } from '../dom';
+import { closeDoors, flight, gateLeaves, gateTapped, openGate, type Gate } from './gate';
 import { automatedBrowser, reducedMotion, storeGet, storeSet } from '../prefs';
 import { state } from '../../state';
-import { MONSOON_LENS_KEY } from '../monsoon';
+import { MONSOON_LENS_KEY } from '../keys';
 import { fmtYear, lonLatToXY } from '../v2data';
 
 const SEEN_KEY = 'scc.intro.seen.v1';
@@ -73,7 +78,7 @@ export function forgetIntros() {
 }
 
 /** the optional data an intro cannot do without */
-function needs(v: IntroVariant): { history: boolean; monsoon: boolean } {
+export function needs(v: IntroVariant): { history: boolean; monsoon: boolean } {
   let history = false, monsoon = false;
   for (const s of v.scenes) {
     if (s.kind === 'history' || (s.kind === 'lens' && s.lens === 'history')) history = true;
@@ -162,6 +167,23 @@ const OWN_UI = '.ix-ctl, .ob-cap-skip, .ix-gate-quiet, .analytics-settings, [dat
 /** after entering (the tap, or skipping the prologue) input is ignored this long: a held key or a double tap
  *  must not skip everything */
 const GRACE_MS = 600;
+/** the way out, as read aloud: the words on the button, then what it does */
+const SKIP = 'Skip, find my city (skip intro)';
+/** a stray touch brings the way out forward for this long (ms) */
+const ASK_MS = 2500;
+/** the prologue's one big hit sounds this long (s) after the picture's contact. The site has it exactly on contact; a
+ *  film mixer might try 0.08 to 0.12, so the eye is first */
+const STRIKE_DELAY = 0;
+/** the breath before it (s): the picture darkens, the caption and the music go */
+const BREATH = 0.45;
+/** how long the prologue's last line stands after the film's last frame (s). It also keeps the contact at 7.0 s of the
+ *  music: the prologue is timed backwards from its end */
+const LAST_LINE = 1.34;
+/** the burst's shutter (ms): closing, and the longest it stays shut for a view that is still being painted (it opens in
+ *  220 ms: onboarding.css .ix-shutter) */
+const SHUT = 90, SHUT_MAX = 450;
+/** a black card without music keeps no beat: its reading time plus this (ms) */
+const CARD_AIR = 600;
 /** how long the drift film may take to arrive, counted from its first request (at least PROLOGUE_MIN_WAIT_MS
  *  after the tap); later, the prologue is skipped */
 const FILM_WAIT_MS = 8000;
@@ -199,13 +221,20 @@ const filmDpr = () => {
   try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch { /* old browser */ }
   return Math.min(coarse ? 1.5 : 2, window.devicePixelRatio || 1);
 };
-const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+/** after the next paint: the frame callback runs before the browser paints, so resolving inside it would let the work that
+ *  follows hold that paint up */
+const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => { window.setTimeout(r, 0); }));
 const whenIdle = (f: () => void) => {
   const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
   if (ric) ric(f, { timeout: 1200 }); else window.setTimeout(f, 250);
 };
 
-interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean }
+/** the hole of light that grows with a count: its radius (px) at 0 and at the number (a phone's 390 px width) */
+const HOLE = [20, 260] as const;
+/** the huge 0: alone, then opening (ms) */
+const ZERO_ALONE = 350, ZERO_OPEN = 900, ZERO_MS = ZERO_ALONE + ZERO_OPEN;
+
+interface Cue { at: number; text: string; hit: Hit; kicker: boolean; sting?: boolean; hush?: boolean }
 
 /** the months a monsoon scene steps through (`from > to`: backwards) */
 function monsoonMonths(sc: Extract<Scene, { kind: 'monsoon' }>): number[] {
@@ -220,6 +249,12 @@ function monsoonMonths(sc: Extract<Scene, { kind: 'monsoon' }>): number[] {
  *  scene's music cue */
 interface Now { t0: number; end: number; sync: boolean; nextCue: number | null }
 
+/** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
+export const cinematic = (): boolean => !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
+
+/** a scene may ask for the land itself ('land'), which is the map without any view on it */
+const view = (key: string) => key === 'land' ? null : key;
+
 export class IntroDirector {
   active = false;
   /** the intro playing now (or last played) */
@@ -228,8 +263,7 @@ export class IntroDirector {
   private token = 0;
   private timers: number[] = [];
   private rafs = new Set<number>();
-  private gate: HTMLElement | null = null;
-  private gateRelease: (() => void) | null = null;
+  private gate: Gate | null = null;
   private entered: Promise<void> | null = null;
   private enter: (() => void) | null = null;
   private prologueP: Promise<void> | null = null;
@@ -274,18 +308,106 @@ export class IntroDirector {
   private boxes = new Map<string, [number, number, number, number]>();
   /** a lens is being painted in one go (the map must not pause for a cut meanwhile) */
   private painting = false;
+  /** the film's light: a dark cover with a soft hole around the subject, the burst's shutter, the dark scenes' own
+   *  black (ember, hole of light), made when first needed */
+  private shade: HTMLElement | null = null;
+  private shutter: HTMLElement | null = null;
+  private night: HTMLElement | null = null;
+  private glowed = false;
+  private askTimer = 0;
+  /** time spent in the background (ms), and since when (performance.now) if it is there now: a hidden film stands still */
+  private away = 0;
+  private hiddenAt: number | null = null;
+  private onHide = () => {
+    if (document.hidden) this.hiddenAt ??= performance.now();
+    else if (this.hiddenAt !== null) { this.away += performance.now() - this.hiddenAt; this.hiddenAt = null; }
+  };
 
-  constructor(private app: App, private hooks: DirectorHooks) {}
+  /** false while the opening runs ahead of the map (ui/early.ts): `app` is then a stand-in, or has nothing drawn yet */
+  private mapUp: boolean;
+  /** the visitor asked for the map before it was there: it opens as soon as it is */
+  private leaving = false;
+  private lineFree!: () => void;
+  /** the prologue's file has come (or cannot, or is not wanted any more): the map's own files may use the line */
+  readonly line = new Promise<void>((r) => { this.lineFree = r; });
+  /** the prologue's picture stands still (its last frame): heavy work may run now */
+  private still = false;
+  /** the prologue is over and waits for the map on its last frame, the music held */
+  private holding = false;
+  private holdEl: HTMLElement | null = null;
 
-  /** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
-  cinematic(): boolean {
-    return !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
+  constructor(private app: App, private hooks: DirectorHooks, early = false) { this.mapUp = !early; }
+
+  adopt(app: App) { this.app = app; }
+
+  mapReady() {
+    if (this.mapUp) return;
+    this.mapUp = true;
+    document.querySelector('#loading.gone')?.remove();
+    if (this.leaving) { this.leaving = false; this.finish(); }
+  }
+
+  /** a film is on its way (nobody has asked for the map instead) */
+  get wanted(): boolean { return this.active && !this.leaving; }
+
+  stageFree(): Promise<void> {
+    return new Promise((res) => {
+      const look = () => { if (!this.active || this.leaving || this.phase !== 'prologue' || this.still || document.hidden) res(); else window.setTimeout(look, 60); };
+      look();
+    });
+  }
+
+  /** the way out, before the map is there: everything of the film goes, and the opening picture comes back with its
+   *  line of light filling, until mapReady() */
+  leave() {
+    if (this.mapUp || this.leaving || !this.active) return;
+    this.leaving = true;
+    if (!this.film) void import('./drift').then((m) => m.dropDrift()).catch(() => { /* never came */ });
+    this.lineFree();
+    this.token++;
+    this.phase = 'idle';
+    this.timers.forEach((t) => window.clearTimeout(t));
+    this.timers = [];
+    this.rafs.forEach((n) => cancelAnimationFrame(n));
+    this.rafs.clear();
+    this.driftEnd?.();
+    this.driftEnd = null;
+    this.prologueP = null;
+    this.waiting(false);
+    this.cap?.remove(); this.cap = null;
+    this.ctl?.remove(); this.ctl = null;
+    document.querySelectorAll('.ix-sting, canvas.ix-drift').forEach((el) => el.remove());
+    this.app.sound.hush(false);
+    this.stopMusic(0.8);
+    document.body.classList.remove('ix-film');
+    this.gate?.release();
+    this.gate = closeDoors();
+    this.releaseFilm(900);
+  }
+
+  /** the prologue has ended and the map is not there yet: after a moment, a word from the story and the line of light */
+  private waiting(on: boolean) {
+    this.holding = on;
+    if (!on) { this.holdEl?.remove(); this.holdEl = null; return; }
+    this.timers.push(window.setTimeout(() => {
+      if (!this.holding || this.holdEl) return;
+      const el = this.holdEl = this.layer('ix-hold', '<p></p><i><b></b></i>');
+      const [p, b] = [$('p', el), $('b', el)] as HTMLElement[];
+      const look = () => {
+        if (this.holdEl !== el) return;
+        const w = document.getElementById('load-label')?.textContent ?? '';
+        if (p.textContent !== w) p.textContent = w;
+        b.style.width = document.getElementById('load-bar')?.style.width || '100%';
+        window.setTimeout(look, 200);
+      };
+      look();
+    }, 1500));
   }
 
   /** put up the gate straight from the loading screen (and load the drift film behind it). false when there
    *  is no gate (reduced motion, automation): start() then plays without one. */
   prelude(force?: string | null): boolean {
-    if (this.active || !this.cinematic()) return false;
+    if (this.active || !cinematic()) return false;
     this.withPrologue = true;
     this.begin(force);
     this.showGate();
@@ -321,6 +443,9 @@ export class IntroDirector {
     this.token++;
     this.clkInit = false;
     this.clkMusic = false;
+    this.glowed = false;
+    this.away = 0;
+    this.hiddenAt = document.hidden ? performance.now() : null;
     this.doneP = new Promise<void>((r) => { this.done = r; });
     document.body.classList.add('ob-on');
     this.holdURL(true);
@@ -332,7 +457,7 @@ export class IntroDirector {
   private async run(tok: number) {
     const v = this.variant!;
     if (reducedMotion()) { await this.calm(tok, v); return; }
-    if (this.cinematic() && !this.entered) {
+    if (cinematic() && !this.entered) {
       // a replay started from a click / key (key I, "Replay the intro") can start the sound right away
       const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
       if (ua?.isActive) this.go3(); else this.showGate();
@@ -348,22 +473,27 @@ export class IntroDirector {
     markIntroSeen(v.id);
     // a replay starts from the plain map, whatever the visitor had open (a first lens painted under the
     // prologue's last frame stays)
+    this.app.map.film = { city: null, names: false };
+    this.app.map.invalidate();
     const s0 = v.scenes[0];
     await this.plain(tok, s0?.kind === 'lens' ? s0.lens : undefined);
     if (!this.alive(tok)) return;
     const scenes: Scene[] = v.scenes[v.scenes.length - 1]?.kind === 'cta' ? v.scenes
       // every film ends with the hand-over, even if its author forgot the CTA
-      : [...v.scenes, { kind: 'cta', kicker: 'Your turn', text: 'Click anything. Explore.' }];
+      : [...v.scenes, { kind: 'cta', kicker: 'Your turn', text: 'Find your city.' }];
     // the film locks to its music: scene 0 starts at musicStart on the track, each later one where the previous
     // one's planned length (or its own cue) puts it. A prologue that was skipped or did not play leaves the
     // music early: it is moved to where the film starts. Without the music the film runs on its timers.
     let plan = (v.musicStart ?? MUSIC_START) * 1000;
     // (a track that cannot be moved: the whole plan moves to the music instead, still locked to it)
     let shift = 0;
+    const held = this.holding;
+    this.waiting(false);
     if (this.synced()) {
       const c = this.clock();
-      if ((c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
+      if ((held || c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
     } else this.setClock(plan);
+    this.app.sound.hold(false, 0.5);
     plan += shift;
     // a track just moved is "seeking" for a moment (no music clock): the first scene waits for it (a few frames at
     // most), so it starts on the music rather than on the timers
@@ -385,10 +515,14 @@ export class IntroDirector {
       // a hush (black cards in a quiet passage) comes and goes with its scene; the black of a time-run lifts
       // onto the next scene
       this.app.sound.hush(!!sc.hush);
-      if (!(sc.kind === 'history' && sc.black)) this.liftBlack();
+      if (!(sc.kind === 'history' && sc.black)) this.liftBlack(!(sc.kind === 'fact' && sc.cut));
+      if (!(sc.kind === 'fact' && sc.dark) && !(sc.kind === 'cta' && sc.night)) this.dropNight();
+      this.light(sc);
       this.trace(k, sc, t0, sync);
       // (the next scene's lens is painted `lead` before its beat, under this scene's caption)
       const pre = lead && nx?.kind === 'lens' ? this.holdTo(this.sc.end - lead).then(() => (this.alive(tok) ? this.paintLens(nx.lens) : undefined)) : null;
+      const place = nx?.kind === 'burst' ? nx.facts[0]?.at : nx?.kind === 'fact' ? nx.at : undefined;
+      if (sc.kind !== 'burst') this.ready(place);
       await this.scene(sc, tok, nx, scenes[k - 1], k, scenes);
       plan = Number.isFinite(this.sc.end) ? this.sc.end : this.clock();
       if (pre) await pre;
@@ -406,39 +540,22 @@ export class IntroDirector {
   }
 
   // ------------------------------------------------------------------ gate
-  /** the gate. `wait`: a cover only (a replay that is loading the prologue): no buttons but Skip */
+  /** the gate (gate.ts: the opening picture, with the ways in). `wait`: a cover only (a replay that is loading the
+   *  prologue): no buttons but Skip */
   private showGate(wait = false) {
     if (this.gate) return;
     if (!wait) {
       this.phase = 'gate';
       this.entered = new Promise<void>((r) => { this.enter = r; });
     }
-    const g = document.createElement('div');
-    g.className = `ix-gate${wait ? ' ix-wait' : ''}`;
-    g.setAttribute('role', 'dialog');
-    g.setAttribute('aria-modal', 'true');
-    g.setAttribute('aria-label', 'Subcontinent Civ intro');
-    const speaker = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-    g.innerHTML = `<button type="button" class="ix-gate-go" aria-label="Enter with sound (best with sound)">
-        <span class="ix-hex" aria-hidden="true"><i></i></span>
-        <span class="ix-gate-brand" aria-hidden="true">Subcontinent <b>Civ</b></span>
-        <span class="ix-gate-t" aria-hidden="true">Enter</span>
-        <span class="ix-gate-s" aria-hidden="true">${speaker}Best with sound</span></button>
-      <button type="button" class="ix-gate-quiet">Enter without sound</button>
-      <button type="button" class="ix-gate-skip ob-cap-skip" aria-label="Skip intro">Skip ›</button>`;
-    document.body.appendChild(g);
-    this.gate = g;
-    const go = $('.ix-gate-go', g) as HTMLButtonElement;
-    go.addEventListener('click', () => this.go3());
-    ($('.ix-gate-quiet', g) as HTMLElement).addEventListener('click', (e) => { e.stopPropagation(); this.go3(true); });
-    ($('.ix-gate-skip', g) as HTMLElement).addEventListener('click', (e) => {
-      e.stopPropagation();
-      // skipped at the gate: the visitor never asked for sound, so the map opens muted (🔇 turns it on)
-      if (this.phase === 'gate') this.app.sound.setSession(false);
-      this.finish(true, true);
-    });
-    if (wait) { g.setAttribute('aria-busy', 'true'); this.gateRelease = trapFocus(g, $('.ix-gate-skip', g) as HTMLElement); }
-    else this.gateRelease = trapFocus(g, go);
+    this.gate = openGate({
+      go: (muted) => this.go3(muted),
+      skip: () => {
+        // skipped at the gate: the visitor never asked for sound, so the map opens muted (the sound button turns it on)
+        if (this.phase === 'gate') this.app.sound.setSession(false);
+        this.finish();
+      },
+    }, wait, SKIP);
     void this.prefetch();
   }
 
@@ -447,36 +564,38 @@ export class IntroDirector {
     const g = this.gate;
     if (!g) return;
     this.gate = null;
-    this.gateRelease?.();
-    this.gateRelease = null;
+    g.release();
+    const el = g.el;
+    // (the page's own opening screen stays, unseen, until the map is up: leave() may need it again)
+    const gone = () => { if (this.mapUp) el.remove(); else if (this.gate?.el !== el) { el.classList.remove('out', 'ix-gate'); el.classList.add('gone'); } };
     if (fade && !reducedMotion()) {
-      g.classList.add('out');
-      window.setTimeout(() => g.remove(), 900);
-    } else g.remove();
+      el.classList.remove('ix-gate');
+      el.classList.add('out');
+      window.setTimeout(gone, 900);
+    } else gone();
   }
 
-  /** entered (inside the gesture: unlock audio now): music + braam, then the prologue. `muted`: "Enter without
-   *  sound" (this session only; 🔇 / M turns it back on) */
+  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `muted`:
+   *  "Watch silently" (this session only; the sound button or M turns it back on) */
   private go3(muted = false) {
     if (!this.active || this.prologueP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
     const v = this.variant!;
     const s = this.app.sound;
     if (muted) s.setSession(false);
+    else s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
     s.unlockNow();
     // without the prologue the music starts where the film's first scene sits in it
     s.playIntro(v.music, this.withPrologue ? 0 : (v.musicStart ?? MUSIC_START));
     this.music = true;
-    s.hit('braam');
+    s.hit('whoosh'); // (the one drum of the prologue is the collision)
     this.graceUntil = performance.now() + GRACE_MS;
     this.phase = 'prologue';
+    this.still = false;
     document.body.classList.add('ix-film');
     if (!this.withPrologue) this.dropGate(true); // straight into the film: nothing to wait for
     else if (this.gate) {
-      // the gate stays up (pulsing) until the film's first frame is under it
-      this.gate.classList.add('ix-wait');
-      this.gate.setAttribute('aria-busy', 'true');
-      this.gateRelease?.();
-      this.gateRelease = trapFocus(this.gate, $('.ix-gate-skip', this.gate) as HTMLElement);
+      // the picture stays until the film's first frame is under it
+      gateTapped(this.gate);
     } else this.showGate(true); // a replay: cover the map while the film loads
     this.buildCaption();
     this.showCtl();
@@ -491,22 +610,24 @@ export class IntroDirector {
     if (this.listening) return;
     this.listening = true;
     for (const t of INPUTS) window.addEventListener(t, this.onInput, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', this.onHide);
   }
 
   private unlisten() {
     if (!this.listening) return;
     this.listening = false;
     for (const t of INPUTS) window.removeEventListener(t, this.onInput, true);
+    document.removeEventListener('visibilitychange', this.onHide);
   }
 
   private input(e: Event) {
-    if (!this.active) return;
+    if (!this.active || this.leaving) return;
     const kd = e.type === 'keydown' ? (e as KeyboardEvent) : null;
     if (kd && (kd.repeat || kd.ctrlKey || kd.metaKey || kd.altKey)) return; // held keys, browser shortcuts
     const k = kd?.key ?? '';
     if (k === 'Escape') {
       if (this.app.sound.menuOpen) return; // Esc closes the sound menu first (app.key)
-      this.finish(true, true);
+      this.finish();
       return;
     }
     if (k && PASSIVE_KEY.test(k)) return;
@@ -519,28 +640,31 @@ export class IntroDirector {
     // the intro's own buttons (clicks, and Enter / Space on them) are theirs; other keys still count
     const t = e.target as Element | null;
     if (t?.closest?.(OWN_UI) && (!kd || k === 'Enter' || k === ' ')) return;
-    if (this.phase === 'prologue') {
-      // during the prologue (or while it loads) any key, touch, click or scroll skips to the film
-      this.skipPrologue();
-      return;
-    }
-    if (this.phase !== 'film') return;
-    // the visitor moved: hand the map over right where it is (that same touch/click must not also open a city)
-    if (e.type === 'pointerdown' || e.type === 'touchstart') this.app.map.suppressTaps(600);
-    this.finish(true, false);
+    // a stray touch, scroll or key: the film plays on, and the way out comes forward. (Keys stay here: the map's shortcuts
+    // are not for a film)
+    if (kd) e.stopImmediatePropagation();
+    else this.app.map.suppressTaps(600);
+    this.ask();
   }
 
-  private skipPrologue() {
-    // the touchstart / click of this same gesture must not also hand the film over
-    this.graceUntil = performance.now() + GRACE_MS;
-    this.driftEnd?.();
+  /** the way out grows and glows for a moment */
+  private ask() {
+    const c = this.ctl;
+    if (!c) return;
+    c.classList.remove('ask');
+    void c.offsetWidth;
+    c.classList.add('ask');
+    window.clearTimeout(this.askTimer);
+    this.askTimer = window.setTimeout(() => c.classList.remove('ask'), ASK_MS);
   }
 
   // ------------------------------------------------------------------ end
-  /** end the intro. `clean`: also put the map back to a plain overview (Skip / Esc). `fade`: the caption
-   *  fades out (the film ran to its end) */
-  finish(remember = true, clean = false, fade = false) {
+  /** end the intro. `clean`: put the map back to the plain whole land and light the search box (every ending but one
+   *  that hands over to the tour or to automation). `fade`: the film ran to its end, its last caption fades out */
+  finish(remember = true, clean = true, fade = false) {
     if (!this.active) return;
+    if (!this.mapUp) { this.leave(); return; }
+    const id = this.filmStarted && this.phase === 'film' ? this.variant?.id ?? '' : '';
     this.active = false;
     this.token++;
     this.phase = 'idle';
@@ -557,18 +681,25 @@ export class IntroDirector {
     this.entered = null;
     this.enter?.();
     this.enter = null;
-    this.dropGate(false);
+    this.dropGate(true);
     this.card?.remove();
     this.card = null;
     this.yearEl?.remove();
     this.yearEl = null;
-    this.liftBlack(fade && !clean);
+    this.liftBlack(false);
     this.setAncient(false);
+    this.app.map.film = null;
+    this.app.map.invalidate();
     this.app.map.holdUntil = 0;
     this.app.sound.hush(false);
-    // a music credit held back for the last caption may show once the caption has gone
-    this.app.sound.holdCredit(fade ? 500 : 0);
-    document.querySelectorAll('.ix-sting, canvas.ix-drift').forEach((el) => el.remove());
+    // nothing speaks over the question: the next track's credit waits for the visitor's first touch (door())
+    this.app.sound.holdCredit(remember && clean ? Infinity : 0);
+    this.waiting(false);
+    this.dropNight(fade);
+    for (const el of [this.shade, this.shutter]) el?.remove();
+    this.shade = this.shutter = null;
+    window.clearTimeout(this.askTimer);
+    document.querySelectorAll('.ix-sting, .ix-eyes, .ix-zero, .ix-glow, canvas.ix-drift').forEach((el) => el.remove());
     this.untilt(false);
     const a = this.app;
     this.stopMusic(clean ? 1 : 1.5);
@@ -578,7 +709,7 @@ export class IntroDirector {
     if (clean) {
       if (a.panel) a.closePanels();
       if (state.lens || a.eras.active || a.monsoon.active) void a.setLens(null);
-      void a.home(900);
+      if (!fade || !a.atHome()) void a.home(fade ? 600 : 900);
     } else {
       a.map.cancelAnim(); // hand over exactly where the camera is
       a.syncURL();
@@ -590,12 +721,15 @@ export class IntroDirector {
     if (cap && fade && !reducedMotion()) { cap.classList.add('out'); window.setTimeout(() => cap.remove(), 360); } else cap?.remove();
     this.ctl?.remove();
     this.ctl = null;
-    // Skip / Esc land on the same door as the end of the film (one obvious next action)
-    if (remember && clean) this.door(false);
+    // every ending has the same door (at the end of a film it is open already)
+    if (remember && clean && !this.doorEnd) this.door(false);
     this.releaseFilm(900);
     const d = this.done;
     this.done = null;
     this.doneP = null;
+    if (remember) {
+      try { window.dispatchEvent(new CustomEvent('film:ended', { detail: { id, how: fade ? 'finished' : 'left' } })); } catch { /* old browser */ }
+    }
     d?.();
   }
 
@@ -626,8 +760,8 @@ export class IntroDirector {
   }
 
   // ------------------------------------------------------------------ the door (hand-over)
-  /** one obvious next action: the search box lights up with "Find your city" (focused on desktop; on touch
-   *  screens it only glows, so no keyboard jumps up). Goes away on the next input or after 9 s. */
+  /** one obvious next action: the search box lights up and asks "Where are you from?" (focused on desktop; on touch
+   *  screens it only glows, so no keyboard jumps up). It stays until the visitor uses the map or the box. */
   private door(focus: boolean): DOMRect | null {
     this.closeDoor();
     const box = document.getElementById('search');
@@ -639,15 +773,18 @@ export class IntroDirector {
     const tip = document.createElement('div');
     tip.className = 'ix-door-tip';
     tip.setAttribute('aria-hidden', 'true');
-    tip.innerHTML = '<b>Find your city</b><span>type a name, or touch the map</span>';
+    tip.innerHTML = '<b>Where are you from?</b><span>type a name, or touch the map</span>';
     tip.style.left = `${Math.round(Math.max(12, r.left))}px`;
     tip.style.top = `${Math.round(r.bottom + 10)}px`;
     document.body.appendChild(tip);
+    const asked = inp.placeholder;
+    inp.placeholder = 'Type your city…';
     if (focus) { try { inp.focus({ preventScroll: true }); } catch { /* detached */ } }
     const end = () => {
       if (this.doorEnd !== end) return;
       this.doorEnd = null;
-      window.clearTimeout(timer);
+      if (inp.placeholder === 'Type your city…') inp.placeholder = asked;
+      this.app.sound.holdCredit(400); // the music's credit, held back until now
       for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(t, onAny, true);
       box.classList.remove('ix-door');
       tip.classList.add('out');
@@ -655,7 +792,6 @@ export class IntroDirector {
     };
     // input that belongs to the intro itself (its last seconds) does not close the door
     const onAny = (e: Event) => { if (!this.active || !(e.target as Element | null)?.closest?.(OWN_UI)) end(); };
-    const timer = window.setTimeout(end, 9000);
     // armed after this event loop turn, so the click / key that ended the intro does not close it at once
     window.setTimeout(() => { if (this.doorEnd === end) for (const t of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(t, onAny, { capture: true, passive: true }); }, 0);
     this.doorEnd = end;
@@ -666,10 +802,11 @@ export class IntroDirector {
 
   // ------------------------------------------------------------------ drift prologue
   /** start loading the drift film (once); prepare its pictures while the visitor is still on the gate */
-  private prefetch(): Promise<Drift | null> {
+  prefetch(): Promise<Drift | null> {
     if (this.filmP) return this.filmP;
     this.filmT0 = performance.now();
-    const p = import('./drift').then((m) => m.loadDrift()).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    const p = import('./drift').then((m) => { if (this.leaving) throw new Error('not wanted any more'); return m.loadDrift(undefined, this.lineFree); }).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    void p.then(this.lineFree);
     this.filmP = p;
     void p.then((f) => {
       if (!f) { if (this.filmP === p) this.filmP = null; return; } // failed: a later replay asks again
@@ -703,8 +840,12 @@ export class IntroDirector {
     try {
       const deadline = Math.max(this.filmT0 + FILM_WAIT_MS, performance.now() + PROLOGUE_MIN_WAIT_MS);
       const late = new Promise<null>((r) => { this.timers.push(window.setTimeout(() => r(null), Math.max(0, deadline - performance.now()))); });
+      const here = !!this.film;
+      // (the pictures are still on their way: the music waits for them, so that the two start together)
+      if (!here) this.app.sound.hold(true, 0.05);
       const film = await Promise.race([this.prefetch(), skipped, late]);
       if (!alive() || ended || !film) return; // no film (yet): the prologue is optional
+      if (this.gate) gateLeaves(this.gate);
       await nextFrame(); // let the waiting gate paint before a (possibly long) prepare
       if (!alive() || ended) return;
       let W = window.innerWidth, H = window.innerHeight, dpr = filmDpr();
@@ -723,29 +864,36 @@ export class IntroDirector {
       if (a.panel) a.closePanels();
       if (state.lens) void a.setLens(null);
       void a.home(0);
-      this.dropGate(true); // crossfade: the gate fades away over the film's first frame
+      a.map.film = { city: null, names: false }; // (bare land under the film's last frame)
+      a.map.invalidate();
+      // the match cut: the picture's land travels to its place in the film's first frame, and becomes it (gate.ts)
+      const fly = this.gate ? flight(this.gate, film) : null;
+      let flying = !!fly;
+      if (!flying) this.dropGate(false);
+      if (!here) { this.setClock(0, true); this.app.sound.hold(false, 0.3); }
       const ev = film.events as unknown as Record<string, number>;
-      const handoff = ev.handoff ?? film.duration;
+      const handoff = ev.handoff ?? film.duration, impact = ev.impact ?? 7.0;
       const cues: Cue[] = [
-        // hits only on the story's real beats (no scattered ticks or whooshes)
-        { at: 0.2, text: 'India sat beside Africa', hit: 'none', kicker: true },
+        // one hit, on the contact; the picture alone for nearly a second; then the words
+        { at: 0.2, text: 'It lay beside Africa', hit: 'none', kicker: true },
         { at: ev.rift ?? 1.4, text: 'Then it broke away', hit: 'none', kicker: true },
         { at: ev.breakAway ?? 2.6, text: 'and raced north', hit: 'none', kicker: true },
         { at: ev.deccan ?? 4.6, text: 'Volcanoes flooded the Deccan', hit: 'none', kicker: true },
-        { at: (ev.impact ?? 7.0) - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
-        { at: ev.impact ?? 7.0, text: 'It hit Asia', hit: 'braam', kicker: true },
-        { at: (ev.himalayaRise ?? 7.3) + 0.9, text: 'The Himalayas rose', hit: 'boom', kicker: true },
+        { at: impact - BREATH - 1.6, text: '', hit: 'riser', kicker: true }, // sound only: the caption stays
+        { at: impact - BREATH, text: '', hit: 'none', kicker: true, hush: true }, // one breath: no words, no music
+        { at: impact + STRIKE_DELAY, text: '', hit: 'braam', kicker: true, hush: false },
+        { at: impact + 0.9, text: 'It hit Asia', hit: 'none', kicker: true },
         { at: handoff - 1.7, text: 'You think you know this land?', hit: 'none', kicker: false }, // the last line stands alone
         { at: handoff - 1.3, text: '', hit: 'none', kicker: false, sting: true },
       ];
       const kicker = (t: number) => {
-        const ma = Math.max(0, Math.ceil(film.maAt(t) / 10 - 0.05) * 10);
+        const ma = Math.max(0, Math.ceil(film.maAt(Math.min(t, impact)) / 10 - 0.05) * 10); // the contact keeps its own date while its words stand
         return ma > 0 ? `About ${ma} million years ago` : 'Today';
       };
       // On the music, the film follows the track: it ends (its last line read) exactly at the film's musicStart,
       // so the first scene lands on its phrase whatever the device's load. closeT: when, in film time, the last
       // line has been read (the captions queue one after another at reading pace)
-      let closeT = handoff, capEnd = 0;
+      let closeT = handoff + LAST_LINE, capEnd = 0;
       for (const q of cues) if (q.text) { capEnd = Math.max(q.at, capEnd) + readMs(q.text) / 1000; }
       closeT = Math.max(closeT, capEnd);
       const mStart = (this.variant?.musicStart ?? MUSIC_START) * 1000;
@@ -757,7 +905,7 @@ export class IntroDirector {
       const first = this.variant?.scenes[0];
       let wasSync = false, rolled = false, waitFrom = 0;
       await new Promise<void>((resolve) => {
-        let t = 0, last: number | null = null, k = 0, done = false;
+        let t = 0, last: number | null = null, k = 0, done = false, drawn = 0;
         const queue: (Cue & { ms: number })[] = [];
         let cur: (Cue & { ms: number }) | null = null, shownAt = 0;
         let sting: HTMLElement | null = null;
@@ -811,11 +959,21 @@ export class IntroDirector {
             c.width = Math.round(W * dpr);
             c.height = Math.round(H * dpr);
             film.prepare(W, H, dpr);
+            drawn = 0;
           }
-          film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          if (t < film.duration || flying || drawn < film.duration) film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          drawn = t;
+          this.still = t >= handoff;
+          if (!this.mapUp && !this.still) this.app.map.holdUntil = performance.now() + 250; // (the map waits its turn)
+          if (flying && !fly!(t, W, H)) { flying = false; this.dropGate(false); }
           while (k < cues.length && t >= cues[k].at) {
             const q = cues[k++];
             this.hit(q.hit);
+            if (q.hush !== undefined) {
+              this.app.sound.hush(q.hush);
+              // (a slow device may still have a line to read: it stays)
+              if (q.hush && !queue.length) { this.clearCaption(); cur = null; }
+            }
             if (q.text) queue.push({ ...q, ms: readMs(q.text) });
             if (q.sting && !sting) sting = this.sting();
           }
@@ -836,13 +994,19 @@ export class IntroDirector {
             if (!waitFrom) waitFrom = now;
             // (closing a little early leaves the film's setup time: the first scene then waits for its beat, the last
             // line staying up until it comes)
-            if (!sync || clk >= mStart - 250 - 2 * gap || now - waitFrom > 3000) { close(true, sync); return false; }
+            if (!sync || clk >= mStart - 250 - 2 * gap || now - waitFrom > 3000) {
+              if (this.filmStarted) { close(true, sync && !this.holding); return false; }
+              // the map is not there yet: the last frame stays, the last line on it, the music held
+              if (!this.holding) { this.waiting(true); this.app.sound.hold(true); }
+            }
           }
           return true;
         });
       });
     } finally {
       if (this.driftEnd === end) this.driftEnd = null;
+      this.still = true;
+      if (alive() && !this.filmStarted && !this.holding) this.waiting(true); // (no prologue, and no map yet)
       if (alive()) this.releaseFilm(900); // (a stopped intro: finish() releases it)
     }
   }
@@ -858,16 +1022,23 @@ export class IntroDirector {
   }
 
   // ------------------------------------------------------------------ helpers
+  /** wall time (ms) without the time the page spent in the background */
+  private live(): number { return (this.hiddenAt ?? performance.now()) - this.away; }
+
   private wait(ms: number): Promise<void> {
-    return new Promise((r) => { this.timers.push(window.setTimeout(r, ms)); });
+    const until = this.live() + ms;
+    return new Promise((r) => {
+      const tick = () => { const rem = until - this.live(); if (rem <= 1) r(); else this.timers.push(window.setTimeout(tick, this.hiddenAt === null ? rem : 250)); };
+      this.timers.push(window.setTimeout(tick, ms));
+    });
   }
 
   /** the film clock (ms). While the intro music audibly plays it is the track's position (Sound.introTime), so
    *  scenes land on the music whatever the device's load; otherwise wall time, carrying on from it. When the
    *  music comes back out of step (unmuted mid-film, after buffering) it is moved to the film. */
   private clock(): number {
-    const w = performance.now();
-    const m = this.music ? this.app.sound.introTime() : null;
+    const w = this.live();
+    const m = this.music && this.hiddenAt === null ? this.app.sound.introTime() : null;
     if (m == null) { this.clkMusic = false; return w + this.clkOff; }
     const mt = m * 1000;
     if (this.clkInit && !this.clkMusic && Math.abs(mt - (w + this.clkOff)) > RESYNC_MS) {
@@ -885,7 +1056,7 @@ export class IntroDirector {
    *  moved, the clock stays on it) */
   private setClock(ms: number, music = false): boolean {
     if (music && !this.app.sound.seekIntro(ms / 1000)) return false;
-    this.clkOff = ms - performance.now();
+    this.clkOff = ms - this.live();
     this.clkInit = true;
     if (music) this.clkMusic = false;
     return true;
@@ -895,7 +1066,7 @@ export class IntroDirector {
    *  more than its wall-clock length + HOLD_SLACK */
   private holdTo(until: number): Promise<void> {
     return new Promise((resolve) => {
-      const w0 = performance.now();
+      const w0 = this.live();
       const budget = Math.max(0, until - this.clock()) + HOLD_SLACK;
       const m = this.app.map;
       let done = false;
@@ -904,7 +1075,7 @@ export class IntroDirector {
         const rem = until - this.clock();
         // (a busy main thread starves timers but still draws frames: a frame may end the wait a moment early,
         // rather than leave it to a timer that fires frames late)
-        if (rem <= 2 || (frame && rem <= Math.min(40, m.frameGap / 2)) || performance.now() - w0 >= budget) { done = true; resolve(); return -1; }
+        if (rem <= 2 || (frame && rem <= Math.min(40, m.frameGap / 2)) || this.live() - w0 >= budget) { done = true; resolve(); return -1; }
         // a slow device (frames of tens of ms or more): the map pauses just before the cut and for its first
         // frame, so the cut is not held up behind a frame and shows at once
         const slow = m.frameGap > 40, lead = slow ? Math.min(900, 2 * m.frameGap + 60) : 0;
@@ -937,6 +1108,111 @@ export class IntroDirector {
     if (fade && !reducedMotion()) { el.classList.add('out'); window.setTimeout(() => el.remove(), 700); } else el.remove();
   }
 
+  // ------------------------------------------------------------------ light
+  /** how the scene is lit: a place seen close has a soft hole of light around it and stands alone on the map; wide shots
+   *  are open; only a shot of one country carries its name (over the whole land the names of the smaller nations do not
+   *  fit, so none is shown). (Never over the rain, history or the night lights: they are pictures already) */
+  private light(sc: Scene) {
+    const a = this.app;
+    const at = 'at' in sc ? sc.at : undefined;
+    const place = !!at && ('city' in at || 'lonlat' in at);
+    const own = sc.kind === 'burst' || (sc.kind === 'cta' && !!sc.night) || (sc.kind === 'fact' && !!sc.dark);
+    if (sc.kind === 'title') return; // under the black: prime() sets the next scene's
+    this.subject(own ? undefined : at, !own && !!at && 'country' in at);
+    this.dim(place && !own && !a.monsoon.active && !a.eras.active && state.lens !== 'lights');
+  }
+
+  /** the one city or wonder that keeps its plate */
+  private subject(at: Target | undefined, names: boolean) {
+    const m = this.app.map;
+    const c = at && 'city' in at ? this.app.findCity(at.city) : undefined;
+    const f = this.focusOf(at);
+    m.film = { city: c?.id ?? null, names };
+    m.ancientFocus = f;
+    m.invalidate();
+  }
+
+  /** the map gets the place it will cut to ready while this picture stands (nothing to do if it is a whole-land view) */
+  private ready(at: Target | undefined) {
+    const v = at && !('home' in at) && !this.app.monsoon.active ? this.view(at) : null;
+    if (v) this.app.map.warm(v[0], v[1], v[2]);
+  }
+
+  private layer(cls: string, html = ''): HTMLElement {
+    const el = document.createElement('div');
+    el.className = cls;
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = html;
+    $('#app').appendChild(el);
+    return el;
+  }
+
+  private dim(on: boolean) {
+    if (!on && !this.shade) return;
+    this.shade ??= this.layer('ix-shade');
+    void this.shade.offsetWidth;
+    this.shade.classList.toggle('on', on);
+  }
+
+  private shut(on: boolean) {
+    this.shutter ??= this.layer('ix-shutter');
+    void this.shutter.offsetWidth;
+    this.shutter.classList.toggle('on', on);
+  }
+
+  /** cut to a place behind the closed shutter; it opens once the view is painted */
+  private async cutTo(at: Target, tok: number) {
+    this.shut(true);
+    await this.wait(SHUT); if (!this.alive(tok)) return;
+    void this.goTo(at, 0);
+    await Promise.race([nextFrame().then(() => this.app.map.painted()), this.wait(SHUT_MAX)]); if (!this.alive(tok)) return;
+    this.shut(false);
+  }
+
+  /** the film's one big hit: the picture brightens and settles */
+  private glow(sc: Scene) {
+    if (!sc.glow || this.glowed || reducedMotion()) return;
+    this.glowed = true;
+    const el = this.layer('ix-glow');
+    this.timers.push(window.setTimeout(() => el.remove(), 700));
+  }
+
+  /** the dark scenes' black: a hole of light of radius `r` px at (x, y) of the screen, with the ember in it or not */
+  private darkness(r: number, x = 0.5, y = 0.43): HTMLElement {
+    this.night ??= this.layer('ix-night', '<i class="ix-ember"></i>');
+    this.hole(r, x * window.innerWidth, y * window.innerHeight);
+    return this.night;
+  }
+
+  private hole(r: number, x: number, y: number) {
+    const st = this.night?.style;
+    if (!st) return;
+    st.setProperty('--r', `${r.toFixed(1)}px`);
+    st.setProperty('--x', `${x.toFixed(1)}px`);
+    st.setProperty('--y', `${y.toFixed(1)}px`);
+  }
+
+  private dropNight(fade = true) {
+    const el = this.night;
+    if (!el) return;
+    this.night = null;
+    if (fade && !reducedMotion()) { el.classList.add('out'); window.setTimeout(() => el.remove(), 700); } else el.remove();
+  }
+
+  /** u from 0 to 1 over `ms`, once per frame, eased in and out */
+  private ease(ms: number, fn: (u: number) => void): Promise<void> {
+    return new Promise((resolve) => {
+      let t0: number | null = null;
+      this.frames((now) => {
+        t0 ??= now;
+        const u = Math.min(1, (now - t0) / ms);
+        fn(u * u * (3 - 2 * u));
+        if (u >= 1) { resolve(); return false; }
+        return true;
+      });
+    });
+  }
+
   /** p, or undefined after `ms` (a hung optional file never stalls the film) */
   private within<T>(p: T | Promise<T>, ms: number): Promise<T | undefined> {
     return Promise.race([Promise.resolve(p), this.wait(ms).then(() => undefined)]);
@@ -946,7 +1222,7 @@ export class IntroDirector {
   private frames(fn: (now: number) => boolean | void) {
     const step = (now: number) => {
       this.rafs.delete(id);
-      if (fn(now) === false || !this.active) return;
+      if (fn(now - this.away) === false || !this.active) return;
       id = requestAnimationFrame(step);
       this.rafs.add(id);
     };
@@ -962,7 +1238,7 @@ export class IntroDirector {
 
   private hit(h?: Hit) { if (h && h !== 'none') this.app.sound.hit(h); }
 
-  /** the caption (lower third) and the intro's controls (Skip, sound, analytics opt-in; bottom right) */
+  /** the caption (lower third) and the intro's controls (Skip, sound; bottom right) */
   private buildCaption() {
     if (this.cap) return;
     const cap = document.createElement('div');
@@ -977,13 +1253,13 @@ export class IntroDirector {
     const ctl = document.createElement('div');
     ctl.className = 'ix-ctl';
     ctl.hidden = true;
-    ctl.innerHTML = `<div class="ix-ctl-row"><button type="button" class="ix-snd" data-adv="__sound" aria-label="Sound (M)">🔊</button>
-      <button type="button" class="ob-cap-skip" aria-label="Skip intro">Skip ›</button></div>${analyticsControl()}`;
+    ctl.innerHTML = `<div class="ix-ctl-row"><button type="button" class="ix-snd" data-adv="__sound" aria-label="Sound (M)"></button>
+      <button type="button" class="ob-cap-skip" aria-label="${SKIP}">Skip, find my city</button></div>`;
     document.body.appendChild(ctl);
     this.ctl = ctl;
-    ($('.ob-cap-skip', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(true, true); };
+    ($('.ob-cap-skip', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.finish(); };
     ($('.ix-snd', ctl) as HTMLElement).onclick = (e) => { e.stopPropagation(); this.app.sound.toggle(); };
-    this.app.sound.render(); // the 🔊 / 🔇 state
+    this.app.sound.render(); // (its icon)
   }
 
   /** Skip (and the sound button) stay on screen for the whole prologue and film */
@@ -1120,9 +1396,18 @@ export class IntroDirector {
   private async prime(next: Scene, card?: Extract<Scene, { kind: 'title' }>) {
     const a = this.app;
     this.setAncient(!!card?.ancient || ('ancient' in next && !!next.ancient) || (next.kind === 'history' && next.from < DEEP_YEAR) || (!!card?.keep && this.erasDeep()));
+    if (next.kind === 'fact' && next.dark) this.darkness(next.dark === 'open' ? HOLE[0] : 0).classList.toggle('ember', next.dark === 'ember');
+    if (next.kind === 'fact' && next.dark === 'ember') {
+      // the land at night waits under the black for the hand-over
+      void a.home(0);
+      await this.within(a.setLens('lights'), 2500);
+      return;
+    }
+    this.light(next);
     const at = 'at' in next && next.at ? next.at : next.kind === 'fly' ? next.to : null;
     if (at) void this.goTo({ ...at, tilt: false } as Target, 0);
-    if (next.kind === 'lens' && this.lensKnown(next.lens)) { await this.within(a.setLens(next.lens), 2500); return; }
+    if (next.kind === 'fact' && next.lens && this.lensKnown(next.lens)) { await this.within(a.setLens(next.lens), 2500); return; }
+    if (next.kind === 'lens' && this.lensKnown(next.lens)) { await this.within(a.setLens(view(next.lens)), 2500); return; }
     if (at) return;
     if (next.kind === 'history' && a.historyAvailable && !card?.keep) {
       void a.home(0);
@@ -1142,7 +1427,7 @@ export class IntroDirector {
   private async paintLens(key: string) {
     const a = this.app, m = a.map;
     if (a.panel) a.closePanels();
-    await this.within(a.setLens(key), 3000);
+    await this.within(a.setLens(view(key)), 3000);
     const was = m.syncTiles;
     m.syncTiles = true;
     m.holdUntil = 0;
@@ -1154,21 +1439,25 @@ export class IntroDirector {
 
   /** the first scene's lens, painted under the prologue's last (opaque) frame, so it is on screen with its hit */
   private preRoll(sc: Scene | undefined) {
-    if (!sc || sc.kind !== 'lens' || !this.lensKnown(sc.lens) || state.lens === sc.lens) return;
+    if (!sc || sc.kind !== 'lens' || !this.lensKnown(sc.lens) || state.lens === view(sc.lens)) return;
     if (sc.at && !('home' in sc.at)) return; // the camera move belongs to the scene
-    void this.app.setLens(sc.lens);
+    void this.app.setLens(view(sc.lens));
   }
 
   private lensKnown(key: string) {
-    return key === 'history' || key === MONSOON_LENS_KEY || this.app.d.lenses.some((l) => l.key === key);
+    return key === 'land' || key === 'history' || key === MONSOON_LENS_KEY || this.app.d.lenses.some((l) => l.key === key);
   }
 
   // ------------------------------------------------------------------ scenes
   /** a scene's planned length (ms) at its reading-time floor (history: once its years are known) */
   private nominal(sc: Scene, k: number, scenes: Scene[]): number {
     switch (sc.kind) {
-      case 'title': return Math.max(sc.ms ?? sleepMs.title, readMs(sc.kicker, sc.text));
-      case 'fact': return Math.max(sc.ms ?? sleepMs.fact, factMs(sc.text, sc.sub) + (sc.count ? 400 : 0));
+      case 'title': {
+        const read = readMs(sc.kicker, sc.text), ms = Math.max(sc.ms ?? sleepMs.title, read);
+        // without music there is no phrase to wait for
+        return this.sc.sync || sc.eyes ? ms : Math.min(ms, read + CARD_AIR);
+      }
+      case 'fact': return Math.max(sc.ms ?? sleepMs.fact, this.factFloor(sc));
       case 'burst': { const beat = sc.beatMs ?? sleepMs.beat; return sc.facts.reduce((n, f) => n + burstMs(beat, f.text), 0); }
       case 'city': return Math.max(sc.ms ?? sleepMs.city, 1300);
       case 'lens': return Math.max(sc.ms ?? sleepMs.lens, readMs(sc.kicker, sc.text));
@@ -1187,11 +1476,16 @@ export class IntroDirector {
       case 'history': {
         const dwell = Math.max(60, sc.dwell ?? sleepMs.dwell);
         const n = this.historySeq(sc)?.length ?? 6;
-        return (n - 1) * dwell + Math.max(900, dwell * 2, readMs(sc.kicker, sc.text) - n * dwell);
+        return (n - 1) * dwell + Math.max(sc.hold ?? 900, dwell * 2, readMs(sc.kicker, sc.text) - n * dwell);
       }
       case 'fly': return (sc.ms ?? sleepMs.fly) + (sc.to.tilt ? 300 : 0);
       case 'cta': return Math.max(sc.ms ?? sleepMs.cta, readMs(sc.kicker ?? 'Your turn', sc.text));
     }
+  }
+
+  /** the least a fact stays up: its words read, after what comes before them (a roll, a fire alone, a zero opening) */
+  private factFloor(sc: Extract<Scene, { kind: 'fact' }>): number {
+    return factMs(sc.text, sc.sub) + (sc.count ? 400 : 0) + (sc.dark === 'ember' ? sc.alone ?? 1200 : sc.dark === 'zero' ? ZERO_MS : 0);
   }
 
   /** the snapshot years a history scene steps through (null until eras.json is in) */
@@ -1216,7 +1510,6 @@ export class IntroDirector {
   /** deep time: today's cities and country names leave the map */
   private setAncient(on: boolean) {
     const m = this.app.map;
-    if (!on) m.ancientFocus = null;
     if (m.ancient === on) return;
     m.ancient = on;
     m.invalidate();
@@ -1257,8 +1550,10 @@ export class IntroDirector {
         document.body.appendChild(card);
         this.card?.remove();
         this.card = card;
-        this.hit(sc.hit);
-        const shown = this.clock();
+        const eyes = !!sc.eyes && !reducedMotion();
+        if (eyes) { card.classList.add('eyes'); this.eyes(sc.hit); } else this.hit(sc.hit);
+        this.glow(sc);
+        const shown = this.clock() + (eyes ? 1000 : 0);
         const end = this.endAt(this.nominal(sc, k, scenes));
         const ready = (async () => {
           await nextFrame(); // the black is on screen first; the map's heavy changes happen under it
@@ -1278,29 +1573,56 @@ export class IntroDirector {
       case 'fact': {
         // facts and bursts keep the map as the previous scene left it (a lens, a year, a month)
         if (a.panel) a.closePanels();
-        // (in deep time only the wonder at the scene's own place keeps its medallion)
-        const focus = this.focusOf(sc.at);
-        if (String(focus) !== String(a.map.ancientFocus)) { a.map.ancientFocus = focus; a.map.invalidate(); }
         this.setAncient(!!sc.ancient || (prev?.kind === 'title' && !!prev.ancient) || this.erasDeep());
         const ms = this.nominal(sc, k, scenes);
         const end = this.endAt(ms);
-        const floor = factMs(sc.text, sc.sub) + (sc.count ? 400 : 0);
-        const fly = sc.at ? this.goTo(sc.at, Math.max(700, Math.min(1800, ms * 0.55))) : Promise.resolve();
+        const floor = this.factFloor(sc);
+        const c0 = sc.count;
+        const num = c0 && c0.roll === false ? `${c0.prefix || ''}${c0.to.toLocaleString('en-US')}${c0.suffix || ''}` : undefined;
+        if (sc.dark === 'ember') {
+          // one small fire, alone; then the words, already complete, and it flares
+          this.clearCaption();
+          this.darkness(0).classList.add('ember');
+          await this.holdTo((sync ? this.sc.t0 : this.clock()) + (sc.alone ?? 1200)); if (!alive()) return;
+          this.night?.classList.add('flare');
+          this.say(sc.kicker, sc.text, sc.sub, num);
+          this.hit(sc.hit);
+          this.glow(sc);
+          await this.holdTo(Math.max(end, this.clock() + factMs(sc.text, sc.sub))); if (!alive()) return;
+          return;
+        }
+        if (sc.dark === 'zero') { await this.zero(sc); if (!alive()) return; }
+        // the camera flies in from the whole land; from one place seen close to the next it cuts, in the dark of the shutter,
+        // while the words are already up
+        const near = !!sc.at && !sc.dark && !a.monsoon.active && !a.eras.active && prev?.kind !== 'title' && a.map.cam.s > 2.2 * a.homeView().s;
+        const fly = !sc.at ? Promise.resolve() : near ? this.cutTo(sc.at, tok) : this.goTo(sc.at, sc.dark ? 0 : Math.max(700, Math.min(1800, ms * 0.55)));
         const shown = this.clock();
-        if (sc.count) {
+        if (sc.count && num === undefined) {
           const c = sc.count;
           this.say(sc.kicker, sc.text, sc.sub, `${c.prefix || ''}0${c.suffix || ''}`);
           // a riser / whoosh leads into the roll; any other hit lands with the number, on the beat
           const lead = sc.hit === 'riser' || sc.hit === 'whoosh';
           if (lead) this.hit(sc.hit);
           const rollMs = Math.min(1500, ms * 0.5);
+          if (sc.dark === 'open') {
+            // the light grows exactly as the number does
+            this.darkness(HOLE[0]);
+            const k = Math.max(1, Math.min(1.6, window.innerWidth / 390)), t1 = sync ? Math.max(this.sc.t0, shown) : shown;
+            this.frames(() => {
+              if (!alive() || !this.night) return false;
+              const u = Math.min(1, Math.max(0, (this.clock() - t1) / rollMs));
+              this.hole(HOLE[0] + (HOLE[1] * k - HOLE[0]) * (1 - Math.pow(1 - u, 4)), window.innerWidth * 0.5, window.innerHeight * 0.43);
+              return u < 1;
+            });
+          }
           await this.roll(c.to, c.prefix || '', c.suffix || '', rollMs, sync ? Math.max(this.sc.t0, shown) : null); if (!alive()) return;
           if (!lead) this.hit(sc.hit);
+          this.glow(sc);
           await this.holdTo(Math.max(end, shown + floor, this.clock() + 400));
         } else {
-          this.say(sc.kicker, sc.text, sc.sub);
-          this.hit(sc.hit);
-          await this.holdTo(Math.max(end, shown + floor));
+          this.say(sc.kicker, sc.text, sc.sub, num);
+          if (sc.dark !== 'zero') { this.hit(sc.hit); this.glow(sc); } // (the zero came in with them)
+          await this.holdTo(Math.max(end, shown + (sc.dark === 'zero' ? factMs(sc.text, sc.sub) : floor)));
         }
         if (!alive()) return;
         // on timers the camera gets a moment to land; on the music the next scene keeps the beat
@@ -1313,22 +1635,44 @@ export class IntroDirector {
         this.setAncient(false);
         const beat = sc.beatMs ?? sleepMs.beat;
         const end = this.endAt(this.nominal(sc, k, scenes));
-        // each fact on its own beat of the plan (a long one never pushes the rest late)
+        // each fact on its own beat of the plan (a long one never pushes the rest late). The light is a shutter: it closes
+        // just before the beat, the camera cuts in the dark, and it opens on the beat with the words (a view still being
+        // painted holds it shut a moment longer)
         let at = sync ? this.sc.t0 : this.clock();
+        const wet = a.monsoon.active; // never over the rain
+        let paint = 110, slip = 0; // (slip: how late the last picture opened: a slow device closes that much earlier)
         for (let j = 0; j < sc.facts.length; j++) {
           const f = sc.facts[j];
           const ms = burstMs(beat, f.text);
-          if (j) await this.holdTo(at);
+          // (closed early enough for the last view's painting time, so it opens on the beat)
+          const lead = j ? Math.min(SHUT_MAX + Math.min(slip, 150), SHUT + paint * 1.15 + slip) : 0;
+          if (j) await this.holdTo(at - lead);
           if (!alive()) return;
-          const shown = this.clock();
-          this.say(undefined, f.text, f.sub);
-          this.hit(j === 0 ? sc.hit : 'tick');
-          if (f.at) this.burstMove(f.at, ms);
-          at += ms;
-          // the floor: long enough to read the headline (the place under it is a glance)
-          const floor = Math.min(ms, Math.max(800, 250 + 230 * words(f.text)));
-          if (j === sc.facts.length - 1) at = end;
-          at = Math.max(at, shown + floor);
+          const place = !!f.at && ('city' in f.at || 'lonlat' in f.at);
+          let shown = 0;
+          const speak = () => { shown = this.clock(); this.say(undefined, f.text, f.sub); this.hit(j === 0 ? sc.hit : 'tick'); };
+          // (the first line and its hit are on the beat, over the dark: there was no time to make its picture ready)
+          if (!j) speak();
+          if (f.at && !wet) {
+            this.shut(true);
+            await this.wait(SHUT); if (!alive()) return;
+            this.subject(f.at, 'country' in f.at);
+            this.dim(place && !a.eras.active && state.lens !== 'lights');
+            void this.goTo(f.at, 0);
+            const cut = this.live();
+            await Promise.race([nextFrame().then(() => a.map.painted()), this.wait(SHUT_MAX - SHUT)]); if (!alive()) return;
+            paint = Math.max(60, this.live() - cut);
+            if (j) { await this.holdTo(at); if (!alive()) return; }
+            this.shut(false);
+            const after = sc.facts[j + 1] ?? (next?.kind === 'fact' ? next : undefined);
+            this.ready(after?.at);
+          } else if (j) { await this.holdTo(at); if (!alive()) return; }
+          if (j) speak();
+          if (f.at && wet) this.burstMove(f.at, ms);
+          slip = Math.min(500, Math.max(0, shown - at + slip * 0.5));
+          // the beats hold: a picture that opened late gives its time back (its line stays up while the next one is made
+          // ready), but none goes before its line can be read at a glance
+          at = Math.max(j === sc.facts.length - 1 ? end : at + ms, shown + Math.min(ms, 600));
         }
         await this.holdTo(at); if (!alive()) return;
         this.untilt();
@@ -1363,7 +1707,7 @@ export class IntroDirector {
         if (a.panel) a.closePanels();
         this.setAncient(false);
         const end = this.endAt(this.nominal(sc, k, scenes));
-        const ready = state.lens === sc.lens; // painted ahead (under a black card or the prologue's last frame)
+        const ready = state.lens === view(sc.lens); // painted ahead (under a black card or the prologue's last frame)
         // the caption and the hit come with the new colours, not before them: not painted ahead, the whole view
         // is painted in one frame (a short freeze on the beat beats a hit over the old colours), then the camera moves
         if (!ready) { await this.paintLens(sc.lens); if (!alive()) return; }
@@ -1371,6 +1715,7 @@ export class IntroDirector {
         const shown = this.clock();
         this.say(sc.kicker, sc.text);
         this.hit(sc.hit);
+        this.glow(sc);
         await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text))); if (!alive()) return;
         if (!sync) { await Promise.race([fly, this.wait(1000)]); if (!alive()) return; }
         if (sc.at?.tilt) this.untilt();
@@ -1386,6 +1731,7 @@ export class IntroDirector {
         const end = this.endAt(ms);
         this.say(sc.kicker, sc.text);
         this.hit(sc.hit);
+        this.glow(sc);
         if (!framed) void a.home(1000);
         if (a.monsoon.month !== months[0] || !a.monsoon.active) {
           // the caption is drawn first: the new month's colours (heavy on a slow device) follow a frame later
@@ -1451,7 +1797,7 @@ export class IntroDirector {
         // each dwell
         await new Promise<void>((resolve) => {
           // on the music the counter runs from the scene's beat (a slow first year is caught up, not added on)
-          const t0 = sync ? Math.max(this.sc.t0, this.clock() - 400) : this.clock();
+          const t0 = sync ? (sc.black ? this.sc.t0 : Math.max(this.sc.t0, this.clock() - 400)) : this.clock();
           let shownK = 0;
           this.frames(() => {
             const f = (this.clock() - t0) / dwell;
@@ -1464,7 +1810,8 @@ export class IntroDirector {
           });
         });
         if (!alive()) return;
-        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text), this.clock() + 400)); if (!alive()) return;
+        if (sc.clear) this.clearCaption(); // the last year stands alone
+        await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text), this.clock() + (sc.black ? 150 : 400))); if (!alive()) return;
         if (sc.black) return; // the black stays until the next scene lifts it
         yel.classList.add('out');
         this.timers.push(window.setTimeout(() => { yel.remove(); if (this.yearEl === yel) this.yearEl = null; }, 500));
@@ -1479,57 +1826,174 @@ export class IntroDirector {
         return;
       }
       case 'cta': {
+        if (sc.night && this.night && this.lensKnown('lights') && !reducedMotion()) { await this.nightfall(sc, tok); return; }
+        this.dropNight();
         this.setAncient(false);
         await this.plain(tok); if (!alive()) return;
         this.untilt();
         // after a title card: let the card go before the last line comes in (no double exposure)
         if (prev?.kind === 'title') { await this.wait(450); if (!alive()) return; }
-        void a.home(1100);
+        if (a.atHome() || prev?.kind === 'title') void a.home(1100);
+        else {
+          // from a place seen close: the light goes out, and comes back on over the whole land
+          this.shut(true);
+          this.clearCaption();
+          await this.wait(SHUT + 40); if (!alive()) return;
+          void a.home(0);
+          await Promise.race([nextFrame().then(() => a.map.painted()), this.wait(900)]); if (!alive()) return;
+          this.shutter?.classList.add('slow');
+          this.shut(false);
+        }
         const kicker = sc.kicker ?? 'Your turn';
         const ms = Math.max(sc.ms ?? sleepMs.cta, readMs(kicker, sc.text));
         this.say(kicker, sc.text);
-        // the next track's "now playing" credit waits until this last line has gone (it would cover it on phones)
-        this.app.sound.holdCredit(ms + 900);
         this.stopMusic(2.5);
-        // the top bar and the search box come back and the search box lights up: the film ends on a door,
-        // not a wall (the rest of the controls follow at the hand-over)
-        document.body.classList.add('ix-cta');
-        const r = this.door(finePointer());
-        if (!reducedMotion()) this.hooks.burst(r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + r.height / 2 : window.innerHeight * 0.5);
+        this.openDoor();
         await this.wait(ms); if (!alive()) return;
-        this.finish(true, false, true);
+        this.finish(true, true, true);
         return;
       }
     }
   }
 
-  /** prefers-reduced-motion: a few captions over the still map, then the hand-over (~10 s) */
-  private async calm(tok: number, v: IntroVariant) {
-    const lines: [string | undefined, string, string?][] = [];
-    for (const sc of v.scenes) {
-      if (lines.length >= 3) break;
-      switch (sc.kind) {
-        case 'title': lines.push([sc.kicker, sc.text]); break;
-        case 'fact': lines.push([sc.kicker, sc.text, sc.count ? `${sc.count.prefix || ''}${sc.count.to.toLocaleString('en-US')}${sc.count.suffix || ''}` : undefined]); break;
-        case 'burst': if (sc.facts[0]) lines.push([undefined, sc.facts[0].text]); break;
-        case 'city': { const c = this.app.findCity(sc.city); if (c) lines.push([sc.kicker, sc.text || c.name]); break; }
-        case 'lens': case 'monsoon': case 'history': lines.push([sc.kicker, sc.text]); break;
-        default: break;
-      }
-    }
-    markIntroSeen(v.id);
-    this.showCtl();
-    for (const [k, t, n] of lines) {
-      if (!this.alive(tok)) return;
-      this.say(k, t, undefined, n);
-      await this.wait(Math.max(2400, readMs(k, t)));
-    }
-    if (!this.alive(tok)) return;
-    const cta = v.scenes.find((s): s is Extract<Scene, { kind: 'cta' }> => s.kind === 'cta');
-    this.say(cta?.kicker ?? 'Your turn', cta?.text ?? 'Click anything. Explore.');
-    this.door(finePointer());
-    await this.wait(2200);
-    if (!this.alive(tok)) return;
-    this.finish(true, false, true);
+  /** the film ends on a door, not a wall: the top bar and the search box come back, and the box lights up and asks (the
+   *  rest of the controls follow at the hand-over). The next track's credit waits for the visitor's first touch */
+  private openDoor() {
+    this.app.map.film = null;
+    this.app.map.invalidate();
+    this.app.sound.holdCredit(Infinity);
+    document.body.classList.add('ix-cta');
+    const r = this.door(finePointer());
+    if (!reducedMotion()) this.hooks.burst(r ? r.left + r.width / 2 : window.innerWidth / 2, r ? r.top + r.height / 2 : window.innerHeight * 0.5);
   }
+
+  /** the hand-over out of a dark scene: the light opens over the whole land at night, holds, and day returns with the
+   *  controls. From an ember, it first goes to its own place on the land */
+  private async nightfall(sc: Extract<Scene, { kind: 'cta' }>, tok: number) {
+    const a = this.app, m = a.map;
+    const alive = () => this.alive(tok);
+    const W = window.innerWidth, H = window.innerHeight;
+    const kicker = sc.kicker ?? 'Your turn';
+    this.setAncient(false);
+    this.untilt();
+    this.subject(undefined, false);
+    this.stopMusic(2.5);
+    this.app.sound.holdCredit(Infinity);
+    if (state.lens !== 'lights') { await this.within(a.setLens('lights'), 1500); if (!alive()) return; }
+    let x = W / 2, y = H * 0.43, r0 = HOLE[1] * Math.max(1, Math.min(1.6, W / 390));
+    if (sc.night?.from) {
+      this.clearCaption();
+      // (a hole of light closes on its place first, and the camera steps back in the dark)
+      if (!this.night?.classList.contains('ember')) { await this.ease(480, (u) => this.hole(r0 * (1 - u), x, y)); if (!alive()) return; }
+      await this.within(a.home(0), 500); if (!alive()) return;
+      const [wx, wy] = lonLatToXY(a.d, sc.night.from[0], sc.night.from[1]);
+      const [tx, ty] = m.toScreen(wx, wy);
+      const x0 = x, y0 = y;
+      this.night?.classList.remove('flare');
+      this.night?.classList.add('slide');
+      if (this.night?.classList.contains('ember')) await this.ease(500, (u) => { x = x0 + (tx - x0) * u; y = y0 + (ty - y0) * u; this.hole(0, x, y); });
+      else { x = tx; y = ty; this.hole(0, x, y); }
+      if (!alive()) return;
+      r0 = 0;
+      await this.within(m.painted(), 600); if (!alive()) return;
+    } else void a.home(1600);
+    const R = Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) * 1.7;
+    this.night?.classList.add('open');
+    this.say(kicker, sc.text);
+    const shown = this.live();
+    await this.ease(1600, (u) => this.hole(r0 + (R - r0) * u * u * u, x, y)); if (!alive()) return;
+    this.dropNight(false);
+    await this.wait(Math.max(2400, readMs(kicker, sc.text) - (this.live() - shown))); if (!alive()) return;
+    // day
+    m.crossfade(900);
+    void a.setLens(null);
+    this.openDoor();
+    await this.wait(900); if (!alive()) return;
+    this.finish(true, true, true);
+  }
+
+  /** two amber glints in the dark: half a second of nothing, then they open (the hit with them), blink once, and stay a
+   *  moment over the next scene before they go out */
+  private eyes(hit?: Hit) {
+    const el = document.createElement('div');
+    el.className = 'ix-eyes';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i></i><i></i>';
+    document.body.appendChild(el);
+    void this.wait(500).then(() => { if (el.isConnected) { el.classList.add('on'); this.hit(hit); } });
+    void this.wait(1700).then(() => el.classList.add('blink'));
+    void this.wait(3500).then(() => { el.classList.add('out'); window.setTimeout(() => el.remove(), 500); });
+  }
+
+  /** a huge 0 alone on black, on the beat; then it opens and the land is inside it */
+  private async zero(sc: Extract<Scene, { kind: 'fact' }>) {
+    const tok = this.token;
+    this.clearCaption();
+    const el = this.layer('ix-zero', `<svg viewBox="-100 -100 200 200"><defs><linearGradient id="ix-z" x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset="0.42" stop-color="#f2d488"/><stop offset="0.78" stop-color="#c9964a"/><stop offset="1" stop-color="#8f6226"/></linearGradient></defs>
+      <path d="M-4000-4000H4000V4000H-4000Z M0-94C40-94 66-56 66 0S40 94 0 94S-66 56-66 0S-40-94 0-94Z" fill="#000" fill-rule="evenodd"/><path class="z-in" d="M0-86C28-86 46-52 46 0S28 86 0 86S-46 52-46 0S-28-86 0-86Z" fill="#000"/>
+      <path d="M0-94C40-94 66-56 66 0S40 94 0 94S-66 56-66 0S-40-94 0-94Z M0-85C-27-85-45-51-45 0S-27 85 0 85S45 51 45 0S27-85 0-85Z" fill="url(#ix-z)" fill-rule="evenodd"/></svg>`);
+    this.dropNight(false);
+    if (this.card) { this.card.remove(); this.card = null; } // (a cut from the card's black to the zero's)
+    this.hit(sc.hit);
+    this.glow(sc);
+    if (sc.at) void this.goTo(sc.at, 0);
+    const t0 = this.sc.sync ? this.sc.t0 : this.clock();
+    await this.holdTo(t0 + ZERO_ALONE); if (!this.alive(tok)) return;
+    el.classList.add('open');
+    await this.holdTo(t0 + ZERO_MS);
+    this.timers.push(window.setTimeout(() => el.remove(), 60));
+  }
+
+  /** prefers-reduced-motion: a few still pictures with simple fades, then the hand-over (~10 s) */
+  private async calm(tok: number, v: IntroVariant) {
+    const a = this.app;
+    const cta = v.scenes.find((s): s is Extract<Scene, { kind: 'cta' }> => s.kind === 'cta');
+    this.phase = 'film';
+    markIntroSeen(v.id);
+    document.body.classList.add('ix-film');
+    this.showCtl();
+    const cover = this.layer('ix-still on');
+    for (const st of v.stills ?? stillsOf(v)) {
+      // out, the picture changes unseen, in
+      this.clearCaption();
+      cover.classList.add('on');
+      await this.wait(420); if (!this.alive(tok)) return;
+      const y = st.year;
+      if (y != null && a.historyAvailable) await this.within(a.eras.setYear(y), 2500);
+      else if (a.eras.active) await this.within(a.setLens(null), 2500);
+      if (!this.alive(tok)) return;
+      this.setAncient(y != null && y < DEEP_YEAR);
+      if (!st.black) {
+        await this.within(a.map.painted(), 1500); if (!this.alive(tok)) return;
+        cover.classList.remove('on');
+      }
+      this.say(st.kicker, st.text, st.sub, st.num);
+      await this.wait(Math.max(2400, readMs(st.kicker, st.text, st.num, st.sub))); if (!this.alive(tok)) return;
+    }
+    this.clearCaption();
+    cover.classList.add('on');
+    await this.wait(420); if (!this.alive(tok)) return;
+    await this.plain(tok); if (!this.alive(tok)) return;
+    this.setAncient(false);
+    void a.home(0);
+    cover.classList.remove('on');
+    this.say(cta?.kicker ?? 'Your turn', cta?.text ?? 'Find your city.');
+    this.openDoor();
+    await this.wait(2600);
+    cover.remove();
+    if (!this.alive(tok)) return;
+    this.finish(true, true, true);
+  }
+}
+
+/** a film's still pictures when it names none: its first three lines */
+function stillsOf(v: IntroVariant): Still[] {
+  const out: Still[] = [];
+  for (const sc of v.scenes) {
+    if (out.length >= 3) break;
+    if (sc.kind === 'title') out.push({ kicker: sc.kicker, text: sc.text, black: true });
+    else if (sc.kind === 'fact') out.push({ kicker: sc.kicker, text: sc.text, sub: sc.sub, num: sc.count ? `${sc.count.prefix || ''}${sc.count.to.toLocaleString('en-US')}${sc.count.suffix || ''}` : undefined });
+    else if (sc.kind === 'burst' && sc.facts[0]) out.push({ text: sc.facts[0].text, sub: sc.facts[0].sub });
+  }
+  return out;
 }

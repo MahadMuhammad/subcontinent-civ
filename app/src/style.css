@@ -288,19 +288,6 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 5px; border: 1px soli
 .ex-table .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
 .ex-scroll { max-height: 340px; overflow-y: auto; }
 
-/* ---------- loading ---------- */
-#loading { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: radial-gradient(ellipse at center, #17405a 0%, #081620 75%); }
-#loading.done { pointer-events: none; }
-.loading-inner { text-align: center; width: min(460px, 90vw); }
-.loading-hex { width: 70px; height: 80px; margin: 0 auto 16px; background: var(--gold); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); position: relative; }
-.loading-hex::after { content: ''; position: absolute; inset: 5px; clip-path: inherit; background: radial-gradient(circle at 40% 35%, #f0a050, #8c3d10); }
-#loading h1 { font-size: 40px; color: var(--parch); letter-spacing: 0.08em; }
-#loading h1 b { color: var(--gold2); }
-.loading-sub { font-family: var(--serif); font-style: italic; font-size: 18px; color: var(--muted); margin: 6px 0 22px; }
-.bar { height: 10px; border: 1px solid var(--gold); border-radius: 6px; padding: 1px; background: #06131b; }
-#load-bar { height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #8a6a20, var(--gold2)); }
-.loading-label { font-size: 12px; color: var(--muted); margin-top: 8px; }
-
 /* ---------- responsive ---------- */
 @media (max-width: 1560px) {
   .totals .chip.y small { display: none; }

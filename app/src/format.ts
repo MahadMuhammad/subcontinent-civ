@@ -59,7 +59,7 @@ export function fmt(v: Scalar | undefined, info?: ColumnInfo | string | null, op
     case 'float3': s = v.toFixed(3); break;
     case 'pct': s = (Math.abs(v) < 10 ? nf1.format(v) : nf0.format(v)) + '%'; unitDone = true; break;
     case 'share': case 'frac': { const p = v * 100; s = (Math.abs(p) < 10 ? nf1.format(p) : nf0.format(p)) + '%'; unitDone = true; break; }
-    case 'usd': s = '$' + (Math.abs(v) >= 1e5 || opts.short ? compact(v) : nf0.format(v)) + (!opts.short && /ppp/i.test(u) ? ' PPP' : ''); unitDone = true; break;
+    case 'usd': s = '$' + (Math.abs(v) >= 1e5 || opts.short ? compact(v) : nf0.format(v)); unitDone = true; break;
     case 'usd_bn': s = '$' + nf1.format(v) + ' bn'; unitDone = true; break;
     case 'compact': s = compact(v); break;
     case 'km': s = nf0.format(v) + ' km'; unitDone = true; break;

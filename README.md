@@ -28,14 +28,15 @@ The full story is in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built).
   - Cities: districts come from each city's real specialisations, and epithets from its census workforce.
     Bengaluru is "Silicon City"; Firozabad is "Glass City", with 20× the national share of glassworkers.
   - Great People: notable people from Wikidata, placed by birthplace.
-- **Intro films.** A first visit without a deep link opens with a "Tap to enter" gate and one of eleven short films
-  played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the oldest living
-  cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and islands and coasts.
-  It begins with a **continental-drift prologue** drawn in the map's own hex style: India breaks away from Africa,
-  races north and crashes into Asia, and the Himalaya rise. The first click, drag, scroll, touch or key hands the map
-  over; Skip or `Esc` ends the film. Returning visitors go straight to the map with a small **Today** card (a fact
-  of the day and, when the year is a round anniversary of a timeline event, that event) and an opt-in "Watch a film
-  you haven't seen"; `?intro=<id>` picks a film; `I` replays. A calm version plays under reduced motion.
+- **Intro films.** A first visit without a deep link opens on the land just before sunrise and offers one of eleven
+  short films played on the live map: seven nations, the roof of the world, rewind to Bhimbetka, the monsoon, the
+  oldest living cities, firsts and wonders, megacities, gifts to the world, faiths and festivals, the wild, and
+  islands and coasts. It begins with a **continental-drift prologue** painted like the map itself: India breaks
+  away from Africa, races north and crashes into Asia, and the Himalaya rise. Only Skip or `Esc` ends a film; every
+  ending returns to the whole land and asks "Where are you from?". Returning visitors go straight to the map with a
+  small **Today** card (a fact of the day and, when the year is a round anniversary of a timeline event, that event)
+  and an opt-in "Watch a film you haven't seen"; `?intro=<id>` picks a film; `I` replays. A calm version plays under
+  reduced motion.
 - **Cities and City View.** The city counter opens a sortable, filterable list of all 577 cities (over 100,000
   people). Selecting a city puts it in a spotlight: its territory is lit with a gold border, the rest of the map
   dims, and City View shows its districts, epithet, workforce, chronicle and Great People.
@@ -48,7 +49,7 @@ The full story is in [the guide](docs/HOW_IT_WAS_BUILT.md#2-how-it-was-built).
   head-to-head **comparison** of two cities or districts.
 - **Sound.** Music by Kevin MacLeod: intro themes, an exploration playlist, a History theme and a tour theme. The
   intro films' accents are real recorded hits (orchestral, drum and cymbal one-shots cut from his recordings) on
-  the films' story beats, not synthesis. Nothing plays before the first tap; mute with one click or `M`. Optional
+  the films' story beats, and the map itself has three soft recorded drum strokes; nothing is synthesized. Nothing plays before the first tap; mute with one click or `M`. Optional
   narration of tour stops uses the browser's speech synthesis (off by default).
 - **Disputed borders, shown neutrally.** The default view is de facto administration with disputed areas hatched.
   The Worldview menu redraws the map as India, Pakistan, China or Nepal officially claims it.
@@ -98,6 +99,7 @@ The intro films' data and audio are committed; rebuild them only when you change
 | Asset | Command | Notes |
 |---|---|---|
 | `app/public/intro/drift.json` (continental-drift film) | `bash pipeline/run_all.sh drift` | Needs the `grid` and `app` stages' outputs. Fetches the NASA Blue Marble textures if they are missing; see [`pipeline/80_drift/NOTES.md`](pipeline/80_drift/NOTES.md). |
+| `app/public/intro/dawn.webp` (the opening picture) | `python3 pipeline/86_dawn.py [height.npy]` | Needs the elevation grid written by the light stage (`pipeline/85_light`). |
 | `app/src/search/names.json` (names that search understands) | `python3 pipeline/85_search/build_names.py` | About three minutes; needs network access to Wikidata (CC0). |
 | `app/public/og-city.jpg` (link preview of the `/c/<city>` pages) | `node scripts/pages/og-city.mjs` | Run after `scripts/pages/build.sh`; draws the built map. The pages themselves are made by `scripts/pages/city-pages.mjs` during the build. |
 | `app/public/audio/intro-*.mp3` (intro music) | `python3 trailer/make_intro_audio.py` | Needs the source tracks in `data/raw/incompetech/` and the beat grid in `trailer/build/music.json`: run `bash trailer/make_trailer.sh` once first. |
@@ -163,9 +165,9 @@ Details, including GitHub Pages and nginx alternatives, are in
 
 ## Privacy
 
-No ads, no accounts, and no tracking by default. Google Analytics (GA4) loads only if a visitor opts in, on the
-first intro card or in Civilopedia → About; it is off until then, and opting out stops further events. Preferences
-(sound, intros already seen, the analytics choice) are kept in the browser's localStorage. The
+No ads, no accounts, and no tracking by default. Google Analytics (GA4) loads only if a visitor says yes, to one
+question asked once after they have opened a place or in Civilopedia → About; it is off until then, and opting out stops further events. Preferences
+(sound, intros already seen, day or night map, the analytics choice) are kept in the browser's localStorage. The
 Content-Security-Policy also allows Cloudflare Web Analytics, which counts page views without cookies when it is
 enabled for the site. Details: [app/README.md](app/README.md#analytics).
 
@@ -194,7 +196,7 @@ enabled for the site. Details: [app/README.md](app/README.md#analytics).
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "Dhaka", "Jalandhar", "Hidden Wonders", "Our Story
   Begins", "Vadodora", "Naraina" and "Discovery Hit". The intro films use looping excerpts.
 - **Sound effects** (same licence): the site's intro hits are one-shots cut from Kevin MacLeod's "Ambush",
-  "Naraina", "Western Streets" and "Redletter". The trailer's accents come from a larger library cut from his
+  "Naraina", "Western Streets" and "Redletter", and the map's three drum strokes from "Western Streets". The trailer's accents come from a larger library cut from his
   recordings; [`DATA_LICENSE.md`](DATA_LICENSE.md#music) lists which pieces each cut uses, and
   `trailer/sfx/sfx.json` gives every sample's source and timestamp.
 - **Imagery:** NASA Earth Observatory (Blue Marble, public domain). **Outlines:** Natural Earth (public domain).

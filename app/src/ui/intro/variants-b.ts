@@ -15,6 +15,7 @@ const SRIHARIKOTA: [number, number] = [80.222, 13.717];  // wonders.json "Satish
 const MEHRGARH: [number, number] = [67.62, 29.38];       // eras.json timeline "Mehrgarh" (facts-history pk-cotton anchor)
 const TAKTSANG: [number, number] = [89.363, 27.492];     // Paro Taktsang (facts-nature bt-taktsang anchor)
 const HANIFARU: [number, number] = [73.146, 5.177];      // Hanifaru Bay, Baa Atoll (facts-nature mv-hanifaru)
+const KARACHI: [number, number] = [67.01, 24.86];        // cities.json Karachi (Wikipedia coord)
 const NALANDA: [number, number] = [85.443, 25.137];      // wonders.json "Nalanda Mahavihara" (Wikipedia coord)
 
 export const VARIANTS_B: IntroVariant[] = [
@@ -24,6 +25,11 @@ export const VARIANTS_B: IntroVariant[] = [
     id: 'megacities',
     name: 'Megacities: one in four humans, and your city',
     music: 'intro-megacities',
+    stills: [
+      { kicker: 'Dhaka · Bangladesh', num: '37,307,160', text: 'people in one city', sub: 'The second-largest city on Earth.' },
+      { kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', black: true },
+      { kicker: 'Karachi · today', num: '21,031,703', text: 'people call it home', sub: 'From one village, in under 300 years.' },
+    ],
     scenes: [
       // HOOK. lenses.json "density" (people per km² of every place), the whole land tilted like a tabletop
       { kind: 'lens', lens: 'density', kicker: 'Seen from above', text: 'Now count the people.', at: { home: true, tilt: true }, hit: 'braam', ms: 1900 },
@@ -60,10 +66,12 @@ export const VARIANTS_B: IntroVariant[] = [
       // cue 40.0 + 1.5 s of roll)
       { kind: 'title', kicker: 'Karachi, 1729', text: 'A fortified village called Kolachi.', ms: 4400, cue: 35.45, hush: true },
       // PEAK: cities.json Karachi pop 21,031,703 (2025); 2025 − 1729 = 296 years
-      { kind: 'fact', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.', at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300, cue: 40.0 },
+      // Out of the black, one light at Karachi grows as the number does, over the land at night (lenses.json "lights")
+      { kind: 'fact', dark: 'open', lens: 'lights', kicker: 'Karachi · today', count: { to: 21031703 }, text: 'people call it home', sub: 'From one village, in under 300 years.',
+        at: { city: 'Karachi', zoom: 1.5 }, hit: 'boom', ms: 4300, cue: 40.0, glow: true },
       // HAND-OVER. meta.json totals.ALL.pop 1.94 billion (no city count on screen: the map's cities are the large
       // urban centres only, and visitors read a count as "all the cities")
-      { kind: 'cta', kicker: 'Seven nations. 1.9 billion people.', text: 'One of them is yours.', ms: 3400 },
+      { kind: 'cta', kicker: 'Seven nations. 1.9 billion people.', text: 'One of them is yours.', night: { from: KARACHI } },
     ],
   },
 
@@ -76,6 +84,11 @@ export const VARIANTS_B: IntroVariant[] = [
     id: 'gifts-to-the-world',
     name: 'Gifts to the world: ideas, games, science',
     music: 'intro-discovery',
+    stills: [
+      { text: "Every number you've ever written…", black: true },
+      { kicker: 'Zero · the decimal system', text: 'It started here.', sub: 'Brahmagupta set its rules in 628 CE.' },
+      { kicker: 'Bangladesh · Dhaka', text: 'Salt, sugar, water.', sub: 'Proven in Dhaka and Kolkata. Tens of millions saved.' },
+    ],
     scenes: [
       { kind: 'title', text: "Every number you've ever written…", hit: 'braam', ms: 2400 },
       // https://en.wikipedia.org/wiki/0 — "A decimal place value grapheme for zero was developed in India"; "Rules governing the
@@ -83,7 +96,8 @@ export const VARIANTS_B: IntroVariant[] = [
       // (composed 628 CE); encyclopedia.json impact "Decimal place-value numerals and zero" (reached Europe as 'Hindu-Arabic
       // numerals'). Framed on the whole land, not one modern state.
       { kind: 'fact', kicker: 'Zero · the decimal system', text: 'It started here.', sub: 'Brahmagupta set its rules in 628 CE.',
-        at: { home: true, tilt: true }, hit: 'boom', ms: 3750 },
+        // (a huge 0 on the bar at 15.0 s; it opens and the land is inside it; the words follow)
+        dark: 'zero', at: { home: true }, hit: 'boom', ms: 5000, cue: 15.0, glow: true },
       // the rush: one gift every half bar, across four countries (wide shots, so each place is on screen as its line lands)
       { kind: 'burst', beatMs: 1250, hit: 'boom', facts: [
         // https://en.wikipedia.org/wiki/Chaturanga — "first known from India around the seventh century CE"; "the prevailing view
@@ -100,13 +114,13 @@ export const VARIANTS_B: IntroVariant[] = [
         { text: "Beijing's White Stupa", sub: "Built by Nepal's Araniko", at: { city: 'Kathmandu', zoom: 1.1 } },
         // https://en.wikipedia.org/wiki/Gross_National_Happiness — 1972, "more important than Gross Domestic Product"; 2011 UN
         // resolution 65/309 urged "member nations to follow the example of Bhutan and measure happiness"
-        { text: 'Happiness before GDP', sub: 'Bhutan, 1972. The UN followed.', at: { city: 'Thimphu', zoom: 1.1 } },
+        { text: 'Happiness before wealth', sub: 'Bhutan, 1972. The UN followed.', at: { city: 'Thimphu', zoom: 1.1 } },
       ] },
       // https://en.wikipedia.org/wiki/Nalanda_mahavihara — "Widely considered to be among the greatest centres of learning in the
       // ancient world and often referred to as 'the world's first residential university'"; students and pilgrims came from
       // China (Xuanzang, Yijing) and Korea; wonders.json "Nalanda Mahavihara" (coord 25.137 N, 85.443 E)
       { kind: 'fact', kicker: 'India · Nalanda', text: 'Students crossed Asia to learn here.', sub: "Often called the world's first residential university.",
-        at: { lonlat: NALANDA, zoom: 2, tilt: true }, ms: 4850 },
+        at: { lonlat: NALANDA, zoom: 2, tilt: true }, ms: 3750 },
       // encyclopedia.json impact "Oral rehydration therapy": "Clinical trials in Dhaka (Cholera Research Laboratory, now
       // icddr,b) and Kolkata established ORS, which has saved tens of millions of lives"; facts.json #196
       // (cue: on the bar line at 30.0 s, two bars before the hand-over)
@@ -127,7 +141,7 @@ export const VARIANTS_B: IntroVariant[] = [
       { kind: 'title', text: 'First, one lamp.', ms: 4700, hush: true },
       // AWE. lenses.json "lights" (night lights seen from space); encyclopedia.json arts "Diwali / Deepavali"
       // (festival of lights of Hindus, Jains and Sikhs) and "Tihar" (Nepal's five-day festival of lights)
-      { kind: 'lens', lens: 'lights', kicker: 'Diwali · Deepavali · Tihar', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400 },
+      { kind: 'lens', lens: 'lights', kicker: 'Diwali · Deepavali · Tihar', text: 'Then a whole land of lights.', at: { home: true, tilt: true }, hit: 'braam', ms: 2400, glow: true },
       // DISBELIEF. https://en.wikipedia.org/wiki/2025_Prayag_Maha_Kumbh_Mela — 13 Jan–26 Feb 2025, "spanning 45 days",
       // "more than 660 million (66 crores) people had taken a dip", at the Triveni Sangam (Ganges, Yamuna, Saraswati);
       // encyclopedia.json arts "Kumbh Mela": "among the largest peaceful gatherings on Earth" (the count is the official one,
@@ -141,7 +155,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // subcontinent). Cities from four nations, India's among them
       { kind: 'fact', kicker: 'Eid', count: { to: 550, prefix: 'Over ', suffix: ' million' }, text: 'celebrate Eid here', sub: 'From Lahore and Delhi to Dhaka and Malé.', at: { home: true, tilt: true }, hit: 'whoosh', ms: 4200 },
       // the lights go down: the plain land again, so the holy places are not all one glowing field
-      { kind: 'lens', lens: 'terrain', kicker: 'One land', text: 'Many ways to pray.', at: { home: true }, ms: 2474 },
+      { kind: 'lens', lens: 'land', kicker: 'One land', text: 'Many ways to pray.', at: { home: true }, ms: 2474 },
       // RUSH across six nations, one holy place per two beats
       {
         kind: 'burst', beatMs: 1237, hit: 'whoosh',
@@ -150,8 +164,9 @@ export const VARIANTS_B: IntroVariant[] = [
           // (https://en.wikipedia.org/wiki/Lumbini_pillar_inscription — "The Lumbini pillar itself, set up where the Buddha was
           // born"); wonders.json "Lumbini" (NPL). The evidence is in the stone, so no hedge on screen (rewind names the pillar)
           { text: "Lumbini: the Buddha's birthplace", sub: 'Nepal', at: { lonlat: LUMBINI, zoom: 0.7 } },
-          // encyclopedia.json history: "Vardhamana Mahavira, the 24th Tirthankara of Jainism, is born near Vaishali"
-          { text: 'Mahavira, born near Vaishali', sub: 'Jainism · India', at: { lonlat: VAISHALI, zoom: 0.7 } },
+          // encyclopedia.json history: "Vardhamana Mahavira, the 24th Tirthankara of Jainism, is born near Vaishali" (or
+          // Kundagrama elsewhere in Bihar: the traditions differ, both in Bihar)
+          { text: 'Mahavira, born in Bihar', sub: 'Jainism · India', at: { lonlat: VAISHALI, zoom: 0.7 } },
           // https://en.wikipedia.org/wiki/Nankana_Sahib — Guru Nanak "was born and based here"; encyclopedia arts "Guru Nanak Gurpurab"
           { text: "Nankana Sahib: Guru Nanak's birthplace", sub: 'Pakistan', at: { lonlat: NANKANA, zoom: 0.7 } },
           // encyclopedia.json arts "Holi": "Spring festival of colours", sub "North India and Nepal"
@@ -181,14 +196,19 @@ export const VARIANTS_B: IntroVariant[] = [
     name: 'The wild: tigers, mangroves, rhinos, lions',
     music: 'intro-naraina',
     musicStart: 12.4,
+    stills: [
+      { text: 'Something is watching you.', black: true },
+      { kicker: 'Around 1900', text: "India's lions: almost gone.", black: true },
+      { kicker: 'Gir, Gujarat · 2025', num: '891', text: 'wild lions today', sub: 'The only wild lions outside Africa.' },
+    ],
     scenes: [
-      { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 2400 },
+      { kind: 'title', text: 'Something is watching you.', hit: 'boom', ms: 3000, eyes: true },
       // https://en.wikipedia.org/wiki/Sundarbans — "the world's largest mangrove forest" (Bangladesh's Khulna Division and
       // West Bengal); "tigers live here and swim among the mangrove islands". A card over the painted map (the mangrove hexes
       // in their own dark green). (Not the "protected" lens: it is WDPA-derived and the public build leaves it out, so the
       // scene played with no caption; not "forest" either: the land-cover survey counts mangroves apart from trees.)
       { kind: 'fact', kicker: 'Bangladesh · India', text: 'Here, tigers swim between islands.', sub: "The Sundarbans, Earth's largest mangroves.",
-        at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, hit: 'braam', ms: 3700 }, // (the tigers' count lands on the downbeat at 20.0 s)
+        at: { lonlat: SUNDARBANS, zoom: 1.9, tilt: true }, ms: 3100 }, // (the tigers' count lands on the downbeat at 20.0 s)
       // https://en.wikipedia.org/wiki/Bengal_tiger — "As of 2022, the Bengal tiger population was estimated at 3,167–3,682
       // individuals in India"; "It is the national animal of India and Bangladesh" (facts.json #34); encyclopedia.json
       // wildlife "Bengal tiger": India's 2022 census "about 3,700 wild tigers, roughly three-quarters of the world total"
@@ -226,7 +246,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // site data (coordinator) and https://en.wikipedia.org/wiki/Asiatic_lion — "an estimated 891 lions in the wild" (May
       // 2025); encyclopedia.json wildlife "Asiatic lion": the only wild lions outside Africa, in and around Gir
       { kind: 'fact', kicker: 'Gir, Gujarat · 2025', count: { to: 891 }, text: 'wild lions today', sub: 'The only wild lions outside Africa.',
-        at: { city: 'Junagadh', zoom: 1.8, tilt: true }, hit: 'braam', ms: 4600, cue: 34.9 }, // (the groove's return)
+        at: { city: 'Junagadh', zoom: 1.8, tilt: true }, hit: 'braam', ms: 4600, cue: 34.9, glow: true }, // (the groove's return)
       { kind: 'cta', kicker: 'Seven nations, one wild land', text: 'What lives near you?', ms: 3400 },
     ],
   },
@@ -270,7 +290,7 @@ export const VARIANTS_B: IntroVariant[] = [
       // southernmost cities of the Indus Valley Civilisation (hedged: Leshnik 1968 and Yule 1982 read the basin as a tank)
       { kind: 'fact', kicker: 'Lothal · Gujarat, India', text: "Perhaps one of Earth's first docks.",
         sub: 'Built by the Indus people.',
-        at: { lonlat: [72.249, 22.522], zoom: 1.6, tilt: true }, hit: 'braam', ms: 4600, cue: 29.5, ancient: true },
+        at: { lonlat: [72.249, 22.522], zoom: 1.6, tilt: true }, hit: 'braam', ms: 4600, cue: 29.5, ancient: true, glow: true },
       // RUSH back to today, one coast per two beats
       {
         kind: 'burst', beatMs: 1151, hit: 'whoosh',
@@ -281,8 +301,9 @@ export const VARIANTS_B: IntroVariant[] = [
           // https://en.wikipedia.org/wiki/Rehbar-I — first launched "in Sonmiani on 7 June 1962", making Pakistan the "first
           // country in South Asia" to launch a rocket into space; research pk-rehbar (high). Sonmiani launch site 66.74 E 25.19 N
           { text: "South Asia's first space rocket", sub: 'Sonmiani, Pakistan · 1962', at: { lonlat: [66.74, 25.19], zoom: 1.4 } },
-          // https://en.wikipedia.org/wiki/Trincomalee — Nelson called it "the finest harbour in the world"
-          { text: "'The finest harbour'", sub: "Trincomalee · Nelson's words", at: { city: 'Trincomalee', zoom: 1.6 } },
+          // https://en.wikipedia.org/wiki/Trincomalee — one of the largest natural harbours in the world (the words
+          // often given to Nelson have no good source, so they are not used)
+          { text: 'A great natural harbour', sub: 'Trincomalee, Sri Lanka', at: { city: 'Trincomalee', zoom: 1.6 } },
           // https://en.wikipedia.org/wiki/Cox%27s_Bazar — an unbroken sandy sea beach of about 120 km (the article also gives 150 km,
           // so "about" stays on screen); research facts-nature.json bd-coxs-bazar (medium)
           { text: 'About 120 km of beach', sub: "Cox's Bazar, Bangladesh", at: { city: "Cox's Bazar", zoom: 1.4 } },

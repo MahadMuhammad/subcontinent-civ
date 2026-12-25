@@ -1,6 +1,7 @@
 // Sound: background music (exploration playlist ↔ History track ↔ tour track, ~1.5 s crossfades), the
 // first-screen intro films' music (an 'intro' override over the mode playlist) and their cinematic hits (real
-// recorded one-shots, audio/hits/), quiet synthesized UI effects (Web Audio) and optional tour narration (Web Speech API).
+// recorded one-shots, audio/hits/), the map's own three soft drum strokes (play()) and optional tour narration (Web Speech
+// API). Nothing is synthesized: every sound is cut from a real recording (trailer/make_sfx.py).
 //
 // Browser rules: nothing plays before the first user gesture; the AudioContext is created inside that
 // gesture. Files load lazily (preload="none") from audio/, same origin (CSP media-src 'self'); a file that
@@ -8,6 +9,7 @@
 // localStorage (scc.sound.v1, guarded). Automation (navigator.webdriver, or any window.civ call) turns
 // sound off for the session so the trailer capture under Playwright's fake clock is never affected
 // (window.__sccCine, set by a test, keeps it on so the intro films can be checked with sound).
+import { ICON_MUTE, ICON_SOUND } from './intro/icons';
 import { esc } from '../format';
 import { $ } from './dom';
 import { icon } from './icons';
@@ -15,7 +17,10 @@ import { automatedBrowser, storeJSON, storeSet } from './prefs';
 import './credits.css';
 
 export type SoundMode = 'explore' | 'history' | 'tour';
-export type Effect = 'click' | 'chime' | 'whoosh' | 'bell';
+/** the map's own sounds, for sound.play(): one soft recorded drum stroke each, well under the music.
+ *  `open`: a card or panel opens (0.4 s, light); `arrive`: the map lands on a place (1 s, low, ringing out);
+ *  `place`: a choice is set down (0.4 s, light and higher). Buttons, menus and hovers stay silent. */
+export type UISound = 'open' | 'arrive' | 'place';
 
 /** a music file and the piece(s) in it (all by Kevin MacLeod, CC BY 4.0); `with`: a second piece in the same file */
 export interface MusicTrack { file: string; title: string; with?: string }
@@ -46,7 +51,7 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-megacities.mp3', title: 'Jalandhar' },
     { file: 'intro-faiths.mp3', title: 'Vadodora' },
     // the flagship films: Jalandhar re-cut so its breakdown sits under their black cards (trailer/make_intro_recuts.py)
-    { file: 'intro-rewind.mp3', title: 'Jalandhar' },
+    { file: 'intro-rewind-2.mp3', title: 'Jalandhar' },
     { file: 'intro-seven.mp3', title: 'Jalandhar' },
   ],
 };
@@ -63,12 +68,20 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
  *  about 100 KB in all, fetched and decoded only after the audio is unlocked. */
 // Only low, percussive hits that sit in key with the intro music: no chimes, gamelan, bells, gongs, crashes or
 // orchestral hits with metallic partials (they read as "coins"), and no tick trains. braam = the Ambush hit,
-// boom = Naraina's final drum hit (low-passed); 'tick' and 'shimmer' play nothing.
+// boom = Naraina's final drum hit (without its cymbal); 'tick' and 'shimmer' play nothing.
 const HIT_FILES: Record<string, string[]> = {
-  braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
+  braam: ['braam-5'], boom: ['boom-4'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
 };
+/** the map's own sounds (play()): single drum strokes between rests, all from “Western Streets” */
+const UI_FILES: Record<UISound, string> = { open: 'open-1', arrive: 'arrive-1', place: 'place-1' };
+/** their levels on the effects bus. The files are matched at (momentary max) open and place −22, arrive −20 LUFS;
+ *  at the default volume that is about −38, −39 and −34 LUFS, under the music's −29 */
+const UI_LEVEL: Record<UISound, number> = { open: 0.18, arrive: 0.22, place: 0.16 };
+/** the same stroke again within this time (ms), or a light one on top of an arrival, is dropped */
+const UI_GAP = 140;
 /** the pieces the site's hits are cut from (credited with the music) — braam: “Ambush”; boom: “Naraina”;
- *  riser: “Western Streets” (an unpitched drum roll); whoosh: “Redletter” */
+ *  riser: “Western Streets” (an unpitched drum roll); whoosh: “Redletter”; the map's open / arrive / place strokes:
+ *  “Western Streets” */
 export const HIT_SOURCES = ['Ambush', 'Naraina', 'Western Streets', 'Redletter'];
 
 /** HTML credit line (sound menu + Civilopedia "About") */
@@ -76,7 +89,7 @@ export function musicCreditsHTML(): string {
   const fx = HIT_SOURCES.filter((t) => !PIECES.includes(t));
   return `Music: Kevin MacLeod (<a href="https://incompetech.com/" target="_blank" rel="noopener noreferrer">incompetech.com</a>), licensed under
     <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> —
-    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}. The intro films' sound effects are cut from these and from his
+    ${PIECES.map((t) => `“${esc(t)}”`).join(', ')}. The drums and other sound effects are cut from these and from his
     ${fx.map((t) => `“${esc(t)}”`).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`;
 }
 
@@ -87,12 +100,10 @@ const FADE = 1.5;
 const DUCK = 0.4;
 /** crossfade into an intro track */
 const INTRO_XFADE = 0.8;
-/** cinematic hits: level of each, under the music. At the default volume the intro music plays at about
- *  −29 LUFS (momentary median). make_sfx.py matches every variant of a kind (momentary max, decoded MP3: braam and
- *  boom −16.5, riser −16.4, whoosh −18.4, shimmer −20.4, tick −26.4 LUFS); these levels put the hits' peaks at
- *  (momentary max) braam −31, boom −32, riser −33, whoosh −35, shimmer −37, tick −43 LUFS, as the synthesized
- *  hits they replace. */
-const HIT_LEVEL: Record<string, number> = { braam: 0.19, boom: 0.17, tick: 0.15, riser: 0.15, whoosh: 0.15, shimmer: 0.15 };
+/** cinematic hits: the level of each. Set by what a phone speaker can play (above 300 Hz; 100 ms maximum, through the
+ *  limiter, at the default volume): braam −26.5 dBFS and boom −31, with the film music at −27.5 to −36.5 there. The cuts
+ *  before these (braam-4, boom-2) sat at −43 and −49, so on a phone they were not there at all. */
+const HIT_LEVEL: Record<string, number> = { braam: 0.68, boom: 0.5, tick: 0.15, riser: 0.27, whoosh: 0.27, shimmer: 0.15 };
 /** a hit whose file is still loading plays when it is ready if it is at most this late (s), else it is skipped */
 const HIT_LATE = 0.35;
 /** an intro film's hush (a black card in a quiet passage): the music drops ~13 dB under a gentle low-pass, going
@@ -101,6 +112,12 @@ const HUSH_GAIN = 0.224;
 const HUSH_LP = 1100;
 const HUSH_IN = 0.15;
 const HUSH_OUT = 0.25;
+/** an intro film's music plays this much above the map's (≈ +5 dB): it is the foreground there. It falls back with the
+ *  fade that ends the film. Capped at high volumes, so music plus a hit stays clear of clipping. */
+const INTRO_LEVEL = 1.78;
+/** a file that failed to load is asked for again after this long (ms), when the connection returns, or when the visitor
+ *  turns sound on */
+const RETRY_MS = 30000;
 
 interface Track { file: string; el: HTMLAudioElement; gain: GainNode | null; level: number; failed: boolean; timer: number }
 
@@ -117,6 +134,8 @@ export class Sound {
   private hushLP: BiquadFilterNode | null = null;
   private hushGain: GainNode | null = null;
   private hushed = false;
+  private held = false;
+  private retryTimer = 0;
   private fxBus: GainNode | null = null;
   /** cinematic hits → a fast limiter → fxBus (keeps a hit plus the music clear of clipping at any volume) */
   private hitBus: AudioNode | null = null;
@@ -125,7 +144,7 @@ export class Sound {
   private hitLoads = new Map<string, Promise<AudioBuffer | null>>();
   private hitNext: Record<string, number> = {};
   private hitsQueued = false;
-  private noise: AudioBuffer | null = null;
+  private uiAt = 0;
   private mode: SoundMode = 'explore';
   private cur: Track | null = null;
   private tracks = new Map<string, Track>();
@@ -158,11 +177,13 @@ export class Sound {
 
   constructor() {
     this.prefs = storeJSON<Prefs>(KEY, DEFAULTS);
-    this.prefs.volume = Math.min(1, Math.max(0, +this.prefs.volume || DEFAULTS.volume));
+    const vol = typeof this.prefs.volume === 'number' ? this.prefs.volume : NaN; // (0 is a choice, not a missing value)
+    this.prefs.volume = Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : DEFAULTS.volume;
     this.order = shuffle(MUSIC.explore.map((t) => t.file));
     this.speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
     this.armGesture();
     document.addEventListener('visibilitychange', () => this.onVisibility());
+    window.addEventListener('online', () => this.retry());
     if (this.speechSupported) {
       try { speechSynthesis.addEventListener?.('voiceschanged', () => { this.voice = null; }); } catch { /* old API */ }
     }
@@ -178,6 +199,7 @@ export class Sound {
     this.prefs.on = on;
     this.save();
     if (on && !this.unlocked) this.unlock(false);
+    if (on) this.forgive(); // files that failed earlier get another chance
     this.apply();
     if (!on) this.cancelSpeech();
     this.render();
@@ -248,7 +270,7 @@ export class Sound {
   }
 
   private ensureCtx() {
-    if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.resume(this.ctx); return; }
+    if (this.ctx) { if (this.asleep(this.ctx) && !document.hidden) this.resume(this.ctx); return; }
     const C = (window.AudioContext || (window as unknown as { webkitAudioContext?: AC }).webkitAudioContext) as AC | undefined;
     if (!C) return;
     try {
@@ -271,6 +293,9 @@ export class Sound {
       if (ctx.state === 'suspended') this.resume(ctx);
     } catch { this.ctx = null; }
   }
+
+  /** not running, but it can be woken: 'suspended', or (iPhone, after a call) 'interrupted' */
+  private asleep(ctx: AudioContext): boolean { return ctx.state !== 'running' && ctx.state !== 'closed'; }
 
   private resume(ctx: AudioContext) {
     this.resumeAt = performance.now();
@@ -298,6 +323,32 @@ export class Sound {
 
   private get wantMusic() { return this.enabled && this.prefs.music && this.unlocked && !document.hidden; }
 
+  /** a track's playing level: an intro film's music is the foreground, the map's sits under everything */
+  private full(t: Track): number {
+    return t.file === this.intro ? Math.max(1, Math.min(INTRO_LEVEL, 1.1 / Math.max(0.1, this.prefs.volume))) : 1;
+  }
+
+  /** every file that failed may be asked for again */
+  private forgive() {
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = 0;
+    for (const t of this.tracks.values()) if (t.failed) { t.failed = false; try { t.el.load(); } catch { /* play() asks again */ } }
+    for (const [k, b] of this.hitBufs) if (b === null) { this.hitBufs.delete(k); this.hitLoads.delete(k); }
+  }
+
+  /** ask again for what failed (the connection is back, or a while has passed) */
+  private retry() {
+    if (![...this.tracks.values()].some((t) => t.failed)) return;
+    this.forgive();
+    if (!this.cur || this.cur.el.paused) this.apply();
+  }
+
+  private fail(t: Track) {
+    t.failed = true;
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => this.retry(), RETRY_MS);
+  }
+
   /** bring playback in line with prefs / mode / visibility */
   private apply(fadeIn = FADE) {
     if (!this.wantMusic) {
@@ -307,7 +358,7 @@ export class Sound {
     this.ensureCtx();
     const want = this.intro ?? this.trackFor(this.mode);
     if (this.cur && this.cur.file === want && !this.cur.failed) {
-      if (this.cur.el.paused || this.cur.level < 1) this.fadeIn(this.cur, fadeIn);
+      if (this.cur.el.paused || this.cur.level < this.full(this.cur)) this.fadeIn(this.cur, fadeIn);
       return;
     }
     this.switchTo(want, fadeIn);
@@ -374,7 +425,7 @@ export class Sound {
     }
     if (!t.gain) this.elVolume(t);
     el.addEventListener('error', () => {
-      tr.failed = true;
+      this.fail(tr);
       if (tr.file === this.intro) { this.intro = null; if (this.cur === tr) this.apply(1); return; }
       if (this.cur === tr && this.mode === 'explore') { this.advancing = false; this.next(); }
     });
@@ -420,7 +471,7 @@ export class Sound {
         if ((e as { name?: string } | null)?.name === 'NotAllowedError') { this.unlocked = false; this.armGesture(); }
       });
     } else this.nowPlaying(t.file);
-    this.ramp(t, 1, sec);
+    this.ramp(t, this.full(t), sec);
   }
 
   /** brief CC BY credit when a new track starts (attribution next to the music, as the licence asks) */
@@ -431,7 +482,7 @@ export class Sound {
     this.creditFile = null;
     if (wait > 0) {
       this.creditFile = file;
-      this.creditTimer = window.setTimeout(() => this.nowPlaying(file), wait + 20);
+      if (Number.isFinite(wait)) this.creditTimer = window.setTimeout(() => this.nowPlaying(file), wait + 20);
       return;
     }
     this.announced = file;
@@ -462,7 +513,7 @@ export class Sound {
       if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
       if (this.speaking) this.cancelSpeech();
     } else {
-      if (this.ctx && this.ctx.state === 'suspended') this.resume(this.ctx);
+      if (this.ctx && this.asleep(this.ctx)) this.resume(this.ctx);
       this.apply(1);
     }
   }
@@ -544,22 +595,45 @@ export class Sound {
   hush(on: boolean): void {
     if (on === this.hushed) return;
     this.hushed = on;
+    this.duckTo(on ? HUSH_IN : HUSH_OUT);
+  }
+
+  /** the intro's music waits, silent, while the film has to (the map is still on its way) and comes back with it:
+   *  the track may be moved meanwhile without anybody hearing a jump */
+  hold(on: boolean, sec = on ? 0.9 : 0.35): void {
+    if (on === this.held) return;
+    this.held = on;
+    this.duckTo(sec);
+  }
+
+  private duckTo(sec: number) {
     const ctx = this.ctx, g = this.hushGain, lp = this.hushLP;
     if (!ctx || !g || !lp) return;
     try {
       const now = ctx.currentTime;
       for (const p of [g.gain, lp.frequency]) { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); }
-      const sec = on ? HUSH_IN : HUSH_OUT;
-      g.gain.linearRampToValueAtTime(on ? HUSH_GAIN : 1, now + sec);
-      lp.frequency.exponentialRampToValueAtTime(on ? HUSH_LP : 20000, now + sec);
+      g.gain.linearRampToValueAtTime(this.held ? 0 : this.hushed ? HUSH_GAIN : 1, now + sec);
+      lp.frequency.exponentialRampToValueAtTime(this.hushed ? HUSH_LP : 20000, now + sec);
     } catch { /* never let a hush break the intro */ }
   }
 
-  /** "now playing" credits wait `ms` (e.g. while an intro film's last caption is up); 0 lets a waiting one show */
+  /** the visitor chose "Watch with sound": on an iPhone the page may then play through the ring / silent switch, as a
+   *  video would (Safari 16.4+; elsewhere it does nothing) */
+  foreground(on: boolean): void {
+    try {
+      const a = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (a) a.type = on ? 'playback' : 'auto';
+    } catch { /* read-only or unknown type */ }
+  }
+
+  /** "now playing" credits wait `ms` (e.g. while an intro film's last caption is up; Infinity: until this is called
+   *  again); 0 lets a waiting one show */
   holdCredit(ms: number): void {
     this.creditAt = performance.now() + Math.max(0, ms);
     const f = this.creditFile;
-    if (f) { window.clearTimeout(this.creditTimer); this.creditTimer = window.setTimeout(() => this.nowPlaying(f), Math.max(0, ms) + 20); }
+    if (!f) return;
+    window.clearTimeout(this.creditTimer);
+    if (Number.isFinite(ms)) this.creditTimer = window.setTimeout(() => this.nowPlaying(f), Math.max(0, ms) + 20);
   }
 
   /** fade the intro track out (fadeSec) and crossfade back to the normal music for the current mode */
@@ -568,6 +642,7 @@ export class Sound {
     if (!file) return;
     this.intro = null;
     this.hush(false);
+    this.hold(false);
     const sec = Math.max(0, +fadeSec || 0);
     const t = this.tracks.get(file);
     if (!this.wantMusic) { if (t && t.level > 0) this.fadeOut(t, document.hidden ? 0 : sec); return; }
@@ -583,6 +658,14 @@ export class Sound {
   hit(kind: string): void {
     if (kind === 'none' || !(kind in HIT_LEVEL)) return;
     if (!this.hitAllowed()) return;
+    const name = this.pickHit(kind);
+    if (!name) return;
+    this.emit(name, HIT_LEVEL[kind]);
+    this.loadHits();
+  }
+
+  /** play a recorded one-shot at `level` now, or as soon as its file is in (at most HIT_LATE late) */
+  private emit(name: string, level: number) {
     try {
       this.ensureCtx();
       const ctx = this.ctx;
@@ -590,16 +673,13 @@ export class Sound {
       // a resume() requested by this gesture may still be pending: schedule anyway (it plays on resume), but
       // never queue hits up in a context that stays suspended
       if (ctx.state !== 'running' && !(ctx.state === 'suspended' && performance.now() - this.resumeAt < 1000)) return;
-      const name = this.pickHit(kind);
-      if (!name) return;
-      this.loadHits(name);
       const buf = this.hitBufs.get(name);
-      if (buf) { this.playHit(kind, buf); return; }
+      if (buf) { this.playHit(level, buf); return; }
       const asked = performance.now();
-      void this.hitLoads.get(name)?.then((b) => {
-        if (b && performance.now() - asked <= HIT_LATE * 1000 && this.hitAllowed()) this.playHit(kind, b);
+      void this.loadHit(name)?.then((b) => {
+        if (b && performance.now() - asked <= HIT_LATE * 1000 && this.hitAllowed()) this.playHit(level, b);
       });
-    } catch { /* never let an accent break the intro */ }
+    } catch { /* never let an accent break the page */ }
   }
 
   private hitAllowed(): boolean {
@@ -617,45 +697,45 @@ export class Sound {
     return names.find((f) => this.hitBufs.get(f)) ?? want;
   }
 
-  /** start loading the hit files: `first` now, then the rest one after another (decoded once, kept) */
-  private loadHits(first: string) {
+  /** load and decode one file (once; kept). Null without an AudioContext. */
+  private loadHit(name: string): Promise<AudioBuffer | null> | null {
     const ctx = this.ctx;
-    if (!ctx) return;
-    const one = (name: string): Promise<AudioBuffer | null> => {
-      let p = this.hitLoads.get(name);
-      if (p) return p;
-      p = fetch(`audio/hits/${name}.mp3`)
-        .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
-        .then((ab) => new Promise<AudioBuffer>((res, rej) => {
-          // the callback form for older Safari; the promise form elsewhere (whichever settles first wins)
-          const q = ctx.decodeAudioData(ab, res, rej) as Promise<AudioBuffer> | undefined;
-          if (q && typeof q.then === 'function') q.then(res, rej);
-        }))
-        .then((b) => { this.hitBufs.set(name, b); return b; }, () => { this.hitBufs.set(name, null); return null; });
-      this.hitLoads.set(name, p);
-      return p;
-    };
-    void one(first);
-    if (this.hitsQueued) return;
-    this.hitsQueued = true;
-    const all = Object.values(HIT_FILES).flat();
-    void all.reduce<Promise<unknown>>((prev, name) => prev.then(() => one(name)), one(first));
+    if (!ctx) return null;
+    let p = this.hitLoads.get(name);
+    if (p) return p;
+    p = fetch(`audio/hits/${name}.mp3`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then((ab) => new Promise<AudioBuffer>((res, rej) => {
+        // the callback form for older Safari; the promise form elsewhere (whichever settles first wins)
+        const q = ctx.decodeAudioData(ab, res, rej) as Promise<AudioBuffer> | undefined;
+        if (q && typeof q.then === 'function') q.then(res, rej);
+      }))
+      .then((b) => { this.hitBufs.set(name, b); return b; }, () => { this.hitBufs.set(name, null); return null; });
+    this.hitLoads.set(name, p);
+    return p;
   }
 
-  private playHit(kind: string, buf: AudioBuffer) {
+  /** the rest of the film's hits, one after another, once the first has been asked for */
+  private loadHits() {
+    if (this.hitsQueued || !this.ctx) return;
+    this.hitsQueued = true;
+    void Object.values(HIT_FILES).flat().reduce<Promise<unknown>>((prev, name) => prev.then(() => this.loadHit(name)), Promise.resolve());
+  }
+
+  private playHit(level: number, buf: AudioBuffer) {
     const ctx = this.ctx, bus = this.hitIn();
     if (!ctx || !bus) return;
     try {
       // the effects bus stops growing above the default volume while the music keeps growing: keep hits in
       // the same proportion to the music at every volume
-      this.renderHit(ctx, bus, kind, buf, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
+      this.renderHit(ctx, bus, level, buf, ctx.currentTime + 0.01, Math.max(1, this.prefs.volume / DEFAULTS.volume));
     } catch { /* ignore */ }
   }
 
   /** one hit at its level into `dest` (any BaseAudioContext: tests can render it offline); returns its end time */
-  private renderHit(ctx: BaseAudioContext, dest: AudioNode, kind: string, buf: AudioBuffer, t0: number, scale = 1): number {
+  private renderHit(ctx: BaseAudioContext, dest: AudioNode, level: number, buf: AudioBuffer, t0: number, scale = 1): number {
     const g = ctx.createGain();
-    g.gain.value = (HIT_LEVEL[kind] ?? 0) * scale;
+    g.gain.value = level * scale;
     g.connect(dest);
     const src = ctx.createBufferSource();
     src.buffer = buf;
@@ -677,59 +757,16 @@ export class Sound {
     return this.hitBus;
   }
 
-  /** 2 s of white noise (the UI whoosh) */
-  private noiseBuf(ctx: BaseAudioContext): AudioBuffer {
-    if (this.noise && this.noise.sampleRate === ctx.sampleRate && this.noise.length >= 2 * ctx.sampleRate) return this.noise;
-    const n = ctx.createBuffer(1, 2 * ctx.sampleRate, ctx.sampleRate);
-    const a = n.getChannelData(0);
-    for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
-    this.noise = n;
-    return n;
-  }
-
-  // ------------------------------------------------------------------ effects (synthesized, very quiet)
-  fx(kind: Effect) {
-    if (!this.enabled || !this.prefs.effects || !this.unlocked || document.hidden) return;
-    this.ensureCtx();
-    const ctx = this.ctx, bus = this.fxBus;
-    if (!ctx || !bus || ctx.state !== 'running') return;
-    try {
-      const now = ctx.currentTime + 0.005;
-      const env = (peak: number, attack: number, decay: number) => {
-        const g = ctx.createGain();
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(peak, now + attack);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
-        g.connect(bus);
-        return g;
-      };
-      const tone = (type: OscillatorType, f0: number, f1: number, dest: AudioNode, at: number, dur: number) => {
-        const o = ctx.createOscillator();
-        o.type = type;
-        o.frequency.setValueAtTime(f0, now + at);
-        if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, now + at + dur);
-        o.connect(dest);
-        o.start(now + at); o.stop(now + at + dur + 0.05);
-      };
-      if (kind === 'click') {
-        tone('triangle', 1500, 900, env(0.05, 0.004, 0.07), 0, 0.08);
-      } else if (kind === 'chime') {
-        tone('sine', 1046.5, 1046.5, env(0.04, 0.01, 1.1), 0, 1.15);
-        const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.0001, now); g2.gain.exponentialRampToValueAtTime(0.035, now + 0.09); g2.gain.exponentialRampToValueAtTime(0.0001, now + 1.3); g2.connect(bus);
-        tone('sine', 1568, 1568, g2, 0.08, 1.25);
-      } else if (kind === 'bell') {
-        const g = env(0.045, 0.006, 1.6);
-        tone('sine', 784, 784, g, 0, 1.65);
-        tone('sine', 1976, 1976, env(0.012, 0.004, 0.7), 0, 0.75);
-      } else {
-        // whoosh: band-passed noise sweeping up and back down
-        const s = ctx.createBufferSource(); s.buffer = this.noiseBuf(ctx);
-        const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9;
-        f.frequency.setValueAtTime(260, now); f.frequency.exponentialRampToValueAtTime(1100, now + 0.32); f.frequency.exponentialRampToValueAtTime(220, now + 0.75);
-        s.connect(f); f.connect(env(0.06, 0.25, 0.5));
-        s.start(now); s.stop(now + 0.8);
-      }
-    } catch { /* never let an effect break the UI */ }
+  // ------------------------------------------------------------------ the map's own sounds
+  /** one soft recorded drum stroke: `open`, `arrive` or `place` (see UISound). Safe to call from anywhere: silent when
+   *  sound or effects are off, before the first gesture, in a hidden tab, under automation and during an intro film. */
+  play(kind: UISound): void {
+    const name = UI_FILES[kind];
+    if (!name || this.intro || !this.hitAllowed()) return;
+    const at = performance.now();
+    if (at - this.uiAt < UI_GAP) return;
+    this.uiAt = at;
+    this.emit(name, UI_LEVEL[kind]);
   }
 
   // ------------------------------------------------------------------ narration (Web Speech API)
@@ -774,7 +811,7 @@ export class Sound {
   render() {
     const on = this.enabled;
     for (const b of document.querySelectorAll<HTMLElement>('[data-adv="__sound"]')) {
-      b.innerHTML = icon(on ? 'sound' : 'mute');
+      b.innerHTML = b.classList.contains('ix-snd') ? (on ? ICON_SOUND : ICON_MUTE) : icon(on ? 'sound' : 'mute'); // (over a film: a thin line)
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Sound on — mute (M)' : 'Sound off — turn on (M)');
       b.title = on ? 'Sound on — click to mute (M)' : 'Sound off — click to turn on (M)';
@@ -797,7 +834,7 @@ export class Sound {
         const t = e.target as HTMLInputElement;
         const k = t.dataset.k;
         if (k === 'on') this.toggle(t.checked);
-        else if (k === 'music' || k === 'effects' || k === 'narration') { this.set(k, t.checked); if (t.checked && k === 'effects') this.fx('click'); }
+        else if (k === 'music' || k === 'effects' || k === 'narration') { this.set(k, t.checked); if (t.checked && k === 'effects') this.play('arrive'); }
       });
       m.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.dataset.k === 'volume') this.setVolume(+t.value / 100); });
       m.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.closeMenu(true); } });
@@ -836,7 +873,7 @@ export class Sound {
     m.innerHTML = `<h4>Sound</h4>
       ${sw('on', 'Sound', on, 'Key <kbd>M</kbd> mutes everything')}
       ${sw('music', 'Music', p.music, 'Intro, exploration, History and tour themes', !on)}
-      ${sw('effects', 'Effects', p.effects, 'Quiet clicks and chimes', !on)}
+      ${sw('effects', 'Effects', p.effects, 'A soft drum when you reach a place', !on)}
       ${this.speechSupported ? sw('narration', 'Narration', p.narration, 'Reads tour stops aloud', !on) : ''}
       <label class="snd-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" value="${Math.round(p.volume * 100)}" data-k="volume" aria-label="Volume"${on ? '' : ' disabled'} /></label>
       <div class="snd-credit">${musicCreditsHTML()}</div>`;

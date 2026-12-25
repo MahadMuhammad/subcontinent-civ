@@ -12,6 +12,7 @@ import { parseColor, type RGB } from '../color';
 import { esc, fmt } from '../format';
 import { clamp } from '../map/geom';
 import { $ } from './dom';
+import { MONSOON_LENS_KEY } from './keys';
 import { loadMonsoon, b64bytes, type MonsoonData } from './v2data';
 
 const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -22,7 +23,7 @@ const ONSET_COL: Record<number, string> = { 5: '#253494', 6: '#2c7fb8', 7: '#41b
 const NO_ONSET = '#e8dcbc';
 
 /** the animated monthly lens (lenses.json already has a static 'monsoon' = share of rain in Jun–Sep) */
-export const MONSOON_LENS_KEY = 'monsoon_months';
+export { MONSOON_LENS_KEY };
 
 export class Monsoon {
   active = false;
@@ -266,7 +267,7 @@ export class Monsoon {
       <div class="era-year mon-month"><span class="y">…</span></div>
       <div class="era-title"><span class="kicker">Monsoon · monthly rainfall</span><b class="era-realm">Loading the rains…</b></div>
       <div class="mon-mode" role="group" aria-label="Monsoon view"><button data-mode="rain" class="on">Rain</button><button data-mode="onset">Arrival</button></div>
-      <button class="era-x" title="Back to the plain map">✕</button></div>
+      <button class="era-x" title="Back to the plain map" aria-label="Back to the plain map">✕</button></div>
       <div class="era-track"><div class="mon-spark"></div><div class="era-rail"><div class="era-fill"></div><div class="era-stops"></div><div class="era-thumb"></div></div><div class="era-ticks"></div></div>`;
     $('#lens-area').insertBefore(el, $('#lens-dock'));
     this.bar = el;

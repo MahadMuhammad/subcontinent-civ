@@ -4,6 +4,7 @@ import type {
 import { SQ3 } from './map/geom';
 import { openedAddress } from './ui/link';
 import { relabel } from './relabel';
+import { plainLabel } from './ui/names';
 import type { LateReply, LateRequest } from './data-worker';
 
 export const params = openedAddress();
@@ -173,6 +174,11 @@ export class Data {
   /** optional files that failed to load or parse (the map still works; main.ts tells the user) */
   failed: string[] = [];
 
+  /** asked for before the deferred parts (what a first visit's film needs) */
+  first: (() => Promise<unknown>) | null = null;
+  /** heavy steps of load() wait for this (the opening film is moving) */
+  pause: (() => Promise<void>) | null = null;
+
   /** resolves once every deferred part has been applied (or has failed); does not hurry them */
   readonly whenComplete: Promise<void>;
   private rawColumns: Record<string, unknown> = {};
@@ -203,7 +209,7 @@ export class Data {
     if (FIXTURES) files.push(['hexes_overlay.json', 1e6]);
     const est = new Map(files), got = new Map<string, number>(), done = new Set<string>();
     const totalEst = () => { let s = 0; for (const v of est.values()) s += v; return s; };
-    const label = () => (!done.has('hexes.json') ? 'Surveying the land…' : !done.has('cities.json') ? 'Gathering the cities…' : 'Calling the advisors…');
+    const label = () => (!done.has('hexes.json') ? 'Raising the Himalaya…' : !done.has('cities.json') ? 'Filling the rivers…' : 'Lighting the lamps…');
     let lastTick = 0;
     const tick = (force = false) => {
       const now = performance.now();
@@ -221,14 +227,19 @@ export class Data {
       return t;
     };
     progress(0, label());
+    document.documentElement.dataset.asked = '1'; // (public/ahead.js then keeps still)
     const texts = await Promise.all(files.map(([f]) => get(f)));
     const T: Record<string, string | null> = {};
     files.forEach(([f], i) => (T[f] = texts[i]));
     texts.length = 0; // each raw text is dropped as soon as it is parsed (T[name] = null)
     // the first map can be drawn: fetch the rest now, while it is being prepared
-    if (T['meta.json'] != null && T['hexes.json'] != null) void this.pump();
-    progress(0.9, 'Drawing the land…');
+    if (T['meta.json'] != null && T['hexes.json'] != null) {
+      const ahead = this.first ? Promise.race([this.first().catch(() => {}), new Promise((r) => setTimeout(r, 6000))]) : Promise.resolve();
+      void ahead.then(() => this.pump());
+    }
+    progress(0.9, 'Waiting for the rains…');
     await breathe();
+    await this.pause?.();
 
     // required: the map cannot be drawn without meta.json + hexes.json (main.ts offers a retry);
     // any other file falls back to an empty default and is listed in this.failed
@@ -245,8 +256,9 @@ export class Data {
     }
     this.initHexes(hx);
     hx = null;
-    progress(0.94, 'Gathering the cities…');
+    progress(0.94, 'Lighting the lamps…');
     await breathe();
+    await this.pause?.();
     const cities = opt<City[]>('cities.json', []);
     this.cities = Array.isArray(cities) ? cities : [];
     for (const c of this.cities) this.cityById.set(c.id, c);
@@ -273,7 +285,7 @@ export class Data {
         a.push(i);
       }
     }
-    progress(0.97, `Placing ${this.cities.length} cities…`);
+    progress(0.97, 'Lighting the lamps…');
     await breathe();
   }
 
@@ -634,5 +646,7 @@ function normalizeColumns(raw: Record<string, unknown>, data: Data): ColumnDict 
       }
     }
   }
+  // the short names people read: a row's, its group's and its unit's
+  for (const t of [out.hex, out.district, out.city]) for (const [k, i] of Object.entries(t)) if (i) t[k] = { ...i, ...(i.label ? { label: plainLabel(i.label) } : {}), ...(i.group ? { group: plainLabel(i.group) } : {}), ...(i.unit ? { unit: plainLabel(i.unit) } : {}) };
   return out;
 }

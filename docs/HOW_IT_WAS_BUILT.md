@@ -5,8 +5,8 @@ and deployed. The first public release was at `map.mmahad.com`. The current site
 
 | | |
 |---|---|
-| **Lines of code** | 45,718 (Python pipeline 25,796 + 189 SPARQL queries; TypeScript/CSS front end 15,302; trailer 4,473; shell 147) |
-| **Documentation & notes** | 5,217 lines |
+| **Lines of code** | 55,733 (Python pipeline 26,561 + 189 SPARQL queries; TypeScript/CSS front end 23,710; trailer 5,315; shell 147) |
+| **Documentation & notes** | 5,347 lines |
 | **Data sources** | 135 registry entries (117 excluding individual cyclone references) |
 | **Hexes** | 17,413 total (13,027 in the 7 countries) |
 | **Census districts** | 1,003 with 284 columns |
@@ -354,6 +354,9 @@ stage, `drift`, builds the continental-drift film's data (`app/public/intro/drif
 NASA Blue Marble textures (fetched from the npm package `three-globe@2.31.1` if missing; see
 `pipeline/80_drift/NOTES.md`) and the app's own hexes.
 
+The light, snow and night-glow pictures of the map (`app/public/light/`) are baked separately by `pipeline/85_light/`
+(not part of `run_all.sh`); see `pipeline/85_light/NOTES.md`.
+
 
 **`pipeline/10_terrain/`**
 
@@ -512,6 +515,17 @@ NASA Blue Marble textures (fetched from the npm package `three-globe@2.31.1` if 
 **`pipeline/80_drift/`**
 
 * `make_drift_hexes.py` — Build app/public/intro/drift.json: the data for the continental-drift intro film (app/src/ui/intro/drift.ts).
+
+**`pipeline/85_light/`**
+
+* `01_dem.py` — Terrain heights for the light bake: Copernicus DEM GLO-90 averaged onto the bake grid (0.83 km cells).
+* `02_ground.py` — Ground inputs of the light bake: night lights, ground colour and snow, all on the bake grid.
+* `03_bake.py` — Bakes light onto the real terrain of the map, once, into small pictures.
+* `_grid.py` — Frame shared by the light bakes: the map's own Albers plane (pipeline/lib/hexgrid.py), north up.
+
+**`pipeline/85_search/`**
+
+* `build_names.py` — Names that search understands: app/src/search/names.json.
 * `pipeline/00_grid.py` — Build the canonical hex grid (data/interim/grid/grid.parquet) + disputes table.
 * `pipeline/rules.py` — Civ translation rules: real data -> Civilization vocabulary.
 * `pipeline/advisors.py` — Nine advisors: data-driven insights + rankings computed from the integrated tables.
@@ -606,18 +620,18 @@ industry (India Census 2011 B-18 and PCA; Bangladesh 2022 census sectors), shown
     lights the selected city's territory and dims the rest of the map.
   * Sound (`src/ui/sound.ts`): background music by Kevin MacLeod (CC BY 4.0, `app/public/audio/`) with
     crossfades between intro themes, an exploration playlist, a History theme and a tour theme; four real recorded
-    hits for the intro films (cut from his "Ambush", "Naraina", "Western Streets" and "Redletter"); quiet
-    synthesized UI effects; and optional tour narration through the Web Speech API (off by default). Nothing plays
+    hits for the intro films (cut from his "Ambush", "Naraina", "Western Streets" and "Redletter"); three
+    soft recorded drum strokes for the map itself ("Western Streets"); and optional tour narration through the Web Speech API (off by default). Nothing plays
     before the first user gesture, the sound button or `M` mutes everything, and preferences persist in
     `localStorage`.
-  * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), one per visit after a
-    "Tap to enter" gate (`src/ui/onboarding.ts` hosts the gate and the replay). Each opens on the
-    continental-drift prologue, drawn in the map's own hex style from `app/public/intro/drift.json`, then drives the
+  * **Intro films** (`src/ui/intro/`: the director, the drift film and ten variants), the first after the opening
+    picture with its two buttons, which answers before the map is there (`src/ui/early.ts`; `src/ui/onboarding.ts` hosts the gate and the replay). Each opens on the
+    continental-drift prologue, painted like the map and ending in its baked light, from `app/public/intro/drift.json`, then drives the
     real map through a few captioned scenes. One of four films (by weight) on the first visit, then one not yet seen; `?intro=<id>`
-    forces one; the first input hands the map over; a calm version plays under reduced motion.
+    forces one; only Skip or `Esc` ends a film; a calm version plays under reduced motion.
   * Automated browsers (Playwright) start muted and skip the gate and the first-run cards, so trailer capture is
     unaffected.
-  * Privacy: Google Analytics (GA4) loads only after a visitor opts in (first intro card or Civilopedia → About).
+  * Privacy: Google Analytics (GA4) loads only after a visitor says yes, either to one question that is asked once after they have opened a place (`src/ui/ask.ts`), or in Civilopedia → About.
   * Worldview switching, search, a minimap, share links and PNG export.
 * **Hosting files:** `app/public/_headers` (Content-Security-Policy, HSTS and other security headers, cache
   rules), `robots.txt`, `sitemap.xml`, `site.webmanifest`, icons and the `og.jpg` social preview.
@@ -755,8 +769,8 @@ zip's contents to any static host, or deploy `out/pages` to a separate Direct Up
   * The full list is in `DATA_LICENSE.md`.
 * **Disputed borders:** keep the neutral default and the explanation in "?" → Borders.
 * **Privacy:** no tracking by default. GA4 loads only after opt-in (first intro card or Civilopedia → About), and
-  only on production builds served from `maps.mmahad.com` with `VITE_GA4_MEASUREMENT_ID` set. Preferences live in
-  the browser's `localStorage`.
+  only on production builds served from `maps.mmahad.com` with `VITE_GA4_MEASUREMENT_ID` set. Preferences
+  (sound, films seen, day or night map) live in the browser's `localStorage`.
 * **Non-commercial licences:** WorldClim, Meta's Relative Wealth Index (CC BY-NC), the Dartmouth Flood Observatory
   and part of the GBIF occurrence records allow non-commercial use only. (WDPA has the same restriction and is
   excluded from the public build.) Publishing the map as a free, public, non-commercial site is fine; commercial

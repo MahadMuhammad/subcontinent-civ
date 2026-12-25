@@ -209,8 +209,8 @@ export class Ground {
   colorAt(i: number): RGB { const f = this.shade[i]; return [this.col[i * 3] * f, this.col[i * 3 + 1] * f, this.col[i * 3 + 2] * f]; }
 
   /** paint land and / or sea into a tile. st = tile px per sample. lit = the baked light follows, so no light here */
-  paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, st: number, land: boolean, muted: boolean, lit = false) {
-    const N = T / st + 2;
+  paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, st: number, land: boolean, muted: boolean, lit = false, over?: (g: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number) => void) {
+    const N = Math.ceil(T / st) + 2; // any picture size: the cards people send are not whole samples wide
     if (this.scratch.width !== N) this.scratch.width = this.scratch.height = N;
     const img = this.sctx.createImageData(N, N);
     const buf = new Uint32Array(img.data.buffer);
@@ -267,6 +267,7 @@ export class Ground {
       }
     }
     this.sctx.putImageData(img, 0, 0);
+    over?.(this.sctx, s / st, ox / st - 1, oy / st - 1, N); // laid over the samples, before they are enlarged
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'low';
     ctx.drawImage(this.scratch, 0, 0, N, N, -st, -st, N * st, N * st);

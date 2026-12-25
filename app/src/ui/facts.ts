@@ -219,7 +219,7 @@ export class Facts {
     const sr = document.getElementById('search-results');
     const menu = document.getElementById('menu');
     return this.app.automated || this.app.onboarding?.active || !!this.app.tour?.active || typing || (!!sr && !sr.hidden) || (!!menu && !menu.hidden)
-      || b.contains('today-on') || b.contains('panel-open') || b.contains('pedia-open') || b.contains('cmp-open') || b.contains('cmp-picking') || b.contains('ob-on') || b.contains('tour-on') || document.hidden;
+      || b.contains('count-on') || b.contains('today-on') || b.contains('panel-open') || b.contains('pedia-open') || b.contains('cmp-open') || b.contains('cmp-picking') || b.contains('ob-on') || b.contains('tour-on') || document.hidden;
   }
 
   private autoShow() {

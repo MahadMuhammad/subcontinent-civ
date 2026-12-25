@@ -7,16 +7,16 @@ import type { City, FeatureLayer, Wonder } from '../types';
 import { parseColor, rgb, scale as scaleC, lighten } from '../color';
 import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
-import { Daylight } from './daylight';
+import { Daylight, type LightChoice } from './daylight';
 import { loadLight } from './light';
-import { glowIn } from './night';
+import { glowIn, nightTint, type Sky } from './night';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
 import { cameraFor, measureInsets, type FrameOptions, type FrameTarget, type Insets } from './frame';
 import { FAR, Overview, type Dot, type Nation, type Rect } from './overview';
 import { reducedMotion } from '../ui/prefs';
-import { districtStyle } from '../ui/icons';
+import { districtStyle, iconPath, signName, wonderSign, type IconName } from '../ui/icons';
 
 const T = 512; // tile size (device px)
 const BASE = 1 / 16; // level 0 scale, device px per km
@@ -48,7 +48,6 @@ interface Anim { from: [number, number, number]; to: [number, number, number]; i
 
 export const DISPLAY_FONT = "'Cinzel', 'Cormorant Garamond', Georgia, serif";
 export const UI_FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
-const EMOJI_FONT = "'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
 
 export class MapView {
   canvas: HTMLCanvasElement;
@@ -59,6 +58,7 @@ export class MapView {
   private tapsOffUntil = 0;
   private touchDown = false;
   private tileCap = MAX_TILES;
+  private onScreen = 0;
   /** tile cache size for this device and screen (tileBudget()); tileCap = this or every visible tile + margin */
   private budget = MAX_TILES;
   minS = 0.05; maxS = 7; // closer than this there is nothing new to see
@@ -86,6 +86,9 @@ export class MapView {
   ancient = false;
   /** deep time: the map point (km) of the place the scene is about; a wonder within 25 km of it stays */
   ancientFocus: [number, number] | null = null;
+  /** an intro film is playing: one subject at a time. Every city banner but the subject's, every feature icon and every
+   *  wonder away from `ancientFocus` stay off the map; country and sea names only with `names` */
+  film: { city: number | null; names: boolean } | null = null;
   /** no map frames are drawn before this time (performance.now): an intro film keeps a slow device's main thread
    *  free for a moment around a cut on the music. Camera moves are timed, so they simply catch up. */
   holdUntil = 0;
@@ -115,7 +118,7 @@ export class MapView {
     // the canvas is one picture to assistive tech; everything it shows is also reachable from the
     // search box, panels and Civilopedia
     this.canvas.setAttribute('role', 'img');
-    this.canvas.setAttribute('aria-label', 'Hex map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka. Drag or use the arrow keys to pan, + and − to zoom; search for any place with /.');
+    this.canvas.setAttribute('aria-label', 'Map of Bangladesh, Bhutan, India, the Maldives, Nepal, Pakistan and Sri Lanka. Drag or use the arrow keys to pan, + and − to zoom; search for any place with the / key.');
     host.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d', { alpha: false })!;
     this.painter = new Painter(d);
@@ -146,7 +149,7 @@ export class MapView {
     const p = new Painter(this.d);
     this.dv = derive(this.d);
     p.dv = this.dv;
-    p.sky = this.painter.sky;
+    p.sky = this.painter.sky; p.light = this.painter.light;
     this.painter = p;
     this.districtAt = this.dv.districtAt;
     this.cityCentres = this.dv.cityCentres;
@@ -158,17 +161,31 @@ export class MapView {
   }
 
   private lightAsked = false;
-  /** the baked light of the terrain, fetched once everything else is in, and dissolved in */
+  /** the baked light of the terrain, fetched once everything else is in, and dissolved in. Never in the middle of a
+   *  film: there it waits for the end, unless the gate or a drawn scene covers the map */
   private addLight() {
     if (this.lightAsked) return;
     this.lightAsked = true;
     glowIn.then = () => { if (!reducedMotion()) this.crossfade(700); this.setStyle({}); };
     setTimeout(async () => {
+      if (this.painter.light) return;
       const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
       if (!ok) return;
+      // a film keeps the look it began with
+      const seen = () => document.body.classList.contains('ix-film') && !document.querySelector('.ix-gate, canvas.ix-drift:not(.out)');
+      while (seen()) await new Promise((r) => setTimeout(r, 250));
+      if (this.painter.light) return;
+      this.painter.light = true;
       if (!reducedMotion()) this.crossfade(700);
       this.setStyle({});
     }, 1500);
+  }
+  /** the same light, straight away and without a dissolve: for the map behind an opening film */
+  async lightNow() {
+    const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
+    if (!ok || this.painter.light) return;
+    this.painter.light = true;
+    this.setStyle({});
   }
 
   // ------------------------------------------------------------------ camera
@@ -283,6 +300,13 @@ export class MapView {
    *  an hour of Indian time (0 to 24) or a time stamp in ms */
   get daylight() { return this.light.mode; }
   set daylight(v: 'auto' | 'day' | number) { this.light.mode = v; }
+  /** the visitor's own choice, remembered */
+  get lightChoice() { return this.light.choice; }
+  set lightChoice(v: LightChoice) { this.light.choice = v; }
+  /** called whenever the light of the map changes */
+  set onLight(f: () => void) { this.light.onChange = f; }
+  /** a colour of the painted land in the light of the moment (the small map) */
+  inLight(i: number, c: [number, number, number]) { const k = this.painter.sky?.dark(this.d.x[i], this.d.y[i]) ?? 0; return k > 0.01 && !this.d.water[i] ? nightTint(this.d, this.cityCentres, i, c, k) : k > 0.01 ? c.map((v, q) => Math.round(v + ([8, 18, 42][q] - v) * 0.6 * k)) as [number, number, number] : c; }
   /** how dark the painted land is at a point of the map: 0 day .. 1 night (0 in the data-coloured views) */
   darkAt(x: number, y: number) { return this.light.darkAt(x, y); }
 
@@ -290,7 +314,7 @@ export class MapView {
    *  not the names) is kept at full strength until the new one is completely painted, then fades over `ms`, so old
    *  and new colours never stand side by side. It moves with the camera. If painting takes longer than HOLD the
    *  fade starts anyway. Timed on rAF timestamps. Reduced motion holds, then cuts. */
-  private ghost: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number | null; start: number | null; dur: number; frame: number; day: boolean } | null = null;
+  private ghost: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number | null; start: number | null; dur: number; frame: number; day: boolean; sky: Sky | null } | null = null;
   private spare: HTMLCanvasElement | null = null;
   crossfade(ms = 320) {
     // deterministic capture paints everything in one frame: nothing to hide
@@ -304,19 +328,24 @@ export class MapView {
     const g = c.getContext('2d', { alpha: false })!;
     this.paintLand(g);
     if (old) { this.paintGhost(g, old); this.spare = old.c; }
-    this.ghost = { c, x: this.cam.x, y: this.cam.y, s: this.cam.s, at: null, start: null, dur: ms, frame: this.frameNo, day: !this.style.lens };
+    this.ghost = { c, x: this.cam.x, y: this.cam.y, s: this.cam.s, at: null, start: null, dur: ms, frame: this.frameNo, day: !this.style.lens, sky: this.painter.sky };
     this.dirty = true;
   }
 
   private ghostT(g: NonNullable<MapView['ghost']>) { return g.start === null ? 0 : clamp((this.lastTs - g.start) / g.dur, 0, 1); }
 
-  /** how far a change of view has got: `day` is the look that owns the names now, `a` their strength (they change
-   *  colour at the half-way point of the fade, while they are faint) */
-  nameLook(): { day: boolean; a: number } {
-    const g = this.ghost, now = !this.style.lens;
-    if (!g || g.day === now) return { day: now, a: 1 };
+  /** the look of a name at a place: `day` = dark ink on daylight land, else light on dark (data views, and the land
+   *  once dusk has passed there); `a` = its strength. During a change of view or light a name changes colour at the
+   *  half-way point of the fade, while it is faint */
+  nameLookAt(x: number, y: number): { day: boolean; a: number } {
+    const g = this.ghost, light = (s: Sky | null) => !s || s.dark(x, y) < 0.35;
+    return this.lookAt(!this.style.lens && light(this.painter.sky), !!g && g.day && light(g.sky));
+  }
+  private lookAt(now: boolean, was: boolean): { day: boolean; a: number } {
+    const g = this.ghost;
+    if (!g || was === now) return { day: now, a: 1 };
     const t = this.ghostT(g);
-    return { day: t < 0.5 ? g.day : now, a: Math.abs(1 - 2 * t) };
+    return { day: t < 0.5 ? was : now, a: Math.abs(1 - 2 * t) };
   }
 
   /** 0..1: how far the new view has come through (1 when nothing is changing) */
@@ -345,6 +374,19 @@ export class MapView {
   idle(): Promise<void> {
     if (!this.pendingVisible && !this.anim && !this.dirty && !this.ghost) return Promise.resolve();
     return new Promise((r) => this.idleWaiters.push(r));
+  }
+
+  /** tiles of a view a film is about to cut to, painted one a frame while the picture stands still */
+  private ahead: string[] = [];
+  /** a film cuts to this view next (km, px per km): have it ready, as far as the tile cache has room beside this one */
+  warm(x: number, y: number, s: number) {
+    const sl = BASE * 2 ** this.level(s * this.dpr), k = (s * this.dpr) / sl;
+    const hw = this.canvas.width / 2 / k, hh = this.canvas.height / 2 / k, cx = x * sl, cy = -y * sl;
+    const L = this.level(s * this.dpr), out: { key: string; d: number }[] = [];
+    for (let j = Math.floor((cy - hh) / T); j <= Math.floor((cy + hh) / T); j++) for (let i = Math.floor((cx - hw) / T); i <= Math.floor((cx + hw) / T); i++) {
+      out.push({ key: this.tileKey(L, i, j), d: ((i + 0.5) * T - cx) ** 2 + ((j + 0.5) * T - cy) ** 2 });
+    }
+    this.ahead = out.sort((a, b) => a.d - b.d).slice(0, Math.max(0, this.tileCap - this.onScreen)).map((t) => t.key);
   }
 
   // ------------------------------------------------------------------ frame
@@ -382,7 +424,16 @@ export class MapView {
       this.onView();
     }
     if (this.settleAt && performance.now() > this.settleAt && !this.anim && !this.pointers.size) this.settled();
-    if (!this.dirty && !this.queue.length) { this.fillBase(); return; }
+    if (!this.dirty && !this.queue.length) {
+      for (let key = this.ahead.shift(); key; key = this.ahead.shift()) {
+        const t = this.tiles.get(key);
+        if (t && t.gen === this.gen) { t.used = this.frameNo; continue; }
+        this.renderTile(key);
+        return;
+      }
+      this.fillBase();
+      return;
+    }
     this.draw();
   }
 
@@ -454,7 +505,8 @@ export class MapView {
     const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
-    this.tileCap = Math.max(this.budget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
+    this.onScreen = (i1 - i0 + 1) * (j1 - j0 + 1);
+    this.tileCap = Math.max(this.budget, this.onScreen + 12);
     if (this.tiles.size - this.pinned.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
@@ -612,7 +664,7 @@ export class MapView {
     }
     // yields, then city centres + districts on top
     if (state.showYields && R >= 56) this.drawYields();
-    if (!this.ancient) this.drawCityTiles();
+    if (!this.ancient && !this.film) this.drawCityTiles();
     // selected / hover
     if (state.selectedHex >= 0) {
       ctx.beginPath(); this.hexPathScreen(ctx, state.selectedHex, R * 0.96);
@@ -636,9 +688,8 @@ export class MapView {
     // 16th-century fort next to a 48,000-year-old cave)
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
-    const look = this.nameLook();
-    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], look, this.nations) : [];
-    if (!this.ancient) this.drawFeatures();
+    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], this.nations) : [];
+    if (!this.ancient && !this.film) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
     this.drawTouch();
@@ -744,9 +795,9 @@ export class MapView {
       if (!dd) continue;
       const [px, py0] = this.toScreen(d.x[i], d.y[i]);
       const st = districtStyle(dd.type);
-      const spr = this.sprite(`dist:${dd.type}`, () => medallion(st.icon, st.color, 13, this.dpr));
+      const spr = this.sign(signName(st.icon), st.color, sz);
       const py = py0 - R * 0.62;
-      ctx.drawImage(spr, px - sz / 2, py - sz / 2, sz, sz);
+      this.stamp(spr, px, py);
       if (R >= 64) {
         ctx.font = `600 11px ${UI_FONT}`;
         ctx.textAlign = 'center';
@@ -804,6 +855,18 @@ export class MapView {
     return s;
   }
 
+  /** a drawn sign at the size it is shown at, to the device pixel: never enlarged or shrunk, so its lines stay sharp */
+  private sign(name: IconName, colour: string | null, sz: number) {
+    const px = Math.round(sz * this.dpr);
+    return this.sprite(`sign:${name}:${colour}:${px}`, () => (colour ? medallion(name, colour, px, this.dpr) : wonderSprite(name, px, this.dpr)));
+  }
+
+  /** put a sign down with its middle at a place, on whole device pixels */
+  private stamp(spr: HTMLCanvasElement, x: number, y: number) {
+    const k = this.dpr, w = spr.width / k;
+    this.ctx.drawImage(spr, Math.round((x - w / 2) * k) / k, Math.round((y - w / 2) * k) / k, w, w);
+  }
+
   clearSprites() { this.spriteCache.clear(); this.dirty = true; }
 
   private drawFeatures() {
@@ -816,7 +879,7 @@ export class MapView {
       const L: FeatureLayer | undefined = d.features[key];
       if (!L || !L.items) continue;
       const color = L.color || layerColor(key);
-      const spr = this.sprite(`feat:${key}`, () => medallion(L.icon || '•', color, 11, this.dpr));
+      const spr = this.sign(signName(L.icon), color, 22);
       const cells = new Map<string, { i: number; n: number; x: number; y: number }>();
       L.items.forEach((it, idx) => {
         if (it.x < x0 || it.x > x1 || it.y < y0 || it.y > y1) return;
@@ -827,7 +890,7 @@ export class MapView {
       });
       const sz = 22;
       for (const c of cells.values()) {
-        ctx.drawImage(spr, c.x - sz / 2, c.y - sz / 2, sz, sz);
+        this.stamp(spr, c.x, c.y);
         if (c.n > 1) {
           const t = c.n > 999 ? Math.round(c.n / 1000) + 'k' : String(c.n);
           ctx.font = `700 9px ${UI_FONT}`;
@@ -856,10 +919,11 @@ export class MapView {
     if (!this.wondersByFame) this.wondersByFame = this.d.wonders.slice().sort((a, b) => wonderFame(b) - wonderFame(a));
     const ring = [[0, 0], [1, 0], [-1, 0], [0.5, 0.87], [-0.5, 0.87], [0.5, -0.87], [-0.5, -0.87]];
     const step = Math.max(sz * 1.08, Math.min(R * 1.6, sz * 2.2));
-    const f = this.ancient ? this.ancientFocus : null;
+    const few = this.ancient || !!this.film;
+    const f = few ? this.ancientFocus : null;
     for (const w of this.wondersByFame) {
       if (typeof w.x !== 'number' || typeof w.y !== 'number') continue;
-      if (this.ancient && !(f && Math.hypot(w.x - f[0], w.y - f[1]) < 25)) continue;
+      if (few && !(f && Math.hypot(w.x - f[0], w.y - f[1]) < 25)) continue;
       const [cx, cy] = this.toScreen(w.x, w.y);
       if (cx < -40 || cy < -40 || cx > this.W + 40 || cy > this.H + 40) continue;
       for (const [ox, oy] of this.cam.s >= 1 ? ring : ring.slice(0, 1)) {
@@ -878,8 +942,8 @@ export class MapView {
     const ctx = this.ctx;
     const labels: [number, number, number, number][] = [...placed];
     for (const { w, sx, sy, sz, yOff } of list) {
-      const spr = this.sprite(`wonder:${w.icon || '★'}`, () => wonderSprite(w.icon || '★', this.dpr));
-      ctx.drawImage(spr, sx - sz / 2, sy - sz / 2 + yOff, sz, sz);
+      const spr = this.sign(wonderSign(w), null, sz);
+      this.stamp(spr, sx, sy + yOff);
       this.hits.push({ x0: sx - sz / 2, y0: sy - sz / 2 + yOff, x1: sx + sz / 2, y1: sy + sz / 2 + yOff, kind: 'wonder', id: w });
       if (this.cam.s >= 0.9) {
         ctx.font = `italic 600 13px 'Cormorant Garamond', Georgia, serif`;
@@ -901,7 +965,7 @@ export class MapView {
   /** banner level of detail: 0 name only, 1 + population, 2 + yields row & epithet ribbon */
   private bannerTier() {
     const s = this.cam.s;
-    return s < 0.6 ? 0 : s < 2.2 ? 1 : 2;
+    return s < 0.6 ? 0 : s < 2.2 || this.film ? 1 : 2; // (a film needs the name, not the city's figures)
   }
 
   private overview: Overview;
@@ -930,8 +994,9 @@ export class MapView {
     return this.free;
   }
 
-  /** a view whose own picture is small points of light: names step back and leave it the stage */
-  private get quiet() { return state.lens === 'lights'; }
+  /** where the picture is small points of light (the lights view, the land at night) names step back and leave it the
+   *  stage: 2 in the lights view, 1 at night, where the capitals of the countries keep their plates */
+  private quietAt(c: City) { return state.lens === 'lights' ? 2 : this.style.lens || c.capital === 'national' || !((this.painter.sky?.dark(c.x, c.y) ?? 0) > 0.5) ? 0 : 1; }
 
   private nameSprite(c: City, strong: boolean) {
     return this.sprite(`town:${c.id}:${strong ? 1 : 0}`, () => townName(c, this.dpr, strong));
@@ -951,7 +1016,7 @@ export class MapView {
     const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: Rect; bx: number; by: number; w: number; h: number; plain?: boolean }[] = [];
     const sel0 = state.selectedCity;
     const history = state.lens === 'history';
-    if (this.cam.s < FAR && !history) {
+    if (this.cam.s < FAR && !history && !this.film) {
       // the whole land: every country named, plates that leave the other dots free (overview.ts)
       const small = this.cam.s < 0.17;
       const tier = small ? -1 : 0;
@@ -959,26 +1024,33 @@ export class MapView {
       const o = this.overview.layout({
         toScreen: (x, y) => this.toScreen(x, y), toWorld: (x, y) => this.toWorld(x, y),
         free: [4, ins.top + 4, this.W - 4 - ins.right, this.H - ins.bottom - 4], avoid: this.keep,
-        plate: (c) => { const s = this.quiet && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
+        plate: (c) => { const s = this.quietAt(c) && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
         nameWidth: (t, size, sp) => this.labels.nameWidth(ctx, t, size, sp),
         selected: sel0, nations: this.showLabels, compact: small, maxPlates: small ? 18 : 26,
+        mood: state.lens === 'lights' ? 'lights' : this.style.lens ? '' : String(this.painter.sky?.at ?? ''),
       });
       this.nations = o.nations;
       this.dots = o.dots;
       const named = new Set(o.plates.map((p) => p.c.id));
-      ctx.fillStyle = 'rgba(255,243,208,0.9)';
       ctx.strokeStyle = 'rgba(30,20,10,0.55)'; ctx.lineWidth = 1;
-      for (const t of o.dots) if (!named.has(t.c.id)) { ctx.beginPath(); ctx.arc(t.sx, t.sy, 1.8 + Math.min(1.2, t.c.size / 24), 0, 6.283); ctx.fill(); ctx.stroke(); }
-      for (const p of o.plates) { const plain = this.quiet && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
+      const night = !!this.painter.sky && !this.style.lens;
+      for (const t of o.dots) if (!named.has(t.c.id)) {
+        const q = night && this.quietAt(t.c) > 0;
+        ctx.fillStyle = q ? 'rgba(255,243,208,0.5)' : 'rgba(255,243,208,0.9)';
+        ctx.beginPath(); ctx.arc(t.sx, t.sy, (1.8 + Math.min(1.2, t.c.size / 24)) * (q ? 0.62 : 1), 0, 6.283); ctx.fill(); if (!q) ctx.stroke();
+      }
+      for (const p of o.plates) { const plain = this.quietAt(p.c) > 0 && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
       return out;
     }
     // history mode: today's city banners would bury the realm names, so they wait for regional zoom
     const none = history && this.cam.s < 0.9;
     const vis: { c: City; sx: number; sy: number; wt: number }[] = [];
     for (const c of d.cities) {
-      let wt = none ? 3 : this.overview.weight(c, this.cam.s);
-      if (this.quiet && wt < 2) wt++;
-      if (c.id === sel0) wt = 0;
+      if (this.film && c.id !== this.film.city) continue;
+      let wt = none || this.film ? 3 : this.overview.weight(c, this.cam.s);
+      const q = this.quietAt(c);
+      if (q === 2 ? wt < 2 : q === 1 && wt === 0) wt++;
+      if (c.id === sel0 || (this.film && !none)) wt = 0;
       if (wt > 2) continue;
       const [sx, sy] = this.toScreen(c.x, c.y);
       if (sx < -150 || sy < -40 || sx > this.W + 150 || sy > this.H + 60) continue;
@@ -991,7 +1063,7 @@ export class MapView {
     for (const { c, sx, sy, wt } of vis) {
       if (wt) {
         // a town: its dot (closer in its buildings show) and, if there is room, its plain name beside it
-        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quiet ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quiet) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
+        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quietAt(c) ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quietAt(c)) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
         if (wt > 1) continue;
       }
       const sel = state.selectedCity === c.id;
@@ -1329,46 +1401,46 @@ export function layerColor(key: string): string {
   return `hsl(${h},55%,55%)`;
 }
 
-export function medallion(icon: string, color: string, r: number, dpr: number): HTMLCanvasElement {
-  const size = (r * 2 + 4) * dpr;
+/** the icon in the middle of a disc: one line weight whatever its size, a shade behind it so that it reads on the disc */
+function inkIcon(g: CanvasRenderingContext2D, name: IconName, m: number, size: number, dpr: number, ink: string) {
+  const k = size / 24, path = iconPath(name);
+  g.save();
+  g.translate(m - size / 2, m - size / 2); g.scale(k, k);
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(1.7, (1.15 * dpr) / k); g.strokeStyle = ink;
+  g.stroke(path);
+  g.restore();
+}
+
+/** a small sign: a dark disc in a ring of its own colour, `px` device pixels across */
+export function medallion(name: IconName, color: string, px: number, dpr: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(size);
+  c.width = c.height = px;
   const g = c.getContext('2d')!;
-  g.scale(dpr, dpr);
-  const m = r + 2;
-  g.beginPath(); g.arc(m, m + 0.8, r, 0, 6.283); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
-  const gr = g.createRadialGradient(m - r * 0.3, m - r * 0.3, 1, m, m, r);
-  gr.addColorStop(0, '#24465e'); gr.addColorStop(1, '#0d2233');
-  g.beginPath(); g.arc(m, m, r, 0, 6.283); g.fillStyle = gr; g.fill();
-  g.lineWidth = 2; g.strokeStyle = color; g.stroke();
-  g.font = `${Math.round(r * 1.05)}px ${EMOJI_FONT}`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#fff';
-  g.fillText(icon, m, m + r * 0.08);
+  const m = px / 2, line = Math.max(1.4 * dpr, px * 0.065), r = m - dpr - line / 2;
+  g.beginPath(); g.arc(m, m + 0.6 * dpr, r + line / 2, 0, 6.283); g.fillStyle = 'rgba(4,12,18,0.5)'; g.fill();
+  g.beginPath(); g.arc(m, m, r, 0, 6.283); g.fillStyle = '#10222f'; g.fill();
+  g.lineWidth = line; g.strokeStyle = color; g.stroke();
+  inkIcon(g, name, m, r * 1.36, dpr, '#fbf3dc');
   return c;
 }
 
-function wonderSprite(icon: string, dpr: number): HTMLCanvasElement {
-  const r = 22;
-  const size = (r * 2 + 6) * dpr;
+/** a wonder's sign: the same disc in a gold band with a fine line inside it, and a little light around it */
+function wonderSprite(name: IconName, px: number, dpr: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = c.height = Math.ceil(size);
+  c.width = c.height = px;
   const g = c.getContext('2d')!;
-  g.scale(dpr, dpr);
-  const m = r + 3;
-  g.shadowColor = 'rgba(255,210,120,0.8)'; g.shadowBlur = 6;
+  const m = px / 2, r = m * 0.88;
+  g.shadowColor = 'rgba(255,210,120,0.75)'; g.shadowBlur = m * 0.16;
   g.beginPath(); g.arc(m, m, r, 0, 6.283);
-  const gr = g.createLinearGradient(0, 0, 0, 2 * m);
-  gr.addColorStop(0, '#fbe7a1'); gr.addColorStop(0.5, '#c99a3a'); gr.addColorStop(1, '#7a5a1c');
-  g.fillStyle = gr; g.fill();
+  const band = g.createLinearGradient(0, 0, 0, px);
+  band.addColorStop(0, '#f6e2a4'); band.addColorStop(0.5, '#c9a64a'); band.addColorStop(1, '#80601f');
+  g.fillStyle = band; g.fill();
   g.shadowBlur = 0;
-  g.beginPath(); g.arc(m, m, r - 4, 0, 6.283);
-  const gi = g.createRadialGradient(m - 5, m - 6, 2, m, m, r);
-  gi.addColorStop(0, '#2c5470'); gi.addColorStop(1, '#0b1d2b');
-  g.fillStyle = gi; g.fill();
-  g.font = `${r}px ${EMOJI_FONT}`;
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(icon, m, m + 1.5);
+  const inner = r - Math.max(1.6 * dpr, r * 0.13);
+  g.beginPath(); g.arc(m, m, inner, 0, 6.283); g.fillStyle = '#0e202d'; g.fill();
+  if (px > 30 * dpr) { g.beginPath(); g.arc(m, m, inner - 1.8 * dpr, 0, 6.283); g.lineWidth = 0.7 * dpr; g.strokeStyle = 'rgba(236,210,140,0.45)'; g.stroke(); }
+  inkIcon(g, name, m, inner * 1.36, dpr, '#f4dc9a');
   return c;
 }
 

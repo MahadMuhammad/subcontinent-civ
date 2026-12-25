@@ -1,14 +1,15 @@
 // HTML builders for the side panel: City View, Hex inspector, Advisor, Wonders, Help.
-import { doorHTML } from './door';
+import { doorHTML, tourAskHTML } from './door';
 import { md } from './md';
 import type { Data } from '../data';
 import { esc, fmt, hasValue, safeUrl } from '../format';
 import type { Advisor, City, ColumnInfo, Ref, Scalar, Wonder } from '../types';
-import { districtStyle, greatPersonIcon, hazardIcon } from './icons';
+import { districtStyle, greatPersonIcon, hazardIcon, icon, wonderSign } from './icons';
 import { ageText, fmtYear, normName, type CityInfo } from './v2data';
 import { rainSparkHTML } from './monsoon';
 import { contested, whereCity } from './spot';
 import { wonderFame } from '../map/fame';
+import { countedSaid, plainLabel } from './names';
 
 const go = (r: Ref | null | undefined) => (r && r.type && r.id !== undefined && r.id !== null ? ` data-go="${esc(r.type)}:${esc(r.id)}"` : '');
 
@@ -24,10 +25,25 @@ export function keyboardReachable(root: ParentNode): void {
     if (el.matches(NATIVE) || el.hasAttribute('tabindex') || el.closest(NATIVE)) continue;
     // a card that already holds a real button or link for the same action needs no extra tab stop
     if (el.querySelector(NATIVE)) continue;
+    // a whole row that can be clicked: its name is the link, so that the table stays a table and the link has a name
+    if (/^(TR|LI)$/.test(el.tagName)) { nameLink(el); continue; }
     el.tabIndex = 0;
-    if (!/^(TR|TD|LI)$/.test(el.tagName) && !el.hasAttribute('role')) el.setAttribute('role', el.matches('[data-close], [data-gp-all], [data-compare]') ? 'button' : 'link');
+    if (el.tagName !== 'TD' && !el.hasAttribute('role')) el.setAttribute('role', el.matches('[data-close], [data-gp-all], [data-compare]') ? 'button' : 'link');
     if (el.matches('[data-close]') && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', 'Close');
   }
+}
+
+/** the name in a clickable row becomes the row's link */
+export function nameLink(row: HTMLElement): void {
+  let n = row.querySelector<HTMLElement>('[data-tap], .cr-name');
+  if (!n) {
+    const cell = (row.tagName === 'TR' ? row.querySelector('td:not(.n)') : row) as HTMLElement | null;
+    if (!cell) return;
+    n = document.createElement('span');
+    n.append(...cell.childNodes);
+    cell.append(n);
+  }
+  n.dataset.tap = ''; n.tabIndex = 0; n.setAttribute('role', 'link');
 }
 
 /** Enter (and Space) on one of those tab stops clicks it; installed once per container */
@@ -37,7 +53,7 @@ export function activateOnEnter(root: HTMLElement): void {
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const t = e.target as HTMLElement;
-    if (t === root || t.matches(NATIVE) || t.tabIndex !== 0 || !t.matches(CLICKABLE)) return;
+    if (t === root || t.matches(NATIVE) || t.tabIndex !== 0 || !t.matches(CLICKABLE + ', [data-tap], th[data-k]')) return;
     e.preventDefault();
     t.click();
   });
@@ -59,12 +75,10 @@ export function cites(d: Data, ids: string[] | undefined, country?: string | nul
   if (!ids || !ids.length) return '';
   let list = [...new Set(ids)];
   if (country) list = list.filter((id) => { const c = sourceCountry(id); return !c || c === country; });
-  const one = (id: string) => {
-    const s = d.sourceById.get(id);
-    return `<a class="cite" data-go="source:${esc(id)}" title="${esc(s ? `${s.name}${s.publisher ? ' — ' + s.publisher : ''}${s.year ? ' (' + s.year + ')' : ''}` : id)}">[${esc(id)}]</a>`;
-  };
+  const said = (id: string) => { const s = d.sourceById.get(id); return s ? `${s.name}${s.publisher ? ' — ' + s.publisher : ''}${s.year ? ' (' + s.year + ')' : ''}` : id; };
+  const mark = (id: string, text: string, title: string) => `<a class="cite" data-go="source:${esc(id)}" title="${esc(title)}" aria-label="Where this comes from: ${esc(title)}">${text}</a>`;
   const more = list.slice(max);
-  return list.slice(0, max).map(one).join('') + (more.length ? `<a class="cite more" data-go="source:${esc(more[0])}" title="${esc(more.map((id) => d.sourceById.get(id)?.name || id).join('\n'))}">+${more.length}</a>` : '');
+  return list.slice(0, max).map((id, k) => mark(id, String(k + 1), said(id))).join('') + (more.length ? mark(more[0], `+${more.length}`, more.map(said).join('\n')) : '');
 }
 
 /** yield chips for the yields that are present (a zero yield on a city or hex means "nothing recorded");
@@ -147,14 +161,15 @@ function landmarkRef(d: Data, name: string, qid?: string | null): string | null 
 
 const strList = (v: unknown): string[] => (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map((x) => (x && typeof x === 'object' ? String((x as Record<string, unknown>).name ?? (x as Record<string, unknown>).label ?? '') : String(x))).filter(Boolean);
 
-/** "wikipedia_infobox:Established" -> "Wikipedia (infobox)", "wikidata:P571" -> "Wikidata (inception)" */
+/** "wikipedia_infobox:Established" -> "Wikipedia (infobox)", "wikidata:P571" -> "public records" */
 function prettySource(s: unknown): string {
   if (!hasValue(s)) return '';
   const t = String(s);
   const m = /^(wikipedia|wikidata)(?:_(infobox|text))?:?(.*)$/i.exec(t);
   if (!m) return /^https?:/i.test(t) ? '' : t;
-  const src = m[1].toLowerCase() === 'wikidata' ? 'Wikidata' : 'Wikipedia';
-  const where = m[2] === 'infobox' ? 'infobox' : m[2] === 'text' ? (m[3] && !/^lead$/i.test(m[3]) ? `“${m[3].split('>').pop()!.trim()}” section` : 'article') : /P571/.test(m[3]) ? 'inception' : '';
+  if (m[1].toLowerCase() === 'wikidata') return 'public records';
+  const src = 'Wikipedia';
+  const where = m[2] === 'infobox' ? 'infobox' : m[2] === 'text' ? (m[3] && !/^lead$/i.test(m[3]) ? `“${m[3].split('>').pop()!.trim()}” section` : 'article') : '';
   return where ? `${src} (${where})` : src;
 }
 
@@ -220,28 +235,28 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
   const rk = (key: string, get: (x: City) => number | null | undefined, label: string, tip: string) => { const m = cityRank(d, key, get); return medal(m.get(c.id), m.size, label, tip); };
   const ranks = [
     rk('pop', (x) => x.pop, 'Population', 'Urban-centre population'),
-    rk('gdp', gdpOf, 'GDP', 'GDP (PPP) of the city territory'),
-    rk('gpc', gpc, 'GDP / person', 'GDP per person of the city territory'),
-    sciKey ? rk('y_' + sciKey, (x) => (x.yields as Record<string, number> | undefined)?.[sciKey], 'Science', 'Science yield') : '',
+    rk('gdp', gdpOf, 'Economy', 'Everything made and earned in the city and around it'),
+    rk('gpc', gpc, 'Income / person', 'The same, shared out among the people who live there'),
+    sciKey ? rk('y_' + sciKey, (x) => (x.yields as Record<string, number> | undefined)?.[sciKey], 'Science', 'Learning: research done here') : '',
   ].join('');
   out.push(head);
   out.push(doorHTML(c));
   out.push(chronicleHTML(d, c, info));
   const hasPop = typeof c.pop === 'number' && c.pop > 0;
-  const popSrc = [c.pop_year ? `${c.pop_year}` : '', c.pop_source && !/no (population )?data|unknown/i.test(String(c.pop_source)) ? String(c.pop_source) : ''].filter(Boolean).join(', ');
+  const popSrc = [c.pop_year ? `${c.pop_year}` : '', c.pop_source && !/no (population )?data|unknown/i.test(String(c.pop_source)) ? countedSaid(String(c.pop_source)) : ''].filter(Boolean).join(', ');
   const gdpBn = typeof c.gdp_usd_bn === 'number' && c.gdp_usd_bn > 0 ? c.gdp_usd_bn as number : null;
   if (hasPop || gdpBn != null) {
     num.push(`<div class="sec"><h3>Population</h3>${hasPop ? `<div class="big-stat"><span class="num">${esc(fmt(c.pop, 'int'))}</span>
       <span class="lbl">people${popSrc ? ` · ${esc(popSrc)}` : ''}${cites(d, c.pop_sources as string[] | undefined, c.country)}</span></div>` : ''}
-      ${gdpBn != null ? `<div class="small muted" style="margin-top:4px">City GDP ≈ <b style="color:var(--parch)">$${esc(fmt(gdpBn, gdpBn < 1 ? 'float2' : 'float1'))} bn</b></div>` : ''}
+      ${gdpBn != null ? `<div class="small muted" style="margin-top:4px">The city’s economy ≈ <b style="color:var(--parch)">$${esc(fmt(gdpBn, gdpBn < 1 ? 'float2' : 'float1'))} bn</b></div>` : ''}
     </div>`);
   }
   const yc = yieldChips(d, Object.fromEntries(Object.entries(cityYields(d, c)).filter(([k]) => !/faith/i.test(k))));
-  if (yc) num.push(`<div class="sec"><h3>Yields</h3>${yc}</div>`);
+  if (yc) num.push(`<div class="sec"><h3>What the city gives</h3>${yc}</div>`);
   const dl = (c.districts || []).filter((x) => x && x.type);
   if (dl.length) out.push(`<div class="sec"><h3>Districts</h3><div class="dlist">${dl.map((x) => {
     const st = districtStyle(x.type);
-    return `<div class="ditem"><div class="medal" style="border-color:${st.color}">${st.icon}</div><div><b>${esc(x.type)}</b>${x.name && x.name !== x.type ? ` <span class="muted small">${esc(x.name)}</span>` : ''}${x.reason ? `<div class="why">${esc(x.reason)}</div>` : ''}</div></div>`;
+    return `<div class="ditem"><div class="medal" style="border-color:${st.color}">${st.icon}</div><div><b>${esc(x.type)}</b>${x.name && x.name !== x.type ? ` <span class="muted small">${esc(x.name)}</span>` : ''}${x.reason ? `<div class="why">${esc(plainLabel(x.reason))}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`);
   const cz = (c.citizens || []).filter((z) => z && z.label && typeof z.share === 'number' && Number.isFinite(z.share));
   if (cz.length) {
@@ -294,7 +309,7 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
   const isKv = (f: unknown) => !!f && typeof f === 'object' && 'label' in (f as object) && 'value' in (f as object);
   const kvFacts = (facts.filter(isKv) as { label: string; value: unknown; source?: string; sources?: string[] }[]).filter((f) => hasValue(f.value) && !/^\$?0(\.0+)?\s*[BMK]?$/.test(String(f.value).trim()));
   const txtFacts = facts.filter((f) => !isKv(f) && hasValue(f));
-  if (kvFacts.length) num.push(`<div class="sec"><h3>At a glance</h3><table class="kv">${kvFacts.map((f) => `<tr><td>${esc(f.label)}</td><td class="v">${esc(typeof f.value === 'number' ? fmt(f.value) : f.value)}${cites(d, f.sources || (f.source ? [f.source] : undefined), c.country)}</td></tr>`).join('')}</table></div>`);
+  if (kvFacts.length) num.push(`<div class="sec"><h3>At a glance</h3><table class="kv">${kvFacts.map((f) => `<tr><td>${esc(plainLabel(f.label))}</td><td class="v">${esc(typeof f.value === 'number' ? fmt(f.value) : f.value)}${cites(d, f.sources || (f.source ? [f.source] : undefined), c.country)}</td></tr>`).join('')}</table></div>`);
   if (txtFacts.length) out.push(`<div class="sec"><h3>${info ? 'Notes' : 'Chronicle'}</h3><ul class="facts">${txtFacts.map((f) => `<li>${genericItem(f)}</li>`).join('')}</ul></div>`);
   const hz = ((c.hazards || []) as unknown[]).filter(hasValue);
   if (hz.length) {
@@ -302,7 +317,7 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
       const o = (typeof h === 'object' && h ? h : { type: h }) as Record<string, unknown>;
       const t = String(o.type ?? o.name ?? '');
       const lvl = String(o.level ?? '').toLowerCase();
-      return `<span class="pill lvl-${esc(lvl.replace(/[^a-z]/g, ''))}" title="${esc(o.desc ?? '')}"><span class="ic">${hazardIcon(t)}</span>${esc(t)}${lvl ? ' · ' + esc(lvl) : ''}${hasValue(o.value) && String(o.value) !== String(o.level) ? ' · ' + esc(o.value) : ''}</span>`;
+      return `<span class="pill lvl-${esc(lvl.replace(/[^a-z]/g, ''))}" title="${esc(plainLabel(String(o.desc ?? '')))}"><span class="ic">${hazardIcon(t)}</span>${esc(t)}${lvl ? ' · ' + esc(lvl) : ''}${hasValue(o.value) && String(o.value) !== String(o.level) ? ' · ' + esc(o.value) : ''}</span>`;
     }).join('')}</div>`);
   }
   // territory
@@ -325,17 +340,18 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
   // the invitation to set it beside another place comes after its story, before its figures
   out.splice(2, 0, `<div class="beside"><button class="cmp-btn" data-compare="city:${esc(c.id)}">See it beside another city</button></div>`);
   if (num.length) out.push(`<details class="numbers"><summary>All the numbers</summary>${num.join('')}</details>`);
+  out.push(tourAskHTML());
   return out.join('');
 }
 const CITY_KNOWN = new Set(['id', 'name', 'country', 'admin1', 'x', 'y', 'hex', 'pop', 'pop_year', 'pop_source', 'size', 'capital', 'districts', 'citizens', 'yields', 'wonders', 'great_people', 'companies', 'epithet', 'epithet_why', 'facts', 'hazards', 'gdp_usd_bn', 'lon', 'lat', 'wikidata', 'pop_sources', 'key', 'ghsl_id', 'gdp', 'pop_territory', 'n_hexes', 'census_districts', 'districts_more', 'great_people_counts', 'includes', 'pop_official', 'pop_official_year', 'pop_official_type', 'stadiums',
   'founded_year', 'founded_text', 'neighbour', 'summary', 'company_counts', 'key']);
 /** labels for city fields that columns.json does not describe */
 const CITY_LABELS: Record<string, ColumnInfo> = {
-  pop_urban_region: { label: 'Urban-region population (GHSL)', format: 'int' },
+  pop_urban_region: { label: 'People in the wider city', format: 'int' },
 };
 
 // ------------------------------------------------------------------ Hex inspector
-const HEX_SKIP = new Set(['id', 'q', 'r', 'x', 'y', 'admin', 'scope', 'water', 'terrain', 'feature', 'relief', 'river', 'dispute', 'district', 'city', 'owner', 'pov_ind', 'pov_pak', 'pov_chn', 'pov_npl', 'pov_bgd']);
+const HEX_SKIP = new Set(['id', 'q', 'r', 'x', 'y', 'admin', 'scope', 'water', 'terrain', 'feature', 'relief', 'river', 'dispute', 'district', 'city', 'owner', 'pov_ind', 'pov_pak', 'pov_chn', 'pov_npl', 'pov_bgd', 'gdp_admin']);
 
 export function hexTitle(d: Data, i: number): string {
   const t = d.meta.terrain[d.terrainKeys[d.terrain[i]]]?.name || d.terrainKeys[d.terrain[i]] || '';
@@ -360,13 +376,13 @@ export function hexInspector(d: Data, i: number, worldview: string): string {
   const col = cc ? d.meta.countries[cc]?.color || '#888' : '#556';
   const id = d.ids[i];
   out.push(`<div class="ph"><div class="stripe" style="background:${col}"></div>
-    <div class="sub">Hex ${esc(id)}</div>
+    <div class="sub">One piece of the land</div>
     <h2>${esc(hexTitle(d, i))}</h2>
     ${d.river[i] ? '<div class="sub">〰 River</div>' : ''}
   </div>`);
   const rows: string[] = [];
-  if (cc) rows.push(`<tr><td>Country (${esc(worldview === 'defacto' ? 'de facto' : 'worldview')})</td><td class="v">${countryName(d, cc)}</td></tr>`);
-  if (worldview !== 'defacto' && d.countryOf(i) && d.countryOf(i) !== cc) rows.push(`<tr><td>De facto administration</td><td class="v">${countryName(d, d.countryOf(i))}</td></tr>`);
+  if (cc) rows.push(`<tr><td>${worldview === 'defacto' ? 'Run by' : 'Country, on these borders'}</td><td class="v">${countryName(d, cc)}</td></tr>`);
+  if (worldview !== 'defacto' && d.countryOf(i) && d.countryOf(i) !== cc) rows.push(`<tr><td>Run by</td><td class="v">${countryName(d, d.countryOf(i))}</td></tr>`);
   const dz = disputeText(d, i);
   if (dz) {
     const z = d.meta.disputes[d.dispute[i]];
@@ -374,7 +390,7 @@ export function hexInspector(d: Data, i: number, worldview: string): string {
     const sub = [z.administered_by ? `Administered by ${esc(z.administered_by)}` : '', cl ? `claimed by ${esc(cl)}` : ''].filter(Boolean).join('; ');
     rows.push(`<tr><td>Disputed area</td><td class="v" style="color:#ffb3a8">${esc(z.name)}${sub || z.note ? `<br><span class="small">${sub}${z.note ? `${sub ? '<br>' : ''}${esc(z.note)}` : ''}</span>` : ''}</td></tr>`);
     const wvs = (d.meta.worldviews || []).filter((w) => w.key !== 'defacto').map((w) => `${esc(w.name.replace(/^As claimed by /, ''))}: ${countryName(d, d.countryOf(i, w.key))}`);
-    if (wvs.length) rows.push(`<tr><td>By worldview</td><td class="v small">${wvs.join('<br>')}</td></tr>`);
+    if (wvs.length) rows.push(`<tr><td>As each government draws it</td><td class="v small">${wvs.join('<br>')}</td></tr>`);
   }
   const di = d.district[i];
   if (di >= 0) rows.push(`<tr><td>District</td><td class="v"><span class="link"${go({ type: 'district', id: di })}>${esc(d.districtName(di))}</span>${d.districtValue('admin1', di) ? `<br><span class="small">${esc(d.districtValue('admin1', di))}</span>` : ''}</td></tr>`);
@@ -382,13 +398,13 @@ export function hexInspector(d: Data, i: number, worldview: string): string {
   if (own >= 0) { const c = d.cityRef(own); if (c) rows.push(`<tr><td>Worked by city</td><td class="v"><span class="link"${go({ type: 'city', id: c.id })}>${esc(c.name)}</span></td></tr>`); }
   const ci = d.city[i];
   if (ci >= 0 && ci !== own) { const c = d.cityRef(ci); if (c) rows.push(`<tr><td>City centre</td><td class="v"><span class="link"${go({ type: 'city', id: c.id })}>${esc(c.name)}</span></td></tr>`); }
-  rows.push(`<tr><td>Area</td><td class="v">${esc(fmt(d.meta.hex?.area_km2 ?? 346.4, 'float1'))} km² · centre ${esc(d.x[i].toFixed(0))}, ${esc(d.y[i].toFixed(0))} km</td></tr>`);
+  rows.push(`<tr><td>Area</td><td class="v">${esc(fmt(d.meta.hex?.area_km2 ?? 346.4, 'float1'))} km²</td></tr>`);
   const lon = d.hexValue('lon', i), lat = d.hexValue('lat', i);
-  if (typeof lon === 'number' && typeof lat === 'number') rows.push(`<tr><td>Lon / lat</td><td class="v">${lon.toFixed(3)}°, ${lat.toFixed(3)}°</td></tr>`);
+  if (typeof lon === 'number' && typeof lat === 'number') rows.push(`<tr><td>Where it is</td><td class="v">${Math.abs(lat).toFixed(2)}° ${lat < 0 ? 'south' : 'north'}, ${lon.toFixed(2)}° east</td></tr>`);
   out.push(`<div class="sec"><h3>Overview</h3><table class="kv">${rows.join('')}</table></div>`);
   const yc = yieldChips(d, hexYields(d, i));
   const ap = d.hexValue('appeal', i);
-  if (yc || hasValue(ap)) out.push(`<div class="sec"><h3>Yields</h3>${yc}${hasValue(ap) ? `<div class="small muted" style="margin-top:6px">Appeal: <b style="color:var(--parch)">${esc(fmt(ap))}</b></div>` : ''}</div>`);
+  if (yc || hasValue(ap)) out.push(`<div class="sec"><h3>What the land gives</h3>${yc}${hasValue(ap) ? `<div class="small muted" style="margin-top:6px">Beauty: <b style="color:var(--parch)">${esc(fmt(ap))}</b></div>` : ''}</div>`);
   // all hex columns grouped
   const yieldKeys = new Set((d.meta.yields || []).map((y) => y.key).concat(['appeal']));
   const groups = new Map<string, string[]>();
@@ -410,7 +426,7 @@ export function hexInspector(d: Data, i: number, worldview: string): string {
     if (!groups.has(g)) groups.set(g, []);
     groups.get(g)!.push(row);
   }
-  if (groups.size) out.push(`<div class="sec"><h3>Hex data</h3><table class="kv">${[...groups.entries()].map(([g, r]) => `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>${r.join('')}`).join('')}</table></div>`);
+  if (groups.size) out.push(`<div class="sec"><h3>More about this land</h3><table class="kv">${[...groups.entries()].map(([g, r]) => `<tr class="grp"><td colspan="2">${esc(g)}</td></tr>${r.join('')}`).join('')}</table></div>`);
   if (di >= 0) out.push(districtTable(d, di));
   return out.join('');
 }
@@ -461,7 +477,7 @@ export function districtView(d: Data, di: number): string {
   const nh = d.districtHexes.get(di)?.length || 0;
   return `<div class="ph"><div class="stripe" style="background:${col}"></div>
     <div class="sub">${c ? countryName(d, c) + ' · ' : ''}${d.districtValue('admin1', di) ? esc(d.districtValue('admin1', di)) + ' · ' : ''}District</div>
-    <h2>${esc(d.districtName(di))}</h2><button class="cmp-btn" data-compare="district:${di}" title="Compare with another district">⚖ Compare</button><div class="sub">${nh ? `${nh} hex${nh === 1 ? '' : 'es'}` : ''}${nh && d.districtValue('district_id', di) ? ' · ' : ''}${d.districtValue('district_id', di) ? esc(d.districtValue('district_id', di)) : ''}</div></div>
+    <h2>${esc(d.districtName(di))}</h2><button class="cmp-btn" data-compare="district:${di}" title="Compare with another district">⚖ Compare</button><div class="sub">${nh ? `${nh} tile${nh === 1 ? '' : 's'} on the map` : ''}</div></div>
     ${districtTable(d, di)}`;
 }
 
@@ -474,7 +490,7 @@ function firstSentence(t: string | undefined) {
 
 export function councilView(d: Data): string {
   if (!d.advisors.length) return `<div class="ph"><h2>Your Council</h2></div>`;
-  return `<div class="ph"><div class="kicker">Your council</div><h2>Advisors</h2><div class="sub">Each advisor reads one part of the real data and points to the places that stand out. Click a name; keys 1–9 work too.</div></div>
+  return `<div class="ph"><div class="kicker">Your council</div><h2>Advisors</h2><div class="sub">Each advisor reads one part of the record and points to the places that stand out. Click a name; keys 1–9 work too.</div></div>
     <div class="council">${d.advisors.map((a, k) => `<div class="cmember" data-go="advisor:${esc(a.key)}"><div class="portrait sm">${esc(a.icon || a.name[0])}</div><div><div class="kicker">${esc(a.title || '')}${k < 9 ? ` <kbd>${k + 1}</kbd>` : ''}</div><b>${esc(a.name)}</b><div class="why">${esc(firstSentence(a.intro))}</div></div></div>`).join('')}</div>`;
 }
 
@@ -490,10 +506,10 @@ export function advisorView(d: Data, a: Advisor): string {
     }).join('')}</div>`);
   }
   for (const rk of a.rankings || []) {
-    const info: ColumnInfo = { ...(rk.column ? d.colInfo(rk.column, rk.table === 'district' ? 'district' : rk.table === 'city' ? 'city' : 'hex') : {}), ...(rk.format ? { format: rk.format } : {}), ...(rk.unit ? { unit: rk.unit } : {}) };
+    const info: ColumnInfo = { ...(rk.column ? d.colInfo(rk.column, rk.table === 'district' ? 'district' : rk.table === 'city' ? 'city' : 'hex') : {}), ...(rk.format ? { format: rk.format } : {}), ...(rk.unit ? { unit: plainLabel(rk.unit) } : {}) };
     const rows = (rk.rows || []).filter((r) => r && hasValue(r.name) && hasValue(r.value));
     if (!rows.length) continue;
-    out.push(`<div class="sec"><div class="rank-title">${esc(rk.title)}</div><table class="rank">${rows.map((r, k) =>
+    out.push(`<div class="sec"><div class="rank-title">${esc(plainLabel(rk.title))}</div><table class="rank">${rows.map((r, k) =>
       `<tr class="${r.ref ? 'clickable' : ''}"${go(r.ref)}${r.ref?.type === 'district' ? ` data-hl-district="${esc(r.ref.id)}"` : ''}><td class="n">${k + 1}</td><td>${esc(r.name)}</td><td class="v">${esc(fmt(r.value, info))}</td></tr>`).join('')}</table></div>`);
   }
   return out.join('');
@@ -525,7 +541,7 @@ export function citiesView(d: Data, country: string | null, sort: CitySort): str
         <span class="cr-name"><b>${esc(c.name)}${c.capital === 'national' ? ' <span class="cr-cap" title="National capital">★</span>' : ''}</b><span class="small muted">${esc(meta)}</span></span>
         <span class="cr-val">${sort === 'old' ? (fy != null ? esc(fmtYear(fy)) : '<span class="muted" title="Founding date not recorded">—</span>') : c.pop ? fmt(c.pop, 'compact') : ''}</span></li>`;
     }).join('')}</ol>
-    <div class="small muted" style="margin-top:8px">Populations: latest census, projected to 2025, for the whole metro. Founding years are approximate for ancient cities.</div>`;
+    <div class="small muted" style="margin-top:8px">Populations: the last official count, carried forward to 2025, for the city and its suburbs. Founding years are approximate for ancient cities.</div>`;
 }
 
 export function wondersView(d: Data): string {
@@ -538,7 +554,7 @@ export function wondersView(d: Data): string {
   const order = [...groups.entries()].sort((a, b) => (b[0] === 'World Heritage Site' ? 1 : 0) - (a[0] === 'World Heritage Site' ? 1 : 0) || top(b[1]) - top(a[1]));
   const mode = <T,>(xs: T[]) => { const m = new Map<T, number>(); let best: T | undefined, n = 0; for (const x of xs) { const c = (m.get(x) || 0) + 1; m.set(x, c); if (c > n) { n = c; best = x; } } return best; };
   const generic = (t: string) => /^UNESCO World Heritage Site\.?$/i.test(t.trim());
-  return `<div class="ph"><div class="sub">${d.wonders.length} wonders chosen by published rules · most famous first</div><h2>Wonders of the Subcontinent</h2></div>` +
+  return `<div class="ph"><div class="sub">${d.wonders.length} wonders, the most famous first</div><h2>Wonders of the Subcontinent</h2></div>` +
     order.map(([g, ws]) => {
       const rule = mode(ws.map((w) => w.rule || ''));
       const srcKey = mode(ws.map((w) => (w.sources || []).join('|')));
@@ -551,7 +567,7 @@ export function wondersView(d: Data): string {
           const chip = /inscribed/i.test(metric) && yr ? `<span class="w-chip" title="${esc(metric)}">${yr[1]}</span>` : metric ? `<div class="metric">${esc(metric)}</div>` : '';
           const ownSrc = (w.sources || []).join('|') !== srcKey;
           return `<div class="wonder"${go({ type: 'wonder', id: w.id })}>
-          <div class="medal">${esc(w.icon || '★')}</div><div><b>${esc(w.name)}</b>${w.country ? ` <span class="small muted">${countryName(d, w.country)}</span>` : ''}${/inscribed/i.test(metric) ? chip : ''}
+          <div class="medal">${icon(wonderSign(w))}</div><div><b>${esc(w.name)}</b>${w.country ? ` <span class="small muted">${countryName(d, w.country)}</span>` : ''}${/inscribed/i.test(metric) ? chip : ''}
           ${/inscribed/i.test(metric) ? '' : chip}
           ${w.rule && w.rule !== rule ? `<div class="rule">${esc(w.rule)}</div>` : ''}${w.desc && !generic(w.desc) ? `<div class="w-desc">${esc(w.desc)}</div>` : ''}${ownSrc ? cites(d, w.sources) : ''}</div></div>`;
         }).join('')}</div>`;
@@ -559,7 +575,7 @@ export function wondersView(d: Data): string {
 }
 export function wonderPopup(d: Data, w: Wonder): string {
   const city = w.city != null ? d.cityById.get(w.city) : null;
-  return `<span class="x" data-close>✕</span><h4>${esc(w.icon || '★')} ${esc(w.name)}</h4>
+  return `<span class="x" data-close>✕</span><h4>${icon(wonderSign(w))} ${esc(w.name)}</h4>
     <div class="small muted">${esc(w.category || 'Wonder')}${w.country ? ` · ${countryName(d, w.country)}` : ''}${city ? ` · near <span class="link"${go({ type: 'city', id: city.id })}>${esc(city.name)}</span>` : ''}</div>
     ${hasValue(w.metric) ? `<div style="color:var(--gold2);font-weight:700;margin-top:4px">${esc(w.metric)}</div>` : ''}
     ${w.rule ? `<div class="small" style="margin-top:4px;font-style:italic">${esc(w.rule)}</div>` : ''}
@@ -571,15 +587,15 @@ export function featurePopup(d: Data, key: string, idx: number): string {
   const it = L.items[idx];
   const props = Object.entries(it.props || {}).filter(([, v]) => v != null && v !== '' && typeof v !== 'object');
   return `<span class="x" data-close>✕</span><h4>${esc(L.icon || '')} ${esc(it.name || L.name)}</h4>
-    <div class="small muted">${esc(L.name)}${it.hex ? ` · hex <span class="link"${go({ type: 'hex', id: it.hex })}>${esc(it.hex)}</span>` : ''}</div>
+    <div class="small muted">${esc(L.name)}${it.hex ? ` · <span class="link"${go({ type: 'hex', id: it.hex })}>the land here</span>` : ''}</div>
     ${props.length ? `<table class="kv" style="margin-top:6px">${props.map(([k, v]) => `<tr><td>${esc(k.replace(/_/g, ' '))}</td><td class="v">${esc(typeof v === 'number' ? fmt(v) : v)}</td></tr>`).join('')}</table>` : ''}
     ${cites(d, L.sources)}`;
 }
 
 // ------------------------------------------------------------------ Help
 export function helpView(d: Data, tab: string): string {
-  const tabs = [['about', 'About'], ['sources', `Sources (${d.sources.length})`], ['rules', 'Civ rules'], ['borders', 'Borders'], ['keys', 'Shortcuts']];
-  return `<div class="ph"><h2>Civilopedia</h2><div class="sub">${esc(d.meta.title || 'Subcontinent Civ')} — sources, rules & methods</div></div>
+  const tabs = [['about', 'About'], ['sources', `Sources (${d.sources.length})`], ['rules', 'The rules'], ['borders', 'Borders'], ['keys', 'Shortcuts']];
+  return `<div class="ph"><h2>Civilopedia</h2><div class="sub">${esc(d.meta.title || 'Subcontinent Civ')} — where it all comes from, and how it is worked out</div></div>
     <div class="tabs">${tabs.map(([k, l]) => `<button class="tab${k === tab ? ' on' : ''}" data-tab="${k}">${esc(l)}</button>`).join('')}</div>${helpBody(d, tab)}`;
 }
 
@@ -589,35 +605,35 @@ export function helpBody(d: Data, tab: string): string {
   if (tab === 'about') {
     body = d.about ? `<div class="md">${md(d.about)}</div>` : '';
   } else if (tab === 'sources') {
-    body = `<div class="sec"><input class="filter" id="src-filter" placeholder="Filter sources…" />
+    body = `<div class="sec"><input class="filter" id="src-filter" aria-label="Find a source" placeholder="Find a source…" />
       <table class="src" id="src-table"><thead><tr><th>Source</th><th>Year</th><th>License</th><th>Used for</th></tr></thead><tbody>
       ${d.sources.map((s) => `<tr data-src="${esc(s.id)}" data-text="${esc([s.id, s.name, s.publisher, s.used_for, s.license, s.notes].join(' ').toLowerCase())}">
-        <td><b style="color:var(--parch)">${safeUrl(s.url) ? `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>` : esc(s.name)}</b><br><span class="small muted">${esc(s.publisher || '')} · <code>${esc(s.id)}</code></span>${s.notes ? `<br><span class="small muted">${esc(s.notes)}</span>` : ''}</td>
+        <td><b style="color:var(--parch)">${safeUrl(s.url) ? `<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>` : esc(s.name)}</b><br><span class="small muted">${esc(s.publisher || '')}</span>${s.notes ? `<br><span class="small muted">${esc(s.notes)}</span>` : ''}</td>
         <td>${esc(s.year ?? '')}</td><td class="small">${esc(s.license || '')}</td><td class="small">${esc(s.used_for || '')}</td></tr>`).join('')}
       </tbody></table></div>`;
   } else if (tab === 'rules') {
     const ys = d.meta.yields || [];
     const lensRules = d.lenses.filter((l) => l.rule);
-    body = `<div class="sec"><h3>Yields</h3><table class="kv">${ys.map((y) => {
+    body = `<div class="sec"><h3>What the land gives</h3><table class="kv">${ys.map((y) => {
       const info = d.columns.hex[y.key] || {};
       const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key];
       return `<tr><td><span class="ychip" style="display:inline-flex"><i style="background:${y.color}">${y.icon}</i>${esc(y.name)}</span></td><td class="v">${rule ? `<div style="font-family:var(--serif);font-size:14.5px;line-height:1.35">${esc(rule)}</div>` : ''}${info.desc && info.desc !== rule ? `<div class="small muted">${esc(info.desc)}</div>` : ''}${cites(d, info.sources)}</td></tr>`;
     }).join('')}</table></div>
     <div class="sec"><h3>Terrain</h3><div>${Object.entries(d.meta.terrain).map(([, t]) => `<span class="pill"><span class="sw" style="width:12px;height:12px;border-radius:2px;background:${t.color};display:inline-block"></span>${esc(t.name)}</span>`).join('')}</div>
     <div style="margin-top:4px">${Object.entries(d.meta.features).filter(([k]) => k !== 'none').map(([, t]) => `<span class="pill">${esc(t.name)}</span>`).join('')}</div></div>
-    ${lensRules.length ? `<div class="sec"><h3>Lens rules</h3><table class="kv">${lensRules.map((l) => `<tr><td>${esc(l.icon || '')} ${esc(l.name)}</td><td class="v">${esc(l.rule)}${cites(d, l.sources)}</td></tr>`).join('')}</table></div>` : ''}
+    ${lensRules.length ? `<div class="sec"><h3>How each view is worked out</h3><table class="kv">${lensRules.map((l) => `<tr><td>${esc(l.icon || '')} ${esc(l.name)}</td><td class="v">${esc(l.rule)}${cites(d, l.sources)}</td></tr>`).join('')}</table></div>` : ''}
     <div class="sec"><h3>Districts</h3><div class="dlist">${['Campus', 'Industrial Zone', 'Commercial Hub', 'Harbor', 'Holy Site', 'Theater Square', 'Encampment', 'Aerodrome', 'Entertainment Complex', 'Dam', 'Spaceport'].map((t) => { const s = districtStyle(t); return `<div class="ditem"><div class="medal" style="border-color:${s.color}">${s.icon}</div><div><b>${t}</b><div class="why">Assigned from the city's real specialisation — see each City View for the reason.</div></div></div>`; }).join('')}</div></div>`;
   } else if (tab === 'borders') {
-    body = `<div class="md"><p>The map is <b>neutral by default</b>: hexes are coloured by the country that <i>administers</i> them today (de facto lines of control, Natural Earth). Every disputed area is <b>hatched</b> and outlined with a dashed line; hover any hatched hex to see who administers it and who claims it.</p>
-      <p>Use <b>Layers → Borders / worldview</b> to redraw borders the way each government's official maps show them. Nothing else changes: the data under each hex is the same.</p></div>
-      <div class="sec"><h3>Disputed areas</h3><table class="kv">${(d.meta.disputes || []).map((z) => `<tr><td><b style="color:var(--parch)">${esc(z.name)}</b>${z.area_km2 ? `<br><span class="small">${esc(fmt(z.area_km2, 'int'))} km² · ${esc(z.n_hexes ?? 0)} hexes</span>` : ''}</td><td class="v small">${z.administered_by ? `Administered by ${esc(z.administered_by)}` : ''}${(z.claimed_by || []).length ? `${z.administered_by ? '<br>' : ''}Claimed by ${esc(z.claimed_by.join(', '))}` : ''}</td></tr>`).join('')}</table></div>`;
+    body = `<div class="md"><p>The map is <b>neutral by default</b>: every piece of land is coloured by the country that <i>runs</i> it today (borders as Natural Earth draws them). Every disputed area is <b>striped</b> and has a dashed line around it; point at the stripes, or touch them, to see who runs it and who claims it.</p>
+      <p>Use <b>Show → Whose borders</b> to redraw the borders the way each government's own maps show them. Nothing else changes: the land and its numbers stay the same.</p></div>
+      <div class="sec"><h3>Disputed areas</h3><table class="kv">${(d.meta.disputes || []).map((z) => `<tr><td><b style="color:var(--parch)">${esc(z.name)}</b>${z.area_km2 ? `<br><span class="small">${esc(fmt(z.area_km2, 'int'))} km²</span>` : ''}</td><td class="v small">${z.administered_by ? `Administered by ${esc(z.administered_by)}` : ''}${(z.claimed_by || []).length ? `${z.administered_by ? '<br>' : ''}Claimed by ${esc(z.claimed_by.join(', '))}` : ''}</td></tr>`).join('')}</table></div>`;
   } else {
     const k = (a: string, b: string) => `<tr><td>${a.split(' ').map((x) => `<kbd>${esc(x)}</kbd>`).join(' ')}</td><td class="v">${esc(b)}</td></tr>`;
     body = `<div class="sec"><table class="kv">${[
       ['Drag', 'Pan the map'], ['Wheel', 'Zoom at cursor'], ['+ −', 'Zoom in / out'], ['← → ↑ ↓', 'Pan'], ['0', 'Whole map'],
-      ['L', 'Lens menu'], ['Y', 'Toggle yield icons'], ['/', 'Search'], ['E', 'Explorer'], ['W', 'Wonders'], ['1 … 9', 'Advisors'], ['?', 'Civilopedia'], ['[ ]', 'History: previous / next era'], ['Space', 'History: play / pause'], ['Esc', 'Close panels'], ['U', 'Hide / show interface'], ['T', 'Guided tour'], ['M', 'Sound on / off'], ['I', 'Replay the intro'],
+      ['L', 'More ways to see the land'], ['Y', 'What the land gives, on or off'], ['/', 'Search'], ['E', 'Explorer'], ['W', 'Wonders'], ['1 … 9', 'Advisors'], ['?', 'Civilopedia'], ['[ ]', 'History: previous / next era'], ['Space', 'History: play / pause'], ['Esc', 'Close panels'], ['U', 'Hide / show interface'], ['T', 'Guided tour'], ['M', 'Sound on / off'], ['I', 'Replay the intro'],
     ].map(([a, b]) => k(a, b)).join('')}</table>
-    <h3 style="margin-top:14px">Automation API</h3><div class="small muted" style="line-height:1.5">window.civ.flyTo(x, y, zoom, ms), flyToCity(name), setLens(key), setWorldview(key), openCity(id), openAdvisor(key), openExplorer(x, y), openWonders(), openHelp(), closePanels(), setUI(bool), setLayer(key, on), highlightDistrict(id), openPedia(topic, item), setEra(year), playEras({from, to, dwell}), openPolity(id), startTour(i), setSound(on), startOnboarding(). URL: <code>?view=x,y,zoom</code>, <code>?pedia=topic</code>, <code>?era=year</code>.</div></div>`;
+    </div>`;
   }
   return body;
 }

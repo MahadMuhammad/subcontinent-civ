@@ -1,0 +1,15 @@
+/* the question about statistics (ask.ts): a quiet line at the foot of the map */
+.count-ask { position: fixed; z-index: 34; left: 50%; transform: translateX(-50%); bottom: calc(68px + var(--sab)); display: flex; align-items: center; gap: 16px;
+  width: max-content; max-width: min(640px, calc(100vw - 24px)); padding: 10px 12px 10px 16px; font-size: var(--t2); line-height: 1.4; color: var(--text); }
+.count-ask p { margin: 0; }
+.count-ask a { color: var(--muted); text-decoration: underline; white-space: nowrap; }
+.count-ask div { display: flex; gap: 8px; flex: 0 0 auto; }
+.count-ask button { min-width: 64px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: var(--parch); font: inherit; font-weight: 600; cursor: pointer; }
+.count-ask button:hover, .count-ask button:focus-visible { border-color: var(--parch); }
+body.panel-open .count-ask { left: calc((100vw - 440px) / 2); max-width: min(560px, calc(100vw - 480px)); }
+body.home-on .count-ask, body.ob-on .count-ask, body.tour-on .count-ask, body.pedia-open .count-ask, body.cmp-open .count-ask { display: none; }
+@media (max-width: 1100px) { body.panel-open .count-ask { display: none; } }
+@media (max-width: 819.98px) {
+  .count-ask { left: 8px; right: 8px; width: auto; max-width: none; transform: none; bottom: calc(76px + var(--sab)); }
+  .count-ask div { flex-direction: column; }
+}

@@ -96,21 +96,26 @@ export function plantation(ctx: Ctx, cx: number, cy: number, R: number, q: numbe
     const rows = R < 16 ? 4 : 6;
     const bush = kind === 0 ? '#2f6e2c' : kind === 1 ? '#3b5e2a' : '#46702c';
     const hi = kind === 0 ? '#4f9a3c' : kind === 1 ? '#5a7e3a' : '#6a9a3c';
-    const step = (R * 1.7) / rows;
+    const step = (R * 1.7) / rows, rr = Math.max(0.9, step * 0.32), nb = Math.max(4, Math.min(13, Math.round(R / 5)));
+    // all bushes in one go: their shadows, then the bushes, then the light on them
+    const low = new Path2D(), body = new Path2D(), top = new Path2D(), berry = new Path2D(), pole = new Path2D();
     for (let k = 0; k < rows; k++) {
       const y0 = cy - R * 0.85 + step * (k + 0.5);
       const bend = (hash01(q, r, k + 501) - 0.5) * R * 0.25 + R * 0.12;
-      const nb = Math.max(4, Math.round(R / 5));
       for (let b = 0; b <= nb; b++) {
         const t = b / nb, x = cx - R + t * 2 * R, y = y0 + Math.sin(t * Math.PI) * bend;
-        const rr = Math.max(0.9, step * 0.32);
-        ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x + rr * 0.3, y + rr * 0.35, rr, rr * 0.5, 0, 0, TAU); ctx.fill();
-        ctx.fillStyle = bush; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill();
-        if (R >= 18) { ctx.fillStyle = hi; ctx.beginPath(); ctx.arc(x - rr * 0.3, y - rr * 0.3, rr * 0.45, 0, TAU); ctx.fill(); }
-        if (kind === 1 && R >= 22 && b % 2) { ctx.fillStyle = '#b8352a'; ctx.beginPath(); ctx.arc(x + rr * 0.4, y, rr * 0.22, 0, TAU); ctx.fill(); }
-        if (kind === 3 && R >= 22 && b % 3 === 0) { ctx.fillStyle = '#8a6a3a'; ctx.fillRect(x - 0.5, y - rr * 2.2, Math.max(1, R * 0.02), rr * 2); }
+        low.moveTo(x + rr * 1.3, y + rr * 0.35); low.ellipse(x + rr * 0.3, y + rr * 0.35, rr, rr * 0.5, 0, 0, TAU);
+        body.moveTo(x + rr, y); body.arc(x, y, rr, 0, TAU);
+        if (R >= 18) { top.moveTo(x + rr * 0.15, y - rr * 0.3); top.arc(x - rr * 0.3, y - rr * 0.3, rr * 0.45, 0, TAU); }
+        if (kind === 1 && R >= 22 && b % 2) { berry.moveTo(x + rr * 0.62, y); berry.arc(x + rr * 0.4, y, rr * 0.22, 0, TAU); }
+        if (kind === 3 && R >= 22 && b % 3 === 0) pole.rect(x - 0.5, y - rr * 2.2, Math.max(1, R * 0.02), rr * 2);
       }
     }
+    ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fill(low);
+    ctx.fillStyle = bush; ctx.fill(body);
+    if (R >= 18) { ctx.fillStyle = hi; ctx.fill(top); }
+    if (kind === 1 && R >= 22) { ctx.fillStyle = '#b8352a'; ctx.fill(berry); }
+    if (kind === 3 && R >= 22) { ctx.fillStyle = '#8a6a3a'; ctx.fill(pole); }
     // shade trees (coffee, spices are grown under shade)
     if (kind !== 0 && R >= 14) for (let k = 0; k < 3; k++) tree(ctx, cx + (hash01(q, r, k + 511) - 0.5) * R * 1.1, cy + (hash01(q, r, k + 521) - 0.5) * R * 0.9, R * 0.17, true, '#2e5a24', '#4d8a39');
   } else {
