@@ -21,6 +21,7 @@ import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
+import { cameForSomething } from './ui/arrival';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
 
@@ -235,7 +236,7 @@ async function boot() {
   bar.style.width = '100%';
   const ld = $('#loading');
   ld.classList.add('done');
-  const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
+  const deep = cameForSomething(params);
   const hideUI = params.get('ui') === '0';
   // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
   // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
@@ -244,7 +245,8 @@ async function boot() {
   const introParam = params.get('intro');
   const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
   const returning = introParam == null && app.onboarding.returning;
-  const intro = !deep && !hideUI && !returning;
+  // (somebody who followed a shared link and then reloads has a camera of their own: no film over it)
+  const intro = !deep && !hideUI && !returning && !(params.has('view') && introParam == null);
   const today = !deep && !hideUI && returning;
   const gated = intro && app.onboarding.prelude(forced);
   if (gated) ld.style.opacity = '0';
