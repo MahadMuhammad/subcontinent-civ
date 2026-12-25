@@ -21,7 +21,10 @@ import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
-import { cameForSomething } from './ui/arrival';
+import { cameForSomething, own } from './ui/arrival';
+import { sentPlace } from './ui/link';
+import { parseTown } from './ui/towns';
+import { citySpot, type Spot } from './ui/spot';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
 
@@ -209,12 +212,19 @@ async function boot() {
   if (params.get('sync') === '1') app.map.syncTiles = true;
   // initial view: ?view=x,y,zoom (zoom = CSS px per km) else whole subcontinent
   const v = (params.get('view') || '').split(',').map(Number);
-  if (v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
+  // a friend's link to a place: the map starts from the whole land and brings them there (ui/homecoming.ts),
+  // framed for this screen rather than the sender's
+  let home: Spot | null = null;
+  if (sentPlace(params, own)) {
+    const c = params.get('city') ? app.findCity(params.get('city')!) : undefined;
+    home = c ? citySpot(d, c) : parseTown(app, params.get('place'));
+  }
+  if (!home && v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
   else await app.home(0);
   if (params.get('worldview')) app.setWorldview(params.get('worldview')!);
   if (params.get('lens')) app.setLens(params.get('lens'));
   if (params.get('ui') === '0') app.setUI(false);
-  if (params.get('city')) {
+  if (params.get('city') && !home) {
     const c = app.findCity(params.get('city')!);
     // a shared city link without a camera position flies to the city
     if (c && !(v.length === 3 && v.every(Number.isFinite))) app.focusCity(c, 2.6, 0);
@@ -260,6 +270,12 @@ async function boot() {
   if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;
+  if (home && !A.automated) {
+    // nothing else greets them: the place, then "Now find yours"
+    await A.arrive(home);
+    if (!A.automated) A.askYours(home.city ?? null);
+    return;
+  }
   // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
   await Promise.all([A.tour.ensure(), A.facts.ensure()]);
   if (A.automated) return;

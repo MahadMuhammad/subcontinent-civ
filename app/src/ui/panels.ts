@@ -118,7 +118,8 @@ function cityRank(d: Data, key: string, get: (c: City) => number | null | undefi
 
 function medal(rank: number | undefined, n: number, label: string, tip: string) {
   if (!rank || !n) return '';
-  const tier = rank <= 10 ? 'gold' : rank <= 50 ? 'silver' : 'bronze';
+  if (rank > 50) return '';
+  const tier = rank <= 10 ? 'gold' : 'silver';
   return `<div class="rk ${tier}" title="${esc(tip)}: #${rank} of ${n} cities"><span>#${rank}</span><small>${esc(label)}</small></div>`;
 }
 
@@ -149,7 +150,7 @@ function prettySource(s: unknown): string {
   if (!hasValue(s)) return '';
   const t = String(s);
   const m = /^(wikipedia|wikidata)(?:_(infobox|text))?:?(.*)$/i.exec(t);
-  if (!m) return t;
+  if (!m) return /^https?:/i.test(t) ? '' : t;
   const src = m[1].toLowerCase() === 'wikidata' ? 'Wikidata' : 'Wikipedia';
   const where = m[2] === 'infobox' ? 'infobox' : m[2] === 'text' ? (m[3] && !/^lead$/i.test(m[3]) ? `“${m[3].split('>').pop()!.trim()}” section` : 'article') : /P571/.test(m[3]) ? 'inception' : '';
   return where ? `${src} (${where})` : src;
@@ -204,10 +205,11 @@ export function chronicleHTML(d: Data, c: City, info: CityInfo | null | undefine
   return `<div id="city-chronicle" class="sec chronicle"><h3>Chronicle</h3>${out.join('')}</div>`;
 }
 
-export function cityView(d: Data, c: City, info?: CityInfo | null): string {
-  const col = d.meta.countries[c.country]?.color || '#888';
-  const cap = c.capital === 'national' ? '<span class="badge">★ National capital</span>' : c.capital === 'primary' ? '<span class="badge">★ Capital</span>' : c.capital === 'admin1' ? '<span class="badge">Provincial capital</span>' : '';
+/** a city's page: `head` is what it says first (ui/opening.ts); the figures are folded at the end */
+export function cityView(d: Data, c: City, info: CityInfo | null | undefined, head: string): string {
   const out: string[] = [];
+  /** figures, under "All the numbers" */
+  const num: string[] = [];
   const gdpOf = (x: City) => (typeof x.gdp_usd_bn === 'number' ? x.gdp_usd_bn as number : typeof x.gdp === 'number' ? (x.gdp as number) / 1e9 : null);
   const ptOf = (x: City) => (typeof x.pop_territory === 'number' ? x.pop_territory as number : x.pop);
   const gpc = (x: City) => { const g = gdpOf(x), p = ptOf(x); return g != null && p ? g * 1e9 / p : null; };
@@ -220,24 +222,19 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
     rk('gpc', gpc, 'GDP / person', 'GDP per person of the city territory'),
     sciKey ? rk('y_' + sciKey, (x) => (x.yields as Record<string, number> | undefined)?.[sciKey], 'Science', 'Science yield') : '',
   ].join('');
-  out.push(`<div class="ph city-ph"><div class="stripe" style="background:${col}"></div>
-    <div class="size-hex" style="--cc:${col}" title="City size ${esc(c.size)} (Civ population: grows with the square root of real population)"><span>${esc(c.size)}</span></div>
-    <div class="ph-main"><div class="kicker">City · ${countryName(d, c.country)}${c.admin1 ? ' · ' + esc(c.admin1) : ''}</div>
-    <h2>${esc(c.name)}</h2>${cap}<button class="cmp-btn" data-compare="city:${esc(c.id)}" title="Compare ${esc(c.name)} with another city">⚖ Compare</button>
-    ${c.epithet ? `<div class="epithet-pill" title="${esc(c.epithet_why || '')}">${esc(c.epithet)}</div>${c.epithet_why ? `<div class="epithet-why">${esc(c.epithet_why)}</div>` : ''}` : ''}</div>
-  </div>${ranks ? `<div class="ranks">${ranks}</div>` : ''}`);
+  out.push(head);
   out.push(chronicleHTML(d, c, info));
   const hasPop = typeof c.pop === 'number' && c.pop > 0;
   const popSrc = [c.pop_year ? `${c.pop_year}` : '', c.pop_source && !/no (population )?data|unknown/i.test(String(c.pop_source)) ? String(c.pop_source) : ''].filter(Boolean).join(', ');
   const gdpBn = typeof c.gdp_usd_bn === 'number' && c.gdp_usd_bn > 0 ? c.gdp_usd_bn as number : null;
   if (hasPop || gdpBn != null) {
-    out.push(`<div class="sec"><h3>Population</h3>${hasPop ? `<div class="big-stat"><span class="num">${esc(fmt(c.pop, 'int'))}</span>
-      <span class="lbl">citizens · size <b style="color:var(--gold2)">${esc(c.size)}</b>${popSrc ? ` · ${esc(popSrc)}` : ''}${cites(d, c.pop_sources as string[] | undefined, c.country)}</span></div>` : ''}
+    num.push(`<div class="sec"><h3>Population</h3>${hasPop ? `<div class="big-stat"><span class="num">${esc(fmt(c.pop, 'int'))}</span>
+      <span class="lbl">people${popSrc ? ` · ${esc(popSrc)}` : ''}${cites(d, c.pop_sources as string[] | undefined, c.country)}</span></div>` : ''}
       ${gdpBn != null ? `<div class="small muted" style="margin-top:4px">City GDP ≈ <b style="color:var(--parch)">$${esc(fmt(gdpBn, gdpBn < 1 ? 'float2' : 'float1'))} bn</b></div>` : ''}
     </div>`);
   }
-  const yc = yieldChips(d, cityYields(d, c));
-  if (yc) out.push(`<div class="sec"><h3>Yields</h3>${yc}</div>`);
+  const yc = yieldChips(d, Object.fromEntries(Object.entries(cityYields(d, c)).filter(([k]) => !/faith/i.test(k))));
+  if (yc) num.push(`<div class="sec"><h3>Yields</h3>${yc}</div>`);
   const dl = (c.districts || []).filter((x) => x && x.type);
   if (dl.length) out.push(`<div class="sec"><h3>Districts</h3><div class="dlist">${dl.map((x) => {
     const st = districtStyle(x.type);
@@ -246,7 +243,7 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
   const cz = (c.citizens || []).filter((z) => z && z.label && typeof z.share === 'number' && Number.isFinite(z.share));
   if (cz.length) {
     const max = Math.max(0.0001, ...cz.map((z) => Math.max(z.share || 0, z.nat_share || 0)));
-    out.push(`<div class="sec"><h3>Citizens</h3>
+    num.push(`<div class="sec"><h3>Citizens</h3>
       <div class="legend-mini"><span><i style="background:linear-gradient(90deg,#a47a26,#f0d68a)"></i>${esc(c.name)}</span><span><i style="background:#6f8794"></i>${countryName(d, c.country)} average</span></div>
       <div class="bars">${cz.map((z) => {
         const a = (z.share || 0) / max * 100, b = (z.nat_share || 0) / max * 100;
@@ -294,11 +291,11 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
   const isKv = (f: unknown) => !!f && typeof f === 'object' && 'label' in (f as object) && 'value' in (f as object);
   const kvFacts = (facts.filter(isKv) as { label: string; value: unknown; source?: string; sources?: string[] }[]).filter((f) => hasValue(f.value) && !/^\$?0(\.0+)?\s*[BMK]?$/.test(String(f.value).trim()));
   const txtFacts = facts.filter((f) => !isKv(f) && hasValue(f));
-  if (kvFacts.length) out.push(`<div class="sec"><h3>At a glance</h3><table class="kv">${kvFacts.map((f) => `<tr><td>${esc(f.label)}</td><td class="v">${esc(typeof f.value === 'number' ? fmt(f.value) : f.value)}${cites(d, f.sources || (f.source ? [f.source] : undefined), c.country)}</td></tr>`).join('')}</table></div>`);
+  if (kvFacts.length) num.push(`<div class="sec"><h3>At a glance</h3><table class="kv">${kvFacts.map((f) => `<tr><td>${esc(f.label)}</td><td class="v">${esc(typeof f.value === 'number' ? fmt(f.value) : f.value)}${cites(d, f.sources || (f.source ? [f.source] : undefined), c.country)}</td></tr>`).join('')}</table></div>`);
   if (txtFacts.length) out.push(`<div class="sec"><h3>${info ? 'Notes' : 'Chronicle'}</h3><ul class="facts">${txtFacts.map((f) => `<li>${genericItem(f)}</li>`).join('')}</ul></div>`);
   const hz = ((c.hazards || []) as unknown[]).filter(hasValue);
   if (hz.length) {
-    out.push(`<div class="sec"><h3>Hazards</h3>${hz.map((h) => {
+    num.push(`<div class="sec"><h3>Hazards</h3>${hz.map((h) => {
       const o = (typeof h === 'object' && h ? h : { type: h }) as Record<string, unknown>;
       const t = String(o.type ?? o.name ?? '');
       const lvl = String(o.level ?? '').toLowerCase();
@@ -310,18 +307,21 @@ export function cityView(d: Data, c: City, info?: CityInfo | null): string {
   let owned = 0;
   for (let i = 0; i < d.n; i++) if (d.owner[i] === c.id) owned++;
   const di = hi >= 0 ? d.district[hi] : -1;
-  out.push(`<div class="sec"><h3>Territory</h3><table class="kv">
-    ${hi >= 0 ? `<tr><td>City-centre hex</td><td class="v"><span class="link"${go({ type: 'hex', id: c.hex })}>${esc(c.hex)}</span></td></tr>` : ''}
-    ${owned ? `<tr><td>Hexes worked</td><td class="v">${owned} (${fmt(owned * (d.meta.hex?.area_km2 || 346.4), 'int')} km²)</td></tr>` : ''}
+  num.push(`<div class="sec"><h3>Territory</h3><table class="kv">
+    ${owned ? `<tr><td>Land around it on this map</td><td class="v">${fmt(owned * (d.meta.hex?.area_km2 || 346.4), 'int')} km²</td></tr>` : ''}
     ${di >= 0 ? `<tr><td>District</td><td class="v"><span class="link"${go({ type: 'district', id: di })}>${esc(d.districtName(di))}</span></td></tr>` : ''}
   </table></div>`);
   const extra = Object.entries(c).filter(([k, v]) => !CITY_KNOWN.has(k) && (typeof v === 'number' || typeof v === 'string') && hasValue(v) && !(typeof v === 'number' && v === 0 && !d.columns.city[k]));
   if (extra.length) {
-    out.push(`<div class="sec"><h3>Records</h3><table class="kv">${extra.map(([k, v]) => {
+    num.push(`<div class="sec"><h3>Records</h3><table class="kv">${extra.map(([k, v]) => {
       const info = { ...(CITY_LABELS[k] || {}), ...(d.columns.city[k] || {}) };
       return `<tr><td>${esc(info.label || k.replace(/_/g, ' '))}</td><td class="v">${esc(fmt(v as Scalar, info))}${cites(d, info.sources, c.country)}</td></tr>`;
     }).join('')}</table></div>`);
   }
+  if (ranks) num.unshift(`<div class="sec"><h3>Where it leads</h3><div class="ranks">${ranks}</div></div>`);
+  // the invitation to set it beside another place comes after its story, before its figures
+  out.splice(2, 0, `<div class="beside"><button class="cmp-btn" data-compare="city:${esc(c.id)}">See it beside another city</button></div>`);
+  if (num.length) out.push(`<details class="numbers"><summary>All the numbers</summary>${num.join('')}</details>`);
   return out.join('');
 }
 const CITY_KNOWN = new Set(['id', 'name', 'country', 'admin1', 'x', 'y', 'hex', 'pop', 'pop_year', 'pop_source', 'size', 'capital', 'districts', 'citizens', 'yields', 'wonders', 'great_people', 'companies', 'epithet', 'epithet_why', 'facts', 'hazards', 'gdp_usd_bn', 'lon', 'lat', 'wikidata', 'pop_sources', 'key', 'ghsl_id', 'gdp', 'pop_territory', 'n_hexes', 'census_districts', 'districts_more', 'great_people_counts', 'includes', 'pop_official', 'pop_official_year', 'pop_official_type', 'stadiums',

@@ -1,0 +1,28 @@
+// The address a visit begins with. A link to a city, /c/<slug>, is a small page of its own made at build time
+// (scripts/pages/city-pages.mjs): it carries the city's title for the preview, then opens the map on that city.
+// No imports: data.ts reads this before anything else runs.
+
+/** the parameters of this visit; a /c/<slug> page counts as ?city=<id>&sent=1, and the address goes back to
+ *  the site's root */
+export function openedAddress(): URLSearchParams {
+  const p = new URLSearchParams(location.search);
+  const el = document.documentElement, city = el.dataset.city;
+  if (!city) return p;
+  p.set('city', city);
+  p.set('sent', '1');
+  p.delete('view');
+  const root = document.baseURI.replace(/[?#].*$/, '');
+  try {
+    const base = document.querySelector('base');
+    if (base) base.href = root;
+    history.replaceState(null, '', `${root}?${p}`);
+  } catch { /* sandboxed: the page still opens on its city */ }
+  if (el.dataset.title) document.title = el.dataset.title;
+  return p;
+}
+
+/** somebody sent this link to a place (not a view of the map, a year, a comparison…) */
+export function sentPlace(p: URLSearchParams, own: boolean): boolean {
+  if (p.has('sent')) return true;
+  return !own && (p.has('city') || p.has('place')) && !['lens', 'era', 'compare', 'pedia', 'tour', 'advisor', 'explorer', 'panel', 'ui', 'worldview', 'month', 'sync', 'intro'].some((k) => p.has(k));
+}

@@ -13,11 +13,9 @@ bash scripts/pages/build.sh
 echo "$DOMAIN" > out/pages/CNAME                      # GitHub Pages custom domain
 touch out/pages/.nojekyll                              # GitHub Pages: serve files as-is
 # canonical / social-preview / sitemap URLs are absolute and name maps.mmahad.com: point them at $DOMAIN
-for f in index.html robots.txt sitemap.xml; do
-  if [[ -f "out/pages/$f" ]]; then
-    sed -i.bak "s|https://maps\.mmahad\.com/|https://$DOMAIN/|g" "out/pages/$f" && rm -f "out/pages/$f.bak"
-  fi
-done
+find out/pages/index.html out/pages/robots.txt out/pages/sitemap.xml out/pages/c -type f -print0 \
+  | xargs -0 sed -i.bak "s|https://maps\.mmahad\.com/|https://$DOMAIN/|g"
+find out/pages -maxdepth 2 -name '*.bak' -delete
 rm -f out/subcontinent-civ-site.zip
 (cd out/pages && zip -qr ../subcontinent-civ-site.zip .)
 echo "site: out/pages  ->  out/subcontinent-civ-site.zip ($(du -h out/subcontinent-civ-site.zip | cut -f1))"

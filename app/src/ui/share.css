@@ -1,0 +1,20 @@
+/* The card behind "Send <city>" where a browser has no share sheet (ui/share.ts). */
+.send-wrap { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgba(3, 10, 16, 0.66); animation: send-in 0.16s ease-out both; }
+.send-card { position: relative; width: min(340px, 100%); max-height: 100%; overflow: auto; padding: 14px; border-radius: 12px; animation: send-up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.send-x { position: absolute; top: 20px; right: 20px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(4, 14, 22, 0.72); color: var(--parch); font-size: 15px; cursor: pointer; }
+.send-pic { aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden; border-radius: 8px; background: #08202f; }
+.send-pic img { display: block; width: 100%; height: auto; -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; pointer-events: auto; }
+.send-wait { font: italic 500 18px var(--serif); color: var(--muted); }
+.send-tip, .send-said { margin: 9px 0 0; text-align: center; font: 400 13px/1.45 var(--ui); color: #c8d0cf; }
+.send-said:empty { display: none; }
+.send-said a { color: var(--gold2); overflow-wrap: anywhere; -webkit-touch-callout: default; user-select: all; }
+.send-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.send-row > * { flex: 1 1 auto; justify-content: center; text-align: center; }
+.send-row > .send-btn { flex-basis: 100%; }
+.send-more { min-height: 44px; padding: 9px 14px; border: 1px solid var(--gold-dim); border-radius: 9px; background: transparent; color: var(--parch); font: 600 14px/1.2 var(--ui); cursor: pointer; }
+.send-more:hover { border-color: var(--gold2); color: #fff; }
+@media (min-width: 821px) { .send-card { width: 348px; } }
+@media (max-height: 560px) { .send-card { width: min(560px, 100%); } .send-pic { max-height: 56vh; aspect-ratio: auto; } .send-pic img { width: auto; height: 56vh; } }
+@keyframes send-in { from { opacity: 0; } }
+@keyframes send-up { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .send-wrap, .send-card { animation: none; } }
