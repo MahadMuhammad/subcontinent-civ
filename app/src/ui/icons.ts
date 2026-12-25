@@ -219,6 +219,15 @@ export function iconFor(emoji: string | null | undefined, fallback: IconName = '
   return icon(EMOJI[k] || fallback);
 }
 
+/** the same as a name, for the signs drawn on the map */
+export function signName(emoji: string | null | undefined, fallback: IconName = 'khatam'): IconName { return EMOJI[String(emoji || '').replace(/[\uFE0E\uFE0F]/g, '').trim()] || fallback; }
+
+/** a wonder's sign: what the file names, except where it has one sign for four different things */
+export function wonderSign(w: { icon?: string | null; category?: string | null }): IconName {
+  const c = w.category || '';
+  return /park/i.test(c) ? 'banyan' : /research/i.test(c) ? 'cap' : /film/i.test(c) ? 'film' : /museum/i.test(c) ? 'pot' : signName(w.icon);
+}
+
 // ---------------------------------------------------------------- showing them
 /** what gets drawn: any pictograph, plus the plain signs used as buttons; not letters, digits, © or ™ */
 const SIGN = /(?:❚❚|[✕✖×☰▶▾▼▴▲→←↗✓✔⇄⇆↻↺⌂⤴⧉⬇♪♫★☆◈◆⬡⬢⏳⌛⌨⚠❓♀☔✨✦]|(?![\d#*©®™●•↑↓⇔])\p{Extended_Pictographic})[\uFE0E\uFE0F]?/u;
