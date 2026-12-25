@@ -165,7 +165,7 @@ export class App {
       apply: (p) => { void this.applyNav(p); },
     });
     // menus and small cards count as open too: whoever opens them, Back closes them first
-    const over = new MutationObserver(() => { if (this.overOpen() !== this.wasOver) { this.wasOver = !this.wasOver; this.syncURL(); } });
+    const over = new MutationObserver(() => { if (this.overOpen() !== this.wasOver) { this.wasOver = !this.wasOver; this.syncURL(this.wasOver); } }); // opening is written at once: a quick Back must find it; closing waits, for what the menu opened
     for (const id of ['#popup', '#share-pop', '#menu', '#slip', '#search-results']) over.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
     over.observe($('#app'), { childList: true });
     over.observe(document.body, { childList: true }); // (the Send card)
