@@ -12,6 +12,7 @@ import { clamp } from '../map/geom';
 import { $, tween } from './dom';
 import { loadTour, type TourData, type TourStop } from './v2data';
 import { MONSOON_LENS_KEY } from './monsoon';
+import { tourDoorHTML } from './door';
 
 interface Saved {
   x: number; y: number; s: number; lens: string | null; era: number | null; month: number; monsoonMode: 'rain' | 'onset';
@@ -115,7 +116,6 @@ export class Tour {
     const s = this.data.stops[i];
     this.dwellMs = Math.max(2000, (typeof s.dwell === 'number' && s.dwell > 0 ? s.dwell : 7) * 1000);
     this.renderCard(true);
-    this.app.sound.fx('bell');
     this.narrate();
     await this.applyStop(s, token);
     if (token !== this.token || !this.active) return;
@@ -277,12 +277,13 @@ export class Tour {
       <h3 class="tc-title"></h3><div class="tc-text"></div>
       <div class="tc-prog"><i></i></div>
       <div class="tc-ctl"><button data-t="prev" title="Previous stop (←)">‹ Back</button><button data-t="pause" title="Pause / resume (space)">❚❚</button><button data-t="next" class="pri" title="Next stop (→)">Next ›</button><button data-t="narr" class="tc-narr" hidden></button></div>
-      <div class="tc-dots"></div>`;
+      <div class="tc-door" hidden></div><div class="tc-dots"></div>`;
     $('#app').appendChild(el);
     this.el = el;
     el.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.closest('.tc-x')) { this.stop(); return; }
+      if (t.closest('[data-door]')) { this.complete(); void this.stop().then(() => this.app.today.open()); return; }
       const b = t.closest('[data-t]') as HTMLElement | null;
       if (b) {
         const k = b.dataset.t;
@@ -323,6 +324,11 @@ export class Tour {
     const nx = $('[data-t="next"]', el) as HTMLElement;
     nx.textContent = last ? 'Finish ✓' : 'Next ›';
     nx.classList.toggle('glow', ended);
+    // the last stop leaves one question open (ui/door.ts), when today's has not been answered yet
+    const door = $('.tc-door', el) as HTMLElement;
+    const ask = last ? tourDoorHTML(this.app) : '';
+    door.hidden = !ask;
+    if (door.innerHTML !== ask) door.innerHTML = ask;
     const pb = $('[data-t="pause"]', el) as HTMLElement;
     pb.textContent = this.paused ? '▶' : '❚❚';
     pb.title = this.paused ? 'Resume (space)' : 'Pause (space)';

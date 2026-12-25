@@ -973,6 +973,7 @@ export class App {
     // a coloured view of some region. A place frames itself, and an address copied after just looking around stays
     // the plain address, so whoever gets it is greeted like any other visitor. The Share card adds the camera.
     const view = this.cameraParam();
+    set('clue', this.today?.param ?? null);
     const names = NAV_KEYS.some((k) => k !== 'era' && u.searchParams.has(k));
     set('view', u.searchParams.has('lens') && !names && !this.atHome() ? view : null);
     // opening something adds a history entry and closing it steps back over it (ui/back.ts); camera moves, another
@@ -1471,7 +1472,7 @@ export class App {
     const m = document.createElement('div');
     m.id = 'adv-menu';
     m.className = 'adv-menu card ui';
-    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button><button data-m="been"><span>✨</span>Places I’ve been</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
+    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button><button data-m="place"><span>📍</span>Today’s place</button><button data-m="been"><span>✨</span>Places I’ve been</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
     $('#app').appendChild(m);
     const shut = () => { m.hidden = true; m.id = ''; m.parentNode?.removeChild(m); window.removeEventListener('pointerdown', outside, true); };
     const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
@@ -1482,6 +1483,7 @@ export class App {
       shut();
       const k = b.dataset.m;
       if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
+      else if (k === 'place') this.today.open();
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
   }

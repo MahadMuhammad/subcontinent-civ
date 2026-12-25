@@ -1,4 +1,5 @@
 // HTML builders for the side panel: City View, Hex inspector, Advisor, Wonders, Help.
+import { doorHTML } from './door';
 import { md } from './md';
 import type { Data } from '../data';
 import { esc, fmt, hasValue, safeUrl } from '../format';
@@ -224,6 +225,7 @@ export function cityView(d: Data, c: City, info: CityInfo | null | undefined, he
     sciKey ? rk('y_' + sciKey, (x) => (x.yields as Record<string, number> | undefined)?.[sciKey], 'Science', 'Science yield') : '',
   ].join('');
   out.push(head);
+  out.push(doorHTML(c));
   out.push(chronicleHTML(d, c, info));
   const hasPop = typeof c.pop === 'number' && c.pop > 0;
   const popSrc = [c.pop_year ? `${c.pop_year}` : '', c.pop_source && !/no (population )?data|unknown/i.test(String(c.pop_source)) ? String(c.pop_source) : ''].filter(Boolean).join(', ');
