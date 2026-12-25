@@ -32,31 +32,66 @@ export function shortSourceName(d: Data, id: string): string {
 
 /** The deck, by the opening words of each fact. The order keeps every subject (the word on the left) at least a week
  *  apart, also where the deck starts again. For the first sixty days (from PLACE_EPOCH) no card is about what a place
- *  asked within a week of it is about; chess and the cholera drink are left to ui/places.ts. */
+ *  asked within three days of it is about; chess and the cholera drink are left to ui/places.ts. */
 const DECK: readonly (readonly [subject: string, starts: string])[] = [
-  ['rain', 'The rainiest single month'],
-  ['prize', 'Abdus Salam'],
-  ['city', 'Islamabad is one of'],
+  ['peak', 'Mount Everest is'],
   ['maths', 'Kerala school infinite series'],
   ['name', 'Dhaka is nicknamed'],
-  ['script', 'District main languages here'],
-  ['peak', 'Mount Everest is'],
-  ['animal', 'The Markhor is an official'],
-  ['film', 'The map marks 19 film industries'],
-  ['physics', 'Bose-Einstein statistics'],
-  ['metal', 'Wootz crucible steel'],
-  ['name', 'Delhi is nicknamed'],
-  ['forest', 'The most forested district'],
-  ['prize', 'Chandrasekhara Venkata Raman'],
   ['animal', 'The Bengal tiger is an official'],
-  ['ancient', 'Ornamental buttons'],
-  ['heritage', '30 traditions from'],
-  ['metal', 'Zinc distillation'],
   ['food', 'Crystallised sugar'],
+  ['metal', 'Zinc distillation'],
+  ['ancient', 'Ornamental buttons'],
+  ['prize', 'Abdus Salam'],
+  ['script', 'District main languages here'],
+  ['name', 'Delhi is nicknamed'],
+  ['animal', 'The Markhor is an official'],
+  ['listed', 'The region\'s first World Heritage'],
+  ['heritage', '30 traditions from'],
+  ['metal', 'Wootz crucible steel'],
+  ['physics', 'Bose-Einstein statistics'],
+  ['prize', 'Chandrasekhara Venkata Raman'],
 ];
-/** facts that shame a place, rank faiths, rest on people who died, or are out of date (Khorana, Tarbela): left out of the Civilopedia's list too */
-const UNKIND = /\blitera(te|cy)\b|\blowest (share|sex)|sex ratio|\bshare\b.* is \w+.*(Hindu|Muslim|Christian|Sikh|Buddhist|Jain)|(Hindu|Muslim|Christian|Sikh|Buddhist|Jain) share|Largest faith|Faith yield|widely documented (Hindu|Islamic|Buddhist|Sikh|Jain|Bahai|Christian) site|region counts .* Hindus|deadliest|killed|born in Raipur|3,478 MW/i;
-export const kindFacts = (facts: Fact[]): Fact[] => facts.filter((f) => !UNKIND.test(f.text));
+/** Published facts the Civilopedia's "Did you know?" list leaves out, by their opening words: they shame a place, rank
+ *  faiths, rest on people who died, or are out of date. The data itself is unchanged. To show them all again, empty
+ *  this list; nothing else hides a fact there. */
+const HIDDEN_FROM_CIVILOPEDIA: readonly string[] = [
+  'The most literate district',
+  'The least literate district',
+  'In Pakistan, district literacy',
+  'In Bangladesh, district literacy',
+  'In Nepal, district literacy',
+  'In Sri Lanka, district literacy',
+  "The widest gap between men's and women's literacy",
+  'Pyuthan (Lumbini Province, Nepal) has the highest sex ratio of any large district',
+  'Daman (Dadra and Nagar Haveli and Daman and Diu, India) has the lowest',
+  "In India's 2011 census, Arwal (Bihar, India) had the lowest share of h",
+  'By the latest censuses (district totals), the region',
+  'The district with the highest Christian share is Champhai (Mizoram, India):',
+  'The district with the highest Sikh share',
+  'The district with the highest Buddhist share outside Sri Lanka and Bhutan',
+  'The district with the highest Jain share',
+  'The district with the highest Muslim share in India',
+  'The district with the highest Hindu share in Pakistan',
+  'The district with the highest Hindu share in Bangladesh',
+  'The district with the highest Muslim share in Sri Lanka',
+  'The district with the highest Christian share in Pakistan',
+  'The district with the highest Buddhist share in Bangladesh',
+  'Largest faith by district',
+  'The most widely documented Sikh site on the map',
+  'The most widely documented Buddhist site on the map',
+  'The most widely documented Islamic site on the map',
+  'The most widely documented Hindu site on the map',
+  'The most widely documented Bahai site on the map',
+  'The most widely documented Christian site on the map',
+  'The hex with the highest Faith yield (10)',
+  'The largest hydroelectric plant on the map is Tarbela',
+  'The deadliest disaster in our records',
+  'The deadliest earthquake in our records',
+  '17 cyclones in our records each killed 10,000 people or more; nearly a',
+  'In the seven countries, the 2004 Indian Ocean earthquake and tsunami k',
+  'Har Gobind Khorana (Nobel Prize in Physiology or Medicine, 1968) was born in Raipur.',
+];
+export const kindFacts = (facts: Fact[]): Fact[] => facts.filter((f) => !HIDDEN_FROM_CIVILOPEDIA.some((s) => f.text.startsWith(s)));
 
 /** the deck in its order */
 export function deckOf(facts: Fact[]): Fact[] {
