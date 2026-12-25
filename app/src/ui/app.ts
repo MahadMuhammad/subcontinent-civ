@@ -9,11 +9,12 @@ import { $, $$, leave, tween } from './dom';
 import { icon, iconFor, type IconName } from './icons';
 import { Explorer } from './explorer';
 import {
-  advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
+  advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
   keyboardReachable, activateOnEnter, CITY_RULE,
 } from './panels';
+import { landPage, landTitle } from './land';
 import { clamp } from '../map/geom';
-import { reducedMotion } from './prefs';
+import { coarsePointer, reducedMotion } from './prefs';
 import { rgb } from '../color';
 // v2: history mode + Civilopedia (ui/eras.ts, ui/civilopedia.ts)
 import { Eras } from './eras';
@@ -608,7 +609,6 @@ export class App {
   /** the overview: mainland + Sri Lanka (the Maldives stay reachable by panning), framed in the part of the map
    *  the top bar, search and the bottom controls leave free; with the History or Monsoon bar open, above it */
   homeView(): { x: number; y: number; s: number } {
-    const [x0, x1, yb, y1] = this.scopeBox(); // all seven countries, the southernmost atoll included
     const W = this.map.W, H = this.map.H;
     const narrow = W < 820;
     const topPad = narrow ? 118 : 70;
@@ -617,10 +617,22 @@ export class App {
     // the bar's top edge plus a little air; never squeeze the map below 45 % of the screen height
     const bar = this.barInset();
     if (bar) botPad = Math.max(botPad, Math.min(bar + 10, H * 0.55 - topPad));
-    const sidePad = narrow ? 8 : 40;
-    const s = Math.min((W - 2 * sidePad) / (x1 - x0 + 20), (H - topPad - botPad) / (y1 - yb + 20));
-    const cy = (yb + y1) / 2 + ((topPad - botPad) / 2) / s;
-    return { x: (x0 + x1) / 2, y: cy, s };
+    let left = narrow ? 8 : 40, right = left;
+    // the Explorer covers half a wide window: the land stands in the other half
+    if (this.panel === 'explorer' && W > 1000) right = document.getElementById('panel')!.offsetWidth + 24;
+    // a low window: beside the key, not under it
+    if (H <= 560 && W >= 560) {
+      const r = document.querySelector<HTMLElement>('#bottom-left > .legend:not(.compact):not([hidden])')?.getBoundingClientRect();
+      if (r?.width && r.right < W * 0.5) left = Math.max(left, r.right + 8);
+    }
+    return this.landIn(left, topPad, W - right, H - (this.panel === 'explorer' && W > 1000 ? 168 : botPad));
+  }
+
+  /** the camera that puts all seven countries, the southernmost atoll included, into a part of the map (CSS px) */
+  landIn(l: number, t: number, r: number, b: number): { x: number; y: number; s: number } {
+    const [x0, x1, y0, y1] = this.scopeBox();
+    const s = Math.max(0.02, Math.min((r - l) / (x1 - x0 + 20), (b - t) / (y1 - y0 + 20)));
+    return { x: (x0 + x1) / 2 - ((l + r) / 2 - this.map.W / 2) / s, y: (y0 + y1) / 2 + ((t + b) / 2 - this.map.H / 2) / s, s };
   }
 
   /** the camera is (about) at the overview */
@@ -687,7 +699,7 @@ export class App {
 
   closePanels() {
     this.homecoming.stop();
-    const p = $('#panel');
+    const p = $('#panel'), backHome = this.panel === 'explorer' && !this.automated && this.atHome();
     if (this.panel === 'explorer') { this.setExplorerLens(null, false); state.highlightHexes = null; }
     const ae = document.activeElement as HTMLElement | null;
     const hadFocus = !p.hidden && (!ae || ae === document.body || p.contains(ae));
@@ -696,7 +708,8 @@ export class App {
     this.panel = null; this.panelKey = null;
     p.hidden = true;
     // focus goes back to whatever opened the panel (a top-bar button, the search box, the Cities chip…)
-    if (hadFocus && opener && opener.isConnected && opener.getClientRects().length) { try { opener.focus({ preventScroll: true }); } catch { /* gone */ } }
+    // (but never into the search box on a phone: its keyboard would come up over the map)
+    if (hadFocus && opener && !(coarsePointer() && opener.id === 'search-input') && opener.isConnected && opener.getClientRects().length) { try { opener.focus({ preventScroll: true }); } catch { /* gone */ } }
     document.body.classList.remove('panel-open', 'panel-wide');
     $('#share-pop').hidden = true;
     this.syncURL();
@@ -707,6 +720,7 @@ export class App {
     for (const b of $$('.adv-btn')) b.classList.remove('active');
     this.closeMenu();
     this.map.clearSprites();
+    if (backHome) void this.home(600);
     return Promise.resolve();
   }
 
@@ -827,7 +841,7 @@ export class App {
     const el = document.createElement('div');
     el.className = 'spot-ask card ui';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span>Tap where <b>${esc(name)}</b> is.</span><button type="button" aria-label="Cancel">✕</button>`;
+    el.innerHTML = `<span>${coarsePointer() ? 'Tap' : 'Click'} where <b>${esc(name)}</b> is.</span><button type="button" aria-label="Cancel">✕</button>`;
     ($('button', el) as HTMLElement).onclick = () => this.askSpot(null);
     $('#app').appendChild(el);
     this.spotAsk = { name, el };
@@ -853,7 +867,7 @@ export class App {
     this.leaveExplorer();
     state.selectedHex = i; state.selectedCity = -1; state.highlightDistrict = -1; this.pinnedDistrict = -1;
     this.map.invalidate();
-    return this.showPanel('hex', i, hexInspector(this.d, i, state.worldview));
+    return this.showPanel('hex', i, landPage(this.d, i, state.worldview));
   }
 
   openDistrict(di: number) {
@@ -927,7 +941,8 @@ export class App {
           this.toast('Image saved');
         };
         try {
-          this.map.canvas.toBlob((b) => {
+          const { viewPicture } = await import('./viewcard');
+          (await viewPicture(this)).toBlob((b) => {
             if (b) save(URL.createObjectURL(b), true);
             else this.toast('Could not create the image');
           }, 'image/png');
@@ -1022,8 +1037,10 @@ export class App {
 
   openExplorer(x?: string | null, y?: string | null) {
     if (x || y) this.explorer.setCols(x, y);
+    const wasHome = !this.automated && this.atHome();
     const p = this.showPanel('explorer', null, '', true);
     this.explorer.mount($('#panel-body'));
+    if (wasHome) void this.home(600);
     return p;
   }
 
@@ -1078,7 +1095,7 @@ export class App {
   async selectLens(key: string | null): Promise<void> {
     const previous = this.selectedLens;
     // at the overview, opening or closing the History / Monsoon bar re-frames it above the bar
-    const wasHome = !this.onboarding.active && !this.tour.active && this.atHome();
+    const wasHome = !this.onboarding.active && !this.tour.active && (this.atHome() || !!this.today?.leftAsFramed());
     const switching = this.setLens(key);
     const transition = this.lensTransition;
     if (wasHome) void Promise.resolve(switching).then(() => { if (transition === this.lensTransition && !this.onboarding.active && !this.tour.active && !this.atHome()) void this.home(600); });
@@ -1196,10 +1213,18 @@ export class App {
     else if (key === 'improvements' || key === 'admin') this.map.setStyle({ [key]: on });
     else if (key === 'labels') { this.map.showLabels = on; this.map.invalidate(); }
     if (this.menuKind === 'layers') this.renderMenu();
+    if (on && ((key === 'wonders' && this.map.cam.s < 0.4) || ((key === 'grid' || key === 'improvements') && this.map.cam.s < 0.6))) this.closer();
   }
+
+  /** something was switched on that is drawn only from nearer by */
+  private closer() { if (!this.automated && !this.tour.active && !this.onboarding.active) this.toast('Come closer to see it on the map', 2200); }
+
+  /** the visitor asks for a fact (one that comes by itself stays away from History and the rains: wow.css) */
+  private askFact() { document.body.classList.add('fact-asked'); void this.facts.show(undefined, true); }
 
   setYields(on: boolean) {
     state.showYields = on;
+    if (on && this.map.R < 56) this.closer();
     $('#btn-yields').classList.toggle('on', on);
     this.map.invalidate();
   }
@@ -1362,12 +1387,14 @@ export class App {
       }
       else {
         cats = cats.filter((c) => c.count > 0);
-        if (L.key !== MONSOON_LENS_KEY) cats.sort((a, b) => b.count - a.count);
+        // faiths stand in the order of the alphabet, without figures: a key, not a table of winners
+        if (L.key === 'religion') cats.sort((a, b) => Number(/^other/i.test(a.label)) - Number(/^other/i.test(b.label)) || a.label.localeCompare(b.label));
+        else if (L.key !== MONSOON_LENS_KEY) cats.sort((a, b) => b.count - a.count);
         if (L.column !== 'terrain') for (let i = 0; i < d.n && !hatched; i++) if (!d.water[i] && d.scope[i] && !hasValue(sc.valueOf(i))) hatched = true;
       }
       stripCats = cats;
-      const tot = cats.reduce((a, c) => a + c.count, 0) || 1;
-      body = `<div class="cats">${cats.slice(0, 14).map((c) => `<div data-k="${esc(c.key)}" role="button" tabindex="0" title="Show only: ${esc(c.label)}"><span class="sw" style="background:${c.color}"></span><span class="cl">${esc(c.label)}</span>${L.column !== 'admin' ? `<span class="cn">${c.count / tot < 0.005 ? '<1' : Math.round(c.count / tot * 100)}%</span>` : ''}</div>`).join('')}</div>${cats.length > 14 ? `<div class="small muted">+${cats.length - 14} more</div>` : ''}${L.column !== 'admin' ? '<div class="small muted" style="margin-top:3px">% = share of mapped land, not of people</div>' : ''}`;
+      const tot = cats.reduce((a, c) => a + c.count, 0) || 1, shares = L.column !== 'admin' && L.key !== 'religion';
+      body = `<div class="cats">${cats.slice(0, 14).map((c) => `<div data-k="${esc(c.key)}" role="button" tabindex="0" title="Show only: ${esc(c.label)}"><span class="sw" style="background:${c.color}"></span><span class="cl">${esc(c.label)}</span>${shares ? `<span class="cn">${c.count / tot < 0.005 ? '<1' : Math.round(c.count / tot * 100)}%</span>` : ''}</div>`).join('')}</div>${cats.length > 14 ? `<div class="small muted">+${cats.length - 14} more</div>` : ''}${shares ? '<div class="small muted" style="margin-top:3px">% = share of mapped land, not of people</div>' : ''}`;
     } else {
       // histogram of in-scope land hexes along the colour ramp
       const NB = 36;
@@ -1454,7 +1481,7 @@ export class App {
       if (k === '__sound') { this.sound.toggle(); return; }
       if (k === '__soundmenu') { this.sound.toggleMenu(b); return; }
       if (k === '__tour') { if (this.tour.active) this.tour.stop(); else this.tour.start(0, true); return; }
-      if (k === '__fact') { void this.facts.show(undefined, true); return; }
+      if (k === '__fact') { this.askFact(); return; }
       if (k === '__more') { this.toggleMoreMenu(b); return; }
       if (k === '__pedia' || k === '__help') { if (this.pedia.isOpen) this.pedia.close(); else this.pedia.open(k === '__help' ? 'about' : null); return; }
       if (b.classList.contains('active')) { this.closePanels(); return; }
@@ -1511,7 +1538,7 @@ export class App {
       shut();
       const k = b.dataset.m;
       if (k === 'tour') void this.tour.start(0, true); else if (k === 'council') this.openCouncil(); else if (k === 'pedia') this.pedia.open(null); else if (k === 'cities') void this.openCities();
-      else if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
+      else if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') this.askFact();
       else if (k === 'place') this.today.open();
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
@@ -1566,7 +1593,7 @@ export class App {
       (t.gdp_usd != null ? row('data-lens="gdp_pc"', icon('purse'), 'Economy', `$${compact(t.gdp_usd)}`, `Everything made and earned in 2025, in dollars that buy the same everywhere (World Bank): $${compact(t.gdp_usd)}${t.pop ? `, $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to see it per person.`, state.lens === 'gdp_pc') : '') +
       ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
-        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, compact(t[y.key] || 0), `${y.name}, added up over the whole land.${lk ? ' Click to see where it is.' : ''}`, !!lk && state.lens === lk);
+        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, 'See where', 'See where the land gives the most of it', !!lk && state.lens === lk);
       }).join('');
     ($('#btn-glance .n') as HTMLElement).textContent = t.pop ? `${compact(t.pop)} people` : 'At a glance';
   }
@@ -1642,7 +1669,7 @@ export class App {
     const loadExtra = () => {
       if (extraLoaded) return;
       extraLoaded = true;
-      const refresh = () => { if (inp.value.trim() && document.activeElement === inp && !res.hidden) render(); };
+      const refresh = () => { if (inp.value.trim() && document.activeElement === inp && !res.hidden) redraw(); };
       // names in other scripts, old spellings, and towns without a page of their own
       loadNames(d).then((N) => {
         const main = new Map(items.filter((it) => it.kind === 'city' && !it.sub.startsWith('on the map as') && !it.sub.startsWith('part of')).map((it) => [Number(it.ref.id), it]));
@@ -1745,6 +1772,14 @@ export class App {
       if (vv) res.style.maxHeight = `${Math.max(150, Math.min(360, vv.height + vv.offsetTop - res.getBoundingClientRect().top - 10))}px`;
       mark();
     };
+    /** the list again, as more names arrive, with the row the visitor moved to still chosen */
+    const redraw = () => {
+      const said = (el: Element | null) => el?.querySelector('.ic + *')?.firstChild?.textContent ?? '', on = res.querySelector('.sr.active');
+      const was = on && on !== res.querySelector('.sr') ? said(on) : '';
+      render();
+      const k = was ? $$('.sr', res).findIndex((el) => said(el) === was) : -1;
+      if (k > 0) { active = k; mark(); }
+    };
     const pick = (k: number) => {
       const it = shown[k];
       if (!it) return;
@@ -1798,6 +1833,9 @@ export class App {
     };
     res.onmousedown = (e) => { const el = (e.target as HTMLElement).closest('[data-k]') as HTMLElement | null; if (el) { e.preventDefault(); pick(+el.dataset.k!); } else e.preventDefault(); };
     inp.onblur = () => setTimeout(() => { if (document.activeElement !== inp) close(); }, 150);
+    // more of the map arrived while the list was open: the rows on screen belong to the search before this one. Drawn
+    // again from what is typed, with the same row chosen
+    if (!res.hidden && inp.value.trim()) { loadExtra(); redraw(); }
   }
 
   // ------------------------------------------------------------------ tooltip
@@ -1830,7 +1868,7 @@ export class App {
     if (i < 0 || !ev) { el.hidden = true; return; }
     const d = this.d;
     const parts: string[] = [];
-    parts.push(`<div class="t">${esc(hexTitle(d, i))}${d.river[i] ? ' <span class="muted">· river</span>' : ''}</div>`);
+    parts.push(`<div class="t">${esc(landTitle(d, i))}${d.river[i] ? ' <span class="muted">· river</span>' : ''}</div>`);
     const cc = d.countryOf(i, state.worldview);
     const sub: string[] = [];
     const ci = d.cityRef(d.city[i]);

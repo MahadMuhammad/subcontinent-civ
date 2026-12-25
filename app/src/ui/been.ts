@@ -10,7 +10,7 @@ import type { App } from './app';
 import { $, leave, tween } from './dom';
 import { outline } from './homecoming';
 import { mapPicture } from './mapcard';
-import { reducedMotion, storeGet, storeSet } from './prefs';
+import { coarsePointer, reducedMotion, storeGet, storeSet } from './prefs';
 import { deliver, making, siteRoot, type Made } from './share';
 import { citySpot, contested, type Spot } from './spot';
 import { parseTown, townKey } from './towns';
@@ -220,7 +220,7 @@ export class Been {
       : n === 1 ? `You’ve been to ${all[0].name}` : `You’ve been to ${places}${countries ? ` in ${countries}` : ''}`.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
     const said = $('.bn-said', el), l = this.last;
     said.innerHTML = l ? `<b>${esc(l.spot.name)}</b> ${l.added ? 'is on your map.' : 'is off your map.'} <button type="button" data-bn-undo>Undo</button>`
-      : 'Tap the places you know, or search for them.';
+      : `${coarsePointer() ? 'Tap' : 'Click'} the places you know, or search for them.`;
     ($('[data-bn-send]', el) as HTMLElement).hidden = !n;
     ($('small', el) as HTMLElement).textContent = this.kept ? 'Kept in this browser only. Nobody else can see it.'
       : 'This browser doesn’t let the site remember, so your map lasts until you close the page.';
