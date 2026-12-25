@@ -8,7 +8,7 @@ import { clamp } from './geom';
 import { state } from '../state';
 import type { Nation } from './overview';
 
-interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
+interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; nameLookAt(x: number, y: number): NameLook; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
 type Rect = [number, number, number, number];
 type Kind = 'country' | 'state' | 'sea' | 'ocean' | 'gulf' | 'range' | 'desert' | 'plateau' | 'region' | 'valley';
 interface Label { name: string; kind: Kind; x: number; y: number; minS: number; maxS: number; size: number; n?: number }
@@ -52,7 +52,7 @@ export const NAME_COLOURS = {
   day: { country: '42,36,22', countryA: 0.86, state: '42,36,22', stateA: 0.82, halo: '236,226,188', haloA: 0.5, haloW: 4 },
   dark: { country: '255,248,225', countryA: 0.9, state: '255,246,222', stateA: 0.72, halo: '10,20,30', haloA: 0.55, haloW: 3.2 },
 };
-/** which of the two sets a view wears, and how strongly (names fade through a change of view: MapView.nameLook) */
+/** which of the two sets a view wears, and how strongly (names fade through a change of view: MapView.nameLookAt) */
 export interface NameLook { day: boolean; a: number }
 
 const SERIF = "'Cormorant Garamond', Georgia, serif";
@@ -220,7 +220,6 @@ export class MapLabels {
   }
 
   private labelRects: Rect[] = [];
-  private look: NameLook = { day: true, a: 1 };
 
   /** width of a country name set with letter gaps */
   nameWidth(ctx: CanvasRenderingContext2D, text: string, size: number, spacing: number) {
@@ -230,7 +229,8 @@ export class MapLabels {
 
   private drawNations(ctx: CanvasRenderingContext2D, list: Nation[]) {
     for (const n of list) {
-      const C = n.inside && this.look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, a = n.inside ? this.look.a : 1;
+      const look = n.inside ? this.v.nameLookAt(...this.v.toWorld(n.x, n.y)) : { day: false, a: 1 };
+      const C = look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, a = look.a;
       ctx.font = `600 ${n.size}px ${DISPLAY}`;
       (ctx as unknown as { letterSpacing: string }).letterSpacing = `${n.spacing}px`;
       ctx.lineJoin = 'round'; ctx.lineWidth = C.haloW;
@@ -242,8 +242,7 @@ export class MapLabels {
   }
 
   /** `nations`: country names already placed (the far view, overview.ts); then no others are drawn */
-  draw(ctx: CanvasRenderingContext2D, avoid: Rect[], look: NameLook = { day: true, a: 1 }, nations: Nation[] = []): Rect[] {
-    this.look = look;
+  draw(ctx: CanvasRenderingContext2D, avoid: Rect[], nations: Nation[] = []): Rect[] {
     const s = this.v.cam.s;
     this.labelRects = [];
     const placed: Rect[] = [...avoid];
@@ -276,7 +275,7 @@ export class MapLabels {
     // fade in / out at the zoom limits
     const a = clamp((s - l.minS) / Math.max(0.05, l.minS * 0.25), 0, 1) * clamp((l.maxS - s) / (l.maxS * 0.25), 0, 1);
     if (a <= 0.02) return;
-    const C = this.look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, la = this.look.a;
+    const look = this.v.nameLookAt(l.x, l.y), C = look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, la = look.a;
     let font: string, spacing: number, fill: string, halo: string, text = l.name, size: number;
     switch (l.kind) {
       case 'country':
@@ -287,12 +286,13 @@ export class MapLabels {
       case 'state':
         size = clamp(9 + l.size * s * 0.55, 10, 19);
         font = `600 ${size}px ${DISPLAY}`; spacing = size * 0.18; text = l.name.toUpperCase();
-        fill = `rgba(${C.state},${C.stateA * a * la})`; halo = `rgba(${C.halo},${C.haloA * a * la})`;
+        // a name half faded in is hard to read: it comes up early in its fade
+        fill = `rgba(${C.state},${C.stateA * Math.sqrt(a) * la})`; halo = `rgba(${C.halo},${C.haloA * Math.sqrt(a) * la})`;
         break;
       case 'sea': case 'ocean': case 'gulf':
         size = l.kind === 'ocean' ? 22 : l.kind === 'sea' ? clamp(14 + s * 8, 15, 24) : 13;
         font = `italic 500 ${size}px ${SERIF}`; spacing = size * (l.kind === 'gulf' ? 0.08 : 0.3);
-        fill = `rgba(170,210,235,${0.75 * a})`; halo = `rgba(8,24,40,${0.5 * a})`;
+        fill = `rgba(184,220,242,${0.85 * a})`; halo = `rgba(8,24,40,${0.55 * a})`;
         break;
       default: {
         size = l.size >= 3 ? 15 : l.size >= 2 ? 13.5 : 12.5;

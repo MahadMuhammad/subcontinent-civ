@@ -31,7 +31,7 @@ export interface Layout { dots: Dot[]; plates: Placed[]; nations: Nation[] }
 export interface LayoutOptions {
   toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number];
   free: Rect; plate(c: City): { w: number; h: number }; nameWidth(text: string, size: number, spacing: number): number;
-  selected: number; nations: boolean; compact: boolean; maxPlates: number; avoid?: Rect[];
+  selected: number; nations: boolean; compact: boolean; maxPlates: number; mood: string; avoid?: Rect[];
 }
 
 export class Overview {
@@ -85,7 +85,7 @@ export class Overview {
   /** dots, plates and country names for one frame. `free` is the part of the screen the bars leave open. */
   layout(o: LayoutOptions): Layout {
     const [ax, ay] = o.toScreen(0, 0), [bx, by] = o.toScreen(1000, 1000);
-    const sig = [ax, ay, bx, by, ...o.free, ...(o.avoid || []).flat(), o.selected, o.nations, o.compact, o.maxPlates].join();
+    const sig = [ax, ay, bx, by, ...o.free, ...(o.avoid || []).flat(), o.selected, o.nations, o.compact, o.maxPlates, o.mood].join();
     if (this.last?.sig === sig) return this.last.r;
     // names of countries first, or capitals first: whichever leaves more of the other cities' dots free
     const a = this.attempt(o, false);
