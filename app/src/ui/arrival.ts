@@ -6,12 +6,13 @@
 /** the state object of every history entry the app writes */
 export const OWN_ENTRY = { own: 1 } as const; // ui/back.ts adds the camera and what is open
 
-const own = ((): boolean => {
+/** this address was written by the app itself (a reload, a restored tab) */
+export const own = ((): boolean => {
   try { return !!(history.state && (history.state as { own?: number }).own === 1); } catch { return false; }
 })();
 
 /** what an address can name besides the camera and the look of the map */
-const OPENS = ['city', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'pedia', 'era', 'compare', 'tour'];
+const OPENS = ['city', 'place', 'advisor', 'explorer', 'panel', 'district', 'hex', 'polity', 'pedia', 'era', 'compare', 'tour', 'been'];
 const LOOKS = ['view', 'lens'];
 
 /** The visitor came for something in particular (a shared link, or a reload with something open), so nothing

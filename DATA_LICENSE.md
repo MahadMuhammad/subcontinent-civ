@@ -15,6 +15,7 @@ This notice covers the data, imagery, music and sound effects only. The source c
 | OpenStreetMap, Overture Maps (base and transportation themes), HOT exports: rail, roads, power, ports, places of worship, universities, stadiums | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors. The layers derived from OpenStreetMap in `features.json` and `hexes.json` are made available under the ODbL. Credit "© OpenStreetMap contributors" and link to <https://www.openstreetmap.org/copyright>. |
 | Wikipedia (city chronicles, curated city facts, lists) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Attribute "Wikipedia contributors" and keep the share-alike licence on derived text (`cityinfo.json`). |
 | Wikidata, OpenAlex, ROR, VIIRS-like night lights | CC0 1.0 | No conditions. |
+| Wikidata: names of the mapped cities and of published birthplaces in the region's scripts, with old and common spellings, used only by the search box (`app/src/search/names.json`, built by `pipeline/85_search/build_names.py`) | CC0 1.0 | No conditions. |
 | GHSL, World Bank, WRI power plants, Cliopatria, GBIF richness and others | CC BY 4.0 | Attribution, as listed in `sources.json`. |
 | HDX common operational datasets | CC BY-IGO | Attribution. |
 | Natural Earth, USGS, NOAA, NGA, OurAirports | Public domain | No conditions. Natural Earth also supplies the land outlines of the continental-drift intro (`app/public/intro/drift.json`). |
