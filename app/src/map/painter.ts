@@ -1,12 +1,15 @@
 // Paints static map content (terrain/lens fill, relief, features, rivers, lines, disputes,
 // borders) into a tile canvas. Pure function of (data, style, tile rect, scale).
-import { parseColor, rgb, mix, scale, desaturate, lighten, type RGB } from '../color';
+import { parseColor, rgb, mix, scale, lighten, type RGB } from '../color';
 import type { Data } from '../data';
 import type { LensScale } from '../lens';
 import type { LineItem } from '../types';
 import { CORNERS, S, SQ3, hash01, clamp } from './geom';
 import { IMP, type Derived } from './derive';
 import * as A from './art';
+import * as N from './land';
+import { Ground } from './ground';
+import { Sprites, stamp } from './sprites';
 import { districtStyle } from '../ui/icons';
 
 export interface PaintStyle {
@@ -20,18 +23,15 @@ export interface PaintStyle {
   admin?: boolean;
 }
 
-const FEATURE_TINT: Record<string, [string, number]> = {
-  forest: ['#3f6b2c', 0.42], jungle: ['#245a2c', 0.55], marsh: ['#6b8f6a', 0.35], mangrove: ['#2f6a55', 0.5],
-  floodplains: ['#a9c26a', 0.28], oasis: ['#7fb36a', 0.18], glacier: ['#e8f1f7', 0.75], reef: ['#6fd3c3', 0.25],
-};
-const ROCK: RGB = [139, 125, 107];
-const FOG: RGB = [96, 104, 116];
 const DEEP: RGB = [22, 62, 102];
 /** "unexplored" fog beyond the hex grid (map.ts paints the background clouds around this colour; the
  *  minimap uses it too). The sea only exists where water hexes exist and dissolves into this fog. */
-export const FOG_BG: RGB = [27, 31, 38];
-/** dark sea tone the outer water rings blend toward before they turn transparent */
-const SEA_FOG: RGB = [24, 40, 56];
+export const FOG_BG: RGB = [17, 27, 41];
+
+/** glyph pictures, kept when the painter is rebuilt for late data (their keys do not depend on it) */
+const SPRITES = new Sprites();
+/** up to this radius glyphs are stamped from pictures; closer in there are few enough to draw afresh */
+const STAMP_R = 50;
 
 interface LineIndex { key: string; items: { it: LineItem; x0: number; y0: number; x1: number; y1: number; order: number }[] }
 
@@ -41,6 +41,8 @@ export class Painter {
   countryRGB: RGB[] = [];
   lineIdx = new Map<string, LineIndex>();
   private hatch: CanvasPattern | null = null;
+  private grain: CanvasPattern | null = null;
+  private swell: CanvasPattern | null = null;
   private colorCache = new Map<string, { c: Uint32Array; nd: Uint8Array }>();
 
   invalidate() { this.colorCache.clear(); }
@@ -53,10 +55,10 @@ export class Painter {
     const n = this.d.n;
     const c = new Uint32Array(n), nd = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
+      if (this.d.water[i]) continue; // the sea is painted underneath
       const v = this.baseColor(i, style, lo ? 3 : 10);
       if (!v) { nd[i] = 1; continue; }
-      const al = Math.round(this.alphaOf(i) * 255);
-      c[i] = (al << 24) | (Math.min(255, v[2] | 0) << 16) | (Math.min(255, v[1] | 0) << 8) | Math.min(255, v[0] | 0);
+      c[i] = (255 << 24) | (Math.min(255, v[2] | 0) << 16) | (Math.min(255, v[1] | 0) << 8) | Math.min(255, v[0] | 0);
     }
     e = { c, nd };
     this.colorCache.set(key, e);
@@ -105,6 +107,10 @@ export class Painter {
     return t * t * (3 - 2 * t);
   }
 
+  private gnd: Ground | null = null;
+  /** the continuous land and sea surface (built on first use: it needs dv) */
+  private get surface() { return (this.gnd ??= new Ground(this.d, this.dv, this.terrainRGB)); }
+
   dv!: Derived;
   constructor(private d: Data) {
     const t = d.meta.terrain || {};
@@ -143,6 +149,8 @@ export class Painter {
       g2.strokeStyle = 'rgba(150,155,160,0.6)'; g2.lineWidth = 1;
       g2.beginPath(); g2.moveTo(0, 6); g2.lineTo(6, 0); g2.stroke();
       this.nodataHatch = ctx.createPattern(c2, 'repeat');
+      this.grain = ctx.createPattern(grainPicture(), 'repeat');
+      this.swell = ctx.createPattern(swellPicture(), 'repeat');
     }
   }
 
@@ -151,10 +159,9 @@ export class Painter {
   }
 
   /** base fill colour for hex i */
-  baseColor(i: number, style: PaintStyle, R0 = 10): RGB | null {
+  baseColor(i: number, style: PaintStyle, _R0 = 10): RGB | null {
     const d = this.d;
     const w = d.water[i];
-    const jit = 1 + (hash01(d.q[i], d.r[i]) - 0.5) * 0.07;
     if (style.lens) {
       const L = style.lens;
       if (w) {
@@ -169,30 +176,17 @@ export class Painter {
         c = cc === 255 ? null : this.countryRGB[cc];
       } else c = L.colorOf(i);
       if (!c) return null; // no data -> hatch
-      return scale(c, Math.pow(d.shade[i], 0.8) * (0.97 + (jit - 1) * 0.5));
+      return scale(c, Math.pow(d.shade[i], 0.8) * 0.97);
     }
     if (w) {
-      if (w === 3) return scale(this.terrainRGB[d.terrain[i]] || [76, 152, 194], jit * 0.98);
+      if (w === 3) return this.terrainRGB[d.terrain[i]] || [76, 152, 194];
       const coast = this.terrainRGB[d.terrainKeys.indexOf('coast')] || [90, 166, 200];
       const ocean = this.terrainRGB[d.terrainKeys.indexOf('ocean')] || [43, 106, 150];
       const dep = d.waterDepth[i];
-      let c = dep <= 1 ? coast : dep === 2 ? mix(coast, ocean, 0.55) : dep < 6 ? mix(ocean, DEEP, clamp((dep - 3) / 3, 0, 1)) : DEEP;
-      if (this.featureNames[d.feature[i]] === 'reef') c = mix(c, [111, 211, 195], 0.3);
-      const ed = this.dv ? this.dv.edgeDist[i] : 255;
-      if (ed < 4) c = mix(c, SEA_FOG, 0.5 * (1 - ed / 4));
-      return scale(c, 1 + (jit - 1) * 0.5 * clamp((5 - dep) / 3, 0, 1));
+      const c = dep <= 1 ? coast : dep === 2 ? mix(coast, ocean, 0.55) : dep < 6 ? mix(ocean, DEEP, clamp((dep - 3) / 3, 0, 1)) : DEEP;
+      return this.featureNames[d.feature[i]] === 'reef' ? mix(c, [111, 211, 195], 0.3) : c;
     }
-    let c = this.terrainRGB[d.terrain[i]] || [180, 170, 100];
-    const f = this.featureNames[d.feature[i]];
-    const ft = FEATURE_TINT[f];
-    if (ft) c = mix(c, parseColor(ft[0]), ft[1]);
-    const rel = d.relief[i];
-    const tname = d.terrainKeys[d.terrain[i]];
-    if (rel === 2 && tname !== 'snow') c = mix(c, ROCK, R0 < 5 ? 0.62 : 0.5);
-    if (rel === 2 && R0 < 5) { const e = d.elev ? d.elev[i] : NaN; if (tname === 'snow' || (Number.isFinite(e) && e > 4500)) c = mix(c, [236, 240, 245], 0.55); }
-    else if (rel === 1) c = scale(c, 0.94);
-    c = scale(c, d.shade[i] * jit);
-    return c;
+    return this.surface.colorAt(i);
   }
 
   paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, style: PaintStyle) {
@@ -214,32 +208,57 @@ export class Painter {
     const X = (i: number) => d.x[i] * s - ox;
     const Y = (i: number) => -d.y[i] * s - oy;
     const Rf = R + (R < 6 ? 0.6 : 0.35);
-    // 1. fills
-    const nodata: number[] = [];
-    if (R < 12) this.pixelFill(ctx, s, ox, oy, T, style, R < 5);
-    else for (const i of list) {
-      const c = this.baseColor(i, style, R);
-      const cx = X(i), cy = Y(i);
-      const al = this.alphaOf(i);
-      // translucent outer sea: no overdraw padding (overlapping edges would show as a lattice)
-      const Rh = al < 1 ? R : Rf;
-      ctx.beginPath();
-      ctx.moveTo(cx + CORNERS[0][0] * Rh, cy + CORNERS[0][1] * Rh);
-      for (let k = 1; k < 6; k++) ctx.lineTo(cx + CORNERS[k][0] * Rh, cy + CORNERS[k][1] * Rh);
-      ctx.closePath();
-      if (c) { ctx.fillStyle = al < 1 ? rgb(c, al) : rgb(c); ctx.fill(); } else { ctx.fillStyle = this.nodataHatch!; ctx.fill(); nodata.push(i); }
+    const lens = style.lens, W = lens ? d.water : this.surface.wet;
+    let land = false, sea = false, rim = false; // rim: land that ends in this tile (coast or edge of the map)
+    for (const i of list) {
+      if (W[i]) { sea = true; continue; }
+      land = true;
+      if (!rim) for (let k = 0; k < 6; k++) { const j = d.neighbors[i * 6 + k]; if (j < 0 || W[j]) { rim = true; break; } }
     }
-    // 2. texture & bevel
-    if (R >= 10) this.texture(ctx, list, X, Y, R, style);
+    // 1. sea, then land clipped to the real coast
+    const st = R < 1 ? 1 : R < 8 ? 2 : R < 16 ? 4 : R < 60 ? 8 : R < 120 ? 16 : 32;
+    if (lens && R < 12) {
+      this.pixelFill(ctx, s, ox, oy, T, style, R < 5);
+      ctx.globalCompositeOperation = 'destination-over';
+      if (sea) this.surface.paint(ctx, s, ox, oy, T, st, false, true);
+      ctx.globalCompositeOperation = 'source-over';
+    } else {
+      if (sea) {
+        this.surface.paint(ctx, s, ox, oy, T, st, false, !!lens);
+        if (R >= 20) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = this.swell!; ctx.fillRect(0, 0, T, T); ctx.globalCompositeOperation = 'source-over'; }
+        if (land && rim) this.surf(ctx, list, W, X, Y, R, !!lens);
+      }
+      if (lens) for (const i of list) {
+        if (d.water[i]) continue;
+        const c = this.baseColor(i, style, R);
+        const cx = X(i), cy = Y(i);
+        ctx.beginPath();
+        ctx.moveTo(cx + CORNERS[0][0] * Rf, cy + CORNERS[0][1] * Rf);
+        for (let k = 1; k < 6; k++) ctx.lineTo(cx + CORNERS[k][0] * Rf, cy + CORNERS[k][1] * Rf);
+        ctx.closePath();
+        ctx.fillStyle = c ? rgb(c) : this.nodataHatch!; ctx.fill();
+      } else if (land) {
+        ctx.save();
+        if (rim) { ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.landPath); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+        this.surface.paint(ctx, s, ox, oy, T, st, true, false);
+        if (R >= 10) { ctx.fillStyle = this.grain!; ctx.fillRect(0, 0, T, T); }
+        if (sea && rim && R >= 5) { // sand along the water
+          ctx.strokeStyle = 'rgba(240,222,172,0.55)'; ctx.lineWidth = R * 0.36; ctx.lineCap = 'round'; ctx.stroke(this.shore!);
+        }
+        ctx.restore();
+      }
+    }
+    // 2. bevel of the data-coloured hexes
+    if (lens && R >= 10) this.bevel(ctx, list, X, Y, R);
     // 3. grid (not on open sea)
     if (style.grid && R >= 9) {
       ctx.beginPath();
       for (const i of list) {
-        if (d.water[i] && d.waterDepth[i] > 2) continue;
+        if (W[i] && (!lens || d.waterDepth[i] > 2)) continue;
         const cx = X(i), cy = Y(i);
         // edges 0..2 own the shared boundary; 3..5 only where the neighbour will not draw it
         for (let k = 0; k < 6; k++) {
-          if (k >= 3) { const j = d.neighbors[i * 6 + k]; if (j >= 0 && !(d.water[j] && d.waterDepth[j] > 2)) continue; }
+          if (k >= 3) { const j = d.neighbors[i * 6 + k]; if (j >= 0 && !(W[j] && (!lens || d.waterDepth[j] > 2))) continue; }
           ctx.moveTo(cx + CORNERS[k][0] * R, cy + CORNERS[k][1] * R);
           ctx.lineTo(cx + CORNERS[(k + 1) % 6][0] * R, cy + CORNERS[(k + 1) % 6][1] * R);
         }
@@ -248,22 +267,24 @@ export class Painter {
       ctx.lineWidth = R > 40 ? 1.5 : 1;
       ctx.stroke();
     }
-    // 4a. flat ground art (fields, salt pans, quarries) — under every upright glyph
-    const vis = list.filter((i) => { const cx = X(i), cy = Y(i); return !(cx < -2 * R || cx > T + 2 * R || cy < -2 * R || cy > T + 2.5 * R); });
-    const art = !style.lens && style.improvements !== false;
-    if (art && R >= 6) for (const i of vis) this.ground(ctx, i, X(i), Y(i), R);
-    // 4b. features, relief, improvements and buildings (north to south)
-    if (R >= 2.6) {
-      for (const i of vis) {
+    const vis = list.filter((i) => { const cx = X(i), cy = Y(i); return !(cx < -2 * R || cx > T + 2 * R || cy < -2 * R || cy > T + 2.6 * R); });
+    const art = !lens && style.improvements !== false;
+    if (lens) {
+      // data colours: only the relief, then rivers and lines over it
+      if (R >= 4.5) { ctx.globalAlpha = 0.5; for (const i of vis) this.relief(ctx, i, X(i), Y(i), R, true); ctx.globalAlpha = 1; }
+      this.lines(ctx, s, ox, oy, T, R, style);
+    } else {
+      // 4. what lies flat on the ground, then rivers, railways and roads, then everything that stands on it
+      if (R >= 5) for (const i of vis) this.flat(ctx, i, X(i), Y(i), R, art);
+      this.lines(ctx, s, ox, oy, T, R, style);
+      if (R >= 2.5) for (const i of vis) {
         const cx = X(i), cy = Y(i);
-        const built = art && this.upright(ctx, i, cx, cy, R, true);
-        if (!style.lens && !built) this.feature(ctx, i, cx, cy, R);
-        if (!built) this.relief(ctx, i, cx, cy, R, style);
-        if (art) this.upright(ctx, i, cx, cy, R, false);
+        if (art && this.built(ctx, i, cx, cy, R)) continue;
+        this.relief(ctx, i, cx, cy, R, false);
+        this.woods(ctx, i, cx, cy, R);
+        if (art) this.works(ctx, i, cx, cy, R);
       }
     }
-    // 5. rivers and other lines
-    this.lines(ctx, s, ox, oy, T, R, style);
     // 6. disputes
     this.disputes(ctx, list, X, Y, R);
     // 7. admin borders, city territory borders, country borders
@@ -271,277 +292,203 @@ export class Painter {
     this.borders(ctx, list, X, Y, R, style);
   }
 
-  private texture(ctx: CanvasRenderingContext2D, list: number[], X: (i: number) => number, Y: (i: number) => number, R: number, style: PaintStyle) {
-    // everything batched into a handful of paths (one fill/stroke per style)
-    const d = this.d;
-    const n = R < 16 ? 3 : R < 40 ? 7 : 14;
-    const inR = R * 0.93;
-    const light = new Path2D(), dark = new Path2D(), spD = new Path2D(), spL = new Path2D(), wv1 = new Path2D(), wv2 = new Path2D();
-    const ex = R * 0.1, ey = R * 0.06;
+  /** light and dark hex edges (data views only: there each hex is a value of its own) */
+  private bevel(ctx: CanvasRenderingContext2D, list: number[], X: (i: number) => number, Y: (i: number) => number, R: number) {
+    const inR = R * 0.93, light = new Path2D(), dark = new Path2D();
     for (const i of list) {
+      if (this.d.water[i]) continue;
       const cx = X(i), cy = Y(i);
-      const w = d.water[i];
-      if (R >= 10 && (!w || w === 3)) {
-        light.moveTo(cx + CORNERS[2][0] * inR, cy + CORNERS[2][1] * inR);
-        for (const k of [3, 4, 5]) light.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
-        dark.moveTo(cx + CORNERS[5][0] * inR, cy + CORNERS[5][1] * inR);
-        for (const k of [0, 1, 2]) dark.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
-      }
-      if ((style.lens && !w) || R < 16) continue;
-      const q = d.q[i], r = d.r[i];
-      if (w) {
-        if (R < 14 || w === 3 || this.alphaOf(i) < 0.9) continue;
-        const p = d.waterDepth[i] <= 1 ? wv1 : wv2;
-        for (let k = 0; k < Math.min(4, n / 2); k++) {
-          const a = hash01(q, r, k + 10) * 6.283, rr = Math.sqrt(hash01(q, r, k + 20)) * R * 0.6;
-          const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.85, ww = R * 0.18;
-          p.moveTo(px - ww, py);
-          p.quadraticCurveTo(px - ww / 2, py - ww * 0.45, px, py);
-          p.quadraticCurveTo(px + ww / 2, py + ww * 0.45, px + ww, py);
-        }
-        continue;
-      }
-      for (let k = 0; k < n; k++) {
-        const a = hash01(q, r, k + 1) * 6.283, rr = Math.sqrt(hash01(q, r, k + 31)) * R * 0.75;
-        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.9;
-        const p = hash01(q, r, k + 61) < 0.55 ? spD : spL;
-        p.rect(px - ex, py - ey, ex * 2, ey * 2);
-      }
+      light.moveTo(cx + CORNERS[2][0] * inR, cy + CORNERS[2][1] * inR);
+      for (const k of [3, 4, 5]) light.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
+      dark.moveTo(cx + CORNERS[5][0] * inR, cy + CORNERS[5][1] * inR);
+      for (const k of [0, 1, 2]) dark.lineTo(cx + CORNERS[k][0] * inR, cy + CORNERS[k][1] * inR);
     }
-    ctx.fillStyle = 'rgba(40,30,10,0.09)'; ctx.fill(spD);
-    ctx.fillStyle = 'rgba(255,255,220,0.09)'; ctx.fill(spL);
-    if (R >= 10) {
-      ctx.lineWidth = Math.max(1, R * 0.06);
-      ctx.strokeStyle = 'rgba(255,255,240,0.10)'; ctx.stroke(light);
-      ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.stroke(dark);
-    }
-    if (R >= 14) {
-      ctx.lineWidth = Math.max(1, R * 0.035);
-      ctx.strokeStyle = 'rgba(230,250,255,0.22)'; ctx.stroke(wv1);
-      ctx.strokeStyle = 'rgba(200,230,255,0.12)'; ctx.stroke(wv2);
-    }
+    ctx.lineWidth = Math.max(1, R * 0.06);
+    ctx.strokeStyle = 'rgba(255,255,240,0.10)'; ctx.stroke(light);
+    ctx.strokeStyle = 'rgba(0,0,0,0.10)'; ctx.stroke(dark);
   }
 
-  private builtV: (number | null)[] | null = null;
-  private densV: (number | null)[] | null = null;
-
-  /** flat improvements painted on the ground, clipped to the hex */
-  private ground(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number) {
-    const d = this.d, dv = this.dv;
-    if (d.water[i] || dv.cityCentres.has(i) || dv.districtAt.has(i)) return;
-    const k = dv.imp[i];
-    if (k === IMP.FARM) A.fields(ctx, cx, cy, R, d.q[i], d.r[i], dv.impSub[i], dv.impAmt[i]);
-    else if (k === IMP.SALT && R >= 10) A.saltPans(ctx, cx, cy, R);
-    else if (k === IMP.QUARRY && R >= 10) A.quarry(ctx, cx, cy, R);
+  /** the coast of this tile, kept from surf() for the strip of sand on the land side */
+  private shore: Path2D | null = null;
+  /** where land meets water: its shadow on the sea, then foam. Drawn under the land, so only the sea side shows */
+  private surf(ctx: CanvasRenderingContext2D, list: number[], W: Uint8Array, X: (i: number) => number, Y: (i: number) => number, R: number, lens: boolean) {
+    const d = this.d, p = (this.shore = new Path2D());
+    for (const i of list) {
+      if (W[i]) continue;
+      const cx = X(i), cy = Y(i);
+      for (let k = 0; k < 6; k++) {
+        const j = d.neighbors[i * 6 + k];
+        if (j < 0 || !W[j]) continue;
+        p.moveTo(cx + CORNERS[k][0] * R, cy + CORNERS[k][1] * R);
+        p.lineTo(cx + CORNERS[(k + 1) % 6][0] * R, cy + CORNERS[(k + 1) % 6][1] * R);
+      }
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.lineCap = 'round';
+    if (R >= 5) {
+      ctx.translate(R * 0.07, R * 0.1);
+      ctx.strokeStyle = 'rgba(6,34,60,0.34)'; ctx.lineWidth = R * 0.22; ctx.stroke(p);
+      ctx.translate(-R * 0.07, -R * 0.1);
+    }
+    if (!lens) {
+      if (R >= 10) { ctx.setLineDash([R * 0.7, R * 0.3, R * 0.35, R * 0.25]); ctx.strokeStyle = 'rgba(232,250,246,0.30)'; ctx.lineWidth = R * 0.42; ctx.stroke(p); ctx.setLineDash([]); }
+      ctx.strokeStyle = `rgba(244,253,250,${R < 5 ? 0.5 : 0.72})`; ctx.lineWidth = Math.max(1.4, R * 0.15); ctx.stroke(p);
+    }
+    ctx.restore();
   }
 
-  /** upright glyphs: buildings (pre = city centres / districts / sprawl, returns true if the hex is built over)
-   *  and, after the natural features, improvements and infrastructure */
-  private upright(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, pre: boolean): boolean {
-    const d = this.d, dv = this.dv;
-    const q = d.q[i], r = d.r[i];
-    if (pre) {
-      const city = dv.cityCentres.get(i);
-      if (city && R >= 6) {
-        const col = this.countryRGB[this.d.countryKeys.indexOf(city.country)] || [200, 160, 80];
-        A.cityCentre(ctx, cx, cy, R, city.size, city.id, rgb(col));
-        return true;
-      }
-      const dd = dv.districtAt.get(i);
-      if (dd && R >= 10) {
-        A.districtArt(ctx, dd.type, cx, cy, R, districtStyle(dd.type).color);
-        return true;
-      }
-      if (!d.water[i] && d.scope[i] && R >= 7) {
-        if (!this.builtV) { this.builtV = (d.cols.built || []) as (number | null)[]; this.densV = (d.cols.density || []) as (number | null)[]; }
-        const built = this.builtV[i] ?? 0, dens = this.densV![i] ?? 0;
-        if (built >= 0.12 && dens >= 1000) {
-          // urban sprawl: blocks over the whole hex
-          const n = Math.round(clamp(built * 40, 5, R < 14 ? 6 : 16));
-          A.houses(ctx, cx, cy, R, q, r, n, clamp((built - 0.12) * 2, 0, 1));
-          return true;
-        }
-      }
-      return false;
+  /** draw a glyph at a hex: stamped from its picture, or drawn in place close in. Its box reaches l / t / r / b radii */
+  private put(ctx: CanvasRenderingContext2D, key: string, x: number, y: number, R: number, l: number, t: number, r: number, b: number, draw: (g: CanvasRenderingContext2D) => void) {
+    if (R <= STAMP_R) { stamp(ctx, SPRITES.get(key, R, l, t, r, b, draw), x, y); return; }
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); draw(ctx); ctx.restore();
+  }
+  /** one of n layouts for hex i */
+  private pick(i: number, n: number) { return (hash01(this.d.q[i], this.d.r[i], 900 + n) * n) | 0; }
+  private num(col: string, i: number) { const v = (this.d.cols[col] as unknown[] | undefined)?.[i]; return typeof v === 'number' ? v : 0; }
+
+  private styles: Uint8Array | null = null;
+  /** building style of hex i (land.ts STYLES), from its country, height and rainfall */
+  private styleOf(i: number) {
+    if (!this.styles) this.styles = new Uint8Array(this.d.n).fill(255);
+    let s = this.styles[i];
+    if (s === 255) {
+      const e = this.d.elev ? this.d.elev[i] : NaN, p = this.num('precip', i);
+      s = this.styles[i] = this.d.countryOf(i) === 'MDV' ? 4 : e > 1300 ? 3 : p && p < 480 ? 1 : p > 1750 ? 2 : 0;
     }
+    return s;
+  }
+
+  private peaks: Uint8Array | null = null;
+  /** a mountain hex whose highest point stands above every hex around it */
+  private summit(i: number) {
+    if (!this.peaks) {
+      const d = this.d, o = (this.peaks = new Uint8Array(d.n));
+      for (let a = 0; a < d.n; a++) {
+        if (d.relief[a] !== 2 || d.water[a]) continue;
+        const z = this.num('elev_max', a);
+        let ok = 1;
+        for (let k = 0; k < 6 && ok; k++) { const j = d.neighbors[a * 6 + k]; if (j >= 0 && this.num('elev_max', j) > z) ok = 0; }
+        o[a] = ok;
+      }
+    }
+    return this.peaks[i] === 1;
+  }
+
+  /** fields, dunes, salt, quarries, ice, marsh and reef: painted on the surface, under roads and rivers */
+  private flat(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, art: boolean) {
+    const d = this.d, dv = this.dv, f = this.featureNames[d.feature[i]];
     if (d.water[i]) {
-      if (dv.imp[i] === IMP.FISH && R >= 9) A.fishingBoats(ctx, cx, cy, R, q, r);
-      return false;
+      if (f === 'reef') { const v = this.pick(i, 5); this.put(ctx, `reef${v}`, cx, cy, R, 1, 1, 1, 1, (g) => N.reef(g, R, v)); }
+      return;
     }
-    if (dv.cityCentres.has(i) || dv.districtAt.has(i)) return false;
-    const k = dv.imp[i];
+    if (this.surface.wet[i]) { // an atoll: islets on the rim of its lagoon, or one built-up island
+      const v = this.pick(i, 6), one = dv.cityCentres.has(i) || dv.districtAt.has(i);
+      this.put(ctx, `atoll${one ? 'b' : v}`, cx, cy, R, 1.05, 1.05, 1.05, 1.05, (g) => N.atoll(g, R, v, one));
+      return;
+    }
+    if (f === 'glacier') { const v = this.pick(i, 4); this.put(ctx, `ice${v}`, cx, cy, R, 1, 1, 1, 1, (g) => N.glacier(g, R, v)); return; }
+    if (f === 'marsh') { const v = this.pick(i, 4); this.put(ctx, `marsh${v}`, cx, cy, R, 1, 1, 1, 1, (g) => N.marsh(g, R, v)); }
+    if (f === 'oasis') this.put(ctx, 'oasis', cx, cy, R, 1, 1, 1, 1, (g) => { g.fillStyle = 'rgba(62,146,170,0.85)'; g.beginPath(); g.ellipse(0, R * 0.25, R * 0.32, R * 0.14, 0, 0, 6.283); g.fill(); });
+    const over = dv.cityCentres.has(i) || dv.districtAt.has(i), k = dv.imp[i];
+    if (!d.relief[i] && d.terrainKeys[d.terrain[i]] === 'desert' && k !== IMP.FARM && !over && f !== 'floodplains') { const v = this.pick(i, 6); this.put(ctx, `dune${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.dunes(g, R, v)); }
+    if (!art || over) return;
+    if (k === IMP.FARM) {
+      const g0 = dv.impSub[i], a = Math.min(4, Math.max(1, Math.round(dv.impAmt[i] * 4))), v = this.pick(i, 4);
+      this.put(ctx, `farm${g0}.${a}.${v}`, cx, cy, R, 1, 1.12, 1, 1.12, (g) => N.fields(g, R, v, g0, a / 4));
+    } else if (k === IMP.SALT && R >= 10) this.put(ctx, 'salt', cx, cy, R, 1, 1, 1, 1, (g) => A.saltPans(g, 0, 0, R));
+    else if (k === IMP.QUARRY && R >= 10) { const v = this.pick(i, 8); this.put(ctx, `quarry${v}`, cx, cy, R, 1, 1, 1, 1, (g) => N.quarry(g, R, v)); }
+  }
+
+  /** city centres, city districts and built-up land: true when the hex is built over */
+  private built(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number): boolean {
+    const d = this.d, dv = this.dv;
+    if (R < 6) return false;
+    const c = dv.cityCentres.get(i);
+    if (c) {
+      const col = this.countryRGB[d.countryKeys.indexOf(c.country)] || [200, 160, 80], v = c.id % 3, st = this.styleOf(i);
+      const sz = c.size < 8 ? 6 : c.size < 14 ? 11 : c.size < 22 ? 18 : c.size < 32 ? 27 : 40;
+      this.put(ctx, `city${sz}.${st}.${v}.${c.country}`, cx, cy, R, 1.35, 1.8, 1.45, 1.2, (g) => N.city(g, R, v, sz, st, rgb(col)));
+      return true;
+    }
+    const dd = dv.districtAt.get(i);
+    if (dd && R >= 10) { this.put(ctx, `dist${dd.type}`, cx, cy, R, 1, 1.1, 1, 1, (g) => A.districtArt(g, dd.type, 0, 0, R, districtStyle(dd.type).color)); return true; }
+    if (d.water[i] || !d.scope[i]) return false;
+    const share = this.num('built', i), dens = this.num('density', i);
+    if (share < 0.12 || dens < 1000) return false;
+    const n = share * 34 + 5, q = n < 12 ? 10 : n < 18 ? 15 : 24, rise = share > 0.4 ? 0.9 : share > 0.24 ? 0.5 : 0.15, st = this.styleOf(i), v = this.pick(i, 4);
+    this.put(ctx, `town${q}.${rise}.${st}.${v}`, cx, cy, R, 1.1, 1.2, 1.2, 1.1, (g) => N.houses(g, R, v, q, rise, st));
+    return true;
+  }
+
+  private relief(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, lens: boolean) {
+    const d = this.d, rel = d.relief[i];
+    if (!rel || d.water[i]) return;
+    if (rel === 1) { if (R >= 5) { const v = this.pick(i, 6); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
+    const high = this.summit(i);
+    if (!high && R < 5) return;
+    const e = d.elev && Number.isFinite(d.elev[i]) ? d.elev[i] : 2500, top = Math.max(e, this.num('elev_max', i));
+    const v = this.pick(i, high ? 5 : 8), tn = d.terrainKeys[d.terrain[i]];
+    const snow = lens ? 0 : e > 5000 || (high && top > 7000) ? 3 : e > 4300 || top > 6200 ? 2 : tn === 'snow' || top > 4900 ? 1 : 0;
+    const cover = lens ? 0 : tn === 'desert' ? 2 : e < 3000 && (this.num('forest', i) > 0.2 || tn === 'grassland') ? 1 : 0;
+    if (!high) { this.put(ctx, `rg${v}.${cover}.${snow}`, cx, cy, R, 1.35, 1, 1.35, 0.9, (g) => N.ridge(g, R, v, cover, snow)); return; }
+    const tall = top < 2200 ? 0 : top < 4000 ? 1 : top < 5800 ? 2 : top < 7400 ? 3 : 4;
+    this.put(ctx, `mt${v}.${tall}.${cover}.${snow}`, cx, cy, R, 1.4, 1.75, 1.45, 0.9, (g) => N.mountain(g, R, v, tall, cover, snow));
+  }
+
+  /** what grows on the hex */
+  private woods(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number) {
+    const d = this.d, f = this.featureNames[d.feature[i]];
+    if (d.water[i] || R < 5) return;
+    if (f === 'oasis' && R >= 8) { this.put(ctx, 'palms', cx, cy, R, 1, 1, 1, 1, (g) => A.palm(g, -R * 0.2, R * 0.15, R * 0.2)); return; }
+    if (f !== 'forest' && f !== 'jungle' && f !== 'mangrove') return;
+    const e = d.elev ? d.elev[i] : 0, share = this.num('forest', i), v = this.pick(i, 6);
+    const kind: N.WoodKind = f === 'mangrove' ? 2 : e > 1900 ? 3 : f === 'jungle' ? 1 : 0;
+    // on a mountain the trees keep to its foot
+    if (d.relief[i] === 2) { if (R >= 10) this.put(ctx, `foot${kind}.${v}`, cx, cy + R * 0.5, R, 1.1, 0.8, 1.1, 0.6, (g) => N.copse(g, R, v, kind)); return; }
+    const dens = share > 0.62 || kind === 2 ? 2 : share > 0.34 ? 1 : 0, gap = !!d.river[i] && kind !== 2;
+    this.put(ctx, `wood${kind}.${dens}.${gap ? 1 : 0}.${v}`, cx, cy, R, 1.3, 1.45, 1.4, 1.2, (g) => N.wood(g, R, v, kind, dens, gap));
+  }
+
+  /** improvements, villages and infrastructure on open land */
+  private works(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number) {
+    const d = this.d, dv = this.dv;
+    if (R < 7) return;
+    const k = dv.imp[i], v = this.pick(i, 5), sub = dv.impSub[i];
+    if (d.water[i]) { if (k === IMP.FISH && R >= 9) this.put(ctx, `fish${v}`, cx, cy, R, 1, 1, 1, 1, (g) => A.fishingBoats(g, 0, 0, R, v, 3)); return; }
+    if (dv.cityCentres.has(i) || dv.districtAt.has(i)) return;
     if (R >= 9) {
-      if (k === IMP.PLANT) A.plantation(ctx, cx, cy, R, q, r, dv.impSub[i]);
-      else if (k === IMP.PASTURE) A.pasture(ctx, cx, cy, R, q, r, dv.impSub[i] === 1);
-      else if (k === IMP.MINE) A.mine(ctx, cx, cy, R, dv.impSub[i]);
-      else if (k === IMP.OIL) A.oil(ctx, cx, cy, R);
-      if (dv.lumber[i] && R >= 16) A.lumber(ctx, cx, cy, R);
+      if (k === IMP.PLANT) this.put(ctx, `plant${sub}.${v}`, cx, cy, R, 1, 1.05, 1, 1.05, (g) => A.plantation(g, 0, 0, R, v, 5, sub));
+      else if (k === IMP.PASTURE) this.put(ctx, `herd${sub}.${v}`, cx, cy, R, 1, 1, 1, 1, (g) => A.pasture(g, 0, 0, R, v, 7, sub === 1));
+      else if (k === IMP.MINE) this.put(ctx, `mine${sub}`, cx, cy, R, 1, 1, 1, 1, (g) => A.mine(g, 0, 0, R, sub));
+      else if (k === IMP.OIL) this.put(ctx, 'oil', cx, cy, R, 1, 1, 1, 1, (g) => A.oil(g, 0, 0, R));
+      if (dv.lumber[i] && R >= 16) this.put(ctx, 'lumber', cx, cy, R, 1, 1, 1, 1, (g) => A.lumber(g, 0, 0, R));
     }
     // villages: built-up share and density
-    if (R >= 7 && d.scope[i]) {
-      const built = this.builtV?.[i] ?? 0, dens = this.densV?.[i] ?? 0;
-      if ((built >= 0.04 && dens >= 400) || (built >= 0.025 && dens >= 1500)) {
-        const n = Math.max(1, Math.min(R < 12 ? 3 : 6, Math.round(built * 40 + Math.log10(dens) - 2.5)));
-        A.houses(ctx, cx - R * 0.25, cy - R * 0.25, R * 0.6, q, r, n, 0);
+    if (d.scope[i]) {
+      const share = this.num('built', i), dens = this.num('density', i);
+      if ((share >= 0.04 && dens >= 400) || (share >= 0.025 && dens >= 1500)) {
+        const n = Math.max(1, Math.min(R < 12 ? 3 : 6, Math.round(share * 40 + Math.log10(dens) - 2.5))), st = this.styleOf(i);
+        this.put(ctx, `vil${n}.${st}.${v}`, cx - R * 0.25, cy - R * 0.25, R, 0.7, 0.8, 0.8, 0.7, (g) => N.houses(g, R * 0.62, v + 20, n, 0, st));
       }
     }
     // infrastructure from features (largest first; at most two per hex)
     const inf = dv.infra.get(i);
-    if (inf && R >= 12) {
-      let drawn = 0;
-      for (const o of inf) {
-        if (drawn >= (R >= 30 ? 2 : 1)) break;
-        const ox = drawn ? R * 0.35 : 0, oy = drawn ? -R * 0.3 : 0, RR = drawn ? R * 0.6 : R * 0.85;
-        if (o.kind === 'airport') A.airport(ctx, cx + ox, cy + oy, RR, o.size > 1);
-        else if (o.kind === 'port') A.port(ctx, cx + ox, cy + oy, RR, o.size > 1);
-        else if (o.kind === 'power') A.powerPlant(ctx, cx + ox, cy + oy, RR, o.sub, o.size > 1);
-        else if (o.kind === 'dam') A.dam(ctx, cx + ox, cy + oy, RR * 0.8);
-        else if (o.kind === 'factory') A.factory(ctx, cx + R * 0.3 + ox * 0.3, cy + R * 0.35 + oy * 0.3, RR * 0.9, o.size > 1);
-        drawn++;
-      }
+    if (!inf || R < 12) return;
+    let drawn = 0;
+    for (const o of inf) {
+      if (drawn >= (R >= 30 ? 2 : 1)) break;
+      const ox = drawn ? R * 0.35 : 0, oy = drawn ? -R * 0.3 : 0, RR = drawn ? R * 0.6 : R * 0.85, big = o.size > 1;
+      const sub2 = o.kind === 'power' ? o.sub.toLowerCase() : '', fx = o.kind === 'factory' ? R * 0.3 - ox * 0.7 : 0, fy = o.kind === 'factory' ? R * 0.35 - oy * 0.7 : 0;
+      this.put(ctx, `inf${o.kind}${sub2}.${big ? 1 : 0}.${drawn}`, cx + ox + fx, cy + oy + fy, R, 0.95, 1.1, 0.95, 0.8, (g) => {
+        if (o.kind === 'airport') A.airport(g, 0, 0, RR, big);
+        else if (o.kind === 'port') A.port(g, 0, 0, RR, big);
+        else if (o.kind === 'power') A.powerPlant(g, 0, 0, RR, o.sub, big);
+        else if (o.kind === 'dam') A.dam(g, 0, 0, RR * 0.8);
+        else A.factory(g, 0, 0, RR * 0.9, big);
+      });
+      drawn++;
     }
-    return false;
-  }
-
-  private feature(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number) {
-    const d = this.d;
-    const f = this.featureNames[d.feature[i]];
-    if (!f || f === 'none' || R < 4) return;
-    const q = d.q[i], r = d.r[i];
-    const t = R * 0.2;
-    const spots = (n: number, spread = 0.6) => {
-      const out: [number, number][] = [];
-      for (let k = 0; k < n; k++) {
-        const a = hash01(q, r, k + 101) * 6.283, rr = (0.25 + 0.75 * Math.sqrt(hash01(q, r, k + 131))) * R * spread;
-        out.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.8 + R * 0.1]);
-      }
-      return out.sort((a, b) => a[1] - b[1]);
-    };
-    const many = R < 10 ? 1 : R < 22 ? 4 : 7;
-    switch (f) {
-      case 'forest':
-        for (const [x, y] of spots(many + 1)) A.tree(ctx, x, y, t, hash01(x | 0, y | 0) < 0.5, '#2e5a24', '#4d8a39');
-        break;
-      case 'jungle':
-        for (const [x, y] of spots(many + 1)) {
-          if (hash01(x | 0, y | 0, 3) < 0.45 && R > 8) A.palm(ctx, x, y, t);
-          else A.tree(ctx, x, y, t * 1.1, true, '#1e5129', '#2f7a3a');
-        }
-        break;
-      case 'mangrove':
-        for (const [x, y] of spots(many)) {
-          ctx.strokeStyle = '#4a3a25'; ctx.lineWidth = Math.max(0.8, t * 0.12);
-          ctx.beginPath(); ctx.moveTo(x - t * 0.5, y + t * 0.2); ctx.quadraticCurveTo(x, y - t * 0.6, x + t * 0.5, y + t * 0.2); ctx.stroke();
-          A.tree(ctx, x, y - t * 0.2, t * 0.9, true, '#2a6650', '#3f8a6a');
-        }
-        break;
-      case 'marsh':
-        for (const [x, y] of spots(many, 0.55)) {
-          ctx.fillStyle = 'rgba(70,130,160,0.55)';
-          ctx.beginPath(); ctx.ellipse(x, y + t * 0.3, t * 0.9, t * 0.3, 0, 0, 6.283); ctx.fill();
-          ctx.strokeStyle = '#3d5c2e'; ctx.lineWidth = Math.max(0.8, t * 0.12);
-          ctx.beginPath();
-          for (let k = -1; k <= 1; k++) { ctx.moveTo(x + k * t * 0.3, y + t * 0.2); ctx.lineTo(x + k * t * 0.45, y - t * (0.9 + 0.2 * k * k)); }
-          ctx.stroke();
-        }
-        break;
-      case 'floodplains': {
-        ctx.lineWidth = Math.max(1, R * 0.07);
-        for (let k = -1; k <= 1; k++) {
-          const yy = cy + k * R * 0.38;
-          ctx.strokeStyle = k === 0 ? 'rgba(110,170,200,0.45)' : 'rgba(230,225,140,0.45)';
-          ctx.beginPath();
-          ctx.moveTo(cx - R * 0.62, yy);
-          ctx.bezierCurveTo(cx - R * 0.2, yy - R * 0.12, cx + R * 0.2, yy + R * 0.12, cx + R * 0.62, yy);
-          ctx.stroke();
-        }
-        break;
-      }
-      case 'oasis':
-        ctx.fillStyle = 'rgba(60,140,170,0.85)';
-        ctx.beginPath(); ctx.ellipse(cx, cy + R * 0.25, R * 0.32, R * 0.14, 0, 0, 6.283); ctx.fill();
-        if (R > 8) A.palm(ctx, cx - R * 0.2, cy + R * 0.15, t);
-        break;
-      case 'reef':
-        for (const [x, y] of spots(many + 2, 0.7)) {
-          ctx.fillStyle = hash01(x | 0, y | 0) < 0.5 ? 'rgba(240,150,140,0.75)' : 'rgba(150,235,215,0.8)';
-          ctx.beginPath(); ctx.arc(x, y, Math.max(0.8, t * 0.35), 0, 6.283); ctx.fill();
-        }
-        break;
-      case 'glacier':
-        ctx.strokeStyle = 'rgba(110,160,200,0.6)'; ctx.lineWidth = Math.max(0.8, R * 0.03);
-        ctx.beginPath();
-        for (let k = 0; k < 3; k++) {
-          const a = hash01(q, r, k + 7) * 3, x0 = cx - R * 0.5 + k * R * 0.35, y0 = cy - R * 0.3 + a * R * 0.1;
-          ctx.moveTo(x0, y0); ctx.lineTo(x0 + R * 0.15, y0 + R * 0.25); ctx.lineTo(x0 + R * 0.05, y0 + R * 0.5);
-        }
-        ctx.stroke();
-        break;
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  private relief(ctx: CanvasRenderingContext2D, i: number, cx: number, cy: number, R: number, style: PaintStyle) {
-    const d = this.d;
-    const rel = d.relief[i];
-    if (!rel || d.water[i]) return;
-    const q = d.q[i], r = d.r[i];
-    const lens = !!style.lens;
-    const alpha = lens ? 0.5 : 1;
-    ctx.globalAlpha = alpha;
-    if (rel === 1) {
-      if (R < 6) { ctx.globalAlpha = 1; return; }
-      const nb = R < 12 ? 2 : 3;
-      for (let k = 0; k < nb; k++) {
-        const bx = cx + (k - (nb - 1) / 2) * R * 0.5 + (hash01(q, r, k + 3) - 0.5) * R * 0.2;
-        const by = cy + R * 0.12 + (k % 2) * R * 0.22 - R * 0.08;
-        const rb = R * (0.3 + 0.08 * hash01(q, r, k));
-        ctx.fillStyle = lens ? 'rgba(255,255,255,0.25)' : 'rgba(255,245,210,0.22)';
-        ctx.beginPath(); ctx.moveTo(bx - rb, by); ctx.quadraticCurveTo(bx - rb * 0.1, by - rb * 1.25, bx + rb, by); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = lens ? 'rgba(0,0,0,0.25)' : 'rgba(40,25,5,0.25)';
-        ctx.beginPath(); ctx.moveTo(bx + rb * 0.05, by - rb * 0.62); ctx.quadraticCurveTo(bx + rb * 0.6, by - rb * 0.45, bx + rb, by); ctx.lineTo(bx + rb * 0.25, by); ctx.closePath(); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      return;
-    }
-    // mountains
-    if (R < 4.5) { ctx.globalAlpha = 1; return; }
-    const e = d.elev ? d.elev[i] : NaN;
-    const tname = d.terrainKeys[d.terrain[i]];
-    const snowy = tname === 'snow' || tname === 'tundra' || (Number.isFinite(e) ? e > 3800 : true);
-    const peaks = R < 6 ? 1 : R < 14 ? 2 : 3;
-    const pts: [number, number, number][] = [];
-    if (peaks === 1) pts.push([0, 0.15, 1.1]);
-    else if (peaks === 2) pts.push([-0.28, 0.25, 0.85], [0.22, 0.32, 1.05]);
-    else pts.push([-0.38, 0.22, 0.75], [0.36, 0.25, 0.8], [0, 0.38, 1.1]);
-    for (const [ox, oy, sz] of pts) {
-      const jx = (hash01(q, r, (ox * 10) | 0) - 0.5) * R * 0.08;
-      const bx = cx + ox * R + jx, by = cy + oy * R + R * 0.25;
-      const h = R * 0.95 * sz, w = R * 0.5 * sz;
-      const tipx = bx + w * 0.05, tipy = by - h;
-      // light face
-      ctx.fillStyle = lens ? 'rgba(235,235,235,0.85)' : '#a89a86';
-      ctx.beginPath(); ctx.moveTo(bx - w, by); ctx.lineTo(tipx, tipy); ctx.lineTo(bx + w * 0.15, by); ctx.closePath(); ctx.fill();
-      // dark face
-      ctx.fillStyle = lens ? 'rgba(60,60,60,0.85)' : '#5f5246';
-      ctx.beginPath(); ctx.moveTo(tipx, tipy); ctx.lineTo(bx + w, by); ctx.lineTo(bx + w * 0.15, by); ctx.closePath(); ctx.fill();
-      if (snowy && R >= 5) {
-        const f = 0.36;
-        ctx.fillStyle = '#f4f7fa';
-        ctx.beginPath();
-        ctx.moveTo(tipx, tipy);
-        ctx.lineTo(tipx - w * f * 1.05, tipy + h * f);
-        ctx.lineTo(tipx - w * f * 0.4, tipy + h * f * 0.8);
-        ctx.lineTo(tipx - w * 0.05, tipy + h * f * 1.05);
-        ctx.lineTo(tipx + w * f * 0.4, tipy + h * f * 0.78);
-        ctx.lineTo(tipx + w * f * 0.95, tipy + h * f);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = 'rgba(120,140,170,0.45)';
-        ctx.beginPath(); ctx.moveTo(tipx, tipy); ctx.lineTo(tipx + w * f * 0.95, tipy + h * f); ctx.lineTo(tipx + w * f * 0.4, tipy + h * f * 0.78); ctx.lineTo(tipx - w * 0.05, tipy + h * f * 1.05); ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
   }
 
   private lines(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, R: number, style: PaintStyle) {
@@ -561,22 +508,25 @@ export class Painter {
       if (st.minR && R < st.minR) continue;
       const vis = li.items.filter((o) => o.x1 >= wx0 && o.x0 <= wx1 && o.y1 >= wy0 && o.y0 <= wy1);
       if (!vis.length) continue;
-      const passes = st.passes;
-      for (const p of passes) {
+      // one path per width: crossings do not darken, and each course is laid out once for all its passes
+      const byW = new Map<number, Path2D>();
+      for (const o of vis) {
+        if (key === 'rivers' && o.order < riverMinOrder(R)) continue;
+        if (st.minR && o.order < 9 && R < st.minR * 1.8 && /road|highway/i.test(key)) continue;
+        let p = byW.get(o.order);
+        if (!p) byW.set(o.order, (p = new Path2D()));
+        const c = o.it.coords, n = c.length;
+        p.moveTo(c[0][0] * s - ox, -c[0][1] * s - oy);
+        // close in, bends are rounded through the middle of each stretch
+        if (R > 20 && n > 2) {
+          for (let k = 1; k < n - 1; k++) p.quadraticCurveTo(c[k][0] * s - ox, -c[k][1] * s - oy, (c[k][0] + c[k + 1][0]) / 2 * s - ox, -(c[k][1] + c[k + 1][1]) / 2 * s - oy);
+          p.lineTo(c[n - 1][0] * s - ox, -c[n - 1][1] * s - oy);
+        } else for (let k = 1; k < n; k++) p.lineTo(c[k][0] * s - ox, -c[k][1] * s - oy);
+      }
+      for (const p of st.passes) {
         ctx.setLineDash(p.dash ? p.dash.map((v) => v * clamp(R / 12, 0.6, 2.5)) : []);
-        for (const o of vis) {
-          let w = p.w(R, o.order);
-          if (w <= 0) continue;
-          if (key === 'rivers' && o.order < riverMinOrder(R)) continue;
-          if (st.minR && o.order < 9 && R < st.minR * 1.8 && /road|highway/i.test(key)) continue;
-          ctx.strokeStyle = p.color;
-          ctx.lineWidth = w;
-          ctx.beginPath();
-          const c = o.it.coords;
-          ctx.moveTo(c[0][0] * s - ox, -c[0][1] * s - oy);
-          for (let k = 1; k < c.length; k++) ctx.lineTo(c[k][0] * s - ox, -c[k][1] * s - oy);
-          ctx.stroke();
-        }
+        ctx.strokeStyle = p.color;
+        for (const [order, path] of byW) { const w = p.w(R, order); if (w > 0) { ctx.lineWidth = w; ctx.stroke(path); } }
       }
       ctx.setLineDash([]);
     }
@@ -708,7 +658,7 @@ export class Painter {
           this.band(ctx, cx, cy, R, k, g);
         }
       }
-      ctx.fillStyle = `rgba(255,250,230,${clamp((R - 10) / 40, 0.15, 0.35)})`;
+      ctx.fillStyle = `rgba(255,250,230,${style.lens ? clamp((R - 10) / 40, 0.15, 0.35) : clamp((R - 10) / 90, 0.1, 0.22)})`;
       ctx.fill();
     }
     // worldview: tint hexes that this government's map assigns differently from de facto control
@@ -745,6 +695,7 @@ export class Painter {
         const j = d.neighbors[i * 6 + k];
         const cj = j >= 0 && !d.water[j] ? C[j] : 255;
         if (cj === c) continue;
+        if (cj === 255 && j >= 0 && !style.lens) continue; // on the painted land a coast is a coast, not a border
         let a = byC.get(c);
         if (!a) byC.set(c, (a = []));
         const type = j < 0 ? 2 : cj === 255 ? 1 : 0;
@@ -763,11 +714,13 @@ export class Painter {
         ctx.lineTo(cx + CORNERS[(k + 1) % 6][0] * R, cy + CORNERS[(k + 1) % 6][1] * R);
       }
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.shadowColor = 'rgba(0,0,0,0.75)';
-      ctx.shadowBlur = clamp(R * 0.6, 3, 16);
       ctx.strokeStyle = 'rgba(14,16,20,0.95)';
       ctx.lineWidth = clamp(R * 0.09, 1.2, 4.5);
       ctx.stroke();
+      // the shadow: widening strokes under everything painted so far, so it only falls outside the land
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.strokeStyle = 'rgba(2,5,10,0.26)';
+      for (const w of [0.4, 0.8, 1.25, 1.7]) { ctx.lineWidth = clamp(R * w, 2 + w * 3, 60 * w); ctx.stroke(); }
       ctx.restore();
     }
     for (const [c, arr] of byC) {
@@ -820,18 +773,19 @@ export function lineStyle(key: string): { passes: LinePass[]; color: string; min
   if (k.includes('river') || k.includes('canal')) {
     const ww = (R: number, o: number) => clamp(R * 0.09, 0.6, 6) * (0.45 + 0.55 * clamp((o - 2) / 6, 0, 1));
     return { color: '#3d8ec9', passes: [
-      { color: '#2f78b0', w: (R, o) => ww(R, o) + (R > 8 ? 1 : 0) },
-      { color: '#5fb0e0', w: (R, o) => (R > 10 ? ww(R, o) * 0.45 : 0) },
+      { color: 'rgba(30,72,92,0.42)', w: (R, o) => (R > 8 ? ww(R, o) + Math.max(1.6, R * 0.05) : 0) },
+      { color: '#3f8dba', w: (R, o) => ww(R, o) },
+      { color: 'rgba(150,212,232,0.75)', w: (R, o) => (R > 10 ? ww(R, o) * 0.4 : 0) },
     ] };
   }
   if (k.includes('rail')) return { color: '#4a3826', minR: 3.5, passes: [
-    { color: 'rgba(40,28,18,0.55)', w: (R) => clamp(R * 0.075, 0.7, 3.2) },
-    { color: 'rgba(60,45,30,0.9)', w: (R) => (R > 14 ? clamp(R * 0.11, 1.5, 5) : 0), dash: [1.2, 3.2] },
-    { color: 'rgba(235,222,190,0.85)', w: (R) => (R > 9 ? clamp(R * 0.03, 0.6, 1.4) : 0) },
+    { color: 'rgba(52,40,30,0.50)', w: (R) => clamp(R * 0.05, 0.7, 4) },
+    { color: 'rgba(58,44,32,0.72)', w: (R) => (R > 14 ? clamp(R * 0.085, 1.5, 7) : 0), dash: [1.1, 3.4] },
+    { color: 'rgba(222,212,190,0.70)', w: (R) => (R > 14 ? clamp(R * 0.018, 0.6, 1.6) : 0) },
   ] };
   if (k.includes('road') || k.includes('highway')) return { color: '#d9bf86', minR: 7, passes: [
-    { color: 'rgba(70,50,25,0.45)', w: (R) => clamp(R * 0.085, 0.8, 4.5) },
-    { color: 'rgba(226,205,150,0.92)', w: (R) => clamp(R * 0.05, 0.6, 2.8) },
+    { color: 'rgba(74,56,34,0.36)', w: (R) => clamp(R * 0.075, 0.8, 7) },
+    { color: 'rgba(228,210,168,0.86)', w: (R) => clamp(R * 0.045, 0.6, 4.4) },
   ] };
   if (k.includes('cyclone') || k.includes('storm') || k.includes('track')) return { color: '#c060e0', passes: [
     { color: 'rgba(200,90,230,0.85)', w: (R) => clamp(R * 0.08, 1.2, 4), dash: [6, 5] },
@@ -843,4 +797,38 @@ export function lineStyle(key: string): { passes: LinePass[]; color: string; min
   if (k.includes('pipe')) return { color: '#707070', passes: [{ color: 'rgba(80,80,80,0.9)', w: (R) => clamp(R * 0.05, 0.6, 2.5), dash: [2, 3] }] };
   const h = Math.floor(hash01(k.length, k.charCodeAt(0), k.charCodeAt(k.length - 1)) * 360);
   return { color: `hsl(${h},60%,45%)`, passes: [{ color: `hsl(${h},60%,45%)`, w: (R) => clamp(R * 0.06, 0.8, 3) }] };
+}
+
+/** fine grain of the ground, laid over every land tile (its size divides the tile size, so tiles join) */
+function grainPicture(): HTMLCanvasElement {
+  const n = 256, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d')!, img = g.createImageData(n, n);
+  const v = (x: number, y: number, s: number) => hash01((x & 255) >> s, (y & 255) >> s, 61 + s);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const h = v(x, y, 0) * 0.5 + (v(x, y, 1) + v(x + 1, y + 1, 1)) * 0.17 + (v(x, y, 2) + v(x + 2, y + 1, 2)) * 0.1 - 0.52, k = (y * n + x) * 4;
+    const lit = h > 0;
+    img.data[k] = lit ? 255 : 38; img.data[k + 1] = lit ? 250 : 34; img.data[k + 2] = lit ? 214 : 30;
+    img.data[k + 3] = Math.min(44, Math.abs(h) * (lit ? 62 : 78));
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+/** the swell: small crests, lit from the upper left */
+function swellPicture(): HTMLCanvasElement {
+  const n = 512, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d')!;
+  g.lineCap = 'round';
+  for (let k = 0; k < 90; k++) {
+    const x = hash01(k, 1, 71) * n, y = hash01(k, 2, 71) * n, w = 7 + hash01(k, 3, 71) * 15, a = 0.08 + 0.14 * hash01(k, 4, 71);
+    for (const dx of [0, -n]) for (const dy of [0, -n]) {
+      const p = new Path2D();
+      p.moveTo(x + dx - w, y + dy); p.quadraticCurveTo(x + dx - w * 0.3, y + dy - w * 0.34, x + dx + w * 0.2, y + dy - w * 0.05); p.quadraticCurveTo(x + dx + w * 0.6, y + dy + w * 0.14, x + dx + w, y + dy - w * 0.12);
+      g.translate(0.8, 1.4); g.lineWidth = 2.2; g.strokeStyle = `rgba(10,50,84,${a})`; g.stroke(p); g.translate(-0.8, -1.4);
+      g.lineWidth = 1.2; g.strokeStyle = `rgba(222,246,250,${a * 1.7})`; g.stroke(p);
+    }
+  }
+  return c;
 }

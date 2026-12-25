@@ -1196,8 +1196,8 @@ function fogTexture(): HTMLCanvasElement {
     const t = clamp((v - 0.36) / 0.4, 0, 1);
     const cl = t * t * (3 - 2 * t);
     const k = (y * N + x) * 4;
-    if (cl > 0.5) { img.data[k] = 120; img.data[k + 1] = 128; img.data[k + 2] = 140; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 70); }
-    else { img.data[k] = 6; img.data[k + 1] = 8; img.data[k + 2] = 12; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 120); }
+    if (cl > 0.5) { img.data[k] = 78; img.data[k + 1] = 106; img.data[k + 2] = 138; img.data[k + 3] = Math.round((cl - 0.5) * 2 * 60); }
+    else { img.data[k] = 5; img.data[k + 1] = 9; img.data[k + 2] = 16; img.data[k + 3] = Math.round((0.5 - cl) * 2 * 105); }
   }
   g.putImageData(img, 0, 0);
   return c;
