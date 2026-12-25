@@ -459,6 +459,55 @@ for (const vp of [{ name: 'phone', width: 390, height: 844, mobile: true }, { na
   await ctx.close();
 }
 
+// ---------------------------------------------------------------- 2b. touching the map (map/overview.ts, ui/slip.ts, ui/key.ts, ui/back.ts, ui/wayhome.ts)
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const { page, problems } = await open(ctx, '');
+  const cdp = await ctx.newCDPSession(page);
+  const tap = async (name) => {
+    const [x, y] = await page.evaluate((n) => { const a = window.__civApp, c = a.findCity(n); return a.map.toScreen(c.x, c.y); }, name);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await page.waitForTimeout(40);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const until = (f, what) => page.waitForFunction(f, null, { timeout: 8000 }).then(() => true).catch(() => false).then((ok) => check(ok, what));
+  const pause = () => page.waitForTimeout(900); // the address (and with it Back) follows half a second behind
+  await step('phone: seven nations named, one tap does one thing', async () => {
+    await ready(page);
+    await page.evaluate(async () => { const a = window.__civApp; await a.d.whenComplete; a.onboarding.finish(false); a.facts.show = async () => {}; a.facts.hide(false); await a.setLens(null); await a.home(0); await a.map.idle(); });
+    const named = await page.evaluate(() => window.__civApp.map.nations.map((n) => n.code).sort().join());
+    check(named === 'BGD,BTN,IND,LKA,MDV,NPL,PAK', `all seven countries are named on the first phone screen (${named})`);
+    await page.waitForTimeout(1600);
+    await tap('Dhaka');
+    await until(() => window.__civApp.panel === 'city' && window.__civApp.d.cityById.get(window.__civApp.panelKey).name === 'Dhaka', 'a tap on Dhaka opens Dhaka');
+    await pause();
+    check(await page.evaluate(() => !window.__civApp.compare.picking && document.getElementById('panel').dataset.snap !== 'full'), 'the same tap does not also press what appears under it');
+    await page.goBack(); await pause();
+    check(await page.evaluate(() => !window.__civApp.panel && !location.search), 'Back closes the page and leaves a plain address');
+  });
+  await step('phone: a view answers a tap, its key lights one group, Back closes both', async () => {
+    await page.evaluate(() => window.__civApp.selectLens('history'));
+    await page.evaluate(() => window.__civApp.eras.setYear(1700)); await pause();
+    await tap('Dhaka');
+    await until(() => { const e = document.getElementById('slip'); return !e.hidden && /In 1700: ruled by the Mughal Empire/.test(e.textContent); }, 'History answers a tap with the ruler of that year');
+    await pause(); await page.goBack(); await pause();
+    check(await page.evaluate(() => document.getElementById('slip').hidden && window.__civApp.eras.active), 'Back closes the slip only');
+    await page.goBack(); await pause();
+    check(await page.evaluate(() => !window.__civApp.eras.active && !!window.__civApp), 'Back leaves History, not the site');
+    await page.evaluate(() => window.__civApp.selectLens('language')); await pause();
+    await page.locator('#key-strip .ks').nth(1).click(); await page.waitForTimeout(400);
+    check(await page.evaluate(() => { const k = window.__civApp.mapKey; return k.lit != null && document.querySelectorAll('#key-strip .ks.on').length === 1; }), 'a colour of the key lights its group');
+    await page.locator('#key-strip .ks-x').click(); await pause();
+    check(await page.evaluate(() => !window.__civApp.view() && document.getElementById('key-strip').hidden), 'the cross on the key goes back to the plain land');
+  });
+  await step('phone: the way home', async () => {
+    await page.evaluate(() => window.__civApp.map.setView(-268, 900, 2)); await page.locator('#way-home').waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#way-home').click(); await page.waitForTimeout(1300);
+    check(await page.evaluate(() => window.__civApp.atHome()), 'the home button brings the whole land back');
+  });
+  await collect(page, problems, 'touching the map');
+  await ctx.close();
+}
+
 // ---------------------------------------------------------------- 3. prefers-reduced-motion
 {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });

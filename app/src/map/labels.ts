@@ -6,6 +6,7 @@ import type { Data } from '../data';
 import type { Derived } from './derive';
 import { clamp } from './geom';
 import { state } from '../state';
+import type { Nation } from './overview';
 
 interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
 type Rect = [number, number, number, number];
@@ -44,6 +45,15 @@ const GEO_LABELS: { name: string; kind: Kind; x: number; y: number; rank: number
   { name: 'Shan Hills', kind: 'range', x: 1771, y: 260, rank: 2 },
   { name: 'Karakum Desert', kind: 'desert', x: -1790, y: 2271, rank: 2 },
 ];
+
+/** Colours of country and state names, in one place. On the daylight land dark ink with a soft light halo reads best;
+ *  every coloured or dark view, the sea and the fog keep cream with a dark halo. */
+export const NAME_COLOURS = {
+  day: { country: '42,36,22', countryA: 0.86, state: '42,36,22', stateA: 0.82, halo: '236,226,188', haloA: 0.5, haloW: 4 },
+  dark: { country: '255,248,225', countryA: 0.9, state: '255,246,222', stateA: 0.72, halo: '10,20,30', haloA: 0.55, haloW: 3.2 },
+};
+/** which of the two sets a view wears, and how strongly (names fade through a change of view: MapView.nameLook) */
+export interface NameLook { day: boolean; a: number }
 
 const SERIF = "'Cormorant Garamond', Georgia, serif";
 const DISPLAY = "'Cinzel', 'Cormorant Garamond', Georgia, serif";
@@ -210,7 +220,30 @@ export class MapLabels {
   }
 
   private labelRects: Rect[] = [];
-  draw(ctx: CanvasRenderingContext2D, avoid: Rect[]): Rect[] {
+  private look: NameLook = { day: true, a: 1 };
+
+  /** width of a country name set with letter gaps */
+  nameWidth(ctx: CanvasRenderingContext2D, text: string, size: number, spacing: number) {
+    // measured once at a round size: the far view asks every frame
+    return (this.tw(`600 20px ${DISPLAY}`, text, ctx, 0) * size) / 20 + spacing * text.length;
+  }
+
+  private drawNations(ctx: CanvasRenderingContext2D, list: Nation[]) {
+    for (const n of list) {
+      const C = n.inside && this.look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, a = n.inside ? this.look.a : 1;
+      ctx.font = `600 ${n.size}px ${DISPLAY}`;
+      (ctx as unknown as { letterSpacing: string }).letterSpacing = `${n.spacing}px`;
+      ctx.lineJoin = 'round'; ctx.lineWidth = C.haloW;
+      ctx.strokeStyle = `rgba(${C.halo},${(C.haloA * a).toFixed(3)})`;
+      ctx.strokeText(n.name, n.x + n.spacing / 2, n.y);
+      ctx.fillStyle = `rgba(${C.country},${(C.countryA * a).toFixed(3)})`;
+      ctx.fillText(n.name, n.x + n.spacing / 2, n.y);
+    }
+  }
+
+  /** `nations`: country names already placed (the far view, overview.ts); then no others are drawn */
+  draw(ctx: CanvasRenderingContext2D, avoid: Rect[], look: NameLook = { day: true, a: 1 }, nations: Nation[] = []): Rect[] {
+    this.look = look;
     const s = this.v.cam.s;
     this.labelRects = [];
     const placed: Rect[] = [...avoid];
@@ -223,7 +256,9 @@ export class MapLabels {
     // Eras mode: today's countries / states would cover the historical realm names (eras.ts draws those); in an
     // intro film's deep time they would be anachronisms
     const history = state.lens === 'history' || !!this.v.ancient;
+    if (nations.length) this.drawNations(ctx, nations);
     for (const kinds of order) {
+      if (nations.length && kinds[0] === 'country') continue;
       if (history && (kinds.includes('country') || kinds.includes('state'))) continue;
       const ls = this.list.filter((l) => kinds.includes(l.kind) && s >= l.minS && s < l.maxS).sort((a, b) => b.size - a.size);
       for (const l of ls) this.drawOne(ctx, l, placed, hit);
@@ -241,17 +276,18 @@ export class MapLabels {
     // fade in / out at the zoom limits
     const a = clamp((s - l.minS) / Math.max(0.05, l.minS * 0.25), 0, 1) * clamp((l.maxS - s) / (l.maxS * 0.25), 0, 1);
     if (a <= 0.02) return;
+    const C = this.look.day ? NAME_COLOURS.day : NAME_COLOURS.dark, la = this.look.a;
     let font: string, spacing: number, fill: string, halo: string, text = l.name, size: number;
     switch (l.kind) {
       case 'country':
         size = clamp(l.size * s * 3.2, 9, 34);
         if (size < 13) return;
-        font = `600 ${size}px ${DISPLAY}`; spacing = size * 0.25; fill = `rgba(255,248,225,${0.78 * a})`; halo = `rgba(10,20,30,${0.5 * a})`;
+        font = `600 ${size}px ${DISPLAY}`; spacing = size * 0.25; fill = `rgba(${C.country},${C.countryA * a * la})`; halo = `rgba(${C.halo},${C.haloA * a * la})`;
         break;
       case 'state':
         size = clamp(9 + l.size * s * 0.55, 10, 19);
         font = `600 ${size}px ${DISPLAY}`; spacing = size * 0.18; text = l.name.toUpperCase();
-        fill = `rgba(255,246,222,${0.6 * a})`; halo = `rgba(30,22,10,${0.45 * a})`;
+        fill = `rgba(${C.state},${C.stateA * a * la})`; halo = `rgba(${C.halo},${C.haloA * a * la})`;
         break;
       case 'sea': case 'ocean': case 'gulf':
         size = l.kind === 'ocean' ? 22 : l.kind === 'sea' ? clamp(14 + s * 8, 15, 24) : 13;
@@ -309,7 +345,7 @@ export class MapLabels {
     ctx.font = font;
     (ctx as unknown as { letterSpacing: string }).letterSpacing = `${spacing}px`;
     ctx.lineJoin = 'round';
-    ctx.lineWidth = l.kind === 'country' ? 3 : 3.2;
+    ctx.lineWidth = area ? C.haloW : 3.2;
     ctx.strokeStyle = halo;
     ctx.strokeText(text, x + dx + spacing / 2, y + dy);
     ctx.fillStyle = fill;

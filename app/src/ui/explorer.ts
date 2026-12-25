@@ -33,8 +33,12 @@ export class Explorer {
   private W = 680; private H = 360;
   private M = { l: 58, r: 14, t: 14, b: 40 };
 
-  constructor(private host: ExplorerHost) {
-    const d = host.d;
+  constructor(private host: ExplorerHost) { this.choices(); }
+
+  /** what the axes can show. The districts arrive a little after the map: asked again until they are there. */
+  private choices() {
+    if (this.opts.length) return;
+    const d = this.host.d;
     const cols = d.districts.cols;
     for (const k of Object.keys(cols)) {
       const a = cols[k];
@@ -57,6 +61,7 @@ export class Explorer {
   }
 
   setCols(x?: string | null, y?: string | null) {
+    this.choices();
     const has = (k: string) => this.opts.some((o) => o.key === k);
     // older links / the automation API used pipeline names (x_gdp_pc_usd): fall back to the current column
     const resolve = (k?: string | null) => (!k ? null : has(k) ? k : [k.replace(/^x_/, ''), k.replace(/^x_/, '').replace(/_usd$/, ''), 'x_' + k].find(has) || null);
@@ -75,8 +80,11 @@ export class Explorer {
     const el = container.firstElementChild as HTMLElement;
     this.root = el;
     const d = this.host.d;
+    this.choices();
     if (!this.opts.length) {
-      el.innerHTML = `<div class="ph"><h2>Explorer</h2></div>`;
+      el.innerHTML = `<div class="ph"><h2>Explorer</h2><div class="sub">The districts are on their way…</div></div>`;
+      const again = () => { if (this.root !== el || !el.isConnected) return; this.choices(); if (this.opts.length) this.mount(container); else window.setTimeout(again, 400); };
+      window.setTimeout(again, 300);
       return;
     }
     const cs = [...new Set((d.districts.cols.country || []) as string[])].filter(Boolean);

@@ -122,6 +122,9 @@ function hermite(keys: number[][], t: number, tan?: (number[] | null)[]): number
   return k0.slice(1).map((v, c) => h00 * v + h10 * h * m0[c] + h01 * k1[c + 1] + h11 * h * m1[c]);
 }
 
+/** the southernmost land of the map (Addu, Maldives), km: the home view reaches down to it */
+const SOUTH = -2268.99;
+
 // ------------------------------------------------------------------------------------------------ data
 interface Json {
   D: number; terrain: string[]; features: string[]; homeBox: [number, number, number, number];
@@ -419,10 +422,10 @@ class DriftFilm implements Drift {
 
   // ---------------------------------------------------------------------------------------------- camera
   homeView(W: number, H: number): DriftView {
-    // = app.ts home(): fit the mainland + Sri Lanka (scopeBox(true)), then MapView.flyTo clamps the scale
-    const [x0, x1, yb, y1] = this.homeBox;
+    // = app.ts homeView(): fit all seven countries (scopeBox()), then MapView.flyTo clamps the scale
+    const [x0, x1, , y1] = this.homeBox, yb = SOUTH;
     const narrow = W < 820;
-    const topPad = narrow ? 112 : 70, botPad = narrow ? 70 : 64, sidePad = narrow ? 8 : 40;
+    const topPad = narrow ? 118 : 70, botPad = narrow ? (H > 500 ? 138 : 70) : 64, sidePad = narrow ? 8 : 40;
     const b = this.bounds;
     const minS = Math.min(W / (b.maxx - b.minx), H / (b.maxy - b.miny)) * 0.6;
     const s0 = Math.min((W - 2 * sidePad) / (x1 - x0 + 20), (H - topPad - botPad) / (y1 - yb + 20));

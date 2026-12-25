@@ -21,6 +21,8 @@ import { MONSOON_LENS_KEY } from './ui/monsoon';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
+import { cameForSomething, wholeLand } from './ui/arrival';
+import { entryView } from './ui/back';
 import { esc } from './format';
 import type { App as AppT } from './ui/app';
 
@@ -207,7 +209,9 @@ async function boot() {
   (window as unknown as { __civApp: App }).__civApp = app;
   if (params.get('sync') === '1') app.map.syncTiles = true;
   // initial view: ?view=x,y,zoom (zoom = CSS px per km) else whole subcontinent
-  const v = (params.get('view') || '').split(',').map(Number);
+  // (this entry's own camera after a reload; a named place frames itself, whatever camera the sender had)
+  const kept = entryView();
+  const v = (kept || (params.has('city') || wholeLand(params) ? '' : params.get('view')) || '').split(',').map(Number);
   if (v.length === 3 && v.every(Number.isFinite)) app.map.setView(v[0], v[1], v[2]);
   else await app.home(0);
   if (params.get('worldview')) app.setWorldview(params.get('worldview')!);
@@ -216,7 +220,7 @@ async function boot() {
   if (params.get('city')) {
     const c = app.findCity(params.get('city')!);
     // a shared city link without a camera position flies to the city
-    if (c && !(v.length === 3 && v.every(Number.isFinite))) app.focusCity(c, 2.6, 0);
+    if (c && !kept) void app.spotlightCity(c, 0);
     app.openCity(params.get('city')!);
   }
   if (params.get('advisor')) app.openAdvisor(params.get('advisor')!);
@@ -235,7 +239,7 @@ async function boot() {
   bar.style.width = '100%';
   const ld = $('#loading');
   ld.classList.add('done');
-  const deep = ['view', 'city', 'advisor', 'explorer', 'panel', 'pedia', 'era', 'compare', 'tour', 'lens'].some((k) => params.has(k));
+  const deep = cameForSomething(params);
   const hideUI = params.get('ui') === '0';
   // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
   // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
@@ -244,7 +248,8 @@ async function boot() {
   const introParam = params.get('intro');
   const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
   const returning = introParam == null && app.onboarding.returning;
-  const intro = !deep && !hideUI && !returning;
+  // (somebody who followed a shared link and then reloads has a camera of their own: no film over it)
+  const intro = !deep && !hideUI && !returning && !((kept || params.has('view') && !wholeLand(params)) && introParam == null);
   const today = !deep && !hideUI && returning;
   const gated = intro && app.onboarding.prelude(forced);
   if (gated) ld.style.opacity = '0';

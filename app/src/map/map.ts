@@ -10,12 +10,16 @@ import { Painter, FOG_BG, type PaintStyle } from './painter';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
+import { cameraFor, measureInsets, type FrameOptions, type FrameTarget, type Insets } from './frame';
+import { FAR, Overview, type Dot, type Nation, type Rect } from './overview';
 import { reducedMotion } from '../ui/prefs';
 import { districtStyle } from '../ui/icons';
 
 const T = 512; // tile size (device px)
 const BASE = 1 / 16; // level 0 scale, device px per km
 const MAX_LEVEL = 10;
+/** longest a change of view waits for the new picture before it starts to fade (ms) */
+const HOLD = 700;
 const MAX_TILES = 110; // cache budget on a roomy desktop; it still grows to hold every visible tile (big HiDPI screens need 140+)
 
 /** How many 512² tile canvases (1 MB of pixels each) to keep. Phones and tablets (and computers that
@@ -54,7 +58,7 @@ export class MapView {
   private tileCap = MAX_TILES;
   /** tile cache size for this device and screen (tileBudget()); tileCap = this or every visible tile + margin */
   private budget = MAX_TILES;
-  minS = 0.05; maxS = 14;
+  minS = 0.05; maxS = 7; // closer than this there is nothing new to see
   painter: Painter;
   style: PaintStyle;
   gen = 0;
@@ -90,7 +94,12 @@ export class MapView {
   private lastTs = 0;
   private vel = { x: 0, y: 0, t: 0 };
   onHover: (i: number, ev: PointerEvent | null) => void = () => {};
+  /** land was touched, close enough in (or with a view on) for the place itself to be the answer */
   onClickHex: (i: number) => void = () => {};
+  /** something was touched, whatever it was (a card left over from the last touch goes) */
+  onTouchMap: () => void = () => {};
+  /** a tap on open land far out: the map moves closer there. The app may say a view is on, which answers at once. */
+  answersLand: () => boolean = () => false;
   onHoverCity: (c: City, ev: PointerEvent) => void = () => {};
   onClickCity: (c: City) => void = () => {};
   onClickFeature: (layer: string, idx: number, x: number, y: number) => void = () => {};
@@ -112,6 +121,7 @@ export class MapView {
     this.districtAt = this.dv.districtAt;
     this.cityCentres = this.dv.cityCentres;
     this.labels = new MapLabels(this, d, this.dv);
+    this.overview = new Overview(d);
     this.style = { lens: null, worldview: 'defacto', lineLayers: [...state.lineLayers], grid: true };
     const b = d.meta.bounds;
     this.cam.x = (b.minx + b.maxx) / 2;
@@ -120,7 +130,8 @@ export class MapView {
     new ResizeObserver(() => this.resize()).observe(host);
     this.watchDpr();
     this.bindInput();
-    const loop = (ts: number) => { this.frame(ts); requestAnimationFrame(loop); };
+    this.bindTouch();
+    const loop = (ts: number) => { this.tick(ts); requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
   }
 
@@ -143,8 +154,8 @@ export class MapView {
 
   // ------------------------------------------------------------------ camera
   resize() {
-    const r = this.host.getBoundingClientRect();
-    this.W = Math.max(1, r.width); this.H = Math.max(1, r.height);
+    // the laid-out size, not the one on screen: a film scene may have the map tilted
+    this.W = Math.max(1, this.host.clientWidth); this.H = Math.max(1, this.host.clientHeight);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     // sprites are rasterised at the device pixel ratio: redraw them after a DPR change (zoom, another monitor)
     if (dpr !== this.dpr) this.spriteCache.clear();
@@ -158,6 +169,9 @@ export class MapView {
     this.minS = Math.min(this.W / (b.maxx - b.minx), this.H / (b.maxy - b.miny)) * 0.6;
     if (this.cam.s < this.minS) this.cam.s = this.minS;
     this.dirty = true;
+    this.freeAt = 0;
+    // sizing a canvas clears it: draw again before that empty frame is shown
+    if (this.labels) this.draw();
   }
 
   /** the ResizeObserver misses a devicePixelRatio change at the same CSS size (window dragged to another
@@ -204,7 +218,13 @@ export class MapView {
     const s1 = clamp(s ?? this.cam.s, this.minS, this.maxS);
     if (this.anim) { this.anim.resolve(); this.anim = null; }
     // prefers-reduced-motion: every flight is an instant jump
-    if ((ms !== undefined && ms <= 0) || reducedMotion()) { this.setView(x, y, s1); return Promise.resolve(); }
+    if ((ms !== undefined && ms <= 0) || reducedMotion()) {
+      // not clamped, like the end of a flight: a place framed above a phone's sheet may need the camera past the coast
+      this.cam.x = x; this.cam.y = y; this.cam.s = s1;
+      this.dirty = true;
+      this.onView();
+      return Promise.resolve();
+    }
     const from: [number, number, number] = [this.cam.x, this.cam.y, this.W / this.cam.s];
     const to: [number, number, number] = [x, y, this.W / s1];
     const interp = ((interpolateZoom as any).rho ? (interpolateZoom as any).rho(1.3) : interpolateZoom)(from, to);
@@ -213,6 +233,15 @@ export class MapView {
       this.anim = { from, to, interp: interp as unknown as (t: number) => number[], dur, start: null, resolve };
       this.dirty = true;
     });
+  }
+
+  /** Bring a city, district, set of hexes (a realm, a state), box or point into the middle of the part of the
+   *  map that the bars and panels leave free. The one framing function: see frame.ts for the options.
+   *  Resolves when the camera lands (or something else takes the camera). */
+  frame(target: FrameTarget, opts: FrameOptions = {}): Promise<void> {
+    const ins = { ...measureInsets(this.canvas, opts.panel), ...opts.insets };
+    const v = cameraFor(this.d, target, this.W, this.H, ins, opts.maxZoom, this.outS());
+    return v ? this.flyTo(v.x, v.y, v.s, opts.ms) : Promise.resolve();
   }
 
   cancelAnim() {
@@ -229,23 +258,53 @@ export class MapView {
 
   invalidate() { this.dirty = true; }
 
-  /** cross-dissolve: snapshot the current frame and fade it out over `ms` while the new style paints
-   *  underneath (hides tile re-render latency for animated lenses such as the monsoon). Dropped as soon
-   *  as the camera moves. Timed on rAF timestamps. */
-  private ghost: { c: HTMLCanvasElement; start: number | null; dur: number; cam: string } | null = null;
-  crossfade(ms = 260) {
-    if (!this.canvas.width || ms <= 0) return;
-    let c = this.ghost?.c;
-    if (!c) c = document.createElement('canvas');
+  /** One dissolve for every change of view. Call it just before the change: the picture on screen (land and sea,
+   *  not the names) is kept at full strength until the new one is completely painted, then fades over `ms`, so old
+   *  and new colours never stand side by side. It moves with the camera. If painting takes longer than HOLD the
+   *  fade starts anyway. Timed on rAF timestamps. Reduced motion holds, then cuts. */
+  private ghost: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number | null; start: number | null; dur: number; frame: number; day: boolean } | null = null;
+  private spare: HTMLCanvasElement | null = null;
+  crossfade(ms = 320) {
+    // deterministic capture paints everything in one frame: nothing to hide
+    if (!this.canvas.width || ms <= 0 || this.syncTiles) return;
+    if (reducedMotion()) ms = 1;
+    const old = this.ghost;
+    if (old && old.start === null && old.frame === this.frameNo) { old.dur = ms; return; }
+    const c = this.spare || document.createElement('canvas');
+    this.spare = null;
     if (c.width !== this.canvas.width || c.height !== this.canvas.height) { c.width = this.canvas.width; c.height = this.canvas.height; }
-    const g = c.getContext('2d')!;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalAlpha = 1;
-    g.drawImage(this.canvas, 0, 0);
-    this.ghost = { c, start: null, dur: ms, cam: this.camKey() };
+    const g = c.getContext('2d', { alpha: false })!;
+    this.paintLand(g);
+    if (old) { this.paintGhost(g, old); this.spare = old.c; }
+    this.ghost = { c, x: this.cam.x, y: this.cam.y, s: this.cam.s, at: null, start: null, dur: ms, frame: this.frameNo, day: !this.style.lens };
     this.dirty = true;
   }
-  private camKey() { return `${this.cam.x.toFixed(2)},${this.cam.y.toFixed(2)},${this.cam.s.toFixed(5)},${this.W},${this.H}`; }
+
+  private ghostT(g: NonNullable<MapView['ghost']>) { return g.start === null ? 0 : clamp((this.lastTs - g.start) / g.dur, 0, 1); }
+
+  /** how far a change of view has got: `day` is the look that owns the names now, `a` their strength (they change
+   *  colour at the half-way point of the fade, while they are faint) */
+  nameLook(): { day: boolean; a: number } {
+    const g = this.ghost, now = !this.style.lens;
+    if (!g || g.day === now) return { day: now, a: 1 };
+    const t = this.ghostT(g);
+    return { day: t < 0.5 ? g.day : now, a: Math.abs(1 - 2 * t) };
+  }
+
+  /** 0..1: how far the new view has come through (1 when nothing is changing) */
+  viewFade(): number { return this.ghost ? this.ghostT(this.ghost) : 1; }
+
+  private paintGhost(ctx: CanvasRenderingContext2D, g: NonNullable<MapView['ghost']>) {
+    const t = this.ghostT(g), k = this.cam.s / g.s;
+    const Wd = this.canvas.width, Hd = this.canvas.height;
+    const cx = (g.x - this.cam.x) * this.cam.s * this.dpr + Wd / 2, cy = -(g.y - this.cam.y) * this.cam.s * this.dpr + Hd / 2;
+    ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
+    if (Math.abs(k - 1) < 1e-6 && Math.abs(cx - Wd / 2) < 0.01 && Math.abs(cy - Hd / 2) < 0.01) ctx.drawImage(g.c, 0, 0);
+    else ctx.drawImage(g.c, cx - (g.c.width * k) / 2, cy - (g.c.height * k) / 2, g.c.width * k, g.c.height * k);
+    ctx.globalAlpha = 1;
+  }
+
+  private dropGhost() { if (this.ghost) { this.spare = this.ghost.c; this.ghost = null; } }
 
   /** resolves once a frame has every visible tile rendered at the current style (camera moves do not count,
    *  unlike idle()) */
@@ -256,7 +315,7 @@ export class MapView {
 
   /** resolves when every visible tile is rendered at the current style */
   idle(): Promise<void> {
-    if (!this.pendingVisible && !this.anim && !this.dirty) return Promise.resolve();
+    if (!this.pendingVisible && !this.anim && !this.dirty && !this.ghost) return Promise.resolve();
     return new Promise((r) => this.idleWaiters.push(r));
   }
 
@@ -265,7 +324,7 @@ export class MapView {
     return clamp(Math.ceil(Math.log2(sDev / BASE) - 0.15), 0, MAX_LEVEL);
   }
 
-  frame(ts: number) {
+  private tick(ts: number) {
     if (this.holdUntil && performance.now() < this.holdUntil) { this.gapTs = 0; return; }
     if (this.gapTs && this.dirty) this.frameGap += (Math.min(1000, ts - this.gapTs) - this.frameGap) * 0.25;
     this.gapTs = ts;
@@ -287,14 +346,32 @@ export class MapView {
       const k = Math.min(dt, 50);
       this.cam.x -= (this.vel.x * k) / this.cam.s;
       this.cam.y += (this.vel.y * k) / this.cam.s;
-      const decay = Math.pow(0.92, k / 16.7);
+      const decay = Math.pow(0.95, k / 16.7);
       this.vel.x *= decay; this.vel.y *= decay;
+      if (Math.abs(this.vel.x) <= 0.02 && Math.abs(this.vel.y) <= 0.02) this.settled();
       this.clampCam();
       this.dirty = true;
       this.onView();
     }
-    if (!this.dirty && !this.queue.length) return;
+    if (this.settleAt && performance.now() > this.settleAt && !this.anim && !this.pointers.size) this.settled();
+    if (!this.dirty && !this.queue.length) { this.fillBase(); return; }
     this.draw();
+  }
+
+  /** The whole map at a coarse level, never thrown away: wherever the camera jumps, a soft picture of the land is
+   *  there at once instead of a black patch. Painted, and repainted after a change of view, one tile per idle frame. */
+  private pinned = new Set<string>();
+  private genSeen = -1;
+  private genAt = 0;
+  private fillBase() {
+    if (this.genSeen !== this.gen) { this.genSeen = this.gen; this.genAt = performance.now(); }
+    if (performance.now() - this.genAt < 350) return;
+    if (!this.pinned.size) {
+      // about 12 tiles; 4 on devices with little memory
+      const b = this.d.meta.bounds, L = this.budget <= 36 ? 1 : 2, sl = BASE * 2 ** L;
+      for (let j = Math.floor((-b.maxy * sl) / T); j <= Math.floor((-b.miny * sl) / T); j++) for (let i = Math.floor((b.minx * sl) / T); i <= Math.floor((b.maxx * sl) / T); i++) this.pinned.add(this.tileKey(L, i, j));
+    }
+    for (const key of this.pinned) { const t = this.tiles.get(key); if (!t || t.gen !== this.gen) { this.renderTile(key); return; } }
   }
 
   private tileKey(L: number, i: number, j: number) { return `${L}/${i}/${j}`; }
@@ -306,9 +383,9 @@ export class MapView {
     if (!t) {
       // reuse an evicted canvas if over budget
       let c: HTMLCanvasElement | null = null;
-      if (this.tiles.size >= this.tileCap) {
+      if (this.tiles.size - this.pinned.size >= this.tileCap) {
         let oldest: Tile | null = null;
-        for (const tt of this.tiles.values()) if (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used)) oldest = tt;
+        for (const tt of this.tiles.values()) if (!this.pinned.has(tt.key) && (!oldest || (tt.gen !== this.gen ? tt.used - 1e6 : tt.used) < (oldest.gen !== this.gen ? oldest.used - 1e6 : oldest.used))) oldest = tt;
         if (oldest) { this.tiles.delete(oldest.key); c = oldest.c; }
       }
       if (!c) { c = document.createElement('canvas'); c.width = c.height = T; }
@@ -325,10 +402,10 @@ export class MapView {
   /** the budget shrank (rotation, smaller window): free the least recently used tiles beyond it, never one
    *  drawn in the last frame. A canvas sized 0×0 gives its pixel memory back at once. */
   private trimTiles() {
-    const old = [...this.tiles.values()].filter((t) => t.used < this.frameNo - 1)
+    const old = [...this.tiles.values()].filter((t) => t.used < this.frameNo - 1 && !this.pinned.has(t.key))
       .sort((a, b) => (a.gen !== this.gen ? a.used - 1e6 : a.used) - (b.gen !== this.gen ? b.used - 1e6 : b.used));
     for (const t of old) {
-      if (this.tiles.size <= this.tileCap) break;
+      if (this.tiles.size - this.pinned.size <= this.tileCap) break;
       this.tiles.delete(t.key);
       t.c.width = t.c.height = 0;
     }
@@ -350,7 +427,7 @@ export class MapView {
     // the cache must hold at least every visible tile plus a margin, or tiles drawn this frame get evicted
     // before they are shown and the map never settles (map.idle() would never resolve)
     this.tileCap = Math.max(this.budget, (i1 - i0 + 1) * (j1 - j0 + 1) + 12);
-    if (this.tiles.size > this.tileCap + 8) this.trimTiles();
+    if (this.tiles.size - this.pinned.size > this.tileCap + 8) this.trimTiles();
     // 1. render missing / stale tiles first (nearest the centre first, within the frame budget), so
     //    each tile is drawn exactly once per frame (translucent sea must not be blended twice)
     const cxT = (i0 + i1) / 2, cyT = (j0 + j1) / 2;
@@ -373,47 +450,17 @@ export class MapView {
     }
     this.queue = need.slice(done).map((n) => n.key);
     this.pendingVisible = need.length - done;
-    // 2. fog, then every visible tile (current, else stale / coarser / finer fallback)
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.drawFog(Wd, Hd);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = k > 1.5 ? 'low' : 'medium';
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const key = this.tileKey(L, i, j);
-      const t = this.tiles.get(key);
-      const dx = (i * T - lx0) * k, dy = (j * T - ly0) * k, sz = T * k;
-      if (t) { if (t.gen === this.gen) t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
-      let drawn = false;
-      for (let up = 1; up <= 4 && L - up >= 0 && !drawn; up++) {
-        const f = 2 ** up;
-        const pt = this.tiles.get(this.tileKey(L - up, Math.floor(i / f), Math.floor(j / f)));
-        if (pt) {
-          const sub = T / f;
-          const sx = (i - Math.floor(i / f) * f) * sub, sy = (j - Math.floor(j / f) * f) * sub;
-          blit(ctx, pt.c, sx, sy, sub, dx, dy, sz);
-          drawn = true;
-        }
-      }
-      if (!drawn) {
-        // finer children (zooming out)
-        for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
-          const ct = this.tiles.get(this.tileKey(L + 1, i * 2 + a, j * 2 + b));
-          if (ct) blit(ctx, ct.c, 0, 0, T, dx + a * sz / 2, dy + b * sz / 2, sz / 2);
-        }
-      }
-    }
+    // 2. fog and tiles
+    this.paintLand(ctx);
     this.dirty = this.pendingVisible > 0;
     const gh = this.ghost;
     if (gh) {
-      if (gh.start === null) gh.start = this.lastTs;
-      const t = (this.lastTs - gh.start) / gh.dur;
-      if (t >= 1 || gh.cam !== this.camKey()) this.ghost = null;
-      else {
-        ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
-        ctx.drawImage(gh.c, 0, 0);
-        ctx.globalAlpha = 1;
-        this.dirty = true;
-      }
+      const now = this.lastTs;
+      if (gh.at === null) gh.at = now;
+      if (gh.start === null && (!this.pendingVisible || now - gh.at > HOLD)) gh.start = now;
+      const k = this.cam.s / gh.s;
+      if (this.ghostT(gh) >= 1 || k > 4 || k < 0.25) this.dropGhost();
+      else { this.paintGhost(ctx, gh); this.dirty = true; }
     }
     // overlays in CSS px
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -422,19 +469,58 @@ export class MapView {
       const w = this.paintWaiters; this.paintWaiters = [];
       w.forEach((f) => f());
     }
-    if (!this.pendingVisible && !this.anim) {
+    if (!this.pendingVisible && !this.anim && !this.ghost) {
       const w = this.idleWaiters; this.idleWaiters = [];
       w.forEach((f) => f());
     }
     bus.emit('frame');
   }
 
+  /** fog, then every visible tile: the current one, else a coarser one in the current colours, else whatever is left */
+  private paintLand(ctx: CanvasRenderingContext2D) {
+    const Wd = this.canvas.width, Hd = this.canvas.height;
+    const sDev = this.cam.s * this.dpr;
+    const L = this.level(sDev);
+    const sl = BASE * 2 ** L;
+    const k = sDev / sl;
+    const lx0 = this.cam.x * sl - (Wd / 2) / k;
+    const ly0 = -this.cam.y * sl - (Hd / 2) / k;
+    const i0 = Math.floor(lx0 / T), i1 = Math.floor((lx0 + Wd / k) / T);
+    const j0 = Math.floor(ly0 / T), j1 = Math.floor((ly0 + Hd / k) / T);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    this.drawFog(ctx, Wd, Hd);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = k > 1.5 ? 'low' : 'medium';
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const t = this.tiles.get(this.tileKey(L, i, j));
+      const dx = (i * T - lx0) * k, dy = (j * T - ly0) * k, sz = T * k;
+      if (t && t.gen === this.gen) { t.used = this.frameNo; blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
+      const coarser = (current: boolean) => {
+        for (let up = 1; L - up >= 0; up++) {
+          const f = 2 ** up;
+          const pt = this.tiles.get(this.tileKey(L - up, Math.floor(i / f), Math.floor(j / f)));
+          if (!pt || (current && pt.gen !== this.gen)) continue;
+          const sub = T / f;
+          blit(ctx, pt.c, (i - Math.floor(i / f) * f) * sub, (j - Math.floor(j / f) * f) * sub, sub, dx, dy, sz);
+          return true;
+        }
+        return false;
+      };
+      if (t) { if (!coarser(true)) blit(ctx, t.c, 0, 0, T, dx, dy, sz); continue; }
+      // zooming out: the finer tiles that were just on screen are sharper than anything coarser, if all four are there
+      const kids = [0, 1, 2, 3].map((n) => this.tiles.get(this.tileKey(L + 1, i * 2 + (n >> 1), j * 2 + (n & 1))));
+      if (kids.every((c) => c && c.gen === this.gen)) { kids.forEach((c, n) => blit(ctx, c!.c, 0, 0, T, dx + (n >> 1) * sz / 2, dy + (n & 1) * sz / 2, sz / 2)); continue; }
+      if (coarser(true) || coarser(false)) continue;
+      kids.forEach((c, n) => { if (c) blit(ctx, c.c, 0, 0, T, dx + (n >> 1) * sz / 2, dy + (n & 1) * sz / 2, sz / 2); });
+    }
+  }
+
   private fogPat: CanvasPattern | null = null;
   /** Everything beyond the hex grid is unexplored: dark Civ-style fog with slow, soft cloud banks.
    *  The texture is anchored to the world (it pans and zooms with the map) and drawn at two scales
    *  so the tiling never shows; the sea exists only where water hexes exist and dissolves into it. */
-  private drawFog(Wd: number, Hd: number) {
-    const ctx = this.ctx;
+  private drawFog(ctx: CanvasRenderingContext2D, Wd: number, Hd: number) {
     if (!this.fogPat) this.fogPat = ctx.createPattern(fogTexture(), 'repeat');
     const p = this.fogPat!;
     const ox = Wd / 2 - this.cam.x * this.cam.s * this.dpr, oy = Hd / 2 + this.cam.y * this.cam.s * this.dpr;
@@ -513,6 +599,8 @@ export class MapView {
     }
     // placement order: city banners, then wonder medallions, then map labels around both; drawing
     // order: labels, feature icons, wonders, banners on top
+    this.nations = [];
+    this.dots = [];
     const banners = this.ancient ? [] : this.layoutCities();
     const rects = banners.map((b) => b.rect);
     // wonders appear from regional zoom (at national zoom they would bury the country & city names)
@@ -520,10 +608,12 @@ export class MapView {
     // 16th-century fort next to a 48,000-year-old cave)
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
-    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects]) : [];
+    const look = this.nameLook();
+    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], look, this.nations) : [];
     if (!this.ancient) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
+    this.drawTouch();
   }
 
   private spotCache = new Map<number, { hexes: number[]; edges: Float32Array }>();
@@ -780,55 +870,125 @@ export class MapView {
     }
   }
 
-  private minCitySize(): number {
-    // strict by size (Civ population, 1-43): only the great cities at national zoom
-    const s = this.cam.s;
-    return s < 0.3 ? 15 : s < 0.42 ? 12 : s < 0.6 ? 9 : s < 0.9 ? 7 : s < 1.4 ? 5 : s < 2.2 ? 3 : 0;
-  }
-
   /** banner level of detail: 0 name only, 1 + population, 2 + yields row & epithet ribbon */
   private bannerTier() {
     const s = this.cam.s;
     return s < 0.6 ? 0 : s < 2.2 ? 1 : 2;
   }
 
+  private overview: Overview;
+  /** cities whose dot, plate or buildings are on screen now: what a tap can open */
+  dots: Dot[] = [];
+  /** country names placed in the far view */
+  nations: Nation[] = [];
+
+  private freeAt = 0;
+  private free: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
+  private keep: Rect[] = [];
+  /** px covered by the bars and panels now (measured a few times a second at most) */
+  private insets(): Insets {
+    const now = performance.now();
+    if (!this.freeAt || now - this.freeAt > 250) {
+      this.freeAt = now;
+      this.free = measureInsets(this.canvas);
+      const m = this.canvas.getBoundingClientRect();
+      this.keep = ['#bottom-left > .legend.compact', '.osm-credit'].flatMap((q) => {
+        const e = document.querySelector(q);
+        if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return [];
+        const r = e.getBoundingClientRect();
+        return [[r.left - m.left - 3, r.top - m.top - 3, r.right - m.left + 3, r.bottom - m.top + 3] as Rect];
+      });
+    }
+    return this.free;
+  }
+
+  /** a view whose own picture is small points of light: names step back and leave it the stage */
+  private get quiet() { return state.lens === 'lights'; }
+
+  private nameSprite(c: City, strong: boolean) {
+    return this.sprite(`town:${c.id}:${strong ? 1 : 0}`, () => townName(c, this.dpr, strong));
+  }
+
+  private plateSprite(c: City, tier: number, sel: boolean) {
+    const d = this.d;
+    return this.sprite(`city:${c.id}:${tier}:${sel ? 1 : 0}`, () => (tier < 0
+      ? namePlate(c, d.meta.countries[c.country]?.color || '#888', this.dpr, sel)
+      : citySprite(c, d.meta.countries[c.country]?.color || '#888', tier, this.dpr, sel, d.meta.yields || [])));
+  }
+
   private layoutCities() {
     const ctx = this.ctx;
     const d = this.d;
-    // history mode: today's city banners would bury the realm names, so they wait for regional zoom
-    const minSize = state.lens === 'history' && this.cam.s < 0.9 ? 99 : this.minCitySize();
     const R = this.R;
-    const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: [number, number, number, number]; bx: number; by: number; w: number; h: number }[] = [];
-    const vis: { c: City; sx: number; sy: number }[] = [];
+    const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: Rect; bx: number; by: number; w: number; h: number; plain?: boolean }[] = [];
+    const sel0 = state.selectedCity;
+    const history = state.lens === 'history';
+    if (this.cam.s < FAR && !history) {
+      // the whole land: every country named, plates that leave the other dots free (overview.ts)
+      const small = this.cam.s < 0.17;
+      const tier = small ? -1 : 0;
+      const ins = this.insets();
+      const o = this.overview.layout({
+        toScreen: (x, y) => this.toScreen(x, y), toWorld: (x, y) => this.toWorld(x, y),
+        free: [4, ins.top + 4, this.W - 4 - ins.right, this.H - ins.bottom - 4], avoid: this.keep,
+        plate: (c) => { const s = this.quiet && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
+        nameWidth: (t, size, sp) => this.labels.nameWidth(ctx, t, size, sp),
+        selected: sel0, nations: this.showLabels, compact: small, maxPlates: small ? 18 : 26,
+      });
+      this.nations = o.nations;
+      this.dots = o.dots;
+      const named = new Set(o.plates.map((p) => p.c.id));
+      ctx.fillStyle = 'rgba(255,243,208,0.9)';
+      ctx.strokeStyle = 'rgba(30,20,10,0.55)'; ctx.lineWidth = 1;
+      for (const t of o.dots) if (!named.has(t.c.id)) { ctx.beginPath(); ctx.arc(t.sx, t.sy, 1.8 + Math.min(1.2, t.c.size / 24), 0, 6.283); ctx.fill(); ctx.stroke(); }
+      for (const p of o.plates) { const plain = this.quiet && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
+      return out;
+    }
+    // history mode: today's city banners would bury the realm names, so they wait for regional zoom
+    const none = history && this.cam.s < 0.9;
+    const vis: { c: City; sx: number; sy: number; wt: number }[] = [];
     for (const c of d.cities) {
-      const big = c.capital === 'national';
-      if (c.size < minSize && !(big && this.cam.s > 0.12 && minSize < 99)) continue;
+      let wt = none ? 3 : this.overview.weight(c, this.cam.s);
+      if (this.quiet && wt < 2) wt++;
+      if (c.id === sel0) wt = 0;
+      if (wt > 2) continue;
       const [sx, sy] = this.toScreen(c.x, c.y);
       if (sx < -150 || sy < -40 || sx > this.W + 150 || sy > this.H + 60) continue;
-      vis.push({ c, sx, sy });
+      vis.push({ c, sx, sy, wt });
     }
-    const sel0 = state.selectedCity;
-    vis.sort((a, b) => (b.c.id === sel0 ? 1 : 0) - (a.c.id === sel0 ? 1 : 0) || (b.c.capital === 'national' ? 1 : 0) - (a.c.capital === 'national' ? 1 : 0) || b.c.size - a.c.size || (b.c.pop || 0) - (a.c.pop || 0));
+    vis.sort((a, b) => (b.c.id === sel0 ? 1 : 0) - (a.c.id === sel0 ? 1 : 0) || a.wt - b.wt || (b.c.capital === 'national' ? 1 : 0) - (a.c.capital === 'national' ? 1 : 0) || b.c.size - a.c.size || (b.c.pop || 0) - (a.c.pop || 0));
+    this.dots = vis;
     const tier = this.bannerTier();
-    for (const { c, sx, sy } of vis) {
+    const dotR = (c: City) => 1.7 + Math.min(1.3, c.size / 20);
+    for (const { c, sx, sy, wt } of vis) {
+      if (wt) {
+        // a town: its dot (closer in its buildings show) and, if there is room, its plain name beside it
+        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quiet ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quiet) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
+        if (wt > 1) continue;
+      }
       const sel = state.selectedCity === c.id;
-      const spr = this.sprite(`city:${c.id}:${tier}:${sel ? 1 : 0}`, () => citySprite(c, d.meta.countries[c.country]?.color || '#888', tier, this.dpr, sel, d.meta.yields || []));
+      const spr = wt ? this.nameSprite(c, false) : this.plateSprite(c, tier, sel);
       const w = spr.width / this.dpr, h = spr.height / this.dpr;
       // above the city first; when a bigger city's banner is there, try below it, then nudged sideways
       // (from regional zoom: a size-14 city like Amritsar must not vanish next to Lahore)
       const above = R >= 9 ? sy - R * 0.55 - h : sy - h - 5;
       const below = R >= 9 ? sy + Math.max(R * 0.45, 9) : sy + 7;
-      const cands: [number, number][] = [[sx - w / 2, above]];
-      if (this.cam.s >= 0.6) cands.push([sx - w / 2, below], [sx - w * 0.15, above], [sx - w * 0.85, above], [sx - w * 0.15, below], [sx - w * 0.85, below]);
-      let placed = false;
+      const gap = R < 26 ? 4 : R * 0.5;
+      const cands: [number, number][] = wt ? [[sx + gap, sy - h / 2], [sx - w - gap, sy - h / 2], [sx - w / 2, sy + gap], [sx - w / 2, sy - h - gap]] : [[sx - w / 2, above], [sx - w / 2, below], [sx - w * 0.15, above], [sx - w * 0.85, above], [sx - w * 0.15, below], [sx - w * 0.85, below]];
+      if (R < 20 && !wt) cands.push([sx + 8, sy - h / 2], [sx - w - 8, sy - h / 2]);
+      // the first free place that hides no other city's dot, else the one that hides the fewest
+      let best: Rect | null = null, hides = Infinity;
       for (const [bx, by] of cands) {
-        const rect: [number, number, number, number] = [bx - 2, by - 2, bx + w + 2, by + h + 2];
+        const rect: Rect = [bx - 2, by - 2, bx + w + 2, by + h + 2];
         if (!sel && out.some((p) => !(rect[2] < p.rect[0] || rect[0] > p.rect[2] || rect[3] < p.rect[1] || rect[1] > p.rect[3]))) continue;
-        out.push({ c, sx, sy, spr, rect, bx, by, w, h });
-        placed = true;
-        break;
+        let n = 0;
+        for (const v of vis) if (v.c !== c && v.sx > rect[0] && v.sx < rect[2] && v.sy > rect[1] && v.sy < rect[3]) n++;
+        if (n < hides) { hides = n; best = rect; if (!n) break; }
       }
-      if (!placed && R < 9) { ctx.fillStyle = 'rgba(255,243,208,0.85)'; ctx.beginPath(); ctx.arc(sx, sy, 1.6 + Math.min(1.4, c.size / 20), 0, 6.283); ctx.fill(); }
+      // a small place does not get a plate over a greater one's dot
+      if (best && !sel && hides && vis.some((v) => v.c.size > c.size && v.sx > best![0] && v.sx < best![2] && v.sy > best![1] && v.sy < best![3])) best = null;
+      if (best) out.push({ c, sx, sy, spr, rect: best, bx: best[0] + 2, by: best[1] + 2, w, h, plain: wt > 0 });
+      else if (R < 26 && !wt) { ctx.fillStyle = 'rgba(255,243,208,0.85)'; ctx.beginPath(); ctx.arc(sx, sy, 1.6 + Math.min(1.4, c.size / 20), 0, 6.283); ctx.fill(); }
     }
     return out;
   }
@@ -836,12 +996,16 @@ export class MapView {
   private drawBanners(list: ReturnType<MapView['layoutCities']>) {
     const ctx = this.ctx;
     const R = this.R;
-    for (const { c, sx, sy, spr, bx, by, w, h } of list) {
-      if (R < 9) {
+    for (const { c, sx, sy, spr, bx, by, w, h, plain } of list) {
+      if (plain && this.cam.s < FAR) {
+        ctx.beginPath(); ctx.arc(sx, sy, 2, 0, 6.283); ctx.fillStyle = 'rgba(255,243,208,0.6)'; ctx.fill();
+      } else if (R < 9 && !plain) {
         ctx.beginPath(); ctx.arc(sx, sy, 3, 0, 6.283);
         ctx.fillStyle = '#fff3d0'; ctx.fill();
         ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1d0c'; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(sx, sy + (by > sy ? 3 : -3)); ctx.lineTo(sx, by > sy ? by : by + h); ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke();
+        // a thread from the dot to its plate, wherever the plate found room
+        const px = clamp(sx, bx + 3, bx + w - 3), py = clamp(sy, by + 3, by + h - 3), dd = Math.hypot(px - sx, py - sy) || 1;
+        if (dd > 5) { ctx.beginPath(); ctx.moveTo(sx + (px - sx) / dd * 3, sy + (py - sy) / dd * 3); ctx.lineTo(px, py); ctx.lineWidth = dd > 14 ? 1.6 : 1.2; ctx.strokeStyle = dd > 14 ? 'rgba(255,236,190,0.8)' : 'rgba(30,20,10,0.6)'; ctx.stroke(); }
       }
       const dim = state.selectedCity >= 0 && state.spotlight > 0.01 && c.id !== state.selectedCity;
       if (dim) ctx.globalAlpha = 1 - 0.55 * state.spotlight;
@@ -877,6 +1041,9 @@ export class MapView {
     el.style.touchAction = 'none';
     el.addEventListener('pointerdown', (e) => {
       el.setPointerCapture(e.pointerId);
+      // the touch handler below keeps the browser from making a click of this, and with it from leaving a text field
+      if (e.pointerType !== 'mouse') { const f = document.activeElement; if (f instanceof HTMLInputElement) f.blur(); }
+      this.settleAt = 0;
       this.pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       this.cancelAnim();
       this.vel.x = this.vel.y = 0;
@@ -889,6 +1056,7 @@ export class MapView {
         const [wx, wy] = this.toWorld((a.x + b.x) / 2, (a.y + b.y) / 2);
         this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: this.cam.s, wx, wy };
         this.downAt = null;
+        this.dragging = false;
       }
     });
     el.addEventListener('pointermove', (e) => {
@@ -908,11 +1076,12 @@ export class MapView {
       if (this.pinch && this.pointers.size >= 2) {
         const [a, b] = [...this.pointers.values()];
         const dd = Math.hypot(a.x - b.x, a.y - b.y);
-        const s = clamp(this.pinch.s * dd / this.pinch.d, this.minS, this.maxS);
+        const s = clamp(this.pinch.s * dd / this.pinch.d, Math.min(this.outS(), this.pinch.s), this.maxS);
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         this.cam.s = s;
         this.cam.x = this.pinch.wx - (mx - this.W / 2) / s;
         this.cam.y = this.pinch.wy + (my - this.H / 2) / s;
+        this.clampCam();
         this.dirty = true; this.onView();
         return;
       }
@@ -933,14 +1102,22 @@ export class MapView {
     const up = (e: PointerEvent) => {
       const wasDrag = this.dragging;
       this.pointers.delete(e.pointerId);
-      if (this.pointers.size < 2) this.pinch = null;
-      if (wasDrag && this.moves.length >= 2) {
+      if (this.pinch) {
+        if (this.pointers.size >= 2) return;
+        this.pinch = null;
+        // one finger of a pinch lifted: the other goes on dragging the map
+        const rest = [...this.pointers.values()][0];
+        if (rest) { this.dragging = true; this.moves = [{ x: rest.x, y: rest.y, t: performance.now() }]; return; }
+      }
+      if (this.pointers.size) return;
+      if (wasDrag && this.moves.length >= 2 && !reducedMotion()) {
         const a = this.moves[0], b = this.moves[this.moves.length - 1];
         const dt = Math.max(16, b.t - a.t);
         if (performance.now() - b.t < 60) { this.vel.x = (b.x - a.x) / dt; this.vel.y = (b.y - a.y) / dt; }
       }
       // a tap is judged where the finger went down (the release point can slip)
-      if (!wasDrag && this.downAt && e.type === 'pointerup') this.click(this.downAt.x, this.downAt.y, this.touchDown);
+      if (!wasDrag && this.downAt && e.type === 'pointerup') this.click(this.downAt.x, this.downAt.y, this.touchDown, e.shiftKey);
+      else if (wasDrag && !this.vel.x && !this.vel.y) this.settleAt = performance.now() + 60;
       this.dragging = false;
       this.downAt = null;
     };
@@ -953,16 +1130,31 @@ export class MapView {
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
       const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016));
       this.zoomAt(e.offsetX, e.offsetY, f);
+      this.settleAt = performance.now() + 260;
     }, { passive: false });
-    el.addEventListener('dblclick', (e) => {
-      const [wx, wy] = this.toWorld(e.offsetX, e.offsetY);
-      this.flyTo(wx, wy, this.cam.s * (e.shiftKey ? 0.5 : 2.2), 450);
-    });
   }
+
+  /** One touch, one thing. After a touch browsers also send a mouse click to whatever is under the finger by then:
+   *  the panel that this very touch opened. Its Compare button or handle was pressed that way. */
+  private bindTouch() {
+    this.canvas.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    // the same, for browsers that send the click regardless
+    window.addEventListener('click', (e) => {
+      const t = this.lastTouch;
+      if (!t || !e.isTrusted || e.target === this.canvas || performance.now() - t.t > 350) return;
+      const r = this.canvas.getBoundingClientRect();
+      if (Math.hypot(e.clientX - r.left - t.x, e.clientY - r.top - t.y) > 30) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }, true);
+  }
+  private lastTouch: { x: number; y: number; t: number } | null = null;
+
+  /** the farthest out a person can go: a little beyond the whole land */
+  private outS() { return Math.max(this.minS, this.fitScale(0.62)); }
 
   zoomAt(sx: number, sy: number, f: number) {
     const [wx, wy] = this.toWorld(sx, sy);
-    const s = clamp(this.cam.s * f, this.minS, this.maxS);
+    const s = clamp(this.cam.s * f, Math.min(this.outS(), this.cam.s), this.maxS);
     this.cam.s = s;
     this.cam.x = wx - (sx - this.W / 2) / s;
     this.cam.y = wy + (sy - this.H / 2) / s;
@@ -974,28 +1166,116 @@ export class MapView {
   /** ignore taps on the map until `ms` from now (the touch that hands an intro over must not also open a city) */
   suppressTaps(ms: number) { this.tapsOffUntil = performance.now() + ms; }
 
-  private click(x: number, y: number, touch = false) {
-    if (performance.now() < this.tapsOffUntil) return;
-    // fingers are less precise than a mouse: accept a city/wonder/feature within a small margin
-    const h = this.hitTest(x, y) ?? (touch ? this.hitTest(x, y, 12) : null);
-    if (h) {
-      if (h.kind === 'city') { const c = this.d.cityById.get(h.id as number); if (c) this.onClickCity(c); return; }
-      if (h.kind === 'wonder') { this.onClickWonder(h.id as Wonder); return; }
-      if (h.kind === 'cluster') {
-        const it = this.d.features[h.id as string].items[h.extra as number];
-        this.flyTo(it.x, it.y, this.cam.s * 2.5, 600);
-        return;
-      }
-      if (h.kind === 'feature') { this.onClickFeature(h.id as string, h.extra as number, x, y); return; }
+  private settleAt = 0;
+  /** the map came to rest after a drag, a fling or a zoom: if no land is left in sight, ease back to the nearest */
+  private settled() {
+    this.settleAt = 0;
+    if (this.anim || this.pointers.size) return;
+    const d = this.d, ins = this.insets();
+    const x0 = ins.left + 24, x1 = this.W - ins.right - 24, y0 = ins.top + 24, y1 = this.H - ins.bottom - 24;
+    if (x1 <= x0 || y1 <= y0) return;
+    const [ax, ay] = this.toWorld(x0, y1), [bx, by] = this.toWorld(x1, y0);
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    let near = -1, nd = Infinity;
+    for (let i = 0; i < d.n; i++) {
+      if (d.water[i] || !d.scope[i]) continue;
+      const x = d.x[i], y = d.y[i];
+      if (x >= ax && x <= bx && y >= ay && y <= by) return;
+      const q = (x - mx) ** 2 + (y - my) ** 2;
+      if (q < nd) { nd = q; near = i; }
     }
+    if (near < 0) return;
+    // bring that shore a third of the way in, at the same zoom
+    const inX = (bx - ax) * 0.3, inY = (by - ay) * 0.3;
+    const x = d.x[near], y = d.y[near];
+    const dx = x > bx - inX ? x - (bx - inX) : x < ax + inX ? x - (ax + inX) : 0;
+    const dy = y > by - inY ? y - (by - inY) : y < ay + inY ? y - (ay + inY) : 0;
+    void this.flyTo(this.cam.x + dx, this.cam.y + dy, this.cam.s, 420);
+  }
+
+  private ripple: { x: number; y: number; t: number } | null = null;
+  /** a gold ring where open land or water was touched: the map felt it */
+  private drawTouch() {
+    const r = this.ripple;
+    if (!r) return;
+    const t = (performance.now() - r.t) / 450;
+    if (t >= 1) { this.ripple = null; return; }
+    const [sx, sy] = this.toScreen(r.x, r.y), e = 1 - (1 - t) ** 3;
+    const ctx = this.ctx;
+    ctx.beginPath(); ctx.arc(sx, sy, 12 + 18 * e, 0, 6.283);
+    ctx.strokeStyle = `rgba(255,224,138,${(0.85 * (1 - t)).toFixed(3)})`; ctx.lineWidth = 2; ctx.stroke();
+    this.dirty = true;
+  }
+
+  /** closer than this, a touch on open land asks about the place; farther out it brings the map closer */
+  static readonly NEAR = 0.9;
+
+  /** What a touch at (x, y) means. A plate or a dot is its city; near a dot is that city if no other is nearly as
+   *  near; anything else is the land there. */
+  private target(x: number, y: number, touch: boolean): { city: City } | { hit: Hit } | { land: number } | { crowd: City } {
+    const exact = this.hitTest(x, y);
+    const cityOf = (h: Hit) => (h.kind === 'city' ? this.d.cityById.get(h.id as number) : undefined);
+    let a: Dot | null = null, d1 = Infinity, d2 = Infinity;
+    for (const t of this.dots) {
+      const q = Math.hypot(t.sx - x, t.sy - y);
+      if (q < d1) { d2 = d1; d1 = q; a = t; } else if (q < d2) d2 = q;
+    }
+    if (exact) {
+      const c = cityOf(exact);
+      // a finger on the edge of one plate and just as well on the open dot of another city: look closer
+      if (c && touch && a && a.c !== c && d1 <= 8 && !(a.sx >= exact.x0 && a.sx <= exact.x1 && a.sy >= exact.y0 && a.sy <= exact.y1)) return { crowd: a.c };
+      return c ? { city: c } : { hit: exact };
+    }
+    const near = touch ? this.hitTest(x, y, 10) : null;
+    if (a && d1 <= (touch ? 20 : 9)) {
+      // two cities too close to tell apart: look closer rather than guess
+      return d2 - d1 >= (touch ? 6 : 2) ? { city: a.c } : { crowd: a.c };
+    } else if (near) { const c = cityOf(near); return c ? { city: c } : { hit: near }; }
     const [wx, wy] = this.toWorld(x, y);
     const i = this.d.pick(wx, wy);
-    if (i >= 0) {
-      const ci = this.d.city[i];
-      if (ci >= 0 && this.R >= 9) { const c = this.d.cityRef(ci); if (c) { this.onClickCity(c); return; } }
-      this.onClickHex(i);
-    }
+    // the hex a city stands on is the city once it is big enough to aim at
+    if (i >= 0 && this.R >= 14) { const c = this.d.cityRef(this.d.city[i]); if (c && this.d.pick(c.x, c.y) === i) return { city: c }; }
+    return { land: i };
   }
+
+  private landTimer = 0;
+  private click(x: number, y: number, touch = false, shift = false) {
+    const now = performance.now();
+    if (now < this.tapsOffUntil) return;
+    const last = this.lastLand;
+    this.lastLand = null;
+    window.clearTimeout(this.landTimer);
+    if (touch) this.lastTouch = { x, y, t: now };
+    // twice on open land: closer, around the finger
+    if (last && now - last.t < TWICE && Math.hypot(x - last.x, y - last.y) < (touch ? 40 : 8)) {
+      const [wx, wy] = this.toWorld(x, y), s = clamp(this.cam.s * (shift ? 0.5 : 2.2), this.outS(), this.maxS);
+      void this.flyTo(wx - (x - this.W / 2) / s, wy + (y - this.H / 2) / s, s, 280);
+      return;
+    }
+    this.onTouchMap();
+    const t = this.target(x, y, touch);
+    if ('city' in t) { this.onClickCity(t.city); return; }
+    if ('hit' in t) {
+      const h = t.hit;
+      if (h.kind === 'wonder') this.onClickWonder(h.id as Wonder);
+      else if (h.kind === 'cluster') { const it = this.d.features[h.id as string].items[h.extra as number]; void this.flyTo(it.x, it.y, this.cam.s * 2.5, 600); }
+      else if (h.kind === 'feature') this.onClickFeature(h.id as string, h.extra as number, x, y);
+      return;
+    }
+    if ('crowd' in t) { void this.frame({ point: this.toWorld(x, y) }, { maxZoom: Math.max(1.02, Math.min(this.maxS, this.cam.s * 2.2)), ms: 700 }); return; }
+    const i = t.land;
+    const [wx, wy] = this.toWorld(x, y);
+    this.lastLand = { x, y, t: now };
+    if (!reducedMotion()) { this.ripple = { x: wx, y: wy, t: now }; this.dirty = true; }
+    if (i < 0 || this.d.water[i] || !this.d.scope[i]) return;
+    const act = () => {
+      if (this.cam.s >= MapView.NEAR || this.answersLand()) this.onClickHex(i);
+      else void this.frame({ point: [wx, wy] }, { maxZoom: 1.02, ms: 900 });
+    };
+    // a finger may be about to tap again
+    if (touch) this.landTimer = window.setTimeout(act, TWICE); else act();
+  }
+  private lastLand: { x: number; y: number; t: number } | null = null;
 }
 
 /** draw a square tile region snapped to whole device pixels: neighbouring tiles share their edges
@@ -1170,6 +1450,48 @@ function citySprite(c: City, color: string, tier: number, dpr: number, selected:
     g.font = `600 ${fs * 0.78}px ${UI_FONT}`; g.textAlign = 'right';
     g.fillStyle = '#e8c979'; g.fillText(popTxt, px0 + plateW - 7, py0 + h / 2 + 0.8);
   }
+  return cv;
+}
+
+/** ms within which a second tap makes it a double tap; a single tap on land waits exactly this long */
+const TWICE = 260;
+
+/** a town's plain name: no plate, a dark edge so that it reads on any ground */
+function townName(c: City, dpr: number, strong: boolean): HTMLCanvasElement {
+  const fs = strong ? 12 : 11.5, font = `600 ${fs}px ${UI_FONT}`, h = Math.round(fs * 1.35);
+  const cv = document.createElement('canvas'), g0 = cv.getContext('2d')!;
+  g0.font = font;
+  const w = Math.ceil(g0.measureText(c.name).width) + 4;
+  cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr);
+  const g = cv.getContext('2d')!;
+  g.scale(dpr, dpr);
+  g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 3; g.strokeStyle = 'rgba(10,20,30,0.72)'; g.strokeText(c.name, 2, h / 2 + 0.5);
+  g.fillStyle = '#fff4d8'; g.fillText(c.name, 2, h / 2 + 0.5);
+  return cv;
+}
+
+/** the far view on phones: a small plate with only the name, a stripe in the country's colour and a star for a capital */
+function namePlate(c: City, color: string, dpr: number, selected: boolean): HTMLCanvasElement {
+  const fs = c.size >= 30 || c.capital === 'national' ? 10.5 : 10, h = Math.round(fs * 1.6);
+  const cv = document.createElement('canvas');
+  const g0 = cv.getContext('2d')!;
+  g0.font = `700 ${fs}px ${DISPLAY_FONT}`;
+  const name = c.name.toUpperCase(), star = c.capital === 'national';
+  const nw = g0.measureText(name).width, sw = star ? fs * 0.95 : 0;
+  const w = Math.ceil(nw + sw + 14);
+  cv.width = Math.ceil((w + 2) * dpr); cv.height = Math.ceil((h + 3) * dpr);
+  const g = cv.getContext('2d')!;
+  g.scale(dpr, dpr); g.translate(1, 1);
+  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+  roundRect(g, 0, 0, w, h, 3);
+  g.fillStyle = 'rgba(12,32,44,0.94)'; g.fill();
+  g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.save(); roundRect(g, 0, 0, w, h, 3); g.clip(); g.fillStyle = rgb(lighten(parseColor(color), 0.12)); g.fillRect(0, 0, 4, h); g.restore();
+  roundRect(g, 0.4, 0.4, w - 0.8, h - 0.8, 3); g.lineWidth = selected ? 1.6 : 0.8; g.strokeStyle = selected ? '#fff2b8' : 'rgba(201,166,74,0.85)'; g.stroke();
+  g.textBaseline = 'middle'; g.textAlign = 'left';
+  if (star) { g.fillStyle = '#ffd54a'; g.font = `${fs * 0.9}px ${UI_FONT}`; g.fillText('★', 7, h / 2 + 0.5); }
+  g.font = `700 ${fs}px ${DISPLAY_FONT}`; g.fillStyle = '#fbf3dc'; g.fillText(name, 8 + sw, h / 2 + 0.8);
   return cv;
 }
 
