@@ -124,7 +124,8 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
   for (const i of bright!) {
     const cx = d.x[i] * s - ox, cy = -d.y[i] * s - oy;
     if (cx < -M || cy < -M || cx > T + M || cy > T + M) continue;
-    const k = full ? 1 : sky.dark(d.x[i], d.y[i]);
+    if (R < 9 && baked && num[i] < 26) continue; // far out the measured glow is enough for all but the big cities
+    const k = whole ? 1 : sky.dark(d.x[i], d.y[i]);
     if (k < 0.06) continue;
     lit = true;
     const f = Math.pow(Math.max(2, num[i]) / MOST, 1.35), gr = Math.min(M, Math.max(R * (1.3 + 0.7 * f), 5 + 17 * Math.sqrt(f))) / Q, z = ((hash01(d.q[i], d.r[i], 713) * JIT) | 0) * 2;

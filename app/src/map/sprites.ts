@@ -8,7 +8,7 @@ export class Sprites {
   private old = new Map<string, Sprite>();
   private px = 0;
   /** @param cap pixels (4 bytes each) after which the pictures not used since the last time are let go */
-  constructor(private cap = 1.5e6) {}
+  constructor(private cap = 2e6) {}
 
   /** picture `key` at radius R, drawn on first use. The box reaches l / t / r / b hex radii from the centre. */
   get(key: string, R: number, l: number, t: number, r: number, b: number, draw: (g: CanvasRenderingContext2D) => void): Sprite {

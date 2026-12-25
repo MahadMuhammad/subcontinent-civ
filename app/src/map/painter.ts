@@ -35,7 +35,7 @@ const NIGHT = new Sky(null);
 /** glyph pictures, kept when the painter is rebuilt for late data (their keys do not depend on it) */
 const SPRITES = new Sprites();
 /** up to this radius glyphs are stamped from pictures; closer in there are few enough to draw afresh */
-const STAMP_R = 100;
+const STAMP_R = 60;
 
 interface LineIndex { key: string; items: { it: LineItem; x0: number; y0: number; x1: number; y1: number; order: number }[] }
 
@@ -549,24 +549,34 @@ export class Painter {
       const vis = li.items.filter((o) => o.x1 >= wx0 && o.x0 <= wx1 && o.y1 >= wy0 && o.y0 <= wy1);
       if (!vis.length) continue;
       // one path per width: crossings do not darken, and each course is laid out once for all its passes
-      const byW = new Map<number, Path2D>();
-      for (const o of vis) {
-        if (key === 'rivers' && o.order < riverMinOrder(R)) continue;
-        if (st.minR && o.order < 9 && R < st.minR * 1.8 && /road|highway/i.test(key)) continue;
-        let p = byW.get(o.order);
-        if (!p) byW.set(o.order, (p = new Path2D()));
-        const c = o.it.coords, n = c.length;
-        p.moveTo(c[0][0] * s - ox, -c[0][1] * s - oy);
-        // close in, bends are rounded through the middle of each stretch
-        if (R > 20 && n > 2) {
-          for (let k = 1; k < n - 1; k++) p.quadraticCurveTo(c[k][0] * s - ox, -c[k][1] * s - oy, (c[k][0] + c[k + 1][0]) / 2 * s - ox, -(c[k][1] + c[k + 1][1]) / 2 * s - oy);
-          p.lineTo(c[n - 1][0] * s - ox, -c[n - 1][1] * s - oy);
-        } else for (let k = 1; k < n; k++) p.lineTo(c[k][0] * s - ox, -c[k][1] * s - oy);
-      }
+      const lay = (dashed: boolean) => {
+        const byW = new Map<number, Path2D>();
+        for (const o of vis) {
+          if (key === 'rivers' && o.order < riverMinOrder(R)) continue;
+          if (st.minR && o.order < 9 && R < st.minR * 1.8 && /road|highway/i.test(key)) continue;
+          let p = byW.get(o.order);
+          if (!p) byW.set(o.order, (p = new Path2D()));
+          const c = o.it.coords, n = c.length, PX = (k: number) => c[k][0] * s - ox, PY = (k: number) => -c[k][1] * s - oy;
+          // close in, bends are rounded through the middle of each stretch, and a plain line keeps only the stretches near
+          // the tile (a dashed one is laid out whole, or its dashes would not meet at the tile edge)
+          if (R <= 20 || n < 3) { p.moveTo(PX(0), PY(0)); for (let k = 1; k < n; k++) p.lineTo(PX(k), PY(k)); continue; }
+          const far = (a: number, b: number) => !dashed && ((a < -R && b < -R) || (a > T + R && b > T + R));
+          let on = false;
+          for (let k = 0; k < n - 1; k++) { // stretch k: from the middle before point k + 1 to the middle after it
+            const x0 = k ? (PX(k) + PX(k + 1)) / 2 : PX(0), y0 = k ? (PY(k) + PY(k + 1)) / 2 : PY(0), x1 = PX(k + 1), y1 = PY(k + 1);
+            const last = k === n - 2, x2 = last ? x1 : (x1 + PX(k + 2)) / 2, y2 = last ? y1 : (y1 + PY(k + 2)) / 2;
+            if ((far(x0, x1) && far(x1, x2)) || (far(y0, y1) && far(y1, y2))) { on = false; continue; }
+            if (!on) { p.moveTo(x0, y0); on = true; }
+            if (last) p.lineTo(x1, y1); else p.quadraticCurveTo(x1, y1, x2, y2);
+          }
+        }
+        return byW;
+      };
+      const plain = st.passes.some((q) => !q.dash) ? lay(false) : null, dashes = st.passes.some((q) => q.dash) ? (R <= 20 && plain) || lay(true) : null;
       for (const p of st.passes) {
         ctx.setLineDash(p.dash ? p.dash.map((v) => v * clamp(R / 12, 0.6, 2.5)) : []);
         ctx.strokeStyle = p.color;
-        for (const [order, path] of byW) { const w = p.w(R, order); if (w > 0) { ctx.lineWidth = w; ctx.stroke(path); } }
+        for (const [order, path] of (p.dash ? dashes : plain)!) { const w = p.w(R, order); if (w > 0) { ctx.lineWidth = w; ctx.stroke(path); } }
       }
       ctx.setLineDash([]);
     }
