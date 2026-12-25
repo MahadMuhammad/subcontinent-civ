@@ -8,4 +8,14 @@
   transition: opacity 0.4s ease, transform 0.4s ease; }
 .now-playing.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .now-playing a { color: inherit; }
+/* the years, the months and a tour card stand where it would be: it goes up under the top bar, and never takes a click
+   meant for them */
+body.era-on .now-playing, body.monsoon-on .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 14px); }
+/* phones: a page in the sheet says something at that height too; the credit stands under the search box, small */
+@media (max-width: 820px) and (min-height: 501px) { body:is(.era-on, .monsoon-on, .panel-open) .now-playing { bottom: auto; top: calc(var(--tbh, 52px) + 66px); width: max-content; padding: 4px 12px; font-size: var(--t1); } body.tour-on .now-playing { display: none; } }
+/* on its side: into the free corner beside the search bar, or beside the open page */
+@media (max-height: 500px) {
+  body:is(.era-on, .monsoon-on):not(.panel-open) .now-playing { left: auto; right: max(8px, var(--sar)); top: 10px; bottom: auto; max-width: 46vw; transform: none; }
+  body.panel-open .now-playing { left: max(12px, var(--sal)); right: auto; top: auto; bottom: calc(60px + var(--sab)); max-width: 40vw; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) { .now-playing { transition: none; } }
