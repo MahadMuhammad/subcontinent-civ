@@ -49,7 +49,7 @@ export const MUSIC: Record<SoundMode | 'intro', MusicTrack[]> = {
     { file: 'intro-megacities.mp3', title: 'Jalandhar' },
     { file: 'intro-faiths.mp3', title: 'Vadodora' },
     // the flagship films: Jalandhar re-cut so its breakdown sits under their black cards (trailer/make_intro_recuts.py)
-    { file: 'intro-rewind.mp3', title: 'Jalandhar' },
+    { file: 'intro-rewind-2.mp3', title: 'Jalandhar' },
     { file: 'intro-seven.mp3', title: 'Jalandhar' },
   ],
 };
@@ -112,6 +112,12 @@ const HUSH_GAIN = 0.224;
 const HUSH_LP = 1100;
 const HUSH_IN = 0.15;
 const HUSH_OUT = 0.25;
+/** an intro film's music plays this much above the map's (≈ +5 dB): it is the foreground there. It falls back with the
+ *  fade that ends the film. Capped at high volumes, so music plus a hit stays clear of clipping. */
+const INTRO_LEVEL = 1.78;
+/** a file that failed to load is asked for again after this long (ms), when the connection returns, or when the visitor
+ *  turns sound on */
+const RETRY_MS = 30000;
 
 interface Track { file: string; el: HTMLAudioElement; gain: GainNode | null; level: number; failed: boolean; timer: number }
 
@@ -128,6 +134,8 @@ export class Sound {
   private hushLP: BiquadFilterNode | null = null;
   private hushGain: GainNode | null = null;
   private hushed = false;
+  private held = false;
+  private retryTimer = 0;
   private fxBus: GainNode | null = null;
   /** cinematic hits → a fast limiter → fxBus (keeps a hit plus the music clear of clipping at any volume) */
   private hitBus: AudioNode | null = null;
@@ -169,11 +177,13 @@ export class Sound {
 
   constructor() {
     this.prefs = storeJSON<Prefs>(KEY, DEFAULTS);
-    this.prefs.volume = Math.min(1, Math.max(0, +this.prefs.volume || DEFAULTS.volume));
+    const vol = typeof this.prefs.volume === 'number' ? this.prefs.volume : NaN; // (0 is a choice, not a missing value)
+    this.prefs.volume = Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : DEFAULTS.volume;
     this.order = shuffle(MUSIC.explore.map((t) => t.file));
     this.speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
     this.armGesture();
     document.addEventListener('visibilitychange', () => this.onVisibility());
+    window.addEventListener('online', () => this.retry());
     if (this.speechSupported) {
       try { speechSynthesis.addEventListener?.('voiceschanged', () => { this.voice = null; }); } catch { /* old API */ }
     }
@@ -189,6 +199,7 @@ export class Sound {
     this.prefs.on = on;
     this.save();
     if (on && !this.unlocked) this.unlock(false);
+    if (on) this.forgive(); // files that failed earlier get another chance
     this.apply();
     if (!on) this.cancelSpeech();
     this.render();
@@ -259,7 +270,7 @@ export class Sound {
   }
 
   private ensureCtx() {
-    if (this.ctx) { if (this.ctx.state === 'suspended' && !document.hidden) this.resume(this.ctx); return; }
+    if (this.ctx) { if (this.asleep(this.ctx) && !document.hidden) this.resume(this.ctx); return; }
     const C = (window.AudioContext || (window as unknown as { webkitAudioContext?: AC }).webkitAudioContext) as AC | undefined;
     if (!C) return;
     try {
@@ -282,6 +293,9 @@ export class Sound {
       if (ctx.state === 'suspended') this.resume(ctx);
     } catch { this.ctx = null; }
   }
+
+  /** not running, but it can be woken: 'suspended', or (iPhone, after a call) 'interrupted' */
+  private asleep(ctx: AudioContext): boolean { return ctx.state !== 'running' && ctx.state !== 'closed'; }
 
   private resume(ctx: AudioContext) {
     this.resumeAt = performance.now();
@@ -309,6 +323,32 @@ export class Sound {
 
   private get wantMusic() { return this.enabled && this.prefs.music && this.unlocked && !document.hidden; }
 
+  /** a track's playing level: an intro film's music is the foreground, the map's sits under everything */
+  private full(t: Track): number {
+    return t.file === this.intro ? Math.max(1, Math.min(INTRO_LEVEL, 1.1 / Math.max(0.1, this.prefs.volume))) : 1;
+  }
+
+  /** every file that failed may be asked for again */
+  private forgive() {
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = 0;
+    for (const t of this.tracks.values()) if (t.failed) { t.failed = false; try { t.el.load(); } catch { /* play() asks again */ } }
+    for (const [k, b] of this.hitBufs) if (b === null) { this.hitBufs.delete(k); this.hitLoads.delete(k); }
+  }
+
+  /** ask again for what failed (the connection is back, or a while has passed) */
+  private retry() {
+    if (![...this.tracks.values()].some((t) => t.failed)) return;
+    this.forgive();
+    if (!this.cur || this.cur.el.paused) this.apply();
+  }
+
+  private fail(t: Track) {
+    t.failed = true;
+    window.clearTimeout(this.retryTimer);
+    this.retryTimer = window.setTimeout(() => this.retry(), RETRY_MS);
+  }
+
   /** bring playback in line with prefs / mode / visibility */
   private apply(fadeIn = FADE) {
     if (!this.wantMusic) {
@@ -318,7 +358,7 @@ export class Sound {
     this.ensureCtx();
     const want = this.intro ?? this.trackFor(this.mode);
     if (this.cur && this.cur.file === want && !this.cur.failed) {
-      if (this.cur.el.paused || this.cur.level < 1) this.fadeIn(this.cur, fadeIn);
+      if (this.cur.el.paused || this.cur.level < this.full(this.cur)) this.fadeIn(this.cur, fadeIn);
       return;
     }
     this.switchTo(want, fadeIn);
@@ -385,7 +425,7 @@ export class Sound {
     }
     if (!t.gain) this.elVolume(t);
     el.addEventListener('error', () => {
-      tr.failed = true;
+      this.fail(tr);
       if (tr.file === this.intro) { this.intro = null; if (this.cur === tr) this.apply(1); return; }
       if (this.cur === tr && this.mode === 'explore') { this.advancing = false; this.next(); }
     });
@@ -431,7 +471,7 @@ export class Sound {
         if ((e as { name?: string } | null)?.name === 'NotAllowedError') { this.unlocked = false; this.armGesture(); }
       });
     } else this.nowPlaying(t.file);
-    this.ramp(t, 1, sec);
+    this.ramp(t, this.full(t), sec);
   }
 
   /** brief CC BY credit when a new track starts (attribution next to the music, as the licence asks) */
@@ -442,7 +482,7 @@ export class Sound {
     this.creditFile = null;
     if (wait > 0) {
       this.creditFile = file;
-      this.creditTimer = window.setTimeout(() => this.nowPlaying(file), wait + 20);
+      if (Number.isFinite(wait)) this.creditTimer = window.setTimeout(() => this.nowPlaying(file), wait + 20);
       return;
     }
     this.announced = file;
@@ -473,7 +513,7 @@ export class Sound {
       if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
       if (this.speaking) this.cancelSpeech();
     } else {
-      if (this.ctx && this.ctx.state === 'suspended') this.resume(this.ctx);
+      if (this.ctx && this.asleep(this.ctx)) this.resume(this.ctx);
       this.apply(1);
     }
   }
@@ -555,22 +595,45 @@ export class Sound {
   hush(on: boolean): void {
     if (on === this.hushed) return;
     this.hushed = on;
+    this.duckTo(on ? HUSH_IN : HUSH_OUT);
+  }
+
+  /** the intro's music waits, silent, while the film has to (the map is still on its way) and comes back with it:
+   *  the track may be moved meanwhile without anybody hearing a jump */
+  hold(on: boolean, sec = on ? 0.9 : 0.35): void {
+    if (on === this.held) return;
+    this.held = on;
+    this.duckTo(sec);
+  }
+
+  private duckTo(sec: number) {
     const ctx = this.ctx, g = this.hushGain, lp = this.hushLP;
     if (!ctx || !g || !lp) return;
     try {
       const now = ctx.currentTime;
       for (const p of [g.gain, lp.frequency]) { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); }
-      const sec = on ? HUSH_IN : HUSH_OUT;
-      g.gain.linearRampToValueAtTime(on ? HUSH_GAIN : 1, now + sec);
-      lp.frequency.exponentialRampToValueAtTime(on ? HUSH_LP : 20000, now + sec);
+      g.gain.linearRampToValueAtTime(this.held ? 0 : this.hushed ? HUSH_GAIN : 1, now + sec);
+      lp.frequency.exponentialRampToValueAtTime(this.hushed ? HUSH_LP : 20000, now + sec);
     } catch { /* never let a hush break the intro */ }
   }
 
-  /** "now playing" credits wait `ms` (e.g. while an intro film's last caption is up); 0 lets a waiting one show */
+  /** the visitor chose "Watch with sound": on an iPhone the page may then play through the ring / silent switch, as a
+   *  video would (Safari 16.4+; elsewhere it does nothing) */
+  foreground(on: boolean): void {
+    try {
+      const a = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (a) a.type = on ? 'playback' : 'auto';
+    } catch { /* read-only or unknown type */ }
+  }
+
+  /** "now playing" credits wait `ms` (e.g. while an intro film's last caption is up; Infinity: until this is called
+   *  again); 0 lets a waiting one show */
   holdCredit(ms: number): void {
     this.creditAt = performance.now() + Math.max(0, ms);
     const f = this.creditFile;
-    if (f) { window.clearTimeout(this.creditTimer); this.creditTimer = window.setTimeout(() => this.nowPlaying(f), Math.max(0, ms) + 20); }
+    if (!f) return;
+    window.clearTimeout(this.creditTimer);
+    if (Number.isFinite(ms)) this.creditTimer = window.setTimeout(() => this.nowPlaying(f), Math.max(0, ms) + 20);
   }
 
   /** fade the intro track out (fadeSec) and crossfade back to the normal music for the current mode */
@@ -579,6 +642,7 @@ export class Sound {
     if (!file) return;
     this.intro = null;
     this.hush(false);
+    this.hold(false);
     const sec = Math.max(0, +fadeSec || 0);
     const t = this.tracks.get(file);
     if (!this.wantMusic) { if (t && t.level > 0) this.fadeOut(t, document.hidden ? 0 : sec); return; }

@@ -205,7 +205,7 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
 - **Intro music** (the first-screen films; the `IntroMusic` keys in `src/ui/intro/types.ts`): `intro-dhaka`,
   `intro-jalandhar`, `intro-naraina`, `intro-vadodara` and `intro-discovery` (“Discovery Hit” into “Vadodora”), plus
   the per-film cuts `intro-wonders` (“Hidden Wonders”), `intro-summit`, `intro-monsoon`, `intro-megacities`,
-  `intro-rewind` and `intro-seven` (“Jalandhar”), `intro-coasts` (“Dhaka”) and `intro-faiths` (“Vadodora”):
+  `intro-rewind-2` and `intro-seven` (“Jalandhar”), `intro-coasts` (“Dhaka”) and `intro-faiths` (“Vadodora”):
   40–59 s excerpts (suspense or a breakdown that a film's black cards sit in, then the groove) cut on bar lines so
   they loop seamlessly, levelled to −20 LUFS like the other tracks. A film locks to its track's clock: each scene
   starts at its planned track time (`cue`, `musicStart`), and `hush` ducks the music under a black card. `sound.playIntro(key)`

@@ -275,7 +275,12 @@ async function boot() {
     // skipped at the gate already: nothing left to play
     if (gated && !A.onboarding.active) return;
     await A.onboarding.start(forced);
-    if (A.facts.available && !A.automated && !A.tour.active) setTimeout(() => { if (!A.automated && !A.tour.active && !A.onboarding.active) A.facts.show(); }, 1200);
+    // nothing comes up by itself until the visitor has opened a place of their own
+    const own = window.setInterval(() => {
+      if (!A.panel || A.onboarding.active) return;
+      window.clearInterval(own);
+      if (A.facts.available && !A.automated && !A.tour.active) void A.facts.show();
+    }, 500);
     return;
   }
   if (today) {

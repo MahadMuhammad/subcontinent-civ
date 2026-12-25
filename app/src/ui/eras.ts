@@ -435,7 +435,8 @@ export class Eras {
       if (!p) continue;
       const size = clamp(Math.sqrt(l.n) * cam.s * 4.2, 10, Math.min(46, W / 16));
       if (size < 11.5 && l.n < 400) continue;
-      const x = tx(l.x), y = ty(l.y);
+      let x = tx(l.x);
+      const y = ty(l.y);
       if (x < -300 || x > W + 300 || y < -60 || y > H + 60) continue;
       const name = p.name.toUpperCase();
       ctx.font = `700 ${size}px ${DISPLAY_FONT}`;
@@ -448,6 +449,8 @@ export class Eras {
         lines = [ws.slice(0, h).join(' '), ws.slice(h).join(' ')];
         w = Math.max(...lines.map((s) => ctx.measureText(s).width));
       }
+      // a name whose place is on screen is never cut off by the edge of a phone
+      if (x > 0 && x < W && w < W - 16) x = clamp(x, w / 2 + 8, W - w / 2 - 8);
       const hh = size * 1.15 * lines.length;
       const box: [number, number, number, number] = [x - w / 2, y - hh / 2, x + w / 2, y + hh / 2];
       if (placed.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;

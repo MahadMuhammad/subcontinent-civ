@@ -7,7 +7,7 @@ import type { Derived } from './derive';
 import { clamp } from './geom';
 import { state } from '../state';
 
-interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
+interface View { cam: { x: number; y: number; s: number }; W: number; H: number; ancient?: boolean; film?: { names: boolean } | null; toScreen(x: number, y: number): [number, number]; toWorld(x: number, y: number): [number, number] }
 type Rect = [number, number, number, number];
 type Kind = 'country' | 'state' | 'sea' | 'ocean' | 'gulf' | 'range' | 'desert' | 'plateau' | 'region' | 'valley';
 interface Label { name: string; kind: Kind; x: number; y: number; minS: number; maxS: number; size: number; n?: number }
@@ -223,7 +223,10 @@ export class MapLabels {
     // Eras mode: today's countries / states would cover the historical realm names (eras.ts draws those); in an
     // intro film's deep time they would be anachronisms
     const history = state.lens === 'history' || !!this.v.ancient;
+    const film = this.v.film;
     for (const kinds of order) {
+      // (an intro film keeps the map quiet: country and sea names on the wide shots, nothing on the close ones)
+      if (film && (!film.names || !(kinds.includes('country') || kinds.includes('sea')))) continue;
       if (history && (kinds.includes('country') || kinds.includes('state'))) continue;
       const ls = this.list.filter((l) => kinds.includes(l.kind) && s >= l.minS && s < l.maxS).sort((a, b) => b.size - a.size);
       for (const l of ls) this.drawOne(ctx, l, placed, hit);

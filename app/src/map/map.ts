@@ -79,6 +79,9 @@ export class MapView {
   ancient = false;
   /** deep time: the map point (km) of the place the scene is about; a wonder within 25 km of it stays */
   ancientFocus: [number, number] | null = null;
+  /** an intro film is playing: one subject at a time. Every city banner but the subject's, every feature icon and every
+   *  wonder away from `ancientFocus` stay off the map; country and sea names only with `names` */
+  film: { city: number | null; names: boolean } | null = null;
   /** no map frames are drawn before this time (performance.now): an intro film keeps a slow device's main thread
    *  free for a moment around a cut on the music. Camera moves are timed, so they simply catch up. */
   holdUntil = 0;
@@ -498,7 +501,7 @@ export class MapView {
     }
     // yields, then city centres + districts on top
     if (state.showYields && R >= 56) this.drawYields();
-    if (!this.ancient) this.drawCityTiles();
+    if (!this.ancient && !this.film) this.drawCityTiles();
     // selected / hover
     if (state.selectedHex >= 0) {
       ctx.beginPath(); this.hexPathScreen(ctx, state.selectedHex, R * 0.96);
@@ -521,7 +524,7 @@ export class MapView {
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
     const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects]) : [];
-    if (!this.ancient) this.drawFeatures();
+    if (!this.ancient && !this.film) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
   }
@@ -738,10 +741,11 @@ export class MapView {
     if (!this.wondersByFame) this.wondersByFame = this.d.wonders.slice().sort((a, b) => wonderFame(b) - wonderFame(a));
     const ring = [[0, 0], [1, 0], [-1, 0], [0.5, 0.87], [-0.5, 0.87], [0.5, -0.87], [-0.5, -0.87]];
     const step = Math.max(sz * 1.08, Math.min(R * 1.6, sz * 2.2));
-    const f = this.ancient ? this.ancientFocus : null;
+    const few = this.ancient || !!this.film;
+    const f = few ? this.ancientFocus : null;
     for (const w of this.wondersByFame) {
       if (typeof w.x !== 'number' || typeof w.y !== 'number') continue;
-      if (this.ancient && !(f && Math.hypot(w.x - f[0], w.y - f[1]) < 25)) continue;
+      if (few && !(f && Math.hypot(w.x - f[0], w.y - f[1]) < 25)) continue;
       const [cx, cy] = this.toScreen(w.x, w.y);
       if (cx < -40 || cy < -40 || cx > this.W + 40 || cy > this.H + 40) continue;
       for (const [ox, oy] of this.cam.s >= 1 ? ring : ring.slice(0, 1)) {
@@ -801,6 +805,7 @@ export class MapView {
     const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: [number, number, number, number]; bx: number; by: number; w: number; h: number }[] = [];
     const vis: { c: City; sx: number; sy: number }[] = [];
     for (const c of d.cities) {
+      if (this.film && c.id !== this.film.city) continue;
       const big = c.capital === 'national';
       if (c.size < minSize && !(big && this.cam.s > 0.12 && minSize < 99)) continue;
       const [sx, sy] = this.toScreen(c.x, c.y);
