@@ -38,7 +38,7 @@ The site's music is by Kevin MacLeod ([incompetech.com](https://incompetech.com/
 "Vadodora", and "Discovery Hit" followed by "Vadodora" (`app/public/audio/intro-*.mp3`); the excerpts are cut and
 level-matched, not otherwise changed.
 
-The intro films' sound effects (`app/public/audio/hits/`: `braam-4`, `boom-2`, `riser-3`, `whoosh-1`) are short
+The intro films' sound effects (`app/public/audio/hits/`: `braam-5`, `boom-4`, `riser-3`, `whoosh-1`) are short
 one-shots cut from Kevin MacLeod recordings, under the same licence: "Ambush", "Naraina", "Western Streets" and
 "Redletter". The map's own three drum strokes (`open-1`, `arrive-1`, `place-1` in the same folder) are cut from
 "Western Streets".

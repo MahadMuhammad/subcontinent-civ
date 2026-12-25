@@ -66,9 +66,9 @@ const PIECES = [...new Set(ALL_TRACKS.flatMap((t) => (t.with ? [t.title, t.with]
  *  about 100 KB in all, fetched and decoded only after the audio is unlocked. */
 // Only low, percussive hits that sit in key with the intro music: no chimes, gamelan, bells, gongs, crashes or
 // orchestral hits with metallic partials (they read as "coins"), and no tick trains. braam = the Ambush hit,
-// boom = Naraina's final drum hit (low-passed); 'tick' and 'shimmer' play nothing.
+// boom = Naraina's final drum hit (without its cymbal); 'tick' and 'shimmer' play nothing.
 const HIT_FILES: Record<string, string[]> = {
-  braam: ['braam-4'], boom: ['boom-2'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
+  braam: ['braam-5'], boom: ['boom-4'], tick: [], riser: ['riser-3'], whoosh: ['whoosh-1'], shimmer: [],
 };
 /** the map's own sounds (play()): single drum strokes between rests, all from “Western Streets” */
 const UI_FILES: Record<UISound, string> = { open: 'open-1', arrive: 'arrive-1', place: 'place-1' };
@@ -98,12 +98,10 @@ const FADE = 1.5;
 const DUCK = 0.4;
 /** crossfade into an intro track */
 const INTRO_XFADE = 0.8;
-/** cinematic hits: level of each, under the music. At the default volume the intro music plays at about
- *  −29 LUFS (momentary median). make_sfx.py matches every variant of a kind (momentary max, decoded MP3: braam and
- *  boom −16.5, riser −16.4, whoosh −18.4, shimmer −20.4, tick −26.4 LUFS); these levels put the hits' peaks at
- *  (momentary max) braam −31, boom −32, riser −33, whoosh −35, shimmer −37, tick −43 LUFS, as the synthesized
- *  hits they replace. */
-const HIT_LEVEL: Record<string, number> = { braam: 0.19, boom: 0.17, tick: 0.15, riser: 0.15, whoosh: 0.15, shimmer: 0.15 };
+/** cinematic hits: the level of each. Set by what a phone speaker can play (above 300 Hz; 100 ms maximum, through the
+ *  limiter, at the default volume): braam −26.5 dBFS and boom −31, with the film music at −27.5 to −36.5 there. The cuts
+ *  before these (braam-4, boom-2) sat at −43 and −49, so on a phone they were not there at all. */
+const HIT_LEVEL: Record<string, number> = { braam: 0.68, boom: 0.5, tick: 0.15, riser: 0.27, whoosh: 0.27, shimmer: 0.15 };
 /** a hit whose file is still loading plays when it is ready if it is at most this late (s), else it is skipped */
 const HIT_LATE = 0.35;
 /** an intro film's hush (a black card in a quiet passage): the music drops ~13 dB under a gentle low-pass, going

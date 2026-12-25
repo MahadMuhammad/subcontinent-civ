@@ -160,7 +160,7 @@ Two scripts here also build the site's audio. Their outputs are committed; rerun
   manifest `trailer/sfx/sfx.json` (source, timestamps, length, loudness, peak of every sample) and the site's hits
   `app/public/audio/hits/<kind>-<n>.mp3`. `--audit DIR` also writes spectrograms and an audition file per kind.
   The site ships exactly the samples marked `site`: the films' four hits, set in `HIT_FILES` in `app/src/ui/sound.ts`
-  (`braam-4` from "Ambush", `boom-2` from "Naraina", `riser-3` from "Western Streets", an unpitched drum roll, and
+  (`braam-5` from "Ambush", `boom-4` from "Naraina", `riser-3` from "Western Streets", an unpitched drum roll, and
   `whoosh-1` from "Redletter"), and the map's own three drum strokes from "Western Streets" (`open-1`, `arrive-1`,
   `place-1`; `UI_FILES`). `--only a-1,b-2` rebuilds just those and keeps the other entries of the manifest.
 - **`python3 trailer/make_intro_audio.py`** writes the intro films' music, `app/public/audio/intro-*.mp3`: beat-aligned,

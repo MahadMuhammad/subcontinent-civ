@@ -79,6 +79,22 @@
    "note": "low strings, brass and bass drum entering together at the climax"
   },
   {
+   "name": "braam-5",
+   "kind": "braam",
+   "source": "Ambush",
+   "source_file": "Ambush.mp3",
+   "start": 27.354,
+   "end": 29.954,
+   "reversed": false,
+   "length": 2.6,
+   "anchor": 0.0,
+   "lufs_m_max": -16.0,
+   "peak_dbfs": -3.65,
+   "hp": 28,
+   "lp": 3000,
+   "note": "braam-4 with its middle brought up, so that a phone speaker plays it too"
+  },
+  {
    "name": "boom-1",
    "kind": "boom",
    "source": "Mountain Emperor",
@@ -109,6 +125,22 @@
    "hp": 25,
    "lp": null,
    "note": "the final hit of Naraina: drums, bass and cymbal, and its decay"
+  },
+  {
+   "name": "boom-4",
+   "kind": "boom",
+   "source": "Naraina",
+   "source_file": "Naraina.mp3",
+   "start": 201.665,
+   "end": 204.465,
+   "reversed": false,
+   "length": 2.8,
+   "anchor": 0.0,
+   "lufs_m_max": -16.0,
+   "peak_dbfs": -4.71,
+   "hp": 25,
+   "lp": 1600,
+   "note": "boom-2 without its cymbal, and with the drum skins brought up for phone speakers"
   },
   {
    "name": "boom-3",
@@ -465,7 +497,7 @@
  ],
  "site": [
   {
-   "name": "braam-4",
+   "name": "braam-5",
    "kind": "braam",
    "source": "Ambush",
    "source_file": "Ambush.mp3",
@@ -475,15 +507,15 @@
    "length": 2.6,
    "anchor": 0.0,
    "lufs_m_max": -16.0,
-   "peak_dbfs": -2.88,
+   "peak_dbfs": -3.65,
    "hp": 28,
-   "lp": null,
-   "note": "low strings, brass and bass drum entering together at the climax",
+   "lp": 3000,
+   "note": "braam-4 with its middle brought up, so that a phone speaker plays it too",
    "bytes": 32018,
-   "file": "audio/hits/braam-4.mp3"
+   "file": "audio/hits/braam-5.mp3"
   },
   {
-   "name": "boom-2",
+   "name": "boom-4",
    "kind": "boom",
    "source": "Naraina",
    "source_file": "Naraina.mp3",
@@ -493,12 +525,12 @@
    "length": 2.8,
    "anchor": 0.0,
    "lufs_m_max": -16.0,
-   "peak_dbfs": -4.75,
+   "peak_dbfs": -4.71,
    "hp": 25,
-   "lp": null,
-   "note": "the final hit of Naraina: drums, bass and cymbal, and its decay",
+   "lp": 1600,
+   "note": "boom-2 without its cymbal, and with the drum skins brought up for phone speakers",
    "bytes": 34526,
-   "file": "audio/hits/boom-2.mp3"
+   "file": "audio/hits/boom-4.mp3"
   },
   {
    "name": "riser-3",

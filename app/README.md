@@ -215,8 +215,8 @@ by default whenever `navigator.webdriver` is true (Playwright), until `civ.setSo
   Built by `trailer/make_intro_audio.py` (see trailer/README.md).
 - **Intro hits** (`public/audio/hits/`, four files, ~100 KB): real recorded one-shots cut from Kevin MacLeod
   recordings (CC BY 4.0, credited with the music) by `trailer/make_sfx.py`, which records each sample's source and
-  timestamp in `trailer/sfx/sfx.json`. One file per kind (`HIT_FILES` in `src/ui/sound.ts`): `braam-4` (the hit
-  from “Ambush”), `boom-2` (the final drum hit of “Naraina”, low-passed), `riser-3` (an unpitched snare and timpani
+  timestamp in `trailer/sfx/sfx.json`. One file per kind (`HIT_FILES` in `src/ui/sound.ts`): `braam-5` (the hit
+  from “Ambush”), `boom-4` (the final drum hit of “Naraina”, without its cymbal), `riser-3` (an unpitched snare and timpani
   roll from “Western Streets”) and `whoosh-1` (a cymbal swell from “Redletter”). The rule: only low, percussive hits
   that sit in key with the intro music, and only on the drift film's story beats; no chimes, gamelan, bells, gongs,
   cymbal crashes, orchestral hits with metallic partials or tick trains. They are fetched and decoded once, after
