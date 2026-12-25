@@ -7,7 +7,7 @@ import { bus, state } from '../state';
 import { esc } from '../format';
 import type { City } from '../types';
 import type { App } from './app';
-import { $, tween } from './dom';
+import { $, leave, tween } from './dom';
 import { outline } from './homecoming';
 import { mapPicture } from './mapcard';
 import { reducedMotion, storeGet, storeSet } from './prefs';
@@ -190,7 +190,8 @@ export class Been {
     this.on = false;
     window.clearTimeout(this.timer);
     m.ancient = false; m.showLabels = this.labels;
-    this.card?.remove(); this.card = null;
+    if (this.card) leave(this.card);
+    this.card = null;
     this.dots = [];
     document.body.classList.remove('been-on');
     document.body.classList.add('been-off');

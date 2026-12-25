@@ -99,9 +99,7 @@ export class Facts {
     if (appearing) {
       render();
       el.hidden = false;
-      el.style.opacity = '0';
-      await tween(320, (t) => { el.style.opacity = String(t); el.style.transform = `translateY(${(1 - t) * 16}px)`; });
-      el.style.transform = '';
+      await tween(200, () => {}); // look.css moves it in
     } else {
       await tween(160, (t) => { body.style.opacity = String(1 - t); });
       render();

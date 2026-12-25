@@ -9,31 +9,31 @@
 }
 .home-film.out { opacity: 0; }
 .hf-name {
-  font: 700 34px/1.15 var(--display); letter-spacing: 0.04em; color: var(--gold2); opacity: 0; transform: translateY(12px);
-  transition: opacity 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font: 700 var(--t5)/1.15 var(--display); letter-spacing: 0.04em; color: var(--gold2); opacity: 0; transform: translateY(12px);
+  transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
 }
-.hf-name.sm { font-size: 27px; }
-.hf-name.xs { font-size: 22px; }
-.hf-native { font: 500 19px/1.4 var(--serif); opacity: 0; transition: opacity 0.4s ease 0.15s; }
+.hf-name.sm { font-size: var(--t5); }
+.hf-name.xs { font-size: var(--t4); }
+.hf-native { font: 500 var(--t3)/1.4 var(--serif); opacity: 0; transition: opacity 0.4s ease 0.15s; }
 .home-film.named .hf-name { opacity: 1; transform: none; }
 .home-film.named .hf-native { opacity: 0.9; }
 .hf-years, .hf-line, .hf-note { opacity: 0; transition: opacity 0.3s ease; }
 .hf-years { margin-top: 8px; }
-.hf-year { font: 600 24px/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
-.hf-realm { min-height: 28px; font: italic 600 21px/1.3 var(--serif); color: var(--parch); }
+.hf-year { font: 600 var(--t4)/1.2 var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+.hf-realm { min-height: 28px; font: italic 600 var(--t4)/1.3 var(--serif); color: var(--parch); }
 .hf-realm.on { animation: hf-in 0.26s ease both; }
 .home-film.rolling .hf-years, .home-film.rolling .hf-note { opacity: 1; }
-.hf-line { position: absolute; left: 18px; right: 18px; bottom: 34px; text-wrap: balance; font: italic 600 22px/1.25 var(--serif); }
-.hf-note { position: absolute; left: 0; right: 0; bottom: 8px; font: 400 11px/1.3 var(--ui); letter-spacing: 0.04em; color: #c8d0cf; }
+.hf-line { position: absolute; left: 18px; right: 18px; bottom: 34px; text-wrap: balance; font: italic 600 var(--t4)/1.25 var(--serif); }
+.hf-note { position: absolute; left: 0; right: 0; bottom: 8px; font: 400 var(--t1)/1.3 var(--ui); letter-spacing: 0.04em; color: var(--muted); }
 .home-film.said .hf-years { opacity: 0; transition-duration: 0.18s; }
 .home-film.said .hf-line { opacity: 1; transition: opacity 0.5s ease 0.15s; }
 @keyframes hf-in { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 821px) {
   .home-film { height: 208px; }
-  .hf-name { font-size: 46px; } .hf-name.sm { font-size: 40px; } .hf-name.xs { font-size: 34px; }
-  .hf-native { font-size: 23px; }
-  .hf-year { font-size: 32px; } .hf-realm { font-size: 27px; min-height: 36px; }
-  .hf-line { font-size: 29px; bottom: 44px; }
+  .hf-name { font-size: var(--t6); } .hf-name.sm { font-size: var(--t6); } .hf-name.xs { font-size: var(--t5); }
+  .hf-native { font-size: var(--t4); }
+  .hf-year { font-size: var(--t5); } .hf-realm { font-size: var(--t5); min-height: 36px; }
+  .hf-line { font-size: var(--t5); bottom: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-on .ui:not(#panel), .home-back .ui:not(#panel), .home-film, .home-film * { transition: none !important; animation: none !important; }

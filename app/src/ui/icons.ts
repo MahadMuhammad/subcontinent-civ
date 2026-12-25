@@ -202,7 +202,7 @@ add('search', '🔎 🔍'); add('pin', '📍 📌'); add('share', '⤴ 📤'); a
 add('sound', '🔊 🔉 🔈'); add('mute', '🔇'); add('music', '🎵 🎶 ♪ ♫ 🥁'); add('help', '❓ ❔ ℹ'); add('warning', '⚠'); add('star', '★ ⭐ 🌟 ☆');
 add('keys', '⌨'); add('tag', '🏷'); add('jaali', '◈'); add('layers', '🗂'); add('map', '🗺 🗾'); add('land', '⛰ 🏞'); add('peak', '🏔 🗻');
 add('hourglass', '⏳ ⌛ 🕰'); add('rain', '🌧 🌦 🌤 ☁'); add('canopy', '☔ ⛱'); add('storm', '⛈ 🌩'); add('mist', '🌫 💨'); add('flag', '🏳 🚩 🏴 🎌');
-add('people', '👥 👪'); add('advisor', '👤 🧑 👨 👩 👳'); add('faith', '🕌 🛕 🕉 🙏 ⛪ 🕍 ☪ ✝ ☸ 🛐 📿'); add('lamp', '🕯 🪔 🎲'); add('bulb', '💡');
+add('people', '👥 👪'); add('advisor', '👤 🧑 👨 👩 👳'); add('faith', '🕌 🛕 🕉 🙏 ⛪ 🕍 ☪ ✝ ☸ 🛐 📿'); add('lamp', '🕯 🪔'); add('bulb', '💡 🎲');
 add('book', '📖 📕 📘'); add('books', '📚'); add('scroll', '📜 📃'); add('coin', '🪙 💵 💴'); add('purse', '💰 💸'); add('gem', '💎'); add('hammer', '⚒ 🔨 🛠');
 add('grain', '🌾 🌽 🍚'); add('microscope', '🔬 🧪'); add('telescope', '🔭 🛰'); add('mask', '🎭'); add('lotus', '🌺 🪷 🌸'); add('heat', '🌡'); add('banyan', '🌲 🌳 🌴 🏕');
 add('leaf', '🌿 🍃 🌱 🍵'); add('paw', '🐾 🐅 🐯 🐘 🦏 🐆 🦁'); add('speech', '🗣 💬'); add('scales', '⚖'); add('woman', '♀'); add('city', '🏙 🏢 🌆 🌇'); add('houses', '🏘 🏡 🏚');

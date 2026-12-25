@@ -10,6 +10,7 @@
 // (window.__sccCine, set by a test, keeps it on so the intro films can be checked with sound).
 import { esc } from '../format';
 import { $ } from './dom';
+import { icon } from './icons';
 import { automatedBrowser, storeJSON, storeSet } from './prefs';
 import './credits.css';
 
@@ -773,7 +774,7 @@ export class Sound {
   render() {
     const on = this.enabled;
     for (const b of document.querySelectorAll<HTMLElement>('[data-adv="__sound"]')) {
-      b.textContent = on ? '🔊' : '🔇';
+      b.innerHTML = icon(on ? 'sound' : 'mute');
       b.setAttribute('aria-pressed', String(on));
       b.setAttribute('aria-label', on ? 'Sound on — mute (M)' : 'Sound off — turn on (M)');
       b.title = on ? 'Sound on — click to mute (M)' : 'Sound off — click to turn on (M)';

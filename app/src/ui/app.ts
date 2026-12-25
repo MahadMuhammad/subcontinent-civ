@@ -5,7 +5,8 @@ import { MapView, layerColor } from '../map/map';
 import { lineStyle, FOG_BG } from '../map/painter';
 import { bus, state } from '../state';
 import type { City, Lens, Ref, Wonder } from '../types';
-import { $, $$, tween } from './dom';
+import { $, $$, leave, tween } from './dom';
+import { icon, iconFor, type IconName } from './icons';
 import { Explorer } from './explorer';
 import {
   advisorView, councilView, cityView, disputeText, districtView, featurePopup, helpView, hexInspector, hexTitle, hexYields, wonderPopup, wondersView, citiesView, type CitySort,
@@ -232,7 +233,7 @@ export class App {
 
   private back!: Back;
   private wasOver = false;
-  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
+  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
 
   /** what is open now, as Back sees it: History, the rains or a coloured view count once, whatever year or view */
   private openNow(p: URLSearchParams): string[] {
@@ -673,8 +674,7 @@ export class App {
       // a display:none scroller ignores scrollTop: reset once it is shown, or the panel opens where the last one was left
       body.scrollTop = 0;
       if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
-      p.style.opacity = '0';
-      await tween(160, (t) => { p.style.opacity = String(t); p.style.transform = `translateX(${(1 - t) * 24}px)`; });
+      await tween(160, () => {}); // look.css moves it in
       p.style.transform = '';
     } else if (takeFocus) (h || $('#panel-close')).focus({ preventScroll: true });
   }
@@ -1204,8 +1204,9 @@ export class App {
   }
 
   closeMenu() {
-    const am = document.querySelector('.adv-menu') as HTMLElement | null;
-    if (am) am.hidden = true;
+    const am = document.querySelector('.adv-menu:not([hidden])') as HTMLElement | null;
+    if (am) { am.id = ''; leave(am); $('[data-adv="__more"]').setAttribute('aria-expanded', 'false'); }
+    this.toggleGlance(false);
     this.menuKind = null;
     $('#menu').hidden = true;
     $('#menu').classList.remove('grid');
@@ -1242,13 +1243,14 @@ export class App {
     const short = DOCK_NAMES;
     $('#lens-quick').innerHTML = `<button class="ctl lq${!state.lens && !this.explorerLensScale ? ' on' : ''}" data-lens="" aria-label="Land (the plain map)" aria-pressed="${!state.lens && !this.explorerLensScale}" title="The land as it is"><span class="ic">⛰️</span><span class="lbl">Land</span><i class="sw" style="background:linear-gradient(90deg,#7DA343,#BFAE5A,#E3CF8F,#2F6B2F)"></i></button>` +
       (this.historyAvailable || state.lens === 'history' ? `<button class="ctl lq${state.lens === 'history' ? ' on' : ''}" data-lens="history" aria-label="History" aria-pressed="${state.lens === 'history'}" title="History: who ruled each place, ${esc(this.historySpan)} — with a time slider"><span class="ic">⏳</span><span class="lbl">History</span><i class="sw" style="background:linear-gradient(90deg,#d6a43a,#3d8a4f,#c0392b,#7a5aa8,#d0605a)"></i></button>` : '') +
-      (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" aria-label="Rain, month by month" aria-pressed="${state.lens === MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press ▶ to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Rain</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
+      (this.monsoon.available || state.lens === MONSOON_LENS_KEY ? `<button class="ctl lq${state.lens === MONSOON_LENS_KEY ? ' on' : ''}" data-lens="${MONSOON_LENS_KEY}" aria-label="Rain, month by month" aria-pressed="${state.lens === MONSOON_LENS_KEY}" title="Monsoon: a year of rain, month by month — press play to watch the monsoon sweep in"><span class="ic">🌧️</span><span class="lbl">Rain</span><i class="sw" style="background:linear-gradient(90deg,#efe4c4,#9fd0de,#2f86c2,#25358a)"></i></button>` : '') +
       ls.map((l) => `<button class="ctl lq${state.lens === l.key ? ' on' : ''}" data-lens="${esc(l.key)}" aria-label="${esc(short[l.key] || l.name)}" aria-pressed="${state.lens === l.key}" title="${esc(l.name)} — ${esc(l.desc || '')}"><span class="ic">${esc(l.icon || '◆')}</span><span class="lbl">${esc(short[l.key] || l.name)}</span><i class="sw" style="background:${this.lensSwatch(l)}"></i></button>`).join('');
     const other = state.lens && state.lens !== 'history' && state.lens !== MONSOON_LENS_KEY && !want.includes(state.lens) ? d.lenses.find((l) => l.key === state.lens) : null;
     const more = $('#btn-lens');
     more.classList.toggle('on', !!other);
-    ($('.lbl', more) as HTMLElement).textContent = other ? other.name : 'More';
-    ($('.ic', more) as HTMLElement).textContent = other ? (other.icon || '◈') : '◈';
+    // phones keep the word "More": a view's full name would be cut off, and the key above the dock says it
+    ($('.lbl', more) as HTMLElement).innerHTML = other ? `<span class="full">${esc(other.name)}</span><span class="nar">More</span>` : 'More';
+    ($('.ic', more) as HTMLElement).innerHTML = other ? iconFor(other.icon, 'jaali') : icon('jaali');
   }
 
   private renderMenu() {
@@ -1323,7 +1325,7 @@ export class App {
       el.setAttribute('role', 'button');
       el.tabIndex = 0;
       el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.openHelp('borders'); } };
-      el.title = 'Hatched hexes are disputed. Hover one to see who administers and who claims it; Layers → worldview redraws borders as each government shows them.';
+      el.title = 'Striped ground is disputed. Point at it to see who runs it and who claims it; Layers can redraw the borders as each government shows them.';
       el.onclick = () => this.openHelp('borders');
       return;
     }
@@ -1420,19 +1422,18 @@ export class App {
     sel.onchange = () => this.selectCountry(sel.value || null);
     this.renderTotals();
     const bar = $('#advisor-bar');
-    const lead = d.advisors.slice(0, 4).map((a) => `<i>${esc(a.icon || '')}</i>`).join('');
-    bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" aria-label="Take the guided tour" hidden title="Take the guided tour (T)"><span>▶</span><b>Tour</b></button>` +
-      `<button class="adv-btn wide council-btn" data-adv="__council" aria-label="Advisors" title="Your council of advisors (1–9)"><span class="faces">${lead}</span><b>Advisors</b></button>` +
-      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: plot any district statistic against another (E)"><span>📊</span><b>Explorer</b></button>` +
-      `<button class="adv-btn wide" data-adv="__wonders" aria-label="Wonders" title="Wonders (W)"><span>🏛️</span><b>Wonders</b></button>` +
-      `<button class="adv-btn wide pedia-btn" data-adv="__pedia" aria-label="Civilopedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>📜</span><b>Civilopedia</b></button>` +
+    bar.innerHTML = `<button class="adv-btn wide tour-btn" data-adv="__tour" aria-label="Take the guided tour" hidden title="Take the guided tour (T)"><span>${icon('play')}</span><b>Tour</b></button>` +
+      `<button class="adv-btn wide council-btn" data-adv="__council" aria-label="Advisors" title="Your council of advisors (1–9)"><span>${icon('advisor')}</span><b>Advisors</b></button>` +
+      `<button class="adv-btn wide" data-adv="__explorer" aria-label="Explorer" title="Explorer: plot any district statistic against another (E)"><span>${icon('bars')}</span><b>Explorer</b></button>` +
+      `<button class="adv-btn wide" data-adv="__wonders" aria-label="Wonders" title="Wonders (W)"><span>${icon('monument')}</span><b>Wonders</b></button>` +
+      `<button class="adv-btn wide pedia-btn" data-adv="__pedia" aria-label="Civilopedia" title="Civilopedia — history, empires, cities, mountains, wildlife, languages, culture (?)"><span>${icon('book')}</span><b>Civilopedia</b></button>` +
       `<span class="adv-sep"></span>` +
-      `<button class="adv-btn dice" data-adv="__fact" hidden aria-label="Did you know? A random fact" title="Did you know? — a random fact">🎲</button>` +
-      `<button class="adv-btn" data-adv="__share" aria-label="Share this view" title="Share: copy a link to this view or download a picture">⤴</button>` +
-      `<button class="adv-btn snd-btn" data-adv="__sound" aria-pressed="true" aria-label="Sound on — mute (M)" title="Sound (M)">🔊</button>` +
-      `<button class="adv-btn snd-more" data-adv="__soundmenu" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false" title="Sound settings: music, effects, narration, volume">▾</button>` +
-      `<button class="adv-btn help" data-adv="__help" aria-label="About and help" title="Civilopedia — what every number means and where it comes from (?)">?</button>` +
-      `<button class="adv-btn adv-more" data-adv="__more" title="More" aria-label="More">☰</button>`;
+      `<button class="adv-btn dice" data-adv="__fact" hidden aria-label="Did you know? A random fact" title="Did you know? — a random fact">${icon('bulb')}</button>` +
+      `<button class="adv-btn" data-adv="__share" aria-label="Share this view" title="Share: copy a link to this view or download a picture">${icon('share')}</button>` +
+      `<button class="adv-btn snd-btn" data-adv="__sound" aria-pressed="true" aria-label="Sound on — mute (M)" title="Sound (M)">${icon('sound')}</button>` +
+      `<button class="adv-btn snd-more" data-adv="__soundmenu" aria-label="Sound settings" aria-haspopup="dialog" aria-expanded="false" title="Sound settings: music, effects, narration, volume">${icon('down')}</button>` +
+      `<button class="adv-btn help" data-adv="__help" aria-label="About and help" title="Civilopedia — what every number means and where it comes from (?)">${icon('help')}</button>` +
+      `<button class="adv-btn adv-more" data-adv="__more" title="More" aria-label="More" aria-haspopup="true">${icon('menu')}</button>`;
     bar.onclick = (e) => {
       const b = (e.target as HTMLElement).closest('[data-adv]') as HTMLElement | null;
       if (!b) return;
@@ -1452,38 +1453,61 @@ export class App {
     };
     $('#totals').onclick = (e) => {
       if ((e.target as HTMLElement).closest('[data-act="cities"]')) {
+        this.toggleGlance(false);
         if (this.panel === 'cities') this.closePanels(); else void this.openCities();
         return;
       }
       const ch = (e.target as HTMLElement).closest('[data-lens]') as HTMLElement | null;
       if (!ch) return;
       const k = ch.dataset.lens!;
+      this.toggleGlance(false);
       void this.selectLens(state.lens === k ? null : k);
     };
+    $('#btn-glance').onclick = () => this.toggleGlance($('#totals').hidden);
+    window.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest?.('#totals, #btn-glance')) this.toggleGlance(false); }, true);
     const wv = d.meta.worldviews.find((w) => w.key === state.worldview);
     $('#worldview-badge').textContent = `Borders: ${wv?.name || 'de facto'}`;
   }
 
-  /** phones: Explorer, Wonders, Did you know?, Share and About live under ☰ */
+  /** phones and short windows: everything the wide top bar holds, behind one button */
   private toggleMoreMenu(anchor: HTMLElement) {
     const old = document.getElementById('adv-menu');
-    if (old) { const wasOpen = !old.hidden; old.parentNode?.removeChild(old); if (wasOpen) return; }
+    if (old) { const wasOpen = !old.hidden; old.id = ''; leave(old); if (wasOpen) { anchor.setAttribute('aria-expanded', 'false'); return; } }
     const m = document.createElement('div');
     m.id = 'adv-menu';
     m.className = 'adv-menu card ui';
-    m.innerHTML = `<button data-m="explorer"><span>📊</span>Explorer</button><button data-m="wonders"><span>🏛️</span>Wonders</button><button data-m="been"><span>✨</span>Places I’ve been</button>${this.facts.available ? '<button data-m="fact"><span>🎲</span>Did you know?</button>' : ''}<button data-m="share"><span>⤴</span>Share this view</button><button data-m="sound"><span>🎵</span>Sound settings</button><button data-m="about"><span>❓</span>About & sources</button>`;
+    const item = (key: string, ic: IconName, name: string) => `<button type="button" data-m="${key}"><span>${icon(ic)}</span>${name}</button>`;
+    const tour = !($('[data-adv="__tour"]') as HTMLElement).hidden;
+    m.innerHTML = `<label class="am-land"><span>${icon('flag')}</span><select aria-label="Show one country">${$('#country-select').innerHTML}</select></label>` +
+      (tour ? item('tour', 'play', 'Take the tour') : '') + item('council', 'advisor', 'Advisors') + item('explorer', 'bars', 'Explorer') + item('wonders', 'monument', 'Wonders') +
+      item('pedia', 'book', 'Civilopedia') + item('cities', 'city', 'All cities') + item('been', 'pin', 'Places I’ve been') + (this.facts.available ? item('fact', 'bulb', 'Did you know?') : '') +
+      item('share', 'share', 'Share this view') + item('sound', 'music', 'Sound settings') + item('about', 'help', 'About & sources');
     $('#app').appendChild(m);
-    const shut = () => { m.hidden = true; m.id = ''; m.parentNode?.removeChild(m); window.removeEventListener('pointerdown', outside, true); };
+    anchor.setAttribute('aria-expanded', 'true');
+    const sel = $('select', m) as HTMLSelectElement;
+    sel.options[0].text = 'All seven countries';
+    sel.value = state.country || '';
+    const shut = () => { m.id = ''; leave(m); anchor.setAttribute('aria-expanded', 'false'); window.removeEventListener('pointerdown', outside, true); };
     const outside = (e: Event) => { if (!(e.target as HTMLElement).closest('.adv-menu, [data-adv="__more"]')) shut(); };
     window.addEventListener('pointerdown', outside, true);
+    sel.onchange = () => { shut(); void this.selectCountry(sel.value || null); };
     m.onclick = (e) => {
       const b = (e.target as HTMLElement).closest('[data-m]') as HTMLElement | null;
       if (!b) return;
       shut();
       const k = b.dataset.m;
-      if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
+      if (k === 'tour') void this.tour.start(0, true); else if (k === 'council') this.openCouncil(); else if (k === 'pedia') this.pedia.open(null); else if (k === 'cities') void this.openCities();
+      else if (k === 'explorer') this.openExplorer(); else if (k === 'wonders') this.openWonders(); else if (k === 'been') this.been.open(); else if (k === 'fact') void this.facts.show(undefined, true);
       else if (k === 'share') this.toggleShare(anchor); else if (k === 'sound') this.sound.toggleMenu(anchor); else this.pedia.open('about');
     };
+  }
+
+  /** the totals of the land chosen in the top bar: one step in, as a small table */
+  private toggleGlance(on: boolean) {
+    const el = $('#totals'), b = $('#btn-glance');
+    if (el.hidden !== on) return;
+    el.hidden = !on;
+    b.setAttribute('aria-expanded', String(on));
   }
 
   private totalsFor(country: string | null) {
@@ -1519,14 +1543,18 @@ export class App {
     const d = this.d;
     const t = this.totalsFor(state.country);
     const ys = d.meta.yields || [];
-    $('#totals').innerHTML = `${t.pop ? `<span class="chip" role="button" tabindex="0" data-lens="density" title="Population 2025 (WorldPop): ${fmt(t.pop, 'int')}. Click to map density."><span class="ic">👥</span>${compact(t.pop)}</span>` : ''}
-      <span class="chip" role="button" tabindex="0" data-act="cities" aria-label="${t.cities} cities — open the list" title="${t.cities} cities: ${esc(CITY_RULE.replace(/^E/, 'e'))}. Click for the full list."><span class="ic">🏙️</span>${compact(t.cities)}</span>
-      ${t.gdp_usd != null ? `<span class="chip" role="button" tabindex="0" data-lens="gdp_pc" title="GDP, purchasing-power parity, 2025 (World Bank WDI): $${compact(t.gdp_usd)}${t.pop ? ` — $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map GDP per person."><span class="ic">💰</span>$${compact(t.gdp_usd)}<small class="ppp">PPP</small></span>` : ''}
-      <span class="ygrid" title="Civ yields summed over every hex — hover one for its name, click to map it">${ys.map((y) => {
+    const row = (attrs: string, ic: string, name: string, value: string, title: string, on = false) =>
+      `<span class="chip${on ? ' on' : ''}" role="button" tabindex="0" ${attrs} title="${esc(title)}"><span class="ic">${ic}</span><span>${esc(name)}</span><b>${value}</b></span>`;
+    $('#totals').innerHTML = `<h4>${esc(state.country ? d.countryName(state.country) : 'All seven countries')}</h4>` +
+      (t.pop ? row('data-lens="density"', icon('people'), 'People', compact(t.pop), `${fmt(t.pop, 'int')} people in 2025 (WorldPop). Click to see where they live.`, state.lens === 'density') : '') +
+      row('data-act="cities"', icon('city'), 'Cities', 'See them all', `${CITY_RULE}. Click for the full list.`) +
+      (t.gdp_usd != null ? row('data-lens="gdp_pc"', icon('purse'), 'Economy (PPP)', `$${compact(t.gdp_usd)}`, `GDP at purchasing-power parity, 2025 (World Bank): $${compact(t.gdp_usd)}${t.pop ? `, $${compact(t.gdp_usd / t.pop)} per person` : ''}. Click to map it per person.`, state.lens === 'gdp_pc') : '') +
+      ys.map((y) => {
         const lk = d.lenses.find((l) => l.column === y.key)?.key;
         const rule = (d.meta.rules as Record<string, string> | undefined)?.[y.key] || '';
-        return `<span class="chip y${lk && state.lens === lk ? ' on' : ''}"${lk ? ` data-lens="${esc(lk)}" role="button" tabindex="0"` : ''} title="${esc(y.name)}: ${esc(compact(t[y.key] || 0))} in total over every hex.${rule ? '\n' + esc(rule) : ''}${lk ? '\nClick to map it.' : ''}"><span class="ic">${y.icon}</span><span style="color:${y.color}">${compact(t[y.key] || 0)}</span><small class="muted">${esc(y.name)}</small></span>`;
-      }).join('')}</span>`;
+        return row(lk ? `data-lens="${esc(lk)}"` : '', iconFor(y.icon), y.name, compact(t[y.key] || 0), `${y.name}, added up over the whole land. ${rule}${lk ? ' Click to map it.' : ''}`, !!lk && state.lens === lk);
+      }).join('');
+    ($('#btn-glance .n') as HTMLElement).textContent = t.pop ? `${compact(t.pop)} people` : 'At a glance';
   }
 
   selectCountry(c: string | null) {
