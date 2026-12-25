@@ -1468,8 +1468,9 @@ function dustSprite(v: number): HTMLCanvasElement {
 
 let loading: Promise<Drift> | null = null;
 /** load intro/drift.json (once) and the map's fonts; resolves to the film. A request that hangs is given up
- *  after 20 s (the director stops waiting much sooner and skips the prologue), so a later replay can retry. */
-export function loadDrift(url = 'intro/drift.json'): Promise<Drift> {
+ *  after 20 s (the director stops waiting much sooner and skips the prologue), so a later replay can retry.
+ *  `arrived`: its file is here, the line is free for others. */
+export function loadDrift(url = 'intro/drift.json', arrived?: () => void): Promise<Drift> {
   if (!loading) {
     loading = (async () => {
       const ac = typeof AbortController === 'function' ? new AbortController() : null;
@@ -1479,6 +1480,7 @@ export function loadDrift(url = 'intro/drift.json'): Promise<Drift> {
         const res = await fetch(url, ac ? { signal: ac.signal } : undefined);
         if (!res.ok) throw new Error(`drift: ${res.status} ${url}`);
         j = (await res.json()) as Json;
+        arrived?.();
       } finally { window.clearTimeout(giveUp); }
       // the labels use the map's fonts; never wait long for them (a missing font only changes the face)
       const fonts = Promise.all([document.fonts.load("600 27px 'Cinzel'"), document.fonts.load("italic 500 21px 'Cormorant Garamond'")]).catch(() => {});

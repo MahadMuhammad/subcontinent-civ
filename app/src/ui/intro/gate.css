@@ -7,6 +7,7 @@
 @supports (height: 100dvh) { #loading { --vh: 100dvh; } }
 @media (max-width: 819.98px) { #loading { --top: 112px; --bot: 70px; --side: 8px; } }
 #loading.done { pointer-events: none; }
+#loading.gone { display: none; }
 #loading.ix-gate { z-index: 120; pointer-events: auto; }
 .loading-bg { position: absolute; inset: 0; background: #03070b; }
 .gate-land { position: absolute; width: calc(var(--k) * 3626); height: calc(var(--k) * 4320.4); max-width: none;
@@ -15,7 +16,7 @@
 /* the light comes up slowly, and never quite rests */
 @keyframes gate-dawn { from { opacity: 0; } }
 .gate-land { filter: brightness(1); transition: filter 0.9s ease-out; }
-#loading.tapped .gate-land { filter: brightness(1.45); }
+#loading.ix-wait .gate-land { filter: brightness(1.45); }
 #loading.flying .gate-land { animation: none; transition: none; }
 
 .loading-inner { position: absolute; inset: 0; display: flex; flex-direction: column; text-align: center;
@@ -24,14 +25,14 @@
 #loading h1 b { color: rgba(240, 214, 138, 0.8); font-weight: 600; }
 .gate-line { margin: clamp(18px, 3.6vh, 64px) auto 0; max-width: 17ch; font-family: var(--display); font-weight: 600; font-size: clamp(27px, 7.6vw, 46px); line-height: 1.16;
   letter-spacing: 0.02em; color: #f8ecc9; text-wrap: balance; text-shadow: 0 2px 22px rgba(0, 0, 0, 0.8); animation: ob-fade 0.9s ease-out both; }
-.gate-lands { margin: 14px auto 0; max-width: 38ch; font: 500 12px/1.75 var(--ui); letter-spacing: 0.05em; color: rgba(242, 232, 207, 0.66); text-wrap: balance;
+.gate-lands { margin: 14px auto 0; max-width: 38ch; font: 600 12px/1.75 var(--ui); letter-spacing: 0.05em; color: rgba(242, 232, 207, 0.6); text-wrap: balance;
   text-shadow: 0 1px 10px #000; animation: ob-fade 1.2s ease-out 0.25s both; }
 /* a hair of gold that fills as the land comes in */
 #loading .bar { width: min(210px, 46vw); height: 1px; margin: 18px auto 0; padding: 0; border: 0; border-radius: 0; background: rgba(240, 214, 138, 0.16); }
 #loading #load-bar { height: 1px; width: 0; border-radius: 0; background: var(--gold2); transition: width 0.35s ease-out; }
 .gate-lands span { display: block; }
 .gate-foot { margin-top: auto; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-.loading-label { margin: 0 0 40px; font: italic 500 17px var(--serif); color: rgba(242, 232, 207, 0.72); }
+.loading-label { margin: 0 0 40px; font: italic 600 17px var(--serif); color: rgba(242, 232, 207, 0.72); }
 .loading-slow { margin-top: -28px; font-size: 15px; max-width: 34ch; }
 .has-doors .loading-label { display: none; }
 
@@ -46,7 +47,7 @@
 .ix-gate-quiet:hover { border-color: var(--gold2); background: rgba(20, 24, 24, 0.7); }
 .ix-gate-go:active, .ix-gate-quiet:active { transform: scale(0.97); }
 .ix-i { width: 20px; height: 20px; flex: none; }
-.ix-gate-skip { margin-top: 6px; min-height: 44px; padding: 0 18px; background: none; border: 0; cursor: pointer; font: 500 13.5px var(--ui); color: rgba(242, 232, 207, 0.66); -webkit-tap-highlight-color: transparent; }
+.ix-gate-skip { margin-top: 6px; min-height: 44px; padding: 0 18px; background: none; border: 0; cursor: pointer; font: 600 13.5px var(--ui); color: rgba(242, 232, 207, 0.66); -webkit-tap-highlight-color: transparent; }
 .ix-gate-skip:hover { color: var(--parch); }
 .ix-gate-go:focus-visible, .ix-gate-quiet:focus-visible, .ix-gate-skip:focus-visible { outline: 2px solid var(--gold2); outline-offset: 3px; border-radius: 26px; }
 
@@ -95,7 +96,24 @@
 #loading.flying .loading-bg, #loading.flying .gate-land { transition: none; }
 @media (prefers-reduced-motion: reduce) { .gate-land, .gate-line, .gate-lands, .gate-doors { animation-duration: 0.01s; animation-delay: 0s; } .gate-land { transition: none; } }
 
+/* the prologue is over and the map is not there yet (director.ts waiting()) */
+.ix-hold { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 66; display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  pointer-events: none; animation: ob-fade 0.8s ease-out both; }
+.ix-hold p { margin: 0; font: italic 600 15.5px var(--serif); color: rgba(242, 232, 207, 0.82); text-shadow: 0 1px 8px #000; white-space: nowrap; }
+.ix-hold i { width: 150px; height: 1px; background: rgba(240, 214, 138, 0.2); }
+.ix-hold b { display: block; height: 1px; background: var(--gold2); transition: width 0.35s ease-out; }
+
 /* the page could not open: the message stands where the buttons would */
+.load-error { margin-top: 18px; }
+.load-error .le-t { font-family: var(--display); font-size: 18px; color: var(--parch); margin: 0 0 6px; }
+.load-error .le-d { font-size: 13.5px; line-height: 1.5; color: var(--text); margin: 0 auto 14px; max-width: 420px; }
+.le-retry, .data-notice button { font: 600 14px var(--ui); color: #1a1205; background: linear-gradient(180deg, var(--gold2), var(--gold)); border: 1px solid var(--gold2); border-radius: 18px; padding: 9px 20px; cursor: pointer; min-height: 40px; }
+/* shown by CSS only when the app script never started (JavaScript off is handled by <noscript>) */
+.loading-old { display: none; }
+.loading-old a { color: var(--gold2); }
+html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--text); margin-top: 14px; opacity: 0; animation: civ-old-hint 0.4s 10s forwards; }
+@keyframes civ-old-hint { to { opacity: 1; } }
+.noscript-msg { position: fixed; inset: auto 0 0 0; z-index: 101; padding: 14px 16px; text-align: center; background: #0b1822; color: var(--parch); border-top: 2px solid var(--gold); font-size: 14px; line-height: 1.5; }
 #loading.failed .gate-land { opacity: 0.35; animation: none; }
 #loading.failed .loading-inner { overflow-y: auto; }
 #loading .load-error { margin: 0 0 24px; }

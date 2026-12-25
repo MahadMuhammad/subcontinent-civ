@@ -30,6 +30,7 @@ import './wow.css';
 import './prod.css';
 import './ux.css';
 import { Sound } from './sound';
+import { opening } from './early';
 import { Onboarding } from './onboarding';
 import { Today } from './today';
 import { installSheet } from './sheet';
@@ -70,7 +71,7 @@ export class App {
   facts!: Facts;
   compare!: Compare;
   /** music, UI effects, narration (ui/sound.ts) */
-  sound = new Sound();
+  sound = opening?.sound ?? new Sound();
   onboarding!: Onboarding;
   /** returning visitors: the "Today" card (fact of the day, an unseen film) */
   today!: Today;
@@ -79,7 +80,7 @@ export class App {
 
   constructor(public d: Data) {
     this.map = new MapView($('#map'), d);
-    this.onboarding = new Onboarding(this);
+    this.onboarding = opening ? opening.onboarding.adopt(this) : new Onboarding(this); // (a first visit's is already on: ui/early.ts)
     this.eras = new Eras(this);
     this.pedia = new Civilopedia(this);
     this.monsoon = new Monsoon(this);

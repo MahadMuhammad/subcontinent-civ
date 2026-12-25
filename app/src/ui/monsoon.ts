@@ -12,6 +12,7 @@ import { parseColor, type RGB } from '../color';
 import { esc, fmt } from '../format';
 import { clamp } from '../map/geom';
 import { $ } from './dom';
+import { MONSOON_LENS_KEY } from './keys';
 import { loadMonsoon, b64bytes, type MonsoonData } from './v2data';
 
 const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -22,7 +23,7 @@ const ONSET_COL: Record<number, string> = { 5: '#253494', 6: '#2c7fb8', 7: '#41b
 const NO_ONSET = '#e8dcbc';
 
 /** the animated monthly lens (lenses.json already has a static 'monsoon' = share of rain in Jun–Sep) */
-export const MONSOON_LENS_KEY = 'monsoon_months';
+export { MONSOON_LENS_KEY };
 
 export class Monsoon {
   active = false;

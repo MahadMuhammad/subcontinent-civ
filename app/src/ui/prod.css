@@ -30,17 +30,7 @@ button.mitem.on { color: #fff; }
 .tour-card .tc-narr.on { border-color: var(--gold2); box-shadow: 0 0 8px rgba(240,214,138,0.5); }
 @media (max-width: 600px) { .adv-btn.snd-more { display: none; } }
 
-/* ---- loading: error / old browser / slow */
-.load-error { margin-top: 18px; }
-.load-error .le-t { font-family: var(--display); font-size: 18px; color: var(--parch); margin: 0 0 6px; }
-.load-error .le-d { font-size: 13.5px; line-height: 1.5; color: var(--text); margin: 0 auto 14px; max-width: 420px; }
-.le-retry, .data-notice button { font: 600 14px var(--ui); color: #1a1205; background: linear-gradient(180deg, var(--gold2), var(--gold)); border: 1px solid var(--gold2); border-radius: 18px; padding: 9px 20px; cursor: pointer; min-height: 40px; }
-/* shown by CSS only when the app script never started (JavaScript off is handled by <noscript>) */
-.loading-old { display: none; }
-.loading-old a { color: var(--gold2); }
-html:not(.js-boot) .loading-old { display: block; font-size: 13px; color: var(--text); margin-top: 14px; opacity: 0; animation: civ-old-hint 0.4s 10s forwards; }
-@keyframes civ-old-hint { to { opacity: 1; } }
-.noscript-msg { position: fixed; inset: auto 0 0 0; z-index: 101; padding: 14px 16px; text-align: center; background: #0b1822; color: var(--parch); border-top: 2px solid var(--gold); font-size: 14px; line-height: 1.5; }
+/* ---- a missing file (the rest of the loading messages: intro/gate.css) */
 .data-notice { position: absolute; z-index: 41; top: 62px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 14px; border-radius: 8px; max-width: calc(100vw - 16px); font-size: 13px; }
 .data-notice button { padding: 4px 12px; min-height: 32px; font-size: 12.5px; }
 .data-notice .dn-x { background: none; color: var(--parch); border-color: transparent; }

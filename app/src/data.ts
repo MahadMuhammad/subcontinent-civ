@@ -172,6 +172,11 @@ export class Data {
   /** optional files that failed to load or parse (the map still works; main.ts tells the user) */
   failed: string[] = [];
 
+  /** asked for before the deferred parts (what a first visit's film needs) */
+  first: (() => Promise<unknown>) | null = null;
+  /** heavy steps of load() wait for this (the opening film is moving) */
+  pause: (() => Promise<void>) | null = null;
+
   /** resolves once every deferred part has been applied (or has failed); does not hurry them */
   readonly whenComplete: Promise<void>;
   private rawColumns: Record<string, unknown> = {};
@@ -225,9 +230,13 @@ export class Data {
     files.forEach(([f], i) => (T[f] = texts[i]));
     texts.length = 0; // each raw text is dropped as soon as it is parsed (T[name] = null)
     // the first map can be drawn: fetch the rest now, while it is being prepared
-    if (T['meta.json'] != null && T['hexes.json'] != null) void this.pump();
+    if (T['meta.json'] != null && T['hexes.json'] != null) {
+      const ahead = this.first ? Promise.race([this.first().catch(() => {}), new Promise((r) => setTimeout(r, 6000))]) : Promise.resolve();
+      void ahead.then(() => this.pump());
+    }
     progress(0.9, 'Waiting for the rains…');
     await breathe();
+    await this.pause?.();
 
     // required: the map cannot be drawn without meta.json + hexes.json (main.ts offers a retry);
     // any other file falls back to an empty default and is listed in this.failed
@@ -246,6 +255,7 @@ export class Data {
     hx = null;
     progress(0.94, 'Lighting the lamps…');
     await breathe();
+    await this.pause?.();
     const cities = opt<City[]>('cities.json', []);
     this.cities = Array.isArray(cities) ? cities : [];
     for (const c of this.cities) this.cityById.set(c.id, c);

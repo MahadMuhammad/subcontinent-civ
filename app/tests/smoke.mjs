@@ -293,6 +293,27 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     check(await visible(page, '#topbar'), 'the app controls are back');
   });
   await collect(page, problems, 'gate');
+  await step('the gate answers before the map is here: the prologue plays, and Skip waits for the map', async () => {
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx2.addInitScript(() => { window.__sccCine = true; });
+    let go;
+    const held = new Promise((r) => { go = r; });
+    await ctx2.route('**/data/hexes.json', async (r) => { await held; await r.continue(); });
+    const early = await open(ctx2);
+    try {
+      await early.page.getByRole('button', { name: /Watch silently/ }).tap({ timeout: 60000 });
+      await early.page.locator('canvas.ix-drift').waitFor({ state: 'attached', timeout: 20000 });
+      check(await early.page.evaluate(() => !window.__civApp), 'the prologue plays while the map is on its way');
+      await early.page.locator('.ix-ctl .ob-cap-skip').tap();
+      await early.page.waitForFunction(() => !document.querySelector('canvas.ix-drift') && document.querySelector('#loading')?.getClientRects().length, null, { timeout: 5000 });
+      go();
+      await early.page.locator('.ix-door-tip').waitFor({ state: 'visible', timeout: 60000 });
+      check(!(await early.page.evaluate(() => window.civ.onboardingState().active)), 'Skip was kept: no film starts');
+      await early.page.waitForTimeout(1200);
+      check(!(await early.page.locator('#loading, .ix-gate, .ix-hold, .ob-cap, canvas.ix-drift').count()), 'nothing of the opening is left');
+      await collect(early.page, early.problems, 'early gate');
+    } finally { go(); await ctx2.close(); }
+  });
   await step('the film locks to its music; a stray key does not cut the prologue; rewind runs back on black in a hush', async () => {
     const p3 = await open(ctx, '?intro=rewind');
     const gate = p3.page.getByRole('button', { name: /Watch with sound/ });

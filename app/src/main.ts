@@ -16,14 +16,17 @@ import './style.css';
 import { Data, DataLoadError, params, type LatePart } from './data';
 import { installAPI } from './api';
 import { initAnalytics } from './analytics';
-import { App } from './ui/app';
-import { MONSOON_LENS_KEY } from './ui/monsoon';
+import { MONSOON_LENS_KEY } from './ui/keys';
+import { opening, openEarly } from './ui/early';
+import { beenHere } from './ui/onboarding';
+import { allIntros } from './ui/intro/registry';
+import { loadEras, loadMonsoon } from './ui/v2data';
 import { $, tween } from './ui/dom';
 import { state } from './state';
 import { reducedMotion } from './ui/prefs';
 import { cameForSomething } from './ui/arrival';
 import { esc } from './format';
-import type { App as AppT } from './ui/app';
+import type { App } from './ui/app';
 
 let app: App | null = null;
 let resolveReady!: () => void;
@@ -53,6 +56,7 @@ function unsupported(): string | null {
 function fatal(title: string, detail: string, retry = true) {
   const ld = document.getElementById('loading');
   const inner = ld?.querySelector('.loading-inner') as HTMLElement | null;
+  opening?.onboarding.abandon(); // (the opening picture comes back for the message)
   if (!ld || !inner) return;
   ld.classList.add('failed');
   ld.style.opacity = '1';
@@ -169,6 +173,24 @@ async function boot() {
     rejectReady(new Error('unsupported browser: ' + why));
     return;
   }
+  // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/): the opening picture is its gate, and
+  // it answers before the map is here (ui/early.ts). Returning visitors land on the map with the "Today" card instead
+  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
+  // ?intro=any (or any other value) forces the gate and a film not seen yet.
+  const deep = cameForSomething(params);
+  const hideUI = params.get('ui') === '0';
+  const introParam = params.get('intro');
+  const forced = introParam && allIntros().some((f) => f.id === introParam) ? introParam : null;
+  const returning = introParam == null && beenHere();
+  // (somebody who followed a shared link and then reloads has a camera of their own: no film over it)
+  const intro = !deep && !hideUI && !returning && !(params.has('view') && introParam == null);
+  const today = !deep && !hideUI && returning;
+  const gated = intro && openEarly(forced);
+  const first = opening?.onboarding;
+  // the prologue's pictures come before the map's files, so that it can start as soon as it is asked for
+  if (first) await Promise.race([first.line, new Promise((r) => setTimeout(r, 5000))]);
+  const appCode = import('./ui/app');
+  appCode.catch(() => {});
   // the loading screen: a progress bar that follows the bytes received (also for assistive tech), plain words
   const barBox = bar.parentElement;
   barBox?.setAttribute('role', 'progressbar');
@@ -192,6 +214,11 @@ async function boot() {
     '400 12px Inter', '600 12px Inter', '700 12px Inter', '800 12px Inter',
   ].map((f) => (fontSet && typeof fontSet.load === 'function' ? fontSet.load(f) : Promise.resolve(null)).catch(() => null)));
   const d = new Data();
+  if (first) {
+    d.pause = () => first.stageFree();
+    const n = first.needs;
+    if (n.history || n.monsoon) d.first = () => Promise.all([n.history ? loadEras() : null, n.monsoon ? loadMonsoon() : null]);
+  }
   await d.load(setProgress);
   initAnalytics([...d.lenses.map((lens) => lens.key), 'history', MONSOON_LENS_KEY]);
   mark('civ:data');
@@ -203,6 +230,8 @@ async function boot() {
   await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
   window.clearTimeout(slow);
   setProgress(0.98, 'First light…');
+  const { App } = await appCode;
+  await first?.stageFree();
   app = new App(d);
   watchLateData(app);
   (window as unknown as { __civApp: App }).__civApp = app;
@@ -236,19 +265,7 @@ async function boot() {
   bar.style.width = '100%';
   const ld = $('#loading');
   ld.classList.add('done', 'full');
-  const deep = cameForSomething(params);
-  const hideUI = params.get('ui') === '0';
-  // a first visit (not deep links, not ?ui=0) opens with an intro film (ui/intro/); its "Enter" gate takes over
-  // straight from the loading screen. Returning visitors land on the map with the "Today" card instead
-  // (ui/today.ts: a fact of the day and "Watch a film you haven't seen"). ?intro=<id> forces that film,
-  // ?intro=any (or any other value) forces the gate and a film not seen yet.
-  const introParam = params.get('intro');
-  const forced = introParam && app.onboarding.intros.includes(introParam) ? introParam : null;
-  const returning = introParam == null && app.onboarding.returning;
-  // (somebody who followed a shared link and then reloads has a camera of their own: no film over it)
-  const intro = !deep && !hideUI && !returning && !(params.has('view') && introParam == null);
-  const today = !deep && !hideUI && returning;
-  const gated = intro && app.onboarding.prelude(forced);
+  first?.mapReady();
   if (gated) { /* the picture stays: it is the gate now */ }
   else if (!deep && !hideUI && !reducedMotion()) await reveal(ld);
   else await tween(350, (t) => { ld.style.opacity = String(1 - t); });
@@ -260,8 +277,10 @@ async function boot() {
   if (d.failed.length) { console.warn('[data] optional files missing or unreadable:', d.failed.join(', ')); partialNotice(d.failed); }
   if (hideUI) return;
   const A = app;
-  // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over)
-  await Promise.all([A.tour.ensure(), A.facts.ensure()]);
+  // first impression: "Take the tour" and a first "Did you know?" fact (unless automation took over). A film that is
+  // already on waits for neither
+  const extras = Promise.all([A.tour.ensure(), A.facts.ensure()]);
+  if (!gated) await extras;
   if (A.automated) return;
   const tourParam = params.get('tour');
   if (tourParam != null && A.tour.available) {
@@ -270,7 +289,10 @@ async function boot() {
     return;
   }
   if (intro) {
-    await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
+    const n = A.onboarding.needs;
+    if (!gated) await Promise.race([A.dockReady, new Promise((r) => setTimeout(r, 4000))]);
+    // (behind its prologue a film waits only for what it shows)
+    else for (let i = 0; i < 80 && ((n.history && A.historyAvailable === null) || (n.monsoon && A.monsoon.available === null)); i++) await new Promise((r) => setTimeout(r, 50));
     if (A.automated || A.tour.active) { A.onboarding.finish(false); return; }
     // skipped at the gate already: nothing left to play
     if (gated && !A.onboarding.active) return;
@@ -302,7 +324,7 @@ boot().catch((e) => {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (e instanceof DataLoadError) {
     console.warn('[boot]', e.message);
-    fatal('The map data could not be loaded', `${offline ? 'You seem to be offline. ' : ''}${e.files.join(' and ')} did not arrive intact. Check your connection and try again.`);
+    fatal('The map could not be loaded', `${offline ? 'You seem to be offline. ' : ''}Part of it was lost on the way. Check your connection and try again.`);
   } else {
     console.error(e);
     fatal('Something went wrong while drawing the map', `${offline ? 'You seem to be offline. ' : ''}Reloading usually fixes it. (${String(e?.message || e).slice(0, 160)})`);

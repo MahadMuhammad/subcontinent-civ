@@ -45,13 +45,16 @@ export function openGate(act: GateActions, wait: boolean, skipLabel: string): Ga
   return { el, release: trapFocus(el, q('.ix-gate-go')) };
 }
 
-/** tapped: the words go at once, the land stays (a little brighter) until the film's first frame is under it */
+/** tapped: the buttons go at once; the land brightens a little, and stays, with its line, until the film is here */
 export function gateTapped(g: Gate) {
-  g.el.classList.add('ix-wait', 'tapped');
+  g.el.classList.add('ix-wait');
   for (const a of ['role', 'aria-modal', 'aria-label']) g.el.removeAttribute(a); // nothing to choose here any more
   g.release();
   g.release = () => { /* released */ };
 }
+
+/** the film is here: the line goes too */
+export function gateLeaves(g: Gate) { g.el.classList.add('tapped'); }
 
 /** how long the land takes to go back (film seconds) */
 export const FLIGHT = 1.15;
@@ -75,4 +78,16 @@ export function flight(g: Gate, film: Drift): (t: number, W: number, H: number) 
     bg.style.opacity = String(1 - ss(0.1, 0.72, u));
     return true;
   };
+}
+
+/** back from the gate or the prologue to the bare opening picture (the map was asked for before it was there) */
+export function closeDoors(): Gate | null {
+  const el = document.getElementById('loading');
+  if (!el) return null;
+  el.querySelector('.gate-doors')?.remove();
+  el.classList.remove('gone', 'out', 'tapped', 'ix-wait', 'flying', 'has-doors');
+  el.classList.add('ix-gate');
+  for (const a of ['role', 'aria-modal', 'aria-label']) el.removeAttribute(a);
+  for (const s of ['.gate-land', '.loading-bg']) { const e = el.querySelector(s) as HTMLElement | null; if (e) e.style.transform = e.style.opacity = ''; }
+  return { el, release: () => { /* nothing to release */ } };
 }

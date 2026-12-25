@@ -44,10 +44,10 @@ import type { Hit, IntroVariant, Scene, Still, Target } from './types';
 import { allIntros } from './registry';
 import { esc } from '../../format';
 import { $ } from '../dom';
-import { flight, gateTapped, openGate, type Gate } from './gate';
+import { closeDoors, flight, gateLeaves, gateTapped, openGate, type Gate } from './gate';
 import { automatedBrowser, reducedMotion, storeGet, storeSet } from '../prefs';
 import { state } from '../../state';
-import { MONSOON_LENS_KEY } from '../monsoon';
+import { MONSOON_LENS_KEY } from '../keys';
 import { fmtYear, lonLatToXY } from '../v2data';
 
 const SEEN_KEY = 'scc.intro.seen.v1';
@@ -78,7 +78,7 @@ export function forgetIntros() {
 }
 
 /** the optional data an intro cannot do without */
-function needs(v: IntroVariant): { history: boolean; monsoon: boolean } {
+export function needs(v: IntroVariant): { history: boolean; monsoon: boolean } {
   let history = false, monsoon = false;
   for (const s of v.scenes) {
     if (s.kind === 'history' || (s.kind === 'lens' && s.lens === 'history')) history = true;
@@ -249,6 +249,9 @@ function monsoonMonths(sc: Extract<Scene, { kind: 'monsoon' }>): number[] {
  *  scene's music cue */
 interface Now { t0: number; end: number; sync: boolean; nextCue: number | null }
 
+/** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
+export const cinematic = (): boolean => !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
+
 export class IntroDirector {
   active = false;
   /** the intro playing now (or last played) */
@@ -317,17 +320,87 @@ export class IntroDirector {
     else if (this.hiddenAt !== null) { this.away += performance.now() - this.hiddenAt; this.hiddenAt = null; }
   };
 
-  constructor(private app: App, private hooks: DirectorHooks) {}
+  /** false while the opening runs ahead of the map (ui/early.ts): `app` is then a stand-in, or has nothing drawn yet */
+  private mapUp: boolean;
+  /** the visitor asked for the map before it was there: it opens as soon as it is */
+  private leaving = false;
+  private lineFree!: () => void;
+  /** the prologue's file has come (or cannot, or is not wanted any more): the map's own files may use the line */
+  readonly line = new Promise<void>((r) => { this.lineFree = r; });
+  /** the prologue's picture stands still (its last frame): heavy work may run now */
+  private still = false;
+  /** the prologue is over and waits for the map on its last frame, the music held */
+  private holding = false;
+  private holdEl: HTMLElement | null = null;
 
-  /** gate + prologue allowed (not under reduced motion; automated browsers only with window.__sccCine) */
-  cinematic(): boolean {
-    return !reducedMotion() && (!automatedBrowser() || !!(window as unknown as { __sccCine?: boolean }).__sccCine);
+  constructor(private app: App, private hooks: DirectorHooks, early = false) { this.mapUp = !early; }
+
+  adopt(app: App) { this.app = app; }
+
+  mapReady() {
+    if (this.mapUp) return;
+    this.mapUp = true;
+    document.querySelector('#loading.gone')?.remove();
+    if (this.leaving) { this.leaving = false; this.finish(); }
+  }
+
+  stageFree(): Promise<void> {
+    return new Promise((res) => {
+      const look = () => { if (!this.active || this.leaving || this.phase !== 'prologue' || this.still || document.hidden) res(); else window.setTimeout(look, 60); };
+      look();
+    });
+  }
+
+  /** the way out, before the map is there: everything of the film goes, and the opening picture comes back with its
+   *  line of light filling, until mapReady() */
+  leave() {
+    if (this.mapUp || this.leaving || !this.active) return;
+    this.leaving = true;
+    this.lineFree();
+    this.token++;
+    this.phase = 'idle';
+    this.timers.forEach((t) => window.clearTimeout(t));
+    this.timers = [];
+    this.rafs.forEach((n) => cancelAnimationFrame(n));
+    this.rafs.clear();
+    this.driftEnd?.();
+    this.driftEnd = null;
+    this.prologueP = null;
+    this.waiting(false);
+    this.cap?.remove(); this.cap = null;
+    this.ctl?.remove(); this.ctl = null;
+    document.querySelectorAll('.ix-sting, canvas.ix-drift').forEach((el) => el.remove());
+    this.app.sound.hush(false);
+    this.stopMusic(0.8);
+    document.body.classList.remove('ix-film');
+    this.gate?.release();
+    this.gate = closeDoors();
+    this.releaseFilm(900);
+  }
+
+  /** the prologue has ended and the map is not there yet: after a moment, a word from the story and the line of light */
+  private waiting(on: boolean) {
+    this.holding = on;
+    if (!on) { this.holdEl?.remove(); this.holdEl = null; return; }
+    this.timers.push(window.setTimeout(() => {
+      if (!this.holding || this.holdEl) return;
+      const el = this.holdEl = this.layer('ix-hold', '<p></p><i><b></b></i>');
+      const [p, b] = [$('p', el), $('b', el)] as HTMLElement[];
+      const look = () => {
+        if (this.holdEl !== el) return;
+        const w = document.getElementById('load-label')?.textContent ?? '';
+        if (p.textContent !== w) p.textContent = w;
+        b.style.width = document.getElementById('load-bar')?.style.width || '100%';
+        window.setTimeout(look, 200);
+      };
+      look();
+    }, 1500));
   }
 
   /** put up the gate straight from the loading screen (and load the drift film behind it). false when there
    *  is no gate (reduced motion, automation): start() then plays without one. */
   prelude(force?: string | null): boolean {
-    if (this.active || !this.cinematic()) return false;
+    if (this.active || !cinematic()) return false;
     this.withPrologue = true;
     this.begin(force);
     this.showGate();
@@ -377,7 +450,7 @@ export class IntroDirector {
   private async run(tok: number) {
     const v = this.variant!;
     if (reducedMotion()) { await this.calm(tok, v); return; }
-    if (this.cinematic() && !this.entered) {
+    if (cinematic() && !this.entered) {
       // a replay started from a click / key (key I, "Replay the intro") can start the sound right away
       const ua = (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation;
       if (ua?.isActive) this.go3(); else this.showGate();
@@ -407,10 +480,13 @@ export class IntroDirector {
     let plan = (v.musicStart ?? MUSIC_START) * 1000;
     // (a track that cannot be moved: the whole plan moves to the music instead, still locked to it)
     let shift = 0;
+    const held = this.holding;
+    this.waiting(false);
     if (this.synced()) {
       const c = this.clock();
-      if ((c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
+      if ((held || c < plan - 1500 || c > plan + 3000) && !this.setClock(plan, true)) shift = c - plan;
     } else this.setClock(plan);
+    this.app.sound.hold(false, 0.5);
     plan += shift;
     // a track just moved is "seeking" for a moment (no music clock): the first scene waits for it (a few frames at
     // most), so it starts on the music rather than on the timers
@@ -483,11 +559,13 @@ export class IntroDirector {
     this.gate = null;
     g.release();
     const el = g.el;
+    // (the page's own opening screen stays, unseen, until the map is up: leave() may need it again)
+    const gone = () => { if (this.mapUp) el.remove(); else if (this.gate?.el !== el) { el.classList.remove('out', 'ix-gate'); el.classList.add('gone'); } };
     if (fade && !reducedMotion()) {
       el.classList.remove('ix-gate');
       el.classList.add('out');
-      window.setTimeout(() => el.remove(), 900);
-    } else el.remove();
+      window.setTimeout(gone, 900);
+    } else gone();
   }
 
   /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `muted`:
@@ -505,6 +583,7 @@ export class IntroDirector {
     s.hit('whoosh'); // (the one drum of the prologue is the collision)
     this.graceUntil = performance.now() + GRACE_MS;
     this.phase = 'prologue';
+    this.still = false;
     document.body.classList.add('ix-film');
     if (!this.withPrologue) this.dropGate(true); // straight into the film: nothing to wait for
     else if (this.gate) {
@@ -535,7 +614,7 @@ export class IntroDirector {
   }
 
   private input(e: Event) {
-    if (!this.active) return;
+    if (!this.active || this.leaving) return;
     const kd = e.type === 'keydown' ? (e as KeyboardEvent) : null;
     if (kd && (kd.repeat || kd.ctrlKey || kd.metaKey || kd.altKey)) return; // held keys, browser shortcuts
     const k = kd?.key ?? '';
@@ -577,6 +656,7 @@ export class IntroDirector {
    *  that hands over to the tour or to automation). `fade`: the film ran to its end, its last caption fades out */
   finish(remember = true, clean = true, fade = false) {
     if (!this.active) return;
+    if (!this.mapUp) { this.leave(); return; }
     const id = this.filmStarted && this.phase === 'film' ? this.variant?.id ?? '' : '';
     this.active = false;
     this.token++;
@@ -607,6 +687,7 @@ export class IntroDirector {
     this.app.sound.hush(false);
     // nothing speaks over the question: the next track's credit waits for the visitor's first touch (door())
     this.app.sound.holdCredit(remember && clean ? Infinity : 0);
+    this.waiting(false);
     this.dropNight(fade);
     for (const el of [this.shade, this.shutter]) el?.remove();
     this.shade = this.shutter = null;
@@ -714,10 +795,11 @@ export class IntroDirector {
 
   // ------------------------------------------------------------------ drift prologue
   /** start loading the drift film (once); prepare its pictures while the visitor is still on the gate */
-  private prefetch(): Promise<Drift | null> {
+  prefetch(): Promise<Drift | null> {
     if (this.filmP) return this.filmP;
     this.filmT0 = performance.now();
-    const p = import('./drift').then((m) => m.loadDrift()).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    const p = import('./drift').then((m) => m.loadDrift(undefined, this.lineFree)).then((f) => { this.film = f; return f as Drift | null; }, () => null);
+    void p.then(this.lineFree);
     this.filmP = p;
     void p.then((f) => {
       if (!f) { if (this.filmP === p) this.filmP = null; return; } // failed: a later replay asks again
@@ -751,8 +833,12 @@ export class IntroDirector {
     try {
       const deadline = Math.max(this.filmT0 + FILM_WAIT_MS, performance.now() + PROLOGUE_MIN_WAIT_MS);
       const late = new Promise<null>((r) => { this.timers.push(window.setTimeout(() => r(null), Math.max(0, deadline - performance.now()))); });
+      const here = !!this.film;
+      // (the pictures are still on their way: the music waits for them, so that the two start together)
+      if (!here) this.app.sound.hold(true, 0.05);
       const film = await Promise.race([this.prefetch(), skipped, late]);
       if (!alive() || ended || !film) return; // no film (yet): the prologue is optional
+      if (this.gate) gateLeaves(this.gate);
       await nextFrame(); // let the waiting gate paint before a (possibly long) prepare
       if (!alive() || ended) return;
       let W = window.innerWidth, H = window.innerHeight, dpr = filmDpr();
@@ -777,6 +863,7 @@ export class IntroDirector {
       const fly = this.gate ? flight(this.gate, film) : null;
       let flying = !!fly;
       if (!flying) this.dropGate(false);
+      if (!here) { this.setClock(0, true); this.app.sound.hold(false, 0.3); }
       const ev = film.events as unknown as Record<string, number>;
       const handoff = ev.handoff ?? film.duration, impact = ev.impact ?? 7.0;
       const cues: Cue[] = [
@@ -811,7 +898,7 @@ export class IntroDirector {
       const first = this.variant?.scenes[0];
       let wasSync = false, rolled = false, waitFrom = 0;
       await new Promise<void>((resolve) => {
-        let t = 0, last: number | null = null, k = 0, done = false;
+        let t = 0, last: number | null = null, k = 0, done = false, drawn = 0;
         const queue: (Cue & { ms: number })[] = [];
         let cur: (Cue & { ms: number }) | null = null, shownAt = 0;
         let sting: HTMLElement | null = null;
@@ -865,8 +952,12 @@ export class IntroDirector {
             c.width = Math.round(W * dpr);
             c.height = Math.round(H * dpr);
             film.prepare(W, H, dpr);
+            drawn = 0;
           }
-          film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          if (t < film.duration || flying || drawn < film.duration) film.render(ctx, W, H, dpr, Math.min(t, film.duration));
+          drawn = t;
+          this.still = t >= handoff;
+          if (!this.mapUp && !this.still) this.app.map.holdUntil = performance.now() + 250; // (the map waits its turn)
           if (flying && !fly!(t, W, H)) { flying = false; this.dropGate(false); }
           while (k < cues.length && t >= cues[k].at) {
             const q = cues[k++];
@@ -896,13 +987,19 @@ export class IntroDirector {
             if (!waitFrom) waitFrom = now;
             // (closing a little early leaves the film's setup time: the first scene then waits for its beat, the last
             // line staying up until it comes)
-            if (!sync || clk >= mStart - 250 - 2 * gap || now - waitFrom > 3000) { close(true, sync); return false; }
+            if (!sync || clk >= mStart - 250 - 2 * gap || now - waitFrom > 3000) {
+              if (this.filmStarted) { close(true, sync && !this.holding); return false; }
+              // the map is not there yet: the last frame stays, the last line on it, the music held
+              if (!this.holding) { this.waiting(true); this.app.sound.hold(true); }
+            }
           }
           return true;
         });
       });
     } finally {
       if (this.driftEnd === end) this.driftEnd = null;
+      this.still = true;
+      if (alive() && !this.filmStarted && !this.holding) this.waiting(true); // (no prologue, and no map yet)
       if (alive()) this.releaseFilm(900); // (a stopped intro: finish() releases it)
     }
   }
