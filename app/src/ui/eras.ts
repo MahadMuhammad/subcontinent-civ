@@ -809,13 +809,13 @@ export class Eras {
       <div class="polity-crest" style="--pc:${esc(p.color || '#888')}"><span>${esc((p.name.replace(/^(The|Kingdom of|Empire of)\s+/i, '')[0] || '?').toUpperCase())}</span></div>
       <div class="ph-main"><div class="kicker">${esc(TYPE_LABEL[String(p.type || '').toLowerCase()] || p.type || 'Realm')} · ${esc(fmtRange(p.start ?? null, p.end ?? null))}</div>
       <h2>${esc(p.name)}</h2>${p.capital ? `<div class="sub">Capital: ${capGo ? `<span class="link"${capGo}>${esc(p.capital)}</span>` : esc(p.capital)}</div>` : ''}</div></div>
-      <div class="sec"><div class="era-now">${cnt ? `${this.isNow(this.year) ? '<b>Today</b>' : `In <b>${esc(fmtYear(this.year))}</b>`} it held <b>${fmt(cnt, 'int')}</b> hexes on this map (≈ ${esc(compact(area))} km²).` : `Not on the map ${esc(this.yIn(this.year))}.`}</div>
+      <div class="sec"><div class="era-now">${cnt ? `${this.isNow(this.year) ? '<b>Today</b>' : `In <b>${esc(fmtYear(this.year))}</b>`} it held about <b>${esc(compact(area))} km²</b> of the land on this map.` : `Not on the map ${esc(this.yIn(this.year))}.`}</div>
       ${present.length ? `<div class="era-chips">${present.map(([y, j]) => `<button class="era-chip${j === this.idx ? ' on' : ''}" data-go="era:${y}">${esc(this.yl(y))}</button>`).join('')}</div>` : ''}</div>
       ${p.summary ? `<div class="sec"><p class="lede">${esc(p.summary)}</p></div>` : ''}
       ${p.impact ? `<div class="sec"><h3>World impact</h3><div class="quote impact">${esc(p.impact)}</div></div>` : ''}
       ${rulers.length ? `<div class="sec"><h3>Rulers</h3><ol class="rulers">${rulers.map((r) => `<li><span class="rn">${wikidataUrl(r.qid) ? `<a href="${esc(wikidataUrl(r.qid))}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>` : esc(r.name)}</span>${r.reign ? `<span class="rr">${esc(r.reign)}</span>` : ''}${r.note ? `<div class="why">${esc(r.note)}</div>` : ''}</li>`).join('')}</ol></div>` : ''}
       <div class="sec">${p.wikidata || p.sources?.length ? `<h3>Sources</h3><div class="small muted">${wikidataUrl(p.wikidata) ? `<a href="${esc(wikidataUrl(p.wikidata))}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(p.wikidata)}</a> ` : ''}${cites(D, p.sources || undefined)}</div>` : ''}
-      <div class="small muted" style="margin-top:4px">Territories are approximate snapshots, drawn on today's hex grid.</div></div>
+      <div class="small muted" style="margin-top:4px">Territories are approximate snapshots, not surveyed borders.</div></div>
       ${this.othersHTML(k)}`;
     if (refresh && this.app.panel !== 'polity') return;
     this.app.showPanel('polity', `${k}@${this.idx}`, html);

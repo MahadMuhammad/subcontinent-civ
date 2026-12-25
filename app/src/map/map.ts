@@ -240,7 +240,7 @@ export class MapView {
    *  Resolves when the camera lands (or something else takes the camera). */
   frame(target: FrameTarget, opts: FrameOptions = {}): Promise<void> {
     const ins = { ...measureInsets(this.canvas, opts.panel), ...opts.insets };
-    const v = cameraFor(this.d, target, this.W, this.H, ins, opts.maxZoom);
+    const v = cameraFor(this.d, target, this.W, this.H, ins, opts.maxZoom, this.outS());
     return v ? this.flyTo(v.x, v.y, v.s, opts.ms) : Promise.resolve();
   }
 
@@ -870,12 +870,6 @@ export class MapView {
     }
   }
 
-  private minCitySize(): number {
-    // strict by size (Civ population, 1-43): only the great cities at national zoom
-    const s = this.cam.s;
-    return s < 0.42 ? 12 : s < 0.6 ? 9 : s < 0.9 ? 7 : s < 1.4 ? 5 : s < 2.2 ? 3 : 0;
-  }
-
   /** banner level of detail: 0 name only, 1 + population, 2 + yields row & epithet ribbon */
   private bannerTier() {
     const s = this.cam.s;
@@ -908,6 +902,13 @@ export class MapView {
     return this.free;
   }
 
+  /** a view whose own picture is small points of light: names step back and leave it the stage */
+  private get quiet() { return state.lens === 'lights'; }
+
+  private nameSprite(c: City, strong: boolean) {
+    return this.sprite(`town:${c.id}:${strong ? 1 : 0}`, () => townName(c, this.dpr, strong));
+  }
+
   private plateSprite(c: City, tier: number, sel: boolean) {
     const d = this.d;
     return this.sprite(`city:${c.id}:${tier}:${sel ? 1 : 0}`, () => (tier < 0
@@ -919,7 +920,7 @@ export class MapView {
     const ctx = this.ctx;
     const d = this.d;
     const R = this.R;
-    const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: Rect; bx: number; by: number; w: number; h: number }[] = [];
+    const out: { c: City; sx: number; sy: number; spr: HTMLCanvasElement; rect: Rect; bx: number; by: number; w: number; h: number; plain?: boolean }[] = [];
     const sel0 = state.selectedCity;
     const history = state.lens === 'history';
     if (this.cam.s < FAR && !history) {
@@ -930,7 +931,7 @@ export class MapView {
       const o = this.overview.layout({
         toScreen: (x, y) => this.toScreen(x, y), toWorld: (x, y) => this.toWorld(x, y),
         free: [4, ins.top + 4, this.W - 4 - ins.right, this.H - ins.bottom - 4], avoid: this.keep,
-        plate: (c) => { const s = this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
+        plate: (c) => { const s = this.quiet && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
         nameWidth: (t, size, sp) => this.labels.nameWidth(ctx, t, size, sp),
         selected: sel0, nations: this.showLabels, compact: small, maxPlates: small ? 18 : 26,
       });
@@ -940,32 +941,41 @@ export class MapView {
       ctx.fillStyle = 'rgba(255,243,208,0.9)';
       ctx.strokeStyle = 'rgba(30,20,10,0.55)'; ctx.lineWidth = 1;
       for (const t of o.dots) if (!named.has(t.c.id)) { ctx.beginPath(); ctx.arc(t.sx, t.sy, 1.8 + Math.min(1.2, t.c.size / 24), 0, 6.283); ctx.fill(); ctx.stroke(); }
-      for (const p of o.plates) out.push({ ...p, spr: this.plateSprite(p.c, tier, p.c.id === sel0) });
+      for (const p of o.plates) { const plain = this.quiet && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
       return out;
     }
     // history mode: today's city banners would bury the realm names, so they wait for regional zoom
-    const minSize = history && this.cam.s < 0.9 ? 99 : this.minCitySize();
-    const vis: { c: City; sx: number; sy: number }[] = [];
+    const none = history && this.cam.s < 0.9;
+    const vis: { c: City; sx: number; sy: number; wt: number }[] = [];
     for (const c of d.cities) {
-      const big = c.capital === 'national';
-      if (c.size < minSize && !(big && minSize < 99) && c.id !== sel0) continue;
+      let wt = none ? 3 : this.overview.weight(c, this.cam.s);
+      if (this.quiet && wt < 2) wt++;
+      if (c.id === sel0) wt = 0;
+      if (wt > 2) continue;
       const [sx, sy] = this.toScreen(c.x, c.y);
       if (sx < -150 || sy < -40 || sx > this.W + 150 || sy > this.H + 60) continue;
-      vis.push({ c, sx, sy });
+      vis.push({ c, sx, sy, wt });
     }
-    vis.sort((a, b) => (b.c.id === sel0 ? 1 : 0) - (a.c.id === sel0 ? 1 : 0) || (b.c.capital === 'national' ? 1 : 0) - (a.c.capital === 'national' ? 1 : 0) || b.c.size - a.c.size || (b.c.pop || 0) - (a.c.pop || 0));
+    vis.sort((a, b) => (b.c.id === sel0 ? 1 : 0) - (a.c.id === sel0 ? 1 : 0) || a.wt - b.wt || (b.c.capital === 'national' ? 1 : 0) - (a.c.capital === 'national' ? 1 : 0) || b.c.size - a.c.size || (b.c.pop || 0) - (a.c.pop || 0));
     this.dots = vis;
     const tier = this.bannerTier();
-    for (const { c, sx, sy } of vis) {
+    const dotR = (c: City) => 1.7 + Math.min(1.3, c.size / 20);
+    for (const { c, sx, sy, wt } of vis) {
+      if (wt) {
+        // a town: its dot (closer in its buildings show) and, if there is room, its plain name beside it
+        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quiet ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quiet) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
+        if (wt > 1) continue;
+      }
       const sel = state.selectedCity === c.id;
-      const spr = this.plateSprite(c, tier, sel);
+      const spr = wt ? this.nameSprite(c, false) : this.plateSprite(c, tier, sel);
       const w = spr.width / this.dpr, h = spr.height / this.dpr;
       // above the city first; when a bigger city's banner is there, try below it, then nudged sideways
       // (from regional zoom: a size-14 city like Amritsar must not vanish next to Lahore)
       const above = R >= 9 ? sy - R * 0.55 - h : sy - h - 5;
       const below = R >= 9 ? sy + Math.max(R * 0.45, 9) : sy + 7;
-      const cands: [number, number][] = [[sx - w / 2, above], [sx - w / 2, below], [sx - w * 0.15, above], [sx - w * 0.85, above], [sx - w * 0.15, below], [sx - w * 0.85, below]];
-      if (R < 20) cands.push([sx + 8, sy - h / 2], [sx - w - 8, sy - h / 2]);
+      const gap = R < 26 ? 4 : R * 0.5;
+      const cands: [number, number][] = wt ? [[sx + gap, sy - h / 2], [sx - w - gap, sy - h / 2], [sx - w / 2, sy + gap], [sx - w / 2, sy - h - gap]] : [[sx - w / 2, above], [sx - w / 2, below], [sx - w * 0.15, above], [sx - w * 0.85, above], [sx - w * 0.15, below], [sx - w * 0.85, below]];
+      if (R < 20 && !wt) cands.push([sx + 8, sy - h / 2], [sx - w - 8, sy - h / 2]);
       // the first free place that hides no other city's dot, else the one that hides the fewest
       let best: Rect | null = null, hides = Infinity;
       for (const [bx, by] of cands) {
@@ -977,8 +987,8 @@ export class MapView {
       }
       // a small place does not get a plate over a greater one's dot
       if (best && !sel && hides && vis.some((v) => v.c.size > c.size && v.sx > best![0] && v.sx < best![2] && v.sy > best![1] && v.sy < best![3])) best = null;
-      if (best) out.push({ c, sx, sy, spr, rect: best, bx: best[0] + 2, by: best[1] + 2, w, h });
-      else if (R < 9) { ctx.fillStyle = 'rgba(255,243,208,0.85)'; ctx.beginPath(); ctx.arc(sx, sy, 1.6 + Math.min(1.4, c.size / 20), 0, 6.283); ctx.fill(); }
+      if (best) out.push({ c, sx, sy, spr, rect: best, bx: best[0] + 2, by: best[1] + 2, w, h, plain: wt > 0 });
+      else if (R < 26 && !wt) { ctx.fillStyle = 'rgba(255,243,208,0.85)'; ctx.beginPath(); ctx.arc(sx, sy, 1.6 + Math.min(1.4, c.size / 20), 0, 6.283); ctx.fill(); }
     }
     return out;
   }
@@ -986,8 +996,10 @@ export class MapView {
   private drawBanners(list: ReturnType<MapView['layoutCities']>) {
     const ctx = this.ctx;
     const R = this.R;
-    for (const { c, sx, sy, spr, bx, by, w, h } of list) {
-      if (R < 9) {
+    for (const { c, sx, sy, spr, bx, by, w, h, plain } of list) {
+      if (plain && this.cam.s < FAR) {
+        ctx.beginPath(); ctx.arc(sx, sy, 2, 0, 6.283); ctx.fillStyle = 'rgba(255,243,208,0.6)'; ctx.fill();
+      } else if (R < 9 && !plain) {
         ctx.beginPath(); ctx.arc(sx, sy, 3, 0, 6.283);
         ctx.fillStyle = '#fff3d0'; ctx.fill();
         ctx.lineWidth = 1.2; ctx.strokeStyle = '#2a1d0c'; ctx.stroke();
@@ -1235,7 +1247,7 @@ export class MapView {
     window.clearTimeout(this.landTimer);
     if (touch) this.lastTouch = { x, y, t: now };
     // twice on open land: closer, around the finger
-    if (last && now - last.t < 320 && Math.hypot(x - last.x, y - last.y) < (touch ? 40 : 8)) {
+    if (last && now - last.t < TWICE && Math.hypot(x - last.x, y - last.y) < (touch ? 40 : 8)) {
       const [wx, wy] = this.toWorld(x, y), s = clamp(this.cam.s * (shift ? 0.5 : 2.2), this.outS(), this.maxS);
       void this.flyTo(wx - (x - this.W / 2) / s, wy + (y - this.H / 2) / s, s, 280);
       return;
@@ -1261,7 +1273,7 @@ export class MapView {
       else void this.frame({ point: [wx, wy] }, { maxZoom: 1.02, ms: 900 });
     };
     // a finger may be about to tap again
-    if (touch) this.landTimer = window.setTimeout(act, 230); else act();
+    if (touch) this.landTimer = window.setTimeout(act, TWICE); else act();
   }
   private lastLand: { x: number; y: number; t: number } | null = null;
 }
@@ -1438,6 +1450,24 @@ function citySprite(c: City, color: string, tier: number, dpr: number, selected:
     g.font = `600 ${fs * 0.78}px ${UI_FONT}`; g.textAlign = 'right';
     g.fillStyle = '#e8c979'; g.fillText(popTxt, px0 + plateW - 7, py0 + h / 2 + 0.8);
   }
+  return cv;
+}
+
+/** ms within which a second tap makes it a double tap; a single tap on land waits exactly this long */
+const TWICE = 260;
+
+/** a town's plain name: no plate, a dark edge so that it reads on any ground */
+function townName(c: City, dpr: number, strong: boolean): HTMLCanvasElement {
+  const fs = strong ? 12 : 11.5, font = `600 ${fs}px ${UI_FONT}`, h = Math.round(fs * 1.35);
+  const cv = document.createElement('canvas'), g0 = cv.getContext('2d')!;
+  g0.font = font;
+  const w = Math.ceil(g0.measureText(c.name).width) + 4;
+  cv.width = Math.ceil(w * dpr); cv.height = Math.ceil(h * dpr);
+  const g = cv.getContext('2d')!;
+  g.scale(dpr, dpr);
+  g.font = font; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 3; g.strokeStyle = 'rgba(10,20,30,0.72)'; g.strokeText(c.name, 2, h / 2 + 0.5);
+  g.fillStyle = '#fff4d8'; g.fillText(c.name, 2, h / 2 + 0.5);
   return cv;
 }
 

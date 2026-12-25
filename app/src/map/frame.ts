@@ -90,7 +90,7 @@ function targetBox(d: Data, t: FrameTarget): [number, number, number, number] | 
 }
 
 /** the camera (map centre and zoom) that shows `t` in the free part of a W × H map */
-export function cameraFor(d: Data, t: FrameTarget, W: number, H: number, ins: Insets, maxZoom = 5): { x: number; y: number; s: number } | null {
+export function cameraFor(d: Data, t: FrameTarget, W: number, H: number, ins: Insets, maxZoom = 5, minZoom = 0): { x: number; y: number; s: number } | null {
   const b = targetBox(d, t);
   if (!b) return null;
   // two bars that together cover nearly everything (a tiny window): give up on them rather than on the place
@@ -98,7 +98,8 @@ export function cameraFor(d: Data, t: FrameTarget, W: number, H: number, ins: In
   const okW = w >= 80, okH = h >= 80;
   const fw = okW ? w : W, fh = okH ? h : H;
   // 60 km is about three hexes: room for the outline and a little land around it
-  const s = 'point' in t ? maxZoom : Math.min(maxZoom, (fw * 0.84) / (b[2] - b[0] + 60), (fh * 0.84) / (b[3] - b[1] + 60));
+  // not further out than the map goes: the offsets below only hold for the zoom that is really used
+  const s = Math.max(minZoom, 'point' in t ? maxZoom : Math.min(maxZoom, (fw * 0.84) / (b[2] - b[0] + 60), (fh * 0.84) / (b[3] - b[1] + 60)));
   return {
     x: (b[0] + b[2]) / 2 + (okW ? (ins.right - ins.left) / 2 / s : 0),
     y: (b[1] + b[3]) / 2 + (okH ? (ins.top - ins.bottom) / 2 / s : 0),

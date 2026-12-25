@@ -15,6 +15,15 @@ export interface Nation { code: string; name: string; x: number; y: number; size
 /** the far view: below this zoom (px per km) plates and dots follow the rules above */
 export const FAR = 0.3;
 const TOP = 60;
+const STEPS: [number, number, number, number, number, number, number][] = [
+  [0.42, 21, 14, 9, 1, 2, 4],
+  [0.6, 19, 12, 8, 1, 3, 5],
+  [0.9, 18, 11, 6, 1, 4, 7],
+  [1.4, 16, 9, 4, 2, 5, 9],
+  [2.2, 13, 7, 2, 3, 7, 14],
+  [3.4, 10, 4, 0, 4, 12, 99],
+  [4.6, 7, 0, 0, 5, 99, 99],
+];
 
 const hit = (a: Rect, b: Rect) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
 
@@ -28,6 +37,9 @@ export interface LayoutOptions {
 export class Overview {
   /** cities with a dot in the far view, most important first */
   readonly cities: City[];
+  /** place of a city among its own country's, 0 the largest: towns are judged against their own country, so that
+   *  the smaller countries keep their names at every zoom */
+  readonly rank = new Map<number, number>();
   private first = new Set<number>();
   private box = new Map<string, Rect>(); // world: minx, miny, maxx, maxy
   private inner = new Map<string, number[]>(); // a sample of each country's land
@@ -39,6 +51,8 @@ export class Overview {
     const biggest = new Set<number>();
     const seen = new Set<string>();
     for (const c of byPop) if (!seen.has(c.country)) { seen.add(c.country); biggest.add(c.id); }
+    const count = new Map<string, number>();
+    for (const c of byPop) { const k = count.get(c.country) || 0; this.rank.set(c.id, k); count.set(c.country, k + 1); }
     const national = (c: City) => c.capital === 'national';
     for (const c of d.cities) if (national(c) || biggest.has(c.id)) this.first.add(c.id);
     this.cities = d.cities.filter((c) => c.size >= 15 || national(c) || (rank.get(c.id) ?? 999) < TOP)
@@ -56,6 +70,15 @@ export class Overview {
       a.x += d.x[i]; a.y += d.y[i]; a.n++; acc.set(c, a);
     }
     for (const [c, a] of acc) this.mid.set(c, [a.x / a.n, a.y / a.n]);
+  }
+
+  /** how much of a city shows closer in: 0 a full plate, 1 a dot with its plain name, 2 only the dot, 3 nothing yet */
+  weight(c: City, s: number): 0 | 1 | 2 | 3 {
+    if (c.capital === 'national') return 0;
+    const k = this.rank.get(c.id) ?? 999;
+    // zoom, plate from this size on, name from this size on, dot from this size on, and the same by place in its country
+    for (const [z, plate, name, dot, kp, kn, kd] of STEPS) if (s < z) return c.size >= plate || k < kp ? 0 : c.size >= name || k < kn ? 1 : c.size >= dot || k < kd ? 2 : 3;
+    return 0;
   }
 
   private last: { sig: string; r: Layout } | null = null;

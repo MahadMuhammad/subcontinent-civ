@@ -49,7 +49,7 @@ const GEO_LABELS: { name: string; kind: Kind; x: number; y: number; rank: number
 /** Colours of country and state names, in one place. On the daylight land dark ink with a soft light halo reads best;
  *  every coloured or dark view, the sea and the fog keep cream with a dark halo. */
 export const NAME_COLOURS = {
-  day: { country: '42,36,22', countryA: 0.86, state: '42,36,22', stateA: 0.72, halo: '236,226,188', haloA: 0.5, haloW: 4 },
+  day: { country: '42,36,22', countryA: 0.86, state: '42,36,22', stateA: 0.82, halo: '236,226,188', haloA: 0.5, haloW: 4 },
   dark: { country: '255,248,225', countryA: 0.9, state: '255,246,222', stateA: 0.72, halo: '10,20,30', haloA: 0.55, haloW: 3.2 },
 };
 /** which of the two sets a view wears, and how strongly (names fade through a change of view: MapView.nameLook) */
