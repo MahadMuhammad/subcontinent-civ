@@ -266,6 +266,22 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
     await p3.page.close();
   });
 
+  await step('Skip, then type at once: every letter goes into the search box', async () => {
+    const p4 = await open(ctx, `?intro=${encodeURIComponent(intros[0])}`);
+    await ready(p4.page);
+    await p4.page.locator('.ob-cap:not([hidden])').waitFor({ state: 'visible', timeout: 20000 });
+    const sound = await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed');
+    await p4.page.getByRole('button', { name: 'Skip intro' }).click();
+    await p4.page.keyboard.type('Mumbai', { delay: 60 });
+    const typed = await p4.page.locator('#search-input').inputValue();
+    check(typed === 'Mumbai', `"Mumbai" is in the box ("${typed}")`);
+    check(!(await visible(p4.page, '#panel')) && !(await visible(p4.page, '#pedia')) && !(await visible(p4.page, '#menu')), 'no letter opened anything');
+    check((await p4.page.locator('#topbar [data-adv="__sound"]').getAttribute('aria-pressed')) === sound, 'nor touched the sound');
+    check(/Mumbai/.test(await p4.page.locator('#search-results [data-k="0"]').textContent()), 'the city is offered first');
+    await collect(p4.page, p4.problems, 'skip and type');
+    await p4.page.close();
+  });
+
   const sent = [...srv.stats.entries()];
   const sum = (re) => sent.filter(([k]) => re.test(k)).reduce((a, [, v]) => a + v, 0);
   notes.push(`transferred (gzip): JS ${(sum(/\.js$/) / 1024).toFixed(0)} kB, CSS ${(sum(/\.css$/) / 1024).toFixed(0)} kB, fonts ${(sum(/\.woff2?$/) / 1024).toFixed(0)} kB, data ${(sum(/^\/data\//) / 1024).toFixed(0)} kB, audio requests ${sent.filter(([k]) => /^\/audio\//.test(k)).length}`);
@@ -321,6 +337,28 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
       check(!(await early.page.locator('#loading, .ix-gate, .ix-hold, .ob-cap, canvas.ix-drift').count()), 'nothing of the opening is left');
       await collect(early.page, early.problems, 'early gate');
     } finally { go(); await ctx2.close(); }
+  });
+  await step('Back in a film ends it as Skip does, then closes the search list; "Watch silently" is kept', async () => {
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx2.addInitScript(() => { window.__sccCine = true; });
+    const b = await open(ctx2);
+    const back = async () => { await b.page.evaluate(() => history.back()); await b.page.waitForTimeout(900); };
+    try {
+      await b.page.getByRole('button', { name: /Watch silently/ }).tap({ timeout: 60000 });
+      await b.page.locator('canvas.ix-drift').waitFor({ state: 'attached', timeout: 20000 });
+      await ready(b.page);
+      await back();
+      check(b.page.url().startsWith(srv.url), 'Back stays on the site');
+      await b.page.locator('.ix-door-tip').waitFor({ state: 'visible', timeout: 20000 });
+      check(!(await b.page.evaluate(() => window.civ.onboardingState().active)), 'Back ended the film');
+      check(await b.page.evaluate(() => JSON.parse(localStorage.getItem('scc.sound.v1')).on === false), 'the silent choice is kept for the next visit');
+      await b.page.locator('#search-input').fill('Laho');
+      await b.page.locator('#search-results [data-k]').first().waitFor({ state: 'visible' });
+      await b.page.waitForTimeout(700);
+      await back();
+      check(b.page.url().startsWith(srv.url) && !(await visible(b.page, '#search-results')), 'Back closed the search list');
+      await collect(b.page, b.problems, 'Back in a film');
+    } finally { await ctx2.close(); }
   });
   await step('the film locks to its music; a stray key does not cut the prologue; rewind runs back on black in a hush', async () => {
     const p3 = await open(ctx, '?intro=rewind');

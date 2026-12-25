@@ -153,10 +153,17 @@ export class Today {
       this.paintShown(!!kept.found, true);
     } else if (frame) {
       // all seven countries, Sri Lanka and the Maldives included, in the part of the map the card leaves free
-      void a.map.frame({ box: this.lands() }, { insets: this.insets(), ms: 900 });
+      void a.map.frame({ box: this.lands() }, { insets: this.insets(), ms: 900 }).then(() => { const v = a.map.cam; this.framed = { x: v.x, y: v.y, s: v.s }; });
       a.announce(`${mode === 'today' ? 'Today’s place' : 'Where is this?'} ${p.line} Type a town to guess, or ask to be told.`);
     }
     this.arm();
+  }
+
+  private framed: { x: number; y: number; s: number } | null = null;
+  /** the card is gone and the map still stands beside it: whatever opens next may put the whole land right again */
+  leftAsFramed(): boolean {
+    const f = this.framed, c = this.app.map.cam;
+    return !!f && !document.body.classList.contains('today-on') && f.x === c.x && f.y === c.y && f.s === c.s;
   }
 
   /** the seven countries; a little inside their edges, because map.frame() leaves a margin of its own */

@@ -2,6 +2,7 @@
 // panel starts a pick (search box, or click a city / hex on the map); the card opens with what the two
 // share and then sets their figures side by side. Nobody wins, and faith is never compared. URL: ?compare=a,b (city id or name; "d:<district_id>" for a
 // district). Closes with ✕, Esc or a click on the backdrop.
+import { coarsePointer } from './prefs';
 import type { App } from './app';
 import type { City } from '../types';
 import { esc, fmt, hasValue } from '../format';
@@ -12,7 +13,6 @@ import { cityColor, whereCity } from './spot';
 import { cityGround, cityGroundNow, sharedRealm, theRealm } from './ground';
 import { cityInfoFor, loadCityInfo, ageText, fmtYear } from './v2data';
 import { founding } from './lines';
-import { touchWord } from './prefs';
 
 export type Side = { kind: 'city'; c: City } | { kind: 'district'; di: number };
 interface Row { label: string; icon?: string; a: number | string | null; b: number | string | null; fa?: string; fb?: string; bars?: boolean; tip?: string }
@@ -75,7 +75,7 @@ export class Compare {
     el.className = 'cmp-pick card ui';
     const what = first.kind === 'city' ? 'city' : 'district';
     el.innerHTML = `<span class="cp-ic">⚖</span><div class="cp-main"><div class="cp-t">Compare <b>${esc(this.name(first))}</b> with…</div>
-      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or ${touchWord().toLowerCase()} one on the map</span></div>
+      <div class="cp-row"><input type="search" placeholder="Type a ${what} name…" autocomplete="off" spellcheck="false" aria-label="Second ${what}" /><span class="cp-or">or ${coarsePointer() ? 'tap' : 'click'} one on the map</span></div>
       <div class="cp-res" id="cp-res" role="listbox" aria-label="Matching ${what === 'city' ? 'cities' : 'districts'}" hidden></div></div><button class="cp-x" title="Cancel (Esc)" aria-label="Cancel">✕</button>`;
     if (!this.pickEl) { $('#app').appendChild(el); this.pickEl = el; }
     document.body.classList.add('cmp-picking');
@@ -335,6 +335,6 @@ export class Compare {
       ${shared ? `<p class="cmp-shared">${esc(shared)}</p>` : ''}
       <div class="cmp-head">${this.head(a, 'a')}<button class="cmp-swap" title="Swap sides">⇄</button>${this.head(b, 'b')}</div>
       <div class="cmp-rows">${body || '<div class="muted" style="text-align:center;padding:20px">Nothing to set side by side yet</div>'}</div>
-      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}${touchWord()} a name to go there</div>`;
+      <div class="cmp-foot small muted">${loading ? 'Loading founding dates… · ' : ''}${coarsePointer() ? 'Tap' : 'Click'} a name to go there</div>`;
   }
 }
