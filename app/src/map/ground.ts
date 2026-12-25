@@ -210,7 +210,7 @@ export class Ground {
 
   /** paint land and / or sea into a tile. st = tile px per sample. lit = the baked light follows, so no light here */
   paint(ctx: CanvasRenderingContext2D, s: number, ox: number, oy: number, T: number, st: number, land: boolean, muted: boolean, lit = false) {
-    const N = T / st + 2;
+    const N = Math.ceil(T / st) + 2; // any picture size: the cards people send are not whole samples wide
     if (this.scratch.width !== N) this.scratch.width = this.scratch.height = N;
     const img = this.sctx.createImageData(N, N);
     const buf = new Uint32Array(img.data.buffer);
