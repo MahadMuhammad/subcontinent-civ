@@ -131,13 +131,20 @@ const LEAF: [string, string, string][] = [
   ['#23404a', '#2f6157', '#6d9c78'], // mangrove
   ['#22423a', '#345c48', '#74946a'], // mountain conifers
 ];
+/** the part of a glyph that lies on the tile, in glyph px: close in a hex is larger than what a tile shows of it, and
+ *  what falls outside is not drawn. Whole again for pictures that are kept (sprites.ts) */
+const seen = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 };
+export function onTile(x: number, y: number, T: number) { seen.x0 = -x; seen.y0 = -y; seen.x1 = T - x; seen.y1 = T - y; }
+export function whole() { seen.x0 = seen.y0 = -1e9; seen.x1 = seen.y1 = 1e9; }
+const off = (x: number, y: number, r: number) => x + r < seen.x0 || x - r > seen.x1 || y + r < seen.y0 || y - r > seen.y1;
+
 export type WoodKind = 0 | 1 | 2 | 3;
 
 function crown(g: Ctx, x: number, y: number, t: number, p: [string, string, string]) {
   g.fillStyle = p[0]; g.beginPath(); g.arc(x, y - t * 0.6, t * 0.66, 0, TAU); g.fill();
   g.fillStyle = p[1]; g.beginPath(); g.arc(x - t * 0.1, y - t * 0.7, t * 0.52, 0, TAU); g.fill();
   if (t > 2) { g.fillStyle = p[2]; g.beginPath(); g.arc(x - t * 0.24, y - t * 0.88, t * 0.24, 0, TAU); g.fill(); }
-  if (t > 9) { g.beginPath(); g.arc(x + t * 0.1, y - t * 0.98, t * 0.13, 0, TAU); g.arc(x - t * 0.36, y - t * 0.55, t * 0.12, 0, TAU); g.fill(); }
+  if (t > 26) { g.beginPath(); g.arc(x + t * 0.1, y - t * 0.98, t * 0.13, 0, TAU); g.arc(x - t * 0.36, y - t * 0.55, t * 0.12, 0, TAU); g.fill(); }
 }
 function conifer(g: Ctx, x: number, y: number, t: number, p: [string, string, string]) {
   poly(g, [[x - t * 0.46, y], [x, y - t * 1.75], [x + t * 0.46, y]], p[0]);
@@ -159,14 +166,15 @@ function frond(g: Ctx, x: number, y: number, t: number) {
 /** a wood that runs over the hex edge into the next one. dens 0 open, 1 half, 2 closed canopy; gap = leave the
  *  middle clear (a river runs through) */
 export function wood(g: Ctx, R: number, v: number, kind: WoodKind, dens: number, gap: boolean) {
-  const t = R * (kind === 3 ? 0.17 : kind === 1 ? 0.23 : 0.205), sp = R * [0.5, 0.37, 0.285][dens] * (R < 14 ? 1.25 : 1);
+  // close in: fewer trees, each a little larger, standing clear of one another
+  const near = R > 60, t = R * (kind === 3 ? 0.17 : kind === 1 ? 0.23 : 0.205) * (near ? 1.12 : 1), sp = R * [0.5, 0.37, 0.285][dens] * (R < 14 ? 1.25 : near ? 1.36 : 1);
   const pts: Pt[] = [];
   let row = 0;
   for (let y = -R * 0.86; y <= R * 0.92; y += sp * 0.72, row++) for (let x = -R; x <= R; x += sp) {
     const a = hash01(v * 31 + row, Math.round(x / sp), 41), b = hash01(v * 31 + row, Math.round(x / sp), 42);
     const px = x + (row & 1 ? sp / 2 : 0) + (a - 0.5) * sp * 0.8, py = y + (b - 0.5) * sp * 0.6;
     if (!inHex(px, py, R * 1.0) || (dens < 2 && hash01(v, row * 40 + Math.round(x / sp), 43) < (dens ? 0.2 : 0.42))) continue;
-    if (gap && Math.abs(px) < R * 0.34) continue;
+    if ((gap && Math.abs(px) < R * 0.34) || off(px, py, t * 2.4)) continue;
     pts.push([px, py]);
   }
   pts.sort((p, q) => p[1] - q[1]);
@@ -193,6 +201,7 @@ export function copse(g: Ctx, R: number, v: number, kind: WoodKind) {
   pts.sort((p, q) => p[1] - q[1]);
   for (const [x, y] of pts) {
     const t = R * (0.13 + 0.05 * hash01(v, Math.round(x), 47));
+    if (off(x, y, t * 2)) continue;
     shade(g, x + t * 0.38, y + t * 0.08, t * 0.72, t * 0.3, 0.3);
     if (kind === 3) conifer(g, x, y, t, LEAF[3]); else crown(g, x, y, t, LEAF[kind]);
   }
@@ -290,7 +299,7 @@ export function fields(g: Ctx, R: number, v: number, group: number, amt: number)
       return;
     }
     const mx = x + w / 2, my = y + h / 2, wx = mx * ca - my * sa, wy = mx * sa + my * ca;
-    if (!inHex(wx, wy, R * 0.98) || hash01(v, k, 403) * 0.45 + Math.hypot(wx - fx, wy - fy) / R * 0.42 > amt * 1.12) return; // holdings gather round one spot
+    if (!inHex(wx, wy, R * 0.98) || hash01(v, k, 403) * 0.45 + Math.hypot(wx - fx, wy - fy) / R * 0.42 > amt * 1.12 || off(wx, wy, Math.hypot(w, h) / 2)) return; // holdings gather round one spot
     const x0 = x + gap / 2, y0 = y + gap / 2, W = w - gap, H = h - gap, c = hash01(v, k, 404);
     const wet = paddy && c > 0.86;
     g.fillStyle = wet ? '#9dbfae' : pal[(c * 4.65) & 3];
@@ -298,9 +307,9 @@ export function fields(g: Ctx, R: number, v: number, group: number, amt: number)
     if (!detail) return;
     lit.rect(x0, y0, W, Math.max(0.6, R * 0.012)); dark.rect(x0, y0 + H, W + gap * 0.5, gap * 0.7);
     if (wet || paddy) { for (let q = 1; q <= 2; q++) { const yy = y0 + H * q / 3; sheen.moveTo(x0 + W * (0.12 + 0.2 * c), yy); sheen.lineTo(x0 + W * (0.55 + 0.3 * c), yy); } if (!wet && big) for (let q = 1; q < 5; q++) { furrow.moveTo(x0 + W * q / 5, y0 + 2); furrow.lineTo(x0 + W * q / 5, y0 + H - 2); } }
-    else if (group === 3) for (let q = 0; q < (big ? 16 : 7); q++) { const px = x0 + W * (0.1 + 0.8 * hash01(k, q, 5)), py = y0 + H * (0.15 + 0.7 * hash01(k, q, 6)), rr = R * (big ? 0.011 : 0.017); dot.moveTo(px + rr, py); dot.arc(px, py, rr, 0, TAU); }
+    else if (group === 3) for (let q = 0; q < (big ? 9 : 7); q++) { const px = x0 + W * (0.1 + 0.8 * hash01(k, q, 5)), py = y0 + H * (0.15 + 0.7 * hash01(k, q, 6)), rr = R * (big ? 0.014 : 0.017); dot.moveTo(px + rr, py); dot.arc(px, py, rr, 0, TAU); }
     else if (group === 9) { const sp = R * 0.12; for (let py = y0 + sp / 2; py < y0 + H; py += sp) for (let px = x0 + sp / 2; px < x0 + W; px += sp) { dot.moveTo(px + R * 0.042, py); dot.arc(px, py, R * 0.042, 0, TAU); } }
-    else { const sp = R * (big ? 0.05 : 0.062), across = c < 0.4; if (across) for (let px = x0 + sp; px < x0 + W - 1; px += sp) { furrow.moveTo(px, y0 + 1); furrow.lineTo(px, y0 + H - 1); } else for (let py = y0 + sp; py < y0 + H - 1; py += sp) { furrow.moveTo(x0 + 1, py); furrow.lineTo(x0 + W - 1, py); } }
+    else { const sp = R * (big ? 0.1 : 0.062), across = c < 0.4; if (across) for (let px = x0 + sp; px < x0 + W - 1; px += sp) { furrow.moveTo(px, y0 + 1); furrow.lineTo(px, y0 + H - 1); } else for (let py = y0 + sp; py < y0 + H - 1; py += sp) { furrow.moveTo(x0 + 1, py); furrow.lineTo(x0 + W - 1, py); } }
   };
   split(-R * 1.35, -R * 1.35, R * 2.7, R * 2.7, 0);
   if (detail) {
@@ -390,6 +399,7 @@ export function houses(g: Ctx, R: number, v: number, n: number, rise: number, st
   } else for (let k = 0; k < n; k++) { const an = hash01(v, k, 301) * TAU, rr = Math.sqrt(hash01(v, k, 331)) * R * 0.55; pts.push([Math.cos(an) * rr, Math.sin(an) * rr * 0.7 + R * 0.08, k]); }
   pts.sort((p, q) => p[1] - q[1]);
   for (const [x, y, k] of pts) {
+    if (off(x, y, R * 0.36)) continue;
     const a = R * (0.066 + 0.03 * hash01(v, k, 361)), pitched = hash01(v, k, 362) < S.pitched, h = a * (0.75 + rise * 2.4 * hash01(k, v, 371));
     if (R > 20 && hash01(v, k, 363) < 0.13) { crown(g, x + a * 0.4, y, R * 0.1, LEAF[style === 2 ? 1 : 0]); continue; }
     block(g, x, y, a, h, S.walls[(hash01(v, k, 351) * S.walls.length) | 0], pitched && h < a * 1.7 ? S.roofs[(hash01(v, k, 352) * S.roofs.length) | 0] : null, R >= 40 && h > a * 1.1 ? a * 0.55 : 0);
@@ -420,6 +430,7 @@ export function city(g: Ctx, R: number, v: number, size: number, style: number, 
   b.sort((p, q) => p[1] - q[1]);
   let top: Pt = [0, 0];
   for (const [x, y, h, r, mid] of b) {
+    if (off(x, y - h / 2, h / 2 + a * 1.4)) { if (y - h < top[1]) top = [x, y - h]; continue; }
     if (mid < 0) { crown(g, x, y, R * 0.12, LEAF[style === 2 ? 1 : 0]); continue; }
     const tower = h > R * 0.34, w = tower ? GLASS[(r * 97) % 3 | 0] : S.walls[(r * 53) % 1 < 0.62 ? main : (r * 89) % S.walls.length | 0];
     block(g, x, y, a * (tower ? 0.74 : 0.86), h, w, !tower && h < R * 0.15 && (r * 53) % 1 < S.pitched ? S.roofs[(r * 71) % S.roofs.length | 0] : null, R >= 22 && h > a ? Math.max(R * (R > 60 ? 0.044 : 0.034), 2.2) : 0);

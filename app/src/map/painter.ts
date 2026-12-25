@@ -11,7 +11,7 @@ import * as N from './land';
 import { Ground } from './ground';
 import { Sprites, stamp } from './sprites';
 import { Sky, nightfall } from './night';
-import { hasLight, paintDay, paintSnow } from './light';
+import { dayAmount, hasLight, paintDay, paintSnow } from './light';
 import { districtStyle } from '../ui/icons';
 
 export interface PaintStyle {
@@ -216,7 +216,7 @@ export class Painter {
     const Y = (i: number) => -d.y[i] * s - oy;
     const Rf = R + (R < 6 ? 0.6 : 0.35);
     this.size = T;
-    this.lit = hasLight('day');
+    this.lit = this.light && hasLight('day');
     const lights = style.lens?.lens.key === 'lights', lens = lights ? null : style.lens, W = lens ? d.water : this.surface.wet;
     let land = false, sea = false, rim = false; // rim: land that ends in this tile (coast or edge of the map)
     for (const i of list) {
@@ -249,8 +249,9 @@ export class Painter {
       } else if (land) {
         ctx.save();
         if (rim) { ctx.setTransform(s, 0, 0, s, -ox, -oy); ctx.clip(this.surface.landPath); ctx.setTransform(1, 0, 0, 1, 0, 0); }
-        this.surface.paint(ctx, s, ox, oy, T, this.lit && R > 2 && R < 8 ? 4 : st, true, false, this.lit);
-        paintSnow(ctx, s, ox, oy, T); paintDay(ctx, s, ox, oy, T);
+        this.surface.paint(ctx, s, ox, oy, T, this.lit && R > 2 && R < 8 ? 4 : st, true, false, this.lit, R > 60 ? (g, s1, x, y, n) => { paintSnow(g, s1, x, y, n); paintDay(g, s1, x, y, n, dayAmount(s)); } : undefined);
+        // close in the light holds no more detail than the samples of the ground: it was laid over them
+        if (R <= 60) { paintSnow(ctx, s, ox, oy, T); paintDay(ctx, s, ox, oy, T); }
         if (R >= 10) { ctx.fillStyle = this.grain!; ctx.fillRect(0, 0, T, T); }
         if (sea && rim && R >= 5) { // sand along the water
           ctx.strokeStyle = 'rgba(240,222,172,0.55)'; ctx.lineWidth = R * 0.36; ctx.lineCap = 'round'; ctx.stroke(this.shore!);
@@ -359,6 +360,8 @@ export class Painter {
   }
 
   /** the baked light of the real terrain is in: it replaces the modelled shading and the small ridges and hills */
+  /** the baked light may be used. Turned on for all tiles at one moment (MapView.addLight), so that none are mixed */
+  light = false;
   private lit = false;
   /** side of the tile being painted */
   private size = 512;
@@ -366,7 +369,7 @@ export class Painter {
   private put(ctx: CanvasRenderingContext2D, key: string, x: number, y: number, R: number, l: number, t: number, r: number, b: number, draw: (g: CanvasRenderingContext2D) => void) {
     if (x + r * R < 0 || x - l * R > this.size || y + b * R < 0 || y - t * R > this.size) return; // not on this tile
     if (R <= STAMP_R) { stamp(ctx, SPRITES.get(key, R, l, t, r, b, draw), x, y); return; }
-    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); draw(ctx); ctx.restore();
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); N.onTile(x, y, this.size); draw(ctx); N.whole(); ctx.restore();
   }
   /** one of n layouts for hex i */
   private pick(i: number, n: number) { return (hash01(this.d.q[i], this.d.r[i], 900 + n) * n) | 0; }
@@ -452,6 +455,8 @@ export class Painter {
     if (rel === 1) { if (R >= (this.lit ? 60 : 9)) { const v = this.pick(i, 4); this.put(ctx, `hill${v}`, cx, cy, R, 1.1, 1.1, 1.1, 1.1, (g) => N.hills(g, R, v)); } return; }
     const high = this.summit(i);
     if (!high && (R < 5 || (this.lit && (lens || R < 60)))) return;
+    // close in, small ridges on every other hex: the light of the real terrain says the rest
+    if (!high && this.lit && hash01(d.q[i], d.r[i], 917) < 0.5) return;
     const e = d.elev && Number.isFinite(d.elev[i]) ? d.elev[i] : 2500, top = Math.max(e, this.num('elev_max', i));
     const v = this.pick(i, high ? 5 : 8), tn = d.terrainKeys[d.terrain[i]];
     const snow = lens ? 0 : e > 5000 || (high && top > 7000) ? 3 : e > 4300 || top > 6200 ? 2 : tn === 'snow' || top > 4900 ? 1 : 0;
@@ -549,6 +554,7 @@ export class Painter {
       const vis = li.items.filter((o) => o.x1 >= wx0 && o.x0 <= wx1 && o.y1 >= wy0 && o.y0 <= wy1);
       if (!vis.length) continue;
       // one path per width: crossings do not darken, and each course is laid out once for all its passes
+      const ties = /rail/i.test(key);
       const lay = (dashed: boolean) => {
         const byW = new Map<number, Path2D>();
         for (const o of vis) {
@@ -558,15 +564,16 @@ export class Painter {
           if (!p) byW.set(o.order, (p = new Path2D()));
           const c = o.it.coords, n = c.length, PX = (k: number) => c[k][0] * s - ox, PY = (k: number) => -c[k][1] * s - oy;
           // close in, bends are rounded through the middle of each stretch, and a plain line keeps only the stretches near
-          // the tile (a dashed one is laid out whole, or its dashes would not meet at the tile edge)
+          // the tile. Sleepers start afresh on every stretch, so that neighbouring tiles agree on them; other dashed lines are
+          // laid out whole for the same reason
           if (R <= 20 || n < 3) { p.moveTo(PX(0), PY(0)); for (let k = 1; k < n; k++) p.lineTo(PX(k), PY(k)); continue; }
-          const far = (a: number, b: number) => !dashed && ((a < -R && b < -R) || (a > T + R && b > T + R));
+          const far = (a: number, b: number) => (!dashed || ties) && ((a < -R && b < -R) || (a > T + R && b > T + R));
           let on = false;
           for (let k = 0; k < n - 1; k++) { // stretch k: from the middle before point k + 1 to the middle after it
             const x0 = k ? (PX(k) + PX(k + 1)) / 2 : PX(0), y0 = k ? (PY(k) + PY(k + 1)) / 2 : PY(0), x1 = PX(k + 1), y1 = PY(k + 1);
             const last = k === n - 2, x2 = last ? x1 : (x1 + PX(k + 2)) / 2, y2 = last ? y1 : (y1 + PY(k + 2)) / 2;
             if ((far(x0, x1) && far(x1, x2)) || (far(y0, y1) && far(y1, y2))) { on = false; continue; }
-            if (!on) { p.moveTo(x0, y0); on = true; }
+            if (!on || (dashed && ties)) { p.moveTo(x0, y0); on = true; }
             if (last) p.lineTo(x1, y1); else p.quadraticCurveTo(x1, y1, x2, y2);
           }
         }

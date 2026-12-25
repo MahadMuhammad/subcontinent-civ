@@ -7,9 +7,9 @@ import type { City, FeatureLayer, Wonder } from '../types';
 import { parseColor, rgb, scale as scaleC, lighten } from '../color';
 import { CORNERS, S, clamp, hash01 } from './geom';
 import { Painter, FOG_BG, type PaintStyle } from './painter';
-import { Daylight } from './daylight';
+import { Daylight, type LightChoice } from './daylight';
 import { loadLight } from './light';
-import { glowIn } from './night';
+import { glowIn, nightTint, type Sky } from './night';
 import { wonderFame } from './fame';
 import { derive, describeHex, type Derived } from './derive';
 import { MapLabels } from './labels';
@@ -146,7 +146,7 @@ export class MapView {
     const p = new Painter(this.d);
     this.dv = derive(this.d);
     p.dv = this.dv;
-    p.sky = this.painter.sky;
+    p.sky = this.painter.sky; p.light = this.painter.light;
     this.painter = p;
     this.districtAt = this.dv.districtAt;
     this.cityCentres = this.dv.cityCentres;
@@ -158,7 +158,8 @@ export class MapView {
   }
 
   private lightAsked = false;
-  /** the baked light of the terrain, fetched once everything else is in, and dissolved in */
+  /** the baked light of the terrain, fetched once everything else is in, and dissolved in. Never in the middle of a
+   *  film: there it waits for the end, unless the gate or a drawn scene covers the map */
   private addLight() {
     if (this.lightAsked) return;
     this.lightAsked = true;
@@ -166,6 +167,9 @@ export class MapView {
     setTimeout(async () => {
       const [ok] = await Promise.all([loadLight('day'), loadLight('snow')]);
       if (!ok) return;
+      const seen = () => document.body.classList.contains('ix-film') && !document.querySelector('.ix-gate, canvas.ix-drift:not(.out)');
+      while (seen()) await new Promise((r) => setTimeout(r, 250));
+      this.painter.light = true;
       if (!reducedMotion()) this.crossfade(700);
       this.setStyle({});
     }, 1500);
@@ -283,6 +287,13 @@ export class MapView {
    *  an hour of Indian time (0 to 24) or a time stamp in ms */
   get daylight() { return this.light.mode; }
   set daylight(v: 'auto' | 'day' | number) { this.light.mode = v; }
+  /** the visitor's own choice, remembered */
+  get lightChoice() { return this.light.choice; }
+  set lightChoice(v: LightChoice) { this.light.choice = v; }
+  /** called whenever the light of the map changes */
+  set onLight(f: () => void) { this.light.onChange = f; }
+  /** a colour of the painted land in the light of the moment (the small map) */
+  inLight(i: number, c: [number, number, number]) { const k = this.painter.sky?.dark(this.d.x[i], this.d.y[i]) ?? 0; return k > 0.01 && !this.d.water[i] ? nightTint(this.d, this.cityCentres, i, c, k) : k > 0.01 ? c.map((v, q) => Math.round(v + ([8, 18, 42][q] - v) * 0.6 * k)) as [number, number, number] : c; }
   /** how dark the painted land is at a point of the map: 0 day .. 1 night (0 in the data-coloured views) */
   darkAt(x: number, y: number) { return this.light.darkAt(x, y); }
 
@@ -290,7 +301,7 @@ export class MapView {
    *  not the names) is kept at full strength until the new one is completely painted, then fades over `ms`, so old
    *  and new colours never stand side by side. It moves with the camera. If painting takes longer than HOLD the
    *  fade starts anyway. Timed on rAF timestamps. Reduced motion holds, then cuts. */
-  private ghost: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number | null; start: number | null; dur: number; frame: number; day: boolean } | null = null;
+  private ghost: { c: HTMLCanvasElement; x: number; y: number; s: number; at: number | null; start: number | null; dur: number; frame: number; day: boolean; sky: Sky | null } | null = null;
   private spare: HTMLCanvasElement | null = null;
   crossfade(ms = 320) {
     // deterministic capture paints everything in one frame: nothing to hide
@@ -304,19 +315,24 @@ export class MapView {
     const g = c.getContext('2d', { alpha: false })!;
     this.paintLand(g);
     if (old) { this.paintGhost(g, old); this.spare = old.c; }
-    this.ghost = { c, x: this.cam.x, y: this.cam.y, s: this.cam.s, at: null, start: null, dur: ms, frame: this.frameNo, day: !this.style.lens };
+    this.ghost = { c, x: this.cam.x, y: this.cam.y, s: this.cam.s, at: null, start: null, dur: ms, frame: this.frameNo, day: !this.style.lens, sky: this.painter.sky };
     this.dirty = true;
   }
 
   private ghostT(g: NonNullable<MapView['ghost']>) { return g.start === null ? 0 : clamp((this.lastTs - g.start) / g.dur, 0, 1); }
 
-  /** how far a change of view has got: `day` is the look that owns the names now, `a` their strength (they change
-   *  colour at the half-way point of the fade, while they are faint) */
-  nameLook(): { day: boolean; a: number } {
-    const g = this.ghost, now = !this.style.lens;
-    if (!g || g.day === now) return { day: now, a: 1 };
+  /** the look of a name at a place: `day` = dark ink on daylight land, else light on dark (data views, and the land
+   *  once dusk has passed there); `a` = its strength. During a change of view or light a name changes colour at the
+   *  half-way point of the fade, while it is faint */
+  nameLookAt(x: number, y: number): { day: boolean; a: number } {
+    const g = this.ghost, light = (s: Sky | null) => !s || s.dark(x, y) < 0.35;
+    return this.lookAt(!this.style.lens && light(this.painter.sky), !!g && g.day && light(g.sky));
+  }
+  private lookAt(now: boolean, was: boolean): { day: boolean; a: number } {
+    const g = this.ghost;
+    if (!g || was === now) return { day: now, a: 1 };
     const t = this.ghostT(g);
-    return { day: t < 0.5 ? g.day : now, a: Math.abs(1 - 2 * t) };
+    return { day: t < 0.5 ? was : now, a: Math.abs(1 - 2 * t) };
   }
 
   /** 0..1: how far the new view has come through (1 when nothing is changing) */
@@ -636,8 +652,7 @@ export class MapView {
     // 16th-century fort next to a 48,000-year-old cave)
     const wonders = state.showWonders && this.cam.s >= 0.4 ? this.layoutWonders(rects) : [];
     const wrects = wonders.map((w) => w.rect);
-    const look = this.nameLook();
-    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], look, this.nations) : [];
+    const lrects = this.showLabels ? this.labels.draw(ctx, [...rects, ...wrects, ...this.nations.map((n) => n.rect)], this.nations) : [];
     if (!this.ancient) this.drawFeatures();
     if (wonders.length) this.drawWonders(wonders, [...rects, ...wrects, ...lrects]);
     this.drawBanners(banners);
@@ -930,8 +945,9 @@ export class MapView {
     return this.free;
   }
 
-  /** a view whose own picture is small points of light: names step back and leave it the stage */
-  private get quiet() { return state.lens === 'lights'; }
+  /** where the picture is small points of light (the lights view, the land at night) names step back and leave it the
+   *  stage: 2 in the lights view, 1 at night, where the capitals of the countries keep their plates */
+  private quietAt(c: City) { return state.lens === 'lights' ? 2 : this.style.lens || c.capital === 'national' || !((this.painter.sky?.dark(c.x, c.y) ?? 0) > 0.5) ? 0 : 1; }
 
   private nameSprite(c: City, strong: boolean) {
     return this.sprite(`town:${c.id}:${strong ? 1 : 0}`, () => townName(c, this.dpr, strong));
@@ -959,17 +975,22 @@ export class MapView {
       const o = this.overview.layout({
         toScreen: (x, y) => this.toScreen(x, y), toWorld: (x, y) => this.toWorld(x, y),
         free: [4, ins.top + 4, this.W - 4 - ins.right, this.H - ins.bottom - 4], avoid: this.keep,
-        plate: (c) => { const s = this.quiet && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
+        plate: (c) => { const s = this.quietAt(c) && c.id !== sel0 ? this.nameSprite(c, true) : this.plateSprite(c, tier, c.id === sel0); return { w: s.width / this.dpr, h: s.height / this.dpr }; },
         nameWidth: (t, size, sp) => this.labels.nameWidth(ctx, t, size, sp),
         selected: sel0, nations: this.showLabels, compact: small, maxPlates: small ? 18 : 26,
+        mood: state.lens === 'lights' ? 'lights' : this.style.lens ? '' : String(this.painter.sky?.at ?? ''),
       });
       this.nations = o.nations;
       this.dots = o.dots;
       const named = new Set(o.plates.map((p) => p.c.id));
-      ctx.fillStyle = 'rgba(255,243,208,0.9)';
       ctx.strokeStyle = 'rgba(30,20,10,0.55)'; ctx.lineWidth = 1;
-      for (const t of o.dots) if (!named.has(t.c.id)) { ctx.beginPath(); ctx.arc(t.sx, t.sy, 1.8 + Math.min(1.2, t.c.size / 24), 0, 6.283); ctx.fill(); ctx.stroke(); }
-      for (const p of o.plates) { const plain = this.quiet && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
+      const night = !!this.painter.sky && !this.style.lens;
+      for (const t of o.dots) if (!named.has(t.c.id)) {
+        const q = night && this.quietAt(t.c) > 0;
+        ctx.fillStyle = q ? 'rgba(255,243,208,0.5)' : 'rgba(255,243,208,0.9)';
+        ctx.beginPath(); ctx.arc(t.sx, t.sy, (1.8 + Math.min(1.2, t.c.size / 24)) * (q ? 0.62 : 1), 0, 6.283); ctx.fill(); if (!q) ctx.stroke();
+      }
+      for (const p of o.plates) { const plain = this.quietAt(p.c) > 0 && p.c.id !== sel0; out.push({ ...p, spr: plain ? this.nameSprite(p.c, true) : this.plateSprite(p.c, tier, p.c.id === sel0), plain }); }
       return out;
     }
     // history mode: today's city banners would bury the realm names, so they wait for regional zoom
@@ -977,7 +998,8 @@ export class MapView {
     const vis: { c: City; sx: number; sy: number; wt: number }[] = [];
     for (const c of d.cities) {
       let wt = none ? 3 : this.overview.weight(c, this.cam.s);
-      if (this.quiet && wt < 2) wt++;
+      const q = this.quietAt(c);
+      if (q === 2 ? wt < 2 : q === 1 && wt === 0) wt++;
       if (c.id === sel0) wt = 0;
       if (wt > 2) continue;
       const [sx, sy] = this.toScreen(c.x, c.y);
@@ -991,7 +1013,7 @@ export class MapView {
     for (const { c, sx, sy, wt } of vis) {
       if (wt) {
         // a town: its dot (closer in its buildings show) and, if there is room, its plain name beside it
-        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quiet ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quiet) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
+        if (R < 26) { ctx.fillStyle = `rgba(255,243,208,${(this.quietAt(c) ? 0.5 : 0.9) * (sel0 >= 0 ? 1 - 0.55 * state.spotlight : 1)})`; ctx.beginPath(); ctx.arc(sx, sy, dotR(c), 0, 6.283); ctx.fill(); if (!this.quietAt(c)) { ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.stroke(); } }
         if (wt > 1) continue;
       }
       const sel = state.selectedCity === c.id;

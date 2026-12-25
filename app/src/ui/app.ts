@@ -1287,6 +1287,7 @@ export class App {
       if (!lineKeys.includes('rivers')) lineKeys.unshift('rivers');
       el.innerHTML = `<h4>Borders / worldview</h4><select id="wv-select">${(d.meta.worldviews || []).map((w) => `<option value="${esc(w.key)}"${w.key === state.worldview ? ' selected' : ''}>${esc(w.name)}</option>`).join('')}</select>
         <div class="small muted" style="margin:4px 2px">Disputed areas are always hatched. Default is de facto control.</div>
+        <h4>Day and night</h4><select id="light-select" aria-label="Day and night">${[['auto', 'As it is now'], ['day', 'Always day'], ['night', 'Always night']].map(([k, n]) => `<option value="${k}"${k === this.map.lightChoice ? ' selected' : ''}>${n}</option>`).join('')}</select>
         <h4>Map</h4>
         ${this.toggleItem('yields', '🌾', 'Yield icons', state.showYields)}
         ${this.toggleItem('wonders', '🏛', `Wonders`, state.showWonders, d.wonders.length)}
@@ -1298,6 +1299,7 @@ export class App {
         <h4>Lines</h4>
         ${lineKeys.map((k) => this.toggleItem(k, '', titleCase(k), state.lineLayers.has(k), d.lines[k]?.length, lineStyle(k).color)).join('')}
         ${[...fg.entries()].map(([g, ks]) => `<h4>${esc(g)}</h4>${ks.map((k) => this.toggleItem(k, d.features[k].icon || '•', d.features[k].name || k, state.featureLayers.has(k), d.features[k].items?.length)).join('')}`).join('')}`;
+      ($('#light-select', el) as HTMLSelectElement).onchange = (e) => { this.map.lightChoice = (e.target as HTMLSelectElement).value as 'auto' | 'day' | 'night'; };
       ($('#wv-select', el) as HTMLSelectElement).onchange = (e) => this.setWorldview((e.target as HTMLSelectElement).value);
       el.onclick = (e) => {
         const it = (e.target as HTMLElement).closest('[data-layer]') as HTMLElement | null;
@@ -1870,6 +1872,7 @@ export class App {
     c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); drag(e); c.onpointermove = drag; });
     c.addEventListener('pointerup', () => { c.onpointermove = null; });
     this.drawMiniBase();
+    this.map.onLight = () => this.drawMiniBase();
   }
 
   private miniXform(w: number, h: number) {
@@ -1893,14 +1896,15 @@ export class App {
     const b = d.meta.bounds;
     const { k, ox, oy } = this.miniXform(w, h);
     const C = d.wvCountry[state.worldview] || d.wvCountry.defacto;
-    const sz = Math.max(1, 20 * k * 1.05);
     const st = { lens: this.lensScale && this.lensScale.lens.column !== 'terrain' ? this.lensScale : null, worldview: state.worldview, lineLayers: [], grid: false };
     for (let i = 0; i < d.n; i++) {
       const x = (d.x[i] - b.minx) * k + ox, y = (b.maxy - d.y[i]) * k + oy;
-      const c = this.map.painter.baseColor(i, st, 3);
+      const c0 = this.map.painter.baseColor(i, st, 3), c = c0 && !st.lens ? this.map.inLight(i, c0) : c0;
       const al = this.map.painter.alphaOf(i);
       g.fillStyle = c ? rgb(c, al) : '#5a5e64';
-      g.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+      // edge to edge on whole pixels: overlaps and gaps showed as stripes
+      const px = (v: number) => Math.round(v * dpr) / dpr, x0 = px(x - 10 * k), y0 = px(y - 8.66 * k);
+      g.fillRect(x0, y0, Math.max(1 / dpr, px(x + 10 * k) - x0), Math.max(1 / dpr, px(y + 8.66 * k) - y0));
     }
     // country outlines
     g.fillStyle = 'rgba(255,240,200,0.75)';

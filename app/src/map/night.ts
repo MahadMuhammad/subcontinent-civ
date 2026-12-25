@@ -29,6 +29,8 @@ export class Sky {
     this.dec = Math.asin(Math.sin(e) * Math.sin(L));
     this.gha = (280.46062 + 360.98564737 * J) * RAD - Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
   }
+  /** deep night all over the map, whatever the hour */
+  static midnight() { return new Sky(Date.UTC(2026, 0, 1, 18, 45)); }
   /** height of the sun in degrees at a point of the map (km) */
   sun(x: number, y: number): number {
     if (this.at === null) return -90;
@@ -62,13 +64,19 @@ function lamps(d: Data, cities: Map<number, unknown>) {
     lampFor = d;
     const o = (lampOf = new Uint8Array(d.n)), v = (d.cols.ntl || []) as unknown[];
     for (let i = 0; i < d.n; i++) {
-      const x = typeof v[i] === 'number' ? (v[i] as number) : 0, f = x / 440, n = Math.floor(f);
+      const x = typeof v[i] === 'number' ? (v[i] as number) : 0, g = x / 440, f = g < 4 ? 4 * Math.pow(g / 4, 0.65) : g, n = Math.floor(f); // faint light is lifted, as the eye does in the dark
       o[i] = Math.min(MOST, n + (hash01(d.q[i], d.r[i], 712) < f - n ? 1 : 0));
     }
     for (const i of cities.keys()) if (o[i] < 2) o[i] = 2; // no town on the map stays dark
     bright = Int32Array.from([...o.keys()].filter((i) => o[i] >= BRIGHT || cities.has(i)));
   }
   return lampOf;
+}
+
+/** colour of a hex on the small map at darkness k: sunk into the night, warm where there are lamps */
+export function nightTint(d: Data, cities: Map<number, unknown>, i: number, c: [number, number, number], k: number): [number, number, number] {
+  const a = 0.72 * k, w = k * Math.min(0.95, Math.pow(lamps(d, cities)[i] / 26, 0.95));
+  return [0, 1, 2].map((q) => { const v = c[q] * (1 - a) + [9, 20, 46][q] * a; return Math.round(v + ([255, 196, 112][q] - v) * w); }) as [number, number, number];
 }
 
 /** the picture of the city glow is fetched when the first tile falls dark; map.ts repaints when it is in */
@@ -86,13 +94,13 @@ export function nightfall(ctx: CanvasRenderingContext2D, sky: Sky, d: Data, citi
   let most = 0, any = 0, least = 1;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = (ox + (i - 0.5) * st) / s, y = -(oy + (j - 0.5) * st) / s, a = sky.sun(x, y), k = smooth(DAY, NIGHT, a), o = (j * N + i) * 4;
-    const w = clamp(1 - Math.abs(a + 0.5) / DUSK, 0, 1) * 0.42, n = k * (full ? 0.84 : 0.77);
+    const w = clamp(1 - Math.abs(a + 0.5) / DUSK, 0, 1) * 0.42, n = k * (full ? 0.84 : 0.73);
     // dark over dusk, as one colour with one opacity
     const al = n + w * (1 - n);
     most = Math.max(most, k); least = Math.min(least, k); any = Math.max(any, al);
     if (al <= 0) continue;
     const m = (cn: number, cw: number) => (cn * n + cw * w * (1 - n)) / al;
-    p[o] = m(7, 178); p[o + 1] = m(18, 92); p[o + 2] = m(50, 54); p[o + 3] = al * 255;
+    p[o] = m(9, 178); p[o + 1] = m(22, 92); p[o + 2] = m(55, 54); p[o + 3] = al * 255;
   }
   if (any < 0.004) return;
   vg.putImageData(im, 0, 0);
