@@ -170,6 +170,7 @@ def build_cityinfo(ctx, cities):
             if v is None or (isinstance(v, (str, list, dict)) and len(v) == 0):
                 continue
             rec[k] = v
+        rec["name"] = c["name"]  # the app matches a chronicle to its city by name, so a renamed city keeps its chronicle
         if isinstance(rec.get("nicknames"), list):
             nk = [str(n).strip().strip('"“”') for n in rec["nicknames"] if isinstance(n, str)]
             nk = [n for n in nk if len(n) >= 5 and not n.startswith("(") and not (n.isupper() and " " not in n)]

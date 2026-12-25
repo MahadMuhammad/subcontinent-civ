@@ -1,131 +1,12 @@
 {
- "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' removes a wrong-person/wrong-place entry; 'description' replaces a vandalised Wikidata description (and keeps an entry the exclusion policy would otherwise drop); 'name' replaces a vandalised label. Everything not listed here is screened by rules.sanitize_great_people() (see docs/data_bugfix_log.md). Each 'drop' added in December 2026 names its kind; politicians, rulers and revolutionaries who are only controversial are kept. Office-holders carry the date they were checked in 'as_of'.",
+ "_doc": "Applied in rules.apply_corrections() to culture/points_great_people.parquet at integration (data/interim is not edited). 'drop' is the complete list of people left out of Great People: each one was decided by name against one rule, and no word in a description removes anybody. The rule: leave out leaders and members of armed groups that attacked civilians who are known only for that; assassins and organised criminals; people known only for a crime or a spying case; and victims or private people known only for what was done to them. People who held elected office, led a legal party, or are known for scholarship, art or public work stay, however controversial, whatever their country, faith, party or cause; people who fought colonial rule stay; an even case stays with a neutral description. 'kind' names the part of the rule. 'reviewed_keep' lists the people first left out by a word filter and then kept. 'description' and 'name' replace a wrong, outdated or vandalised text; office-holders carry the date they were checked in 'as_of'. 'birth_year' replaces a year (null: only the decade or century is known, so none is shown; 'was' is the imported value). 'place' moves a birthplace that the source puts in the wrong spot.",
  "drop": [
   {
-   "wikidata": "Q222815",
-   "name": "Daniel Jarque",
-   "why": "Spanish footballer born in Barcelona (1983); Wikidata/SPARQL join gave birth year 2001 and birthplace 'Sri Lanka' (wrong person/place).",
-   "source": "https://en.wikipedia.org/wiki/Daniel_Jarque"
-  },
-  {
-   "wikidata": "Q30644956",
-   "name": "Shrinivash vanzara (…)",
-   "why": "Overwritten Wikidata item: self-promotion for a private local figure with an impossible birth year (1580).",
-   "source": "https://www.wikidata.org/wiki/Q30644956"
-  },
-  {
-   "wikidata": "Q58198703",
-   "name": "Asia Bibi",
-   "why": "Living person acquitted of a blasphemy charge and living in hiding; listing her birthplace is a safety risk.",
-   "source": "https://www.wikidata.org/wiki/Q58198703"
-  },
-  {
-   "wikidata": "Q2855185",
-   "name": "Rizana Nafeek",
-   "why": "Notable only through a disputed criminal conviction and execution.",
-   "source": "https://www.wikidata.org/wiki/Q2855185"
-  },
-  {
-   "wikidata": "Q2203378",
-   "name": "Hina Saleem",
-   "why": "Murder victim; not a fit for a laudatory list.",
-   "source": "https://www.wikidata.org/wiki/Q2203378"
-  },
-  {
-   "wikidata": "Q7240234",
-   "name": "Premawathie Manamperi",
-   "why": "Murder victim; not a fit for a laudatory list.",
-   "source": "https://www.wikidata.org/wiki/Q7240234"
-  },
-  {
-   "wikidata": "Q1400560",
-   "name": "Selvarasa Pathmanathan",
-   "why": "Living person described only by a criminal label.",
-   "source": "https://www.wikidata.org/wiki/Q1400560"
-  },
-  {
-   "wikidata": "Q2442752",
-   "name": "Maulana Fazlullah",
+   "wikidata": "Q29862068",
+   "name": "Abdul Haseeb Logari",
    "kind": "armed group",
-   "why": "Head of the Tehrik-i-Taliban Pakistan, the group behind the 2014 Peshawar school massacre.",
-   "source": "https://en.wikipedia.org/wiki/Fazlullah_Hayat"
-  },
-  {
-   "wikidata": "Q317426",
-   "name": "Abdul Rashid Ghazi",
-   "kind": "armed group",
-   "why": "Militant cleric who led the armed Lal Masjid (Red Mosque) movement and was killed in the 2007 siege.",
-   "source": "https://en.wikipedia.org/wiki/Abdul_Rashid_Ghazi"
-  },
-  {
-   "wikidata": "Q308528",
-   "name": "Abdul Aziz Ghazi",
-   "kind": "armed group",
-   "why": "Militant cleric of Lal Masjid (Red Mosque), leader of the armed movement of 2007.",
-   "source": "https://en.wikipedia.org/wiki/Abdul_Aziz_Ghazi"
-  },
-  {
-   "wikidata": "Q70794947",
-   "name": "Mufti Noor Mehsud",
-   "kind": "armed group",
-   "why": "Head of the Tehrik-i-Taliban Pakistan since 2018, designated a global terrorist by the UN.",
-   "source": "https://en.wikipedia.org/wiki/Noor_Wali_Mehsud"
-  },
-  {
-   "wikidata": "Q25830902",
-   "name": "Hafiz Saeed Khan",
-   "kind": "armed group",
-   "why": "First leader of the Islamic State's Khorasan branch.",
-   "source": "https://en.wikipedia.org/wiki/Hafiz_Saeed_Khan"
-  },
-  {
-   "wikidata": "Q7961908",
-   "name": "Wali-ur-Rehman",
-   "kind": "armed group",
-   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan.",
-   "source": "https://en.wikipedia.org/wiki/Wali-ur-Rehman"
-  },
-  {
-   "wikidata": "Q5434469",
-   "name": "Faqir Mohammed",
-   "kind": "armed group",
-   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan and its commander in Bajaur.",
-   "source": "https://en.wikipedia.org/wiki/Faqir_Mohammed"
-  },
-  {
-   "wikidata": "Q732375",
-   "name": "Hakimullah Mehsud",
-   "kind": "armed group",
-   "why": "Second leader of the Tehrik-i-Taliban Pakistan.",
-   "source": "https://en.wikipedia.org/wiki/Hakimullah_Mehsud"
-  },
-  {
-   "wikidata": "Q3920972",
-   "name": "Zakiur Rehman Lakhvi",
-   "kind": "armed group",
-   "why": "Operations commander of Lashkar-e-Taiba, charged over the 2008 Mumbai attacks.",
-   "source": "https://en.wikipedia.org/wiki/Zakiur_Rehman_Lakhvi"
-  },
-  {
-   "wikidata": "Q18012203",
-   "name": "Asim Umar",
-   "kind": "armed group",
-   "why": "Leader of Al-Qaeda in the Indian Subcontinent.",
-   "source": "https://en.wikipedia.org/wiki/Asim_Umar"
-  },
-  {
-   "wikidata": "Q98957704",
-   "name": "Hafiz Abdul Salam Bhuttavi",
-   "kind": "armed group",
-   "why": "Founding member and deputy leader of Lashkar-e-Taiba, listed by the UN Security Council.",
-   "source": "https://en.wikipedia.org/wiki/Abdul_Salam_Bhuttavi"
-  },
-  {
-   "wikidata": "Q16188965",
-   "name": "Muhammad Ahsan Dar",
-   "kind": "armed group",
-   "why": "Founder and first chief of Hizbul Mujahideen.",
-   "source": "https://en.wikipedia.org/wiki/Muhammad_Ahsan_Dar"
+   "why": "Leader of the Islamic State's Khorasan branch.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Haseeb_Logari"
   },
   {
    "wikidata": "Q19898981",
@@ -135,39 +16,32 @@
    "source": "https://en.wikipedia.org/wiki/Abdul_Majeed_Dar"
   },
   {
-   "wikidata": "Q24302421",
-   "name": "Farooq Ahmed Dar",
+   "wikidata": "Q42941240",
+   "name": "Abdul Rahman Ghaleb",
    "kind": "armed group",
-   "why": "Known only as a militant commander of the Jammu Kashmir Liberation Front in 1990.",
-   "source": "https://en.wikipedia.org/wiki/Farooq_Ahmed_Dar"
+   "why": "Leader of the Islamic State's Khorasan branch.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rahman_Ghaleb"
   },
   {
-   "wikidata": "Q7322185",
-   "name": "Riaz Basra",
+   "wikidata": "Q16057938",
+   "name": "Abdul Rauf Azhar",
    "kind": "armed group",
-   "why": "Founder of Lashkar-e-Jhangvi, a sectarian killing group.",
-   "source": "https://en.wikipedia.org/wiki/Riaz_Basra"
+   "why": "Leader of Jaish-e-Mohammed, tied to the 1999 airliner hijacking.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rauf_Azhar"
   },
   {
-   "wikidata": "Q5653372",
-   "name": "Haq Nawaz Jhangvi",
+   "wikidata": "Q976224",
+   "name": "Abdullah Mehsud",
    "kind": "armed group",
-   "why": "Founder of the sectarian militant organisation Sipah-e-Sahaba.",
-   "source": "https://en.wikipedia.org/wiki/Haq_Nawaz_Jhangvi"
+   "why": "Taliban commander in South Waziristan who took civilian engineers hostage in 2004.",
+   "source": "https://en.wikipedia.org/wiki/Abdullah_Mehsud"
   },
   {
-   "wikidata": "Q6780330",
-   "name": "Ali Sher Hyderi",
+   "wikidata": "Q69573",
+   "name": "Ajmal Kasab",
    "kind": "armed group",
-   "why": "Leader of the sectarian militant organisation Sipah-e-Sahaba.",
-   "source": "https://en.wikipedia.org/wiki/Ali_Sher_Hyderi"
-  },
-  {
-   "wikidata": "Q7136848",
-   "name": "Paresh Baruah",
-   "kind": "armed group",
-   "why": "Commander-in-chief of the armed group ULFA (Independent).",
-   "source": "https://en.wikipedia.org/wiki/Paresh_Baruah"
+   "why": "Gunman of Lashkar-e-Taiba in the 2008 Mumbai attacks.",
+   "source": "https://en.wikipedia.org/wiki/Ajmal_Kasab"
   },
   {
    "wikidata": "Q4076852",
@@ -177,25 +51,46 @@
    "source": "https://en.wikipedia.org/wiki/Allah_Nazar_Baloch"
   },
   {
-   "wikidata": "Q977233",
-   "name": "S. P. Thamilselvan",
+   "wikidata": "Q22278113",
+   "name": "Amir Hamza",
    "kind": "armed group",
-   "why": "Leader of the political wing of the Liberation Tigers of Tamil Eelam.",
-   "source": "https://en.wikipedia.org/wiki/S._P._Thamilselvan"
+   "why": "Co-founder of Lashkar-e-Taiba.",
+   "source": "https://en.wikipedia.org/wiki/Amir_Hamza_(Lashkar-e-Taiba)"
   },
   {
-   "wikidata": "Q3536190",
-   "name": "Rasaiah Parthipan",
+   "wikidata": "Q19840086",
+   "name": "Ashiq Hussain Faktoo",
    "kind": "armed group",
-   "why": "Known as a member of the Liberation Tigers of Tamil Eelam who died on hunger strike.",
-   "source": "https://en.wikipedia.org/wiki/Thileepan"
+   "why": "Commander of the armed group Jamiat-ul-Mujahideen, serving a life sentence for murder.",
+   "source": "https://en.wikipedia.org/wiki/Ashiq_Hussain_Faktoo"
   },
   {
-   "wikidata": "Q6966046",
-   "name": "Narmada Akka",
+   "wikidata": "Q18012203",
+   "name": "Asim Umar",
    "kind": "armed group",
-   "why": "Central committee member of the CPI (Maoist), an armed group.",
-   "source": "https://en.wikipedia.org/wiki/Narmada_Akka"
+   "why": "Leader of Al-Qaeda in the Indian Subcontinent.",
+   "source": "https://en.wikipedia.org/wiki/Asim_Umar"
+  },
+  {
+   "wikidata": "Q28840335",
+   "name": "Ataullah abu Ammar Jununi",
+   "kind": "armed group",
+   "why": "Leader of the Arakan Rohingya Salvation Army.",
+   "source": "https://en.wikipedia.org/wiki/Ataullah_abu_Ammar_Jununi"
+  },
+  {
+   "wikidata": "Q334902",
+   "name": "Baitullah Mehsud",
+   "kind": "armed group",
+   "why": "Founder of the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Baitullah_Mehsud"
+  },
+  {
+   "wikidata": "Q21066821",
+   "name": "Burhan Muzaffar Wani",
+   "kind": "armed group",
+   "why": "Commander of Hizbul Mujahideen, known only for that.",
+   "source": "https://en.wikipedia.org/wiki/Burhan_Wani"
   },
   {
    "wikidata": "Q4387230",
@@ -205,95 +100,587 @@
    "source": "https://en.wikipedia.org/wiki/Azad_(Maoist)"
   },
   {
-   "wikidata": "Q4133231",
-   "name": "Anuradha Ghandy",
+   "wikidata": "Q5434469",
+   "name": "Faqir Mohammed",
+   "kind": "armed group",
+   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan and its commander in Bajaur.",
+   "source": "https://en.wikipedia.org/wiki/Faqir_Mohammed"
+  },
+  {
+   "wikidata": "Q24302421",
+   "name": "Farooq Ahmed Dar",
+   "kind": "armed group",
+   "why": "Known only as an armed commander of the Jammu Kashmir Liberation Front.",
+   "source": "https://en.wikipedia.org/wiki/Farooq_Ahmed_Dar"
+  },
+  {
+   "wikidata": "Q98957704",
+   "name": "Hafiz Abdul Salam Bhuttavi",
+   "kind": "armed group",
+   "why": "Founding member and deputy leader of Lashkar-e-Taiba.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Salam_Bhuttavi"
+  },
+  {
+   "wikidata": "Q25830902",
+   "name": "Hafiz Saeed Khan",
+   "kind": "armed group",
+   "why": "First leader of the Islamic State's Khorasan branch.",
+   "source": "https://en.wikipedia.org/wiki/Hafiz_Saeed_Khan"
+  },
+  {
+   "wikidata": "Q732375",
+   "name": "Hakimullah Mehsud",
+   "kind": "armed group",
+   "why": "Second leader of the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Hakimullah_Mehsud"
+  },
+  {
+   "wikidata": "Q1387678",
+   "name": "Ilyas Kashmiri",
+   "kind": "armed group",
+   "why": "Commander of Harkat-ul-Jihad al-Islami and al-Qaeda.",
+   "source": "https://en.wikipedia.org/wiki/Ilyas_Kashmiri"
+  },
+  {
+   "wikidata": "Q3501481",
+   "name": "Kishenji",
+   "kind": "armed group",
+   "why": "Politburo member and armed commander of the CPI (Maoist).",
+   "source": "https://en.wikipedia.org/wiki/Kishenji"
+  },
+  {
+   "wikidata": "Q63358342",
+   "name": "Madvi Hidma",
+   "kind": "armed group",
+   "why": "Armed commander of the CPI (Maoist).",
+   "source": "https://en.wikipedia.org/wiki/Madvi_Hidma"
+  },
+  {
+   "wikidata": "Q16193232",
+   "name": "Malik Ishaq",
+   "kind": "armed group",
+   "why": "Leader of Lashkar-e-Jhangvi, a sectarian killing group.",
+   "source": "https://en.wikipedia.org/wiki/Malik_Ishaq"
+  },
+  {
+   "wikidata": "Q6783838",
+   "name": "Masood Azhar",
+   "kind": "armed group",
+   "why": "Founder of Jaish-e-Mohammed.",
+   "source": "https://en.wikipedia.org/wiki/Masood_Azhar"
+  },
+  {
+   "wikidata": "Q2442752",
+   "name": "Maulana Fazlullah",
+   "kind": "armed group",
+   "why": "Head of the Tehrik-i-Taliban Pakistan, the group behind the 2014 Peshawar school massacre.",
+   "source": "https://en.wikipedia.org/wiki/Fazlullah_Hayat"
+  },
+  {
+   "wikidata": "Q70794947",
+   "name": "Mufti Noor Mehsud",
+   "kind": "armed group",
+   "why": "Head of the Tehrik-i-Taliban Pakistan since 2018.",
+   "source": "https://en.wikipedia.org/wiki/Noor_Wali_Mehsud"
+  },
+  {
+   "wikidata": "Q16188965",
+   "name": "Muhammad Ahsan Dar",
+   "kind": "armed group",
+   "why": "Founder and first chief of Hizbul Mujahideen.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Ahsan_Dar"
+  },
+  {
+   "wikidata": "Q3764858",
+   "name": "Muppala Lakshmana Rao",
+   "kind": "armed group",
+   "why": "General secretary of the CPI (Maoist), an armed group.",
+   "source": "https://en.wikipedia.org/wiki/Ganapathy_(Maoist)"
+  },
+  {
+   "wikidata": "Q6966046",
+   "name": "Narmada Akka",
    "kind": "armed group",
    "why": "Central committee member of the CPI (Maoist), an armed group.",
-   "source": "https://en.wikipedia.org/wiki/Anuradha_Ghandy"
+   "source": "https://en.wikipedia.org/wiki/Narmada_Akka"
   },
   {
-   "wikidata": "Q560470",
-   "name": "Reginald Dyer",
-   "kind": "crime",
-   "why": "The officer who ordered the Jallianwala Bagh massacre of 1919.",
-   "source": "https://en.wikipedia.org/wiki/Reginald_Dyer"
+   "wikidata": "Q7136848",
+   "name": "Paresh Baruah",
+   "kind": "armed group",
+   "why": "Commander-in-chief of the armed group ULFA (Independent).",
+   "source": "https://en.wikipedia.org/wiki/Paresh_Baruah"
   },
   {
-   "wikidata": "Q6836678",
-   "name": "Chhota Shakeel",
-   "kind": "crime",
-   "why": "Known only as a member of the D-Company crime syndicate.",
-   "source": "https://en.wikipedia.org/wiki/Chhota_Shakeel"
+   "wikidata": "Q7266824",
+   "name": "Qari Hussain",
+   "kind": "armed group",
+   "why": "Trainer of suicide bombers for the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Qari_Hussain"
+  },
+  {
+   "wikidata": "Q7322185",
+   "name": "Riaz Basra",
+   "kind": "armed group",
+   "why": "Founder of Lashkar-e-Jhangvi, a sectarian killing group.",
+   "source": "https://en.wikipedia.org/wiki/Riaz_Basra"
+  },
+  {
+   "wikidata": "Q977233",
+   "name": "S. P. Thamilselvan",
+   "kind": "armed group",
+   "why": "Head of the political wing of the Liberation Tigers of Tamil Eelam; held no elected office and led no legal party.",
+   "source": "https://en.wikipedia.org/wiki/S._P._Thamilselvan"
+  },
+  {
+   "wikidata": "Q3377566",
+   "name": "Sajjad Afghani",
+   "kind": "armed group",
+   "why": "Commander of Harkat-ul-Mujahideen.",
+   "source": "https://en.wikipedia.org/wiki/Sajjad_Afghani"
+  },
+  {
+   "wikidata": "Q7429195",
+   "name": "Sayeed Salahudeen",
+   "kind": "armed group",
+   "why": "Leader of Hizbul Mujahideen; stood in the 1987 election but was not elected.",
+   "source": "https://en.wikipedia.org/wiki/Syed_Salahuddin"
+  },
+  {
+   "wikidata": "Q1400560",
+   "name": "Selvarasa Pathmanathan",
+   "kind": "armed group",
+   "why": "Arms buyer and, after 2009, head of the Liberation Tigers of Tamil Eelam.",
+   "source": "https://en.wikipedia.org/wiki/Selvarasa_Pathmanathan"
+  },
+  {
+   "wikidata": "Q26869236",
+   "name": "Shahidullah Shahid",
+   "kind": "armed group",
+   "why": "Spokesman of the Tehrik-i-Taliban Pakistan, then of the Islamic State's Khorasan branch.",
+   "source": "https://en.wikipedia.org/wiki/Shahidullah_Shahid"
+  },
+  {
+   "wikidata": "Q3534863",
+   "name": "Shanmugalingam Sivashankar",
+   "kind": "armed group",
+   "why": "Intelligence chief of the Liberation Tigers of Tamil Eelam.",
+   "source": "https://en.wikipedia.org/wiki/Pottu_Amman_(Tamil_militant)"
+  },
+  {
+   "wikidata": "Q3490785",
+   "name": "Sufi Muhammad",
+   "kind": "armed group",
+   "why": "Founder of the armed movement Tehreek-e-Nafaz-e-Shariat-e-Mohammadi.",
+   "source": "https://en.wikipedia.org/wiki/Sufi_Muhammad"
+  },
+  {
+   "wikidata": "Q2617534",
+   "name": "Thenmozhi Rajaratnam",
+   "kind": "armed group",
+   "why": "Suicide bomber of the Liberation Tigers of Tamil Eelam who killed Rajiv Gandhi and 14 others.",
+   "source": "https://en.wikipedia.org/wiki/Kalaivani_Rajaratnam"
+  },
+  {
+   "wikidata": "Q204016",
+   "name": "Velupillai Prabhakaran",
+   "kind": "armed group",
+   "why": "Founder and leader of the Liberation Tigers of Tamil Eelam.",
+   "source": "https://en.wikipedia.org/wiki/Velupillai_Prabhakaran"
+  },
+  {
+   "wikidata": "Q7961908",
+   "name": "Wali-ur-Rehman",
+   "kind": "armed group",
+   "why": "Deputy leader of the Tehrik-i-Taliban Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Wali-ur-Rehman"
+  },
+  {
+   "wikidata": "Q8049792",
+   "name": "Yasin Bhatkal",
+   "kind": "armed group",
+   "why": "Founder of the Indian Mujahideen, known for bombings.",
+   "source": "https://en.wikipedia.org/wiki/Yasin_Bhatkal"
+  },
+  {
+   "wikidata": "Q3920972",
+   "name": "Zakiur Rehman Lakhvi",
+   "kind": "armed group",
+   "why": "Operations commander of Lashkar-e-Taiba, charged over the 2008 Mumbai attacks.",
+   "source": "https://en.wikipedia.org/wiki/Zakiur_Rehman_Lakhvi"
+  },
+  {
+   "wikidata": "Q3630352",
+   "name": "Abu Salem",
+   "kind": "assassin or organised crime",
+   "why": "Organised-crime figure convicted over the 1993 Bombay bombings.",
+   "source": "https://en.wikipedia.org/wiki/Abu_Salem"
   },
   {
    "wikidata": "Q4724723",
    "name": "Ali Budesh",
-   "kind": "crime",
-   "why": "Known only as an organised-crime figure.",
+   "kind": "assassin or organised crime",
+   "why": "Organised-crime figure (Mumbai and Bahrain).",
    "source": "https://en.wikipedia.org/wiki/Ali_Budesh"
   },
   {
-   "wikidata": "Q7915391",
-   "name": "Varadarajan Mudaliar",
-   "kind": "crime",
-   "why": "Organised-crime figure (Bombay).",
-   "source": "https://en.wikipedia.org/wiki/Varadarajan_Mudaliar"
+   "wikidata": "Q4853135",
+   "name": "Balwant Singh Rajoana",
+   "kind": "assassin or organised crime",
+   "why": "Convicted for the assassination of Beant Singh, Chief Minister of Punjab.",
+   "source": "https://en.wikipedia.org/wiki/Balwant_Singh_Rajoana"
   },
   {
-   "wikidata": "Q4665477",
-   "name": "Abdul Karim Telgi",
-   "kind": "crime",
-   "why": "Known only for the stamp-paper forgery for which he was convicted.",
-   "source": "https://en.wikipedia.org/wiki/Abdul_Karim_Telgi"
+   "wikidata": "Q4876319",
+   "name": "Beant Singh",
+   "kind": "assassin or organised crime",
+   "why": "Assassin of Prime Minister Indira Gandhi.",
+   "source": "https://en.wikipedia.org/wiki/Beant_Singh_(assassin)",
+   "namesake": "the Chief Minister of Punjab from 1992 to 1995"
   },
   {
    "wikidata": "Q5048821",
    "name": "Casimiro Monteiro",
-   "kind": "crime",
-   "why": "Agent of the Portuguese political police (PIDE), convicted in absentia for the killing of Humberto Delgado.",
+   "kind": "assassin or organised crime",
+   "why": "Agent of the Portuguese political police, convicted in absentia for the killing of Humberto Delgado.",
    "source": "https://en.wikipedia.org/wiki/Casimiro_Monteiro"
+  },
+  {
+   "wikidata": "Q6836678",
+   "name": "Chhota Shakeel",
+   "kind": "assassin or organised crime",
+   "why": "Member of the D-Company crime syndicate.",
+   "source": "https://en.wikipedia.org/wiki/Chhota_Shakeel"
+  },
+  {
+   "wikidata": "Q553191",
+   "name": "Dawood Ibrahim",
+   "kind": "assassin or organised crime",
+   "why": "Head of the D-Company crime syndicate.",
+   "source": "https://en.wikipedia.org/wiki/Dawood_Ibrahim"
+  },
+  {
+   "wikidata": "Q112177010",
+   "name": "Goldy Brar",
+   "kind": "assassin or organised crime",
+   "why": "Known only as a gang leader.",
+   "source": "https://en.wikipedia.org/wiki/Goldy_Brar"
+  },
+  {
+   "wikidata": "Q2993008",
+   "name": "Gopal Godse",
+   "kind": "assassin or organised crime",
+   "why": "Convicted for his part in the assassination of Mahatma Gandhi.",
+   "source": "https://en.wikipedia.org/wiki/Gopal_Godse"
+  },
+  {
+   "wikidata": "Q6000701",
+   "name": "Ilm-ud-din",
+   "kind": "assassin or organised crime",
+   "why": "Killed the publisher Mahashe Rajpal in 1929; known only for that.",
+   "source": "https://en.wikipedia.org/wiki/Ilm-ud-Din"
+  },
+  {
+   "wikidata": "Q16319327",
+   "name": "Mumtaz Qadri",
+   "kind": "assassin or organised crime",
+   "why": "Assassin of Salmaan Taseer, Governor of Punjab.",
+   "source": "https://en.wikipedia.org/wiki/Mumtaz_Qadri"
+  },
+  {
+   "wikidata": "Q312553",
+   "name": "Nathuram Godse",
+   "kind": "assassin or organised crime",
+   "why": "Assassin of Mahatma Gandhi.",
+   "source": "https://en.wikipedia.org/wiki/Nathuram_Godse"
+  },
+  {
+   "wikidata": "Q5094954",
+   "name": "Rajendra Sadashiv Nikalje",
+   "kind": "assassin or organised crime",
+   "why": "Head of a Mumbai crime syndicate (Chhota Rajan).",
+   "source": "https://en.wikipedia.org/wiki/Chhota_Rajan"
   },
   {
    "wikidata": "Q27805431",
    "name": "Shariful Haque Dalim",
-   "kind": "crime",
+   "kind": "assassin or organised crime",
    "why": "Convicted of the assassination of Sheikh Mujibur Rahman and his family in 1975.",
    "source": "https://en.wikipedia.org/wiki/Shariful_Haque_Dalim"
   },
   {
-   "wikidata": "Q18571656",
-   "name": "Rampal Das",
-   "kind": "crime",
-   "why": "Sect leader convicted of murder in 2018 and sentenced to life; the entry called him a saint.",
-   "source": "https://en.wikipedia.org/wiki/Rampal_(spiritual_leader)"
+   "wikidata": "Q3528301",
+   "name": "Tiger Memon",
+   "kind": "assassin or organised crime",
+   "why": "Organised-crime figure accused of planning the 1993 Bombay bombings.",
+   "source": "https://en.wikipedia.org/wiki/Tiger_Memon"
   },
   {
-   "wikidata": "Q115994",
-   "name": "Ma Anand Sheela",
-   "kind": "crime",
-   "why": "Known for the 1984 Rajneeshee poisoning, for which she was convicted.",
-   "source": "https://en.wikipedia.org/wiki/Ma_Anand_Sheela"
+   "wikidata": "Q22949258",
+   "name": "Uzair Baloch",
+   "kind": "assassin or organised crime",
+   "why": "Leader of a Karachi gang.",
+   "source": "https://en.wikipedia.org/wiki/Uzair_Baloch"
+  },
+  {
+   "wikidata": "Q7915391",
+   "name": "Varadarajan Mudaliar",
+   "kind": "assassin or organised crime",
+   "why": "Organised-crime figure (Bombay).",
+   "source": "https://en.wikipedia.org/wiki/Varadarajan_Mudaliar"
+  },
+  {
+   "wikidata": "Q555252",
+   "name": "Veerappan",
+   "kind": "assassin or organised crime",
+   "why": "Head of a poaching, smuggling and kidnapping gang.",
+   "source": "https://en.wikipedia.org/wiki/Veerappan"
+  },
+  {
+   "wikidata": "Q300786",
+   "name": "Aafia Siddiqui",
+   "kind": "crime or spying case",
+   "why": "Known only for her 2010 conviction and the campaign around it.",
+   "source": "https://en.wikipedia.org/wiki/Aafia_Siddiqui"
+  },
+  {
+   "wikidata": "Q4665477",
+   "name": "Abdul Karim Telgi",
+   "kind": "crime or spying case",
+   "why": "Known only for the stamp-paper forgery for which he was convicted.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Karim_Telgi"
+  },
+  {
+   "wikidata": "Q3530243",
+   "name": "Afzal Guru",
+   "kind": "crime or spying case",
+   "why": "Known only for his conviction over the 2001 attack on India's Parliament.",
+   "source": "https://en.wikipedia.org/wiki/Afzal_Guru"
+  },
+  {
+   "wikidata": "Q14947541",
+   "name": "Aimal Kansi",
+   "kind": "crime or spying case",
+   "why": "Known only for the 1993 shootings at CIA headquarters.",
+   "source": "https://en.wikipedia.org/wiki/Mir_Aimal_Kansi"
+  },
+  {
+   "wikidata": "Q4701402",
+   "name": "Akku Yadav",
+   "kind": "crime or spying case",
+   "why": "Known only for murders and rapes.",
+   "source": "https://en.wikipedia.org/wiki/Akku_Yadav"
+  },
+  {
+   "wikidata": "Q420218",
+   "name": "Akmal Shaikh",
+   "kind": "crime or spying case",
+   "why": "Known only for a drug-smuggling case and his execution in China.",
+   "source": "https://en.wikipedia.org/wiki/Akmal_Shaikh"
+  },
+  {
+   "wikidata": "Q15983578",
+   "name": "Amir Qayyum",
+   "kind": "crime or spying case",
+   "why": "Known only as a serial killer.",
+   "source": "https://en.wikipedia.org/wiki/Amir_Qayyum"
+  },
+  {
+   "wikidata": "Q2872505",
+   "name": "Auto Shankar",
+   "kind": "crime or spying case",
+   "why": "Known only as a serial killer.",
+   "source": "https://en.wikipedia.org/wiki/Auto_Shankar"
+  },
+  {
+   "wikidata": "Q47611720",
+   "name": "Bhadreshkumar Chetanbhai Patel",
+   "kind": "crime or spying case",
+   "why": "Known only as a fugitive in a murder case.",
+   "source": "https://en.wikipedia.org/wiki/Bhadreshkumar_Chetanbhai_Patel"
+  },
+  {
+   "wikidata": "Q4982939",
+   "name": "Buck Ruxton",
+   "kind": "crime or spying case",
+   "why": "Known only for two murders (1935).",
+   "source": "https://en.wikipedia.org/wiki/Buck_Ruxton"
+  },
+  {
+   "wikidata": "Q56253313",
+   "name": "Chandrakant Jha",
+   "kind": "crime or spying case",
+   "why": "Known only as a serial killer.",
+   "source": "https://en.wikipedia.org/wiki/Chandrakant_Jha"
+  },
+  {
+   "wikidata": "Q168536",
+   "name": "Faisal Shahzad",
+   "kind": "crime or spying case",
+   "why": "Known only for the attempted Times Square bombing of 2010.",
+   "source": "https://en.wikipedia.org/wiki/Faisal_Shahzad"
+  },
+  {
+   "wikidata": "Q1588081",
+   "name": "Hasan Ali Khan",
+   "kind": "crime or spying case",
+   "why": "Known only for a money-laundering and tax case (same rule as Telgi).",
+   "source": "https://en.wikipedia.org/wiki/Hasan_Ali_Khan"
+  },
+  {
+   "wikidata": "Q3807464",
+   "name": "Javed Iqbal",
+   "kind": "crime or spying case",
+   "why": "Known only as a serial killer.",
+   "source": "https://en.wikipedia.org/wiki/Javed_Iqbal_(serial_killer)",
+   "namesake": "the former Chief Justice of Pakistan"
+  },
+  {
+   "wikidata": "Q78143076",
+   "name": "Kampatimar Shankariya",
+   "kind": "crime or spying case",
+   "why": "Known only as a serial killer.",
+   "source": "https://en.wikipedia.org/wiki/Kampatimar_Shankariya"
+  },
+  {
+   "wikidata": "Q296313",
+   "name": "Kim Philby",
+   "kind": "crime or spying case",
+   "why": "Known only for spying for the Soviet Union.",
+   "source": "https://en.wikipedia.org/wiki/Kim_Philby"
   },
   {
    "wikidata": "Q23664045",
    "name": "Kulbhushan Jadhav",
-   "kind": "crime",
-   "why": "Known only for a spying case and death sentence that are in dispute between India and Pakistan.",
+   "kind": "crime or spying case",
+   "why": "Known only for a spying case and death sentence in dispute between India and Pakistan.",
    "source": "https://en.wikipedia.org/wiki/Kulbhushan_Jadhav"
+  },
+  {
+   "wikidata": "Q115994",
+   "name": "Ma Anand Sheela",
+   "kind": "crime or spying case",
+   "why": "Known only for the 1984 poisoning of 751 people in Oregon and other crimes at Rajneeshpuram.",
+   "source": "https://en.wikipedia.org/wiki/Ma_Anand_Sheela"
+  },
+  {
+   "wikidata": "Q1085408",
+   "name": "Noshir Gowadia",
+   "kind": "crime or spying case",
+   "why": "Known only for his conviction for passing military secrets; his engineering was not public before the case.",
+   "source": "https://en.wikipedia.org/wiki/Noshir_Gowadia"
+  },
+  {
+   "wikidata": "Q7296716",
+   "name": "Ravindra Kaushik",
+   "kind": "crime or spying case",
+   "why": "Known only as an Indian agent sentenced for spying in Pakistan (same rule as Jadhav and Sarabjit Singh).",
+   "source": "https://en.wikipedia.org/wiki/Ravindra_Kaushik"
+  },
+  {
+   "wikidata": "Q560470",
+   "name": "Reginald Dyer",
+   "kind": "crime or spying case",
+   "why": "Known only for ordering the Jallianwala Bagh massacre of 1919; held no other public office or work.",
+   "source": "https://en.wikipedia.org/wiki/Reginald_Dyer"
+  },
+  {
+   "wikidata": "Q2855185",
+   "name": "Rizana Nafeek",
+   "kind": "crime or spying case",
+   "why": "Known only for a disputed murder conviction and her execution.",
+   "source": "https://en.wikipedia.org/wiki/Rizana_Nafeek"
+  },
+  {
+   "wikidata": "Q7421932",
+   "name": "Sarabjit Singh",
+   "kind": "crime or spying case",
+   "why": "Known only for a bombing and spying case and death sentence in dispute between India and Pakistan.",
+   "source": "https://en.wikipedia.org/wiki/Sarabjit_Singh"
   },
   {
    "wikidata": "Q3077910",
    "name": "Shakil Afridi",
-   "kind": "crime",
+   "kind": "crime or spying case",
    "why": "Known only for the vaccination ruse that preceded the 2011 Abbottabad raid and for his imprisonment.",
    "source": "https://en.wikipedia.org/wiki/Shakil_Afridi"
+  },
+  {
+   "wikidata": "Q85582032",
+   "name": "Stig Engström",
+   "kind": "crime or spying case",
+   "why": "Known only as a suspect in the murder of Olof Palme.",
+   "source": "https://en.wikipedia.org/wiki/Stig_Engström_(suspected_murderer)"
+  },
+  {
+   "wikidata": "Q7675427",
+   "name": "Tahawwur Hussain Rana",
+   "kind": "crime or spying case",
+   "why": "Known only for his part in the 2008 Mumbai attacks case.",
+   "source": "https://en.wikipedia.org/wiki/Tahawwur_Hussain_Rana"
+  },
+  {
+   "wikidata": "Q8047214",
+   "name": "Yakub Memon",
+   "kind": "crime or spying case",
+   "why": "Known only for his conviction over the 1993 Bombay bombings.",
+   "source": "https://en.wikipedia.org/wiki/Yakub_Memon"
+  },
+  {
+   "wikidata": "Q4802174",
+   "name": "Aruna Shanbaug",
+   "kind": "victim or private person",
+   "why": "Known only for the assault that left her in a coma and the court case that followed.",
+   "source": "https://en.wikipedia.org/wiki/Aruna_Shanbaug_case"
+  },
+  {
+   "wikidata": "Q58198703",
+   "name": "Asia Bibi",
+   "kind": "victim or private person",
+   "why": "Known only for a blasphemy case in which she was acquitted; lives in hiding, so showing her birthplace is also a safety risk.",
+   "source": "https://en.wikipedia.org/wiki/Asia_Bibi"
+  },
+  {
+   "wikidata": "Q3738509",
+   "name": "Fakhra Younus",
+   "kind": "victim or private person",
+   "why": "Known only for the acid attack on her.",
+   "source": "https://en.wikipedia.org/wiki/Fakhra_Younus"
+  },
+  {
+   "wikidata": "Q2203378",
+   "name": "Hina Saleem",
+   "kind": "victim or private person",
+   "why": "Known only for her murder.",
+   "source": "https://en.wikipedia.org/wiki/Murder_of_Hina_Saleem"
+  },
+  {
+   "wikidata": "Q6082578",
+   "name": "Islamic Rage Boy",
+   "kind": "victim or private person",
+   "why": "Private man known only for press photographs and the mocking nickname given to him.",
+   "source": "https://en.wikipedia.org/wiki/Shakeel_Ahmad_Bhat"
   },
   {
    "wikidata": "Q18041671",
    "name": "Jyoti Singh Pandey",
    "kind": "victim or private person",
-   "why": "Victim of the 2012 Delhi gang rape and murder; a private person known only for the crime done to her.",
+   "why": "Known only for the 2012 Delhi gang rape and murder.",
    "source": "https://www.wikidata.org/wiki/Q18041671"
+  },
+  {
+   "wikidata": "Q2617946",
+   "name": "Lakshmi Tatma",
+   "kind": "victim or private person",
+   "why": "Known only for surgery she had as a small child.",
+   "source": "https://en.wikipedia.org/wiki/Lakshmi_Tatma"
+  },
+  {
+   "wikidata": "Q441799",
+   "name": "Meenakshi Thapa",
+   "kind": "victim or private person",
+   "why": "Small film parts; known only for her murder (same rule as Shivani Bhatnagar).",
+   "source": "https://en.wikipedia.org/wiki/Meenakshi_Thapar"
   },
   {
    "wikidata": "Q3318612",
@@ -303,39 +690,18 @@
    "source": "https://en.wikipedia.org/wiki/Mohamed_Jawad"
   },
   {
-   "wikidata": "Q4802174",
-   "name": "Aruna Shanbaug",
+   "wikidata": "Q7240234",
+   "name": "Premawathie Manamperi",
    "kind": "victim or private person",
-   "why": "Nurse known only for the assault that left her in a coma and the court case that followed.",
-   "source": "https://en.wikipedia.org/wiki/Aruna_Shanbaug_case"
+   "why": "Known only for her murder.",
+   "source": "https://en.wikipedia.org/wiki/Premawathie_Manamperi"
   },
   {
-   "wikidata": "Q7851966",
-   "name": "Tulasa Thapa",
+   "wikidata": "Q7283425",
+   "name": "Rahima Banu",
    "kind": "victim or private person",
-   "why": "Known only as a child trafficked from Nepal; the entry called her a sex worker.",
-   "source": "https://en.wikipedia.org/wiki/Tulasa_Thapa"
-  },
-  {
-   "wikidata": "Q2617946",
-   "name": "Lakshmi Tatma",
-   "kind": "victim or private person",
-   "why": "Private person, known only as a child for a medical condition.",
-   "source": "https://en.wikipedia.org/wiki/Lakshmi_Tatma"
-  },
-  {
-   "wikidata": "Q7499340",
-   "name": "Shivani Bhatnagar",
-   "kind": "victim or private person",
-   "why": "Journalist known only for her murder.",
-   "source": "https://en.wikipedia.org/wiki/Shivani_Bhatnagar"
-  },
-  {
-   "wikidata": "Q23907598",
-   "name": "Rohith Vemula",
-   "kind": "victim or private person",
-   "why": "Student known only for his suicide and the dispute that followed.",
-   "source": "https://en.wikipedia.org/wiki/Rohith_Vemula"
+   "why": "Known only as the last patient with naturally occurring variola major smallpox, as a child.",
+   "source": "https://en.wikipedia.org/wiki/Rahima_Banu"
   },
   {
    "wikidata": "Q7491736",
@@ -345,32 +711,53 @@
    "source": "https://en.wikipedia.org/wiki/Shazia_Khalid"
   },
   {
-   "wikidata": "Q6082578",
-   "name": "Islamic Rage Boy",
+   "wikidata": "Q20890686",
+   "name": "Sheena Bora",
    "kind": "victim or private person",
-   "why": "Private man listed under a mocking nickname from the foreign press.",
-   "source": "https://en.wikipedia.org/wiki/Shakeel_Ahmad_Bhat"
+   "why": "Known only for her murder.",
+   "source": "https://en.wikipedia.org/wiki/Sheena_Bora_murder_case"
   },
   {
-   "wikidata": "Q16081757",
-   "name": "Ramjit Raghav",
+   "wikidata": "Q16346717",
+   "name": "Sheikh Russel",
    "kind": "victim or private person",
-   "why": "Private person known only for a claim to be the oldest father.",
-   "source": "https://en.wikipedia.org/wiki/Ramjit_Raghav"
+   "why": "Killed at the age of ten; known only for that.",
+   "source": "https://en.wikipedia.org/wiki/Sheikh_Russel"
   },
   {
-   "wikidata": "Q67164872",
-   "name": "Erramatti Mangamma",
+   "wikidata": "Q7499340",
+   "name": "Shivani Bhatnagar",
    "kind": "victim or private person",
-   "why": "Private person known only for giving birth at an advanced age.",
-   "source": "https://en.wikipedia.org/wiki/Erramatti_Mangamma"
+   "why": "Journalist known only for her murder.",
+   "source": "https://en.wikipedia.org/wiki/Shivani_Bhatnagar"
   },
   {
-   "wikidata": "Q137616506",
-   "name": "Virendra Mohan Dar, Maharaja I of the House of Dar",
+   "wikidata": "Q7547563",
+   "name": "Sneha Anne Philip",
+   "kind": "victim or private person",
+   "why": "Known only for her disappearance in September 2001.",
+   "source": "https://en.wikipedia.org/wiki/Disappearance_of_Sneha_Anne_Philip"
+  },
+  {
+   "wikidata": "Q7560770",
+   "name": "Sonali Mukherjee",
+   "kind": "victim or private person",
+   "why": "Known only for the acid attack on her.",
+   "source": "https://en.wikipedia.org/wiki/Sonali_Mukherjee"
+  },
+  {
+   "wikidata": "Q7851966",
+   "name": "Tulasa Thapa",
+   "kind": "victim or private person",
+   "why": "Known only as a child trafficked from Nepal.",
+   "source": "https://en.wikipedia.org/wiki/Tulasa_Thapa"
+  },
+  {
+   "wikidata": "Q222815",
+   "name": "Daniel Jarque",
    "kind": "unsupported entry",
-   "why": "Self-described title (\"Maharaja I of the House of Dar\") supported only by user-edited pages with contradictory dates.",
-   "source": "https://www.wikidata.org/wiki/Q137616506"
+   "why": "Spanish footballer born in Barcelona in 1983; a wrong join gave the birthplace Sri Lanka and the year 2001.",
+   "source": "https://en.wikipedia.org/wiki/Daniel_Jarque"
   },
   {
    "wikidata": "Q133867453",
@@ -378,6 +765,204 @@
    "kind": "unsupported entry",
    "why": "Self-described title (\"Maharaja IV of the House of Dar\") supported only by user-edited pages; the royal title has no reliable source.",
    "source": "https://www.wikidata.org/wiki/Q133867453"
+  },
+  {
+   "wikidata": "Q30644956",
+   "name": "Shrinivash vanzara (Kingofshrinivash) Founder OF SHRINIVAS ORGANISORS PRIVATE LIMITED & bhadaj BJP corporater",
+   "kind": "unsupported entry",
+   "why": "Overwritten Wikidata item: self-promotion for a private local figure with an impossible birth year (1580).",
+   "source": "https://en.wikipedia.org/wiki/Bhai_Lakhi_Rai_Banjara"
+  },
+  {
+   "wikidata": "Q137616506",
+   "name": "Virendra Mohan Dar, Maharaja I of the House of Dar",
+   "kind": "unsupported entry",
+   "why": "Self-described title (\"Maharaja I of the House of Dar\") supported only by user-edited pages with contradictory dates.",
+   "source": "https://www.wikidata.org/wiki/Q137616506"
+  }
+ ],
+ "reviewed_keep": [
+  {
+   "wikidata": "Q3631515",
+   "name": "Syed Ali Shah Geelani",
+   "why": "Elected three times to the Jammu and Kashmir assembly.",
+   "source": "https://en.wikipedia.org/wiki/Syed_Ali_Shah_Geelani"
+  },
+  {
+   "wikidata": "Q4525679",
+   "name": "Yasin Malik",
+   "why": "Led a party that was legal until 2019.",
+   "source": "https://en.wikipedia.org/wiki/Yasin_Malik"
+  },
+  {
+   "wikidata": "Q6754270",
+   "name": "Maqbool Bhat",
+   "why": "Even case: political leader and writer as well as founder of an armed front.",
+   "source": "https://en.wikipedia.org/wiki/Maqbool_Bhatt"
+  },
+  {
+   "wikidata": "Q4739965",
+   "name": "Amanullah Khan",
+   "why": "Even case: led the Jammu Kashmir Liberation Front as a political party and wrote on Kashmir.",
+   "source": "https://en.wikipedia.org/wiki/Amanullah_Khan_(JKLF)"
+  },
+  {
+   "wikidata": "Q119791048",
+   "name": "Hardeep Singh Nijjar",
+   "why": "Even case: activist and gurdwara president, never tried for a crime.",
+   "source": "https://en.wikipedia.org/wiki/Hardeep_Singh_Nijjar"
+  },
+  {
+   "wikidata": "Q4815838",
+   "name": "Atique Ahmed",
+   "why": "Member of parliament and of the state assembly.",
+   "source": "https://en.wikipedia.org/wiki/Atiq_Ahmed"
+  },
+  {
+   "wikidata": "Q5493306",
+   "name": "Mohammad Shahabuddin",
+   "why": "Member of parliament.",
+   "source": "https://en.wikipedia.org/wiki/Mohammad_Shahabuddin_(Indian_politician)"
+  },
+  {
+   "wikidata": "Q7402690",
+   "name": "Sajjan Kumar",
+   "why": "Member of parliament.",
+   "source": "https://en.wikipedia.org/wiki/Sajjan_Kumar"
+  },
+  {
+   "wikidata": "Q5254959",
+   "name": "Delwar Hossain Sayeedi",
+   "why": "Member of parliament.",
+   "source": "https://en.wikipedia.org/wiki/Delwar_Hossain_Sayeedi"
+  },
+  {
+   "wikidata": "Q61468097",
+   "name": "Nirav Modi",
+   "why": "Known for his jewellery business, like other businessmen on the list who later faced charges.",
+   "source": "https://en.wikipedia.org/wiki/Nirav_Modi"
+  },
+  {
+   "wikidata": "Q5639905",
+   "name": "Haji Mastan",
+   "why": "Even case: underworld figure who founded and led a legal party.",
+   "source": "https://en.wikipedia.org/wiki/Haji_Mastan"
+  },
+  {
+   "wikidata": "Q2585498",
+   "name": "Nadarajah Raviraj",
+   "why": "Member of parliament and human-rights lawyer.",
+   "source": "https://en.wikipedia.org/wiki/Nadarajah_Raviraj"
+  },
+  {
+   "wikidata": "Q111214339",
+   "name": "Tika Lal Taploo",
+   "why": "Party leader and lawyer.",
+   "source": "https://en.wikipedia.org/wiki/Tika_Lal_Taploo"
+  },
+  {
+   "wikidata": "Q3092410",
+   "name": "Vinayagamoorthy Muralitharan",
+   "why": "Member of parliament and minister.",
+   "source": "https://en.wikipedia.org/wiki/Karuna_Amman"
+  },
+  {
+   "wikidata": "Q16196255",
+   "name": "Shafi Muhammad Burfat",
+   "why": "Leads a nationalist party that was legal until 2013.",
+   "source": "https://en.wikipedia.org/wiki/Shafi_Muhammad_Burfat"
+  },
+  {
+   "wikidata": "Q4955442",
+   "name": "Brahumdagh Bugti",
+   "why": "Leads a political party.",
+   "source": "https://en.wikipedia.org/wiki/Brahumdagh_Bugti"
+  },
+  {
+   "wikidata": "Q104290797",
+   "name": "G.N. Saibaba",
+   "why": "Scholar and writer; acquitted.",
+   "source": "https://en.wikipedia.org/wiki/G._N._Saibaba"
+  },
+  {
+   "wikidata": "Q4288715",
+   "name": "Satyendra Dubey",
+   "why": "Known for his public act of reporting corruption, not only for his murder.",
+   "source": "https://en.wikipedia.org/wiki/Satyendra_Dubey"
+  },
+  {
+   "wikidata": "Q25036173",
+   "name": "Anuja Trehan Kapur",
+   "why": "Plain mistake: a criminal psychologist, caught by the word \"criminal\".",
+   "source": "https://en.wikipedia.org/wiki/Anuja_Trehan_Kapur"
+  },
+  {
+   "wikidata": "Q3911977",
+   "name": "Pieter Erberveld",
+   "why": "Resisted colonial rule, like others of his kind on the list.",
+   "source": "https://en.wikipedia.org/wiki/Pieter_Erberveld",
+   "unplaced": "Only the country of birth is recorded, so he has no hex and is in no list."
+  },
+  {
+   "wikidata": "Q317426",
+   "name": "Abdul Rashid Ghazi",
+   "why": "Even case: cleric, former civil servant and head of a seminary; same treatment as Bhindranwale.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rashid_Ghazi"
+  },
+  {
+   "wikidata": "Q308528",
+   "name": "Abdul Aziz Ghazi",
+   "why": "Even case: imam of Islamabad's central mosque; same treatment as Bhindranwale.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Aziz_Ghazi"
+  },
+  {
+   "wikidata": "Q5653372",
+   "name": "Haq Nawaz Jhangvi",
+   "why": "Founded a party that was legal and stood in elections in his lifetime.",
+   "source": "https://en.wikipedia.org/wiki/Haq_Nawaz_Jhangvi"
+  },
+  {
+   "wikidata": "Q6780330",
+   "name": "Ali Sher Hyderi",
+   "why": "Even case: led the same party after Haq Nawaz Jhangvi, partly after its ban; same treatment as Ludhianvi.",
+   "source": "https://en.wikipedia.org/wiki/Ali_Sher_Hyderi"
+  },
+  {
+   "wikidata": "Q3536190",
+   "name": "Rasaiah Parthipan",
+   "why": "Known for a hunger strike, a public act, not for attacks.",
+   "source": "https://en.wikipedia.org/wiki/Thileepan"
+  },
+  {
+   "wikidata": "Q4133231",
+   "name": "Anuradha Ghandy",
+   "why": "Known also for her writing on caste and gender; same treatment as Kobad Ghandy.",
+   "source": "https://en.wikipedia.org/wiki/Anuradha_Ghandy"
+  },
+  {
+   "wikidata": "Q18571656",
+   "name": "Rampal Das",
+   "why": "Even case: leads a large sect; same treatment as other sect leaders with convictions or charges.",
+   "source": "https://en.wikipedia.org/wiki/Rampal_(spiritual_leader)"
+  },
+  {
+   "wikidata": "Q23907598",
+   "name": "Rohith Vemula",
+   "why": "Even case: known also as a student activist.",
+   "source": "https://en.wikipedia.org/wiki/Rohith_Vemula"
+  },
+  {
+   "wikidata": "Q16081757",
+   "name": "Ramjit Raghav",
+   "why": "Not a victim; same treatment as the other record claimants on the list.",
+   "source": "https://en.wikipedia.org/wiki/Ramjit_Raghav",
+   "unplaced": "Only the country of birth is recorded, so he has no hex and is in no list."
+  },
+  {
+   "wikidata": "Q67164872",
+   "name": "Erramatti Mangamma",
+   "why": "Not a victim; same treatment as the other record holders on the list.",
+   "source": "https://en.wikipedia.org/wiki/Erramatti_Mangamma"
   }
  ],
  "description": [
@@ -1620,6 +2205,1536 @@
    "description": "Bhil leader who resisted British rule",
    "why": "Religious claim or title stated as fact; neutral wording.",
    "source": "https://en.wikipedia.org/wiki/Tantia_Bhil"
+  },
+  {
+   "wikidata": "Q3631515",
+   "name": "Syed Ali Shah Geelani",
+   "description": "Kashmiri politician and separatist leader, elected three times to the state assembly (1929–2021)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Syed_Ali_Shah_Geelani"
+  },
+  {
+   "wikidata": "Q4525679",
+   "name": "Yasin Malik",
+   "description": "Kashmiri separatist politician, chairman of the Jammu Kashmir Liberation Front",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Yasin_Malik"
+  },
+  {
+   "wikidata": "Q6754270",
+   "name": "Maqbool Bhat",
+   "description": "Kashmiri separatist leader (1938–1984)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Maqbool_Bhatt"
+  },
+  {
+   "wikidata": "Q4739965",
+   "name": "Amanullah Khan",
+   "description": "Kashmiri separatist leader and writer (1934–2016)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Amanullah_Khan_(JKLF)"
+  },
+  {
+   "wikidata": "Q119791048",
+   "name": "Hardeep Singh Nijjar",
+   "description": "Indian-Canadian Sikh separatist activist and gurdwara president (1977–2023)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Hardeep_Singh_Nijjar"
+  },
+  {
+   "wikidata": "Q4815838",
+   "name": "Atique Ahmed",
+   "description": "Indian politician, former member of parliament (1962–2023)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Atiq_Ahmed"
+  },
+  {
+   "wikidata": "Q5493306",
+   "name": "Mohammad Shahabuddin",
+   "description": "Indian politician, former member of parliament (1967–2021)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Mohammad_Shahabuddin_(Indian_politician)"
+  },
+  {
+   "wikidata": "Q7402690",
+   "name": "Sajjan Kumar",
+   "description": "Indian politician, former member of parliament (1945–2026)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Sajjan_Kumar"
+  },
+  {
+   "wikidata": "Q5254959",
+   "name": "Delwar Hossain Sayeedi",
+   "description": "Bangladeshi Islamic preacher and politician, former member of parliament (1940–2023)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Delwar_Hossain_Sayeedi"
+  },
+  {
+   "wikidata": "Q61468097",
+   "name": "Nirav Modi",
+   "description": "Indian jeweller and businessman",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Nirav_Modi"
+  },
+  {
+   "wikidata": "Q5639905",
+   "name": "Haji Mastan",
+   "description": "Bombay underworld figure who later founded a political party (1926–1994)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Haji_Mastan"
+  },
+  {
+   "wikidata": "Q2585498",
+   "name": "Nadarajah Raviraj",
+   "description": "Sri Lankan Tamil lawyer and member of parliament (1962–2006)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Nadarajah_Raviraj"
+  },
+  {
+   "wikidata": "Q111214339",
+   "name": "Tika Lal Taploo",
+   "description": "Kashmiri Pandit lawyer and Bharatiya Janata Party politician",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Tika_Lal_Taploo"
+  },
+  {
+   "wikidata": "Q3092410",
+   "name": "Vinayagamoorthy Muralitharan",
+   "description": "Sri Lankan politician and former minister; earlier a commander of the Liberation Tigers of Tamil Eelam",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Karuna_Amman"
+  },
+  {
+   "wikidata": "Q16196255",
+   "name": "Shafi Muhammad Burfat",
+   "description": "Sindhi nationalist politician, chairman of Jeay Sindh Muttahida Mahaz",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Shafi_Muhammad_Burfat"
+  },
+  {
+   "wikidata": "Q4955442",
+   "name": "Brahumdagh Bugti",
+   "description": "Baloch nationalist politician, president of the Baloch Republican Party",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Brahumdagh_Bugti"
+  },
+  {
+   "wikidata": "Q104290797",
+   "name": "G.N. Saibaba",
+   "description": "Indian scholar, writer and human-rights activist (1967–2024)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/G._N._Saibaba"
+  },
+  {
+   "wikidata": "Q4288715",
+   "name": "Satyendra Dubey",
+   "description": "Indian engineer who reported corruption in the national highway project (1973–2003)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Satyendra_Dubey"
+  },
+  {
+   "wikidata": "Q25036173",
+   "name": "Anuja Trehan Kapur",
+   "description": "Indian criminal psychologist",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Anuja_Trehan_Kapur"
+  },
+  {
+   "wikidata": "Q3911977",
+   "name": "Pieter Erberveld",
+   "description": "Eurasian resident of Batavia, executed by the Dutch in 1722 for an alleged plot against their rule",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Pieter_Erberveld"
+  },
+  {
+   "wikidata": "Q317426",
+   "name": "Abdul Rashid Ghazi",
+   "description": "Pakistani Islamic cleric of Lal Masjid, Islamabad (1964–2007)",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rashid_Ghazi"
+  },
+  {
+   "wikidata": "Q308528",
+   "name": "Abdul Aziz Ghazi",
+   "description": "Pakistani Islamic cleric, imam of Lal Masjid, Islamabad",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Aziz_Ghazi"
+  },
+  {
+   "wikidata": "Q5653372",
+   "name": "Haq Nawaz Jhangvi",
+   "description": "Pakistani Islamic cleric and politician, founder of Sipah-e-Sahaba",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Haq_Nawaz_Jhangvi"
+  },
+  {
+   "wikidata": "Q6780330",
+   "name": "Ali Sher Hyderi",
+   "description": "Pakistani Islamic cleric, leader of Sipah-e-Sahaba",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Ali_Sher_Hyderi"
+  },
+  {
+   "wikidata": "Q3536190",
+   "name": "Rasaiah Parthipan",
+   "description": "Sri Lankan Tamil member of the Liberation Tigers of Tamil Eelam who died on hunger strike in 1987",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Thileepan"
+  },
+  {
+   "wikidata": "Q4133231",
+   "name": "Anuradha Ghandy",
+   "description": "Indian scholar and communist activist who wrote on caste and gender",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Anuradha_Ghandy"
+  },
+  {
+   "wikidata": "Q18571656",
+   "name": "Rampal Das",
+   "description": "Indian sect leader, founder of Satlok Ashram",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Rampal_(spiritual_leader)"
+  },
+  {
+   "wikidata": "Q23907598",
+   "name": "Rohith Vemula",
+   "description": "Indian doctoral student and Dalit student activist",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Rohith_Vemula"
+  },
+  {
+   "wikidata": "Q16081757",
+   "name": "Ramjit Raghav",
+   "description": "Indian farm worker known for his claim to be the world's oldest father",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Ramjit_Raghav"
+  },
+  {
+   "wikidata": "Q67164872",
+   "name": "Erramatti Mangamma",
+   "description": "Indian woman reported to be among the oldest women to give birth",
+   "why": "Neutral wording for a person kept after review.",
+   "source": "https://en.wikipedia.org/wiki/Erramatti_Mangamma"
+  },
+  {
+   "wikidata": "Q468324",
+   "name": "L. K. Advani",
+   "description": "Indian politician, Deputy Prime Minister of India 2002–2004",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/L._K._Advani",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1898651",
+   "name": "M. K. Narayanan",
+   "description": "Indian police officer and diplomat; Governor of West Bengal 2010–2014, National Security Adviser 2005–2010",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/M._K._Narayanan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3520045",
+   "name": "Rohit Sharma",
+   "description": "Indian cricketer",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Rohit_Sharma",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q33168",
+   "name": "K. Chandrashekar Rao",
+   "description": "Indian politician, Chief Minister of Telangana 2014–2023",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/K._Chandrashekar_Rao",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3180602",
+   "name": "Shivraj Singh Chouhan",
+   "description": "Indian politician, Union Minister of Agriculture since 2024; former Chief Minister of Madhya Pradesh",
+   "why": "Spelling and wording.",
+   "source": "https://en.wikipedia.org/wiki/Shivraj_Singh_Chouhan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7711496",
+   "name": "Thawar Chand Gehlot",
+   "description": "Indian politician, Governor of Karnataka 2021–2026",
+   "why": "Successor took office in October 2026.",
+   "source": "https://en.wikipedia.org/wiki/List_of_current_Indian_governors",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16897892",
+   "name": "Kambhampati Hari Babu",
+   "description": "Indian politician, Governor of Odisha 2025–2026",
+   "why": "Successor took office in October 2026.",
+   "source": "https://en.wikipedia.org/wiki/List_of_current_Indian_governors",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7089353",
+   "name": "Om Prakash Mathur",
+   "description": "Indian politician, Governor of Keralam since October 2026; former Governor of Sikkim",
+   "why": "Moved in October 2026.",
+   "source": "https://en.wikipedia.org/wiki/List_of_current_Indian_governors",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4993858",
+   "name": "Laila Ali Abdulla",
+   "description": "Former First Lady of the Maldives",
+   "why": "The office has passed to others.",
+   "source": "https://en.wikipedia.org/wiki/First_Lady_of_the_Maldives",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5997859",
+   "name": "Ilham Hussain",
+   "description": "Former First Lady of the Maldives",
+   "why": "The office has passed to others.",
+   "source": "https://en.wikipedia.org/wiki/First_Lady_of_the_Maldives",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1895936",
+   "name": "Joginder Jaswant Singh",
+   "description": "Former Chief of the Army Staff of India and Governor of Arunachal Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Joginder_Jaswant_Singh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16731869",
+   "name": "Indu Malhotra",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Indu_Malhotra",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q30125494",
+   "name": "Indira Banerjee",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Indira_Banerjee",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16151729",
+   "name": "Pinaki Chandra Ghose",
+   "description": "Indian judge, former judge of the Supreme Court and first Lokpal of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Pinaki_Chandra_Ghose",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16151921",
+   "name": "Prafulla Chandra Pant",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Prafulla_Chandra_Pant",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q18344508",
+   "name": "L Nageswara Rao",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/L._Nageswara_Rao",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q86510037",
+   "name": "Hima Kohli",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Hima_Kohli",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16185406",
+   "name": "Kurian Joseph",
+   "description": "Former judge of the Supreme Court of India",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Kurian_Joseph",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q55760649",
+   "name": "Tahira Safdar",
+   "description": "Former Chief Justice of the Balochistan High Court; first woman to head a high court in Pakistan",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Tahira_Safdar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7960709",
+   "name": "Wajihuddin Ahmed",
+   "description": "Former justice of the Supreme Court of Pakistan",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Wajihuddin_Ahmed",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q799689",
+   "name": "Badruddin Ajmal",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Badruddin_Ajmal",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3520250",
+   "name": "Digvijaya Singh",
+   "description": "Indian politician, former Chief Minister of Madhya Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Digvijaya_Singh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q63992659",
+   "name": "Tejasvi Surya",
+   "description": "Indian politician, member of the Lok Sabha for Bangalore South",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Tejasvi_Surya",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q15940945",
+   "name": "Mala Rajya Laxmi Shah",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Mala_Rajya_Laxmi_Shah",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7936072",
+   "name": "Vishweshwar Hegde Kageri",
+   "description": "Indian politician from Karnataka",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Vishweshwar_Hegde_Kageri",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3337363",
+   "name": "Nayyar Hussain Bukhari",
+   "description": "Pakistani politician, former chairman of the Senate",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Nayyar_Hussain_Bukhari",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16732958",
+   "name": "Muhammad Hasan Mahmud",
+   "description": "Bangladeshi politician and former foreign minister",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Hasan_Mahmud_(politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7293713",
+   "name": "Raosaheb Dadarao Danve",
+   "description": "Indian politician from Maharashtra who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Raosaheb_Danve",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604746",
+   "name": "Kailash Gahlot",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Kailash_Gahlot",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q63091672",
+   "name": "Ramya Haridas",
+   "description": "Indian politician from Keralam who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ramya_Haridas",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4665538",
+   "name": "Abdul Malik Baloch",
+   "description": "Pakistani politician who has served in the Senate",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Malik_Baloch",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7418477",
+   "name": "Sanjay Shamrao Dhotre",
+   "description": "Indian politician from Maharashtra who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sanjay_Shamrao_Dhotre",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5517518",
+   "name": "Gaj Singh, Crown Prince of Marwar",
+   "description": "Former Maharaja of Jodhpur; Indian politician and diplomat",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Gaj_Singh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q75113348",
+   "name": "Dr. K. Sudhakar",
+   "description": "Indian politician from Karnataka",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/K._Sudhakar_(politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7668299",
+   "name": "T. Harish Rao",
+   "description": "Indian politician from Telangana",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._Harish_Rao",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7672670",
+   "name": "T Ratna Bai",
+   "description": "Indian politician who has served in the Rajya Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._Ratna_Bai",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q17495938",
+   "name": "Tara Chand",
+   "description": "Indian politician who has served in the Jammu and Kashmir Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Tara_Chand_(Jammu-Kashmir_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4802290",
+   "name": "Arup Roy",
+   "description": "Indian politician who has served in the West Bengal Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Arup_Roy",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q12438032",
+   "name": "Balram Naik",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Balram_Naik",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7932733",
+   "name": "Vinod Kumar Boianapalli",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/B._Vinod_Kumar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7492919",
+   "name": "Sheikh Fazlul Karim Selim",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sheikh_Selim",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q113336473",
+   "name": "Chhatrapal Singh",
+   "description": "Indian politician from Uttar Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Chhatrapal_Singh_Gangwar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q47545347",
+   "name": "Karthik Chidambaram",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Karti_Chidambaram",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16186182",
+   "name": "Haribhai Parthibhai Chaudhary",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Haribhai_Parthibhai_Chaudhary",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16204971",
+   "name": "Heera Saraniya",
+   "description": "Indian politician from Assam who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Heera_Saraniya",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q24007170",
+   "name": "Shafi Parambil",
+   "description": "Indian politician from Keralam",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shafi_Parambil",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3675222",
+   "name": "Chitra Bahadur K.C.",
+   "description": "Nepali politician who has served in the Constituent Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Chitra_Bahadur_K.C.",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6894672",
+   "name": "Moinul Hassan",
+   "description": "Indian politician who has served in both houses of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Moinul_Hassan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q17037417",
+   "name": "J. Jayavardhan",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/J._Jayavardhan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q22006093",
+   "name": "Neeraj Kushawaha Maurya",
+   "description": "Indian politician from Uttar Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Neeraj_Kushwaha_Maurya",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6766117",
+   "name": "Syed Mehdi Shah",
+   "description": "First Chief Minister of Gilgit-Baltistan (2009–2015)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Syed_Mehdi_Shah",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16929761",
+   "name": "Sathyabama V",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/V._Sathyabama",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16890566",
+   "name": "Gokaraju Ganga Raju",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Gokaraju_Ganga_Raju",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4684550",
+   "name": "Adoor Prakash",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Adoor_Prakash",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4665594",
+   "name": "Abdul Qadir Baloch",
+   "description": "Retired Pakistan Army general and politician",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Qadir_Baloch",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4665623",
+   "name": "Abdul Rahman",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Rahman_(Vellore_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q57313626",
+   "name": "Mahant Balaknath",
+   "description": "Indian politician and head of a Nath monastic order",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Mahant_Balaknath",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19560791",
+   "name": "Imran Hussain",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Imran_Hussain_(Indian_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19605244",
+   "name": "Kiran Walia",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Kiran_Walia",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604858",
+   "name": "Naresh Balyan",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Naresh_Balyan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604962",
+   "name": "Rajesh Rishi",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Rajesh_Rishi",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19605070",
+   "name": "Shri Dutt Sharma",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shri_Dutt_Sharma",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19605078",
+   "name": "Gulab Singh",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Gulab_Singh_Yadav",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604780",
+   "name": "Amanatullah Khan",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Amanatullah_Khan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604945",
+   "name": "Praveen Kumar",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Praveen_Kumar_(Delhi_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19604859",
+   "name": "Naresh Yadav",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Naresh_Yadav",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19605066",
+   "name": "Shiv Charan Goel",
+   "description": "Indian politician who has served in the Delhi Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shiv_Charan_Goel",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q21229493",
+   "name": "Abhay Narayan",
+   "description": "Indian politician who has served in the Uttar Pradesh Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abhay_Narayan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q22006074",
+   "name": "Arun Kumar",
+   "description": "Indian politician who has served in the Uttar Pradesh Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Arun_Kumar_Saxena",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q20983389",
+   "name": "Mustafa Lutfullah",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Mustafa_Lutfullah",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q18988788",
+   "name": "Md. Mazibul Hoque",
+   "description": "Bangladeshi politician and former minister of railways",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Mujibul_Haque_Mujib",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q26924782",
+   "name": "Abdullah Al Islam Jakob",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdullah_Al_Islam_Jakob",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q27662589",
+   "name": "Sheikh Helal Uddin",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sheikh_Helal_Uddin",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q42399066",
+   "name": "Md. Emaz Uddin Pramanik",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Emaz_Uddin_Pramanik",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q55694317",
+   "name": "Rowshan Ara Mannan",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Rowshan_Ara_Mannan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4746558",
+   "name": "Amir Hossain Amu",
+   "description": "Bangladeshi politician and former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Amir_Hossain_Amu",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q124171929",
+   "name": "Syed Sayedul Haque Suman",
+   "description": "Bangladeshi lawyer and politician, former member of parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Syed_Sayedul_Haque_Suman",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19739591",
+   "name": "Aye Maung",
+   "description": "Burmese politician who served in the House of Nationalities 2011–2016",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Aye_Maung",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16929782",
+   "name": "Vasanthi M",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/M._Vasanthi",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16937355",
+   "name": "Arunmozhithevan A",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/A._Arunmozhithevan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16937418",
+   "name": "V. Pannerselvam",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/V._Pannerselvam",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16937423",
+   "name": "Selvakumara Chinnayan S",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/S._Selvakumara_Chinnayan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16979837",
+   "name": "R. K. Bharathi Mohan",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/R._K._Bharathi_Mohan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16937403",
+   "name": "Mahendran C",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/C._Mahendran",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16975137",
+   "name": "A. Anwhar Raajhaa",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/A._Anwhar_Raajhaa",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16979932",
+   "name": "R. Gopalkrishnan",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/R._Gopalakrishnan_(politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16980158",
+   "name": "K. R. P. Prabakaran",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/K._R._P._Prabakaran",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q17037906",
+   "name": "T. G. Venkatesh Babu",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._G._Venkatesh_Babu",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16914039",
+   "name": "Ravindra Gaikwad",
+   "description": "Indian politician from Maharashtra who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ravindra_Gaikwad",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16979931",
+   "name": "K. Gopal",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/K._Gopal_(ADMK_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q17090493",
+   "name": "Virendra Singh",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Virendra_Singh_Mast",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16190122",
+   "name": "Pulin Bihari Baske",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Pulin_Bihari_Baske",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16196721",
+   "name": "D. K. Suresh",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/D._K._Suresh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16145766",
+   "name": "Kirit Premjibhai Solanki",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Kirit_Premjibhai_Solanki",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q15709479",
+   "name": "Samudrala Venugopal Chary",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Samudrala_Venugopal_Chary",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q15709482",
+   "name": "Allola Indrakaran Reddy",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Allola_Indrakaran_Reddy",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q13186715",
+   "name": "Saraswati Chaudhary",
+   "description": "Nepali politician who has served in the Madhesh provincial assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Saraswati_Chaudhary",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q28170116",
+   "name": "Eenam Gambhir",
+   "description": "Indian diplomat",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Eenam_Gambhir",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q12997189",
+   "name": "Upendra J. Chivukula",
+   "description": "American politician who has served in the New Jersey General Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Upendra_J._Chivukula",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q27916288",
+   "name": "Wanglin Lowangdong",
+   "description": "Indian politician from Arunachal Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Wanglin_Lowangdong",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7935934",
+   "name": "Vishal Sikka",
+   "description": "Indian-American business executive, former chief executive of Infosys",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Vishal_Sikka",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q30122006",
+   "name": "Sujata Mehta",
+   "description": "Indian diplomat and former member of the Union Public Service Commission",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sujata_Mehta_(diplomat)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q31828052",
+   "name": "Narayan Prakash Saud",
+   "description": "Nepali politician who has served in parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Narayan_Prakash_Saud",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q50082655",
+   "name": "Nirmal Kumawat",
+   "description": "Indian businessman and politician who has served in the Rajasthan Legislative Assembly",
+   "why": "Wording.",
+   "source": "https://en.wikipedia.org/wiki/Nirmal_Kumawat",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7117601",
+   "name": "Ponnusamy Venugopal",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ponnusamy_Venugopal",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6749490",
+   "name": "Manicka Tagore",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Manickam_Tagore",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6437722",
+   "name": "Kristappa Nimmala",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Nimmala_Kristappa",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q62604398",
+   "name": "Sanjay Bhatia",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sanjay_Bhatia",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6355374",
+   "name": "Kamal Akhtar",
+   "description": "Indian politician from Uttar Pradesh",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Kamal_Akhtar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5656890",
+   "name": "Harendra Singh Malik",
+   "description": "Indian politician who has served in parliament",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Harendra_Singh_Malik",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5588480",
+   "name": "Goutam Deb",
+   "description": "Indian politician who has served in the West Bengal Legislative Assembly",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Goutam_Deb",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5212779",
+   "name": "Damodar Raja Narasimha",
+   "description": "Indian politician from Telangana",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Damodar_Raja_Narasimha",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5278070",
+   "name": "Dinesh Chandra Yadav",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Dinesh_Chandra_Yadav_(Indian_politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5071363",
+   "name": "Chandrakant Khaire",
+   "description": "Indian politician from Maharashtra who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Chandrakant_Khaire",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4665307",
+   "name": "Abdul Bari Siddiqui",
+   "description": "Indian politician from Bihar",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Bari_Siddiqui",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q102254002",
+   "name": "Sarada Prashad Nayak",
+   "description": "Indian politician from Odisha",
+   "why": "Wording.",
+   "source": "https://en.wikipedia.org/wiki/Sarada_Prasad_Nayak",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q3129379",
+   "name": "Krishna Poonia",
+   "description": "Indian discus thrower and politician",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Krishna_Poonia",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7295840",
+   "name": "Rajkumari Ratna Singh",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ratna_Singh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7686140",
+   "name": "Tariq Anwar",
+   "description": "Indian politician who has served in the Lok Sabha",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Tariq_Anwar_(politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7668609",
+   "name": "T. R. Paarivendhar",
+   "description": "Indian politician and educationist, founder of the Indhiya Jananayaga Katchi",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._R._Paarivendhar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1897304",
+   "name": "Murlidhar Chandrakant Bhandare",
+   "description": "Former Governor of Odisha (1928–2024)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Murlidhar_Chandrakant_Bhandare",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q301947",
+   "name": "Dnyandeo Yashwantrao Patil",
+   "description": "Former Governor of Tripura (1935–2026)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/D._Y._Patil",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5439239",
+   "name": "Fazlul Qadir Chaudhry",
+   "description": "Pakistani politician, Speaker of the National Assembly 1963–1965",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/A._K._M._Fazlul_Quader_Chowdhury",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7492904",
+   "name": "Sheikh Anwarul Haq",
+   "description": "Former Chief Justice of Pakistan (1917–1995)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sheikh_Anwarul_Haq",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4849562",
+   "name": "Bakshi Ghulam Mohammad",
+   "description": "Prime Minister of Jammu and Kashmir 1953–1963",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Bakshi_Ghulam_Mohammad",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7238584",
+   "name": "Pratap Chandra Lal",
+   "description": "Former Chief of the Air Staff of India (1916–1982)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Pratap_Chandra_Lal",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4665326",
+   "name": "Abdul Ghafoor",
+   "description": "Chief Minister of Bihar 1973–1975",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Ghafoor_(politician,_born_1918)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q13426864",
+   "name": "Ashwani Kumar",
+   "description": "Former Governor of Nagaland (1950–2020)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ashwani_Kumar_(police_officer)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7237240",
+   "name": "Prabhatsinh Pratapsinh Chauhan",
+   "description": "Indian politician who served in the Lok Sabha (1941–2023)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Prabhatsinh_Pratapsinh_Chauhan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q15983524",
+   "name": "Shyam Lal Yadav",
+   "description": "Indian politician who served in parliament (1927–2005)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shyam_Lal_Yadav",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16091391",
+   "name": "Shafiqur Rahman Barq",
+   "description": "Indian politician who served in the Lok Sabha (1930–2024)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shafiqur_Rahman_Barq",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q56651269",
+   "name": "Waqar Ahmed Seth",
+   "description": "Chief Justice of the Peshawar High Court 2018–2020",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Waqar_Ahmed_Seth",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6932618",
+   "name": "Muhammad Munir",
+   "description": "Chief Justice of Pakistan 1954–1960",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Munir",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5099299",
+   "name": "Chimanbhai Patel",
+   "description": "Chief Minister of Gujarat 1973–1974 and 1990–1994",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Chimanbhai_Patel",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4901928",
+   "name": "Bhola Paswan Shashtri",
+   "description": "Former Chief Minister of Bihar (1914–1984)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Bhola_Paswan_Shastri",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q20824244",
+   "name": "Badrul Haider Chowdhury",
+   "description": "Chief Justice of Bangladesh 1989–1990",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Badrul_Haider_Chowdhury",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q18585476",
+   "name": "Amin Ahmed",
+   "description": "Former Chief Justice of the Dacca High Court (1899–1991)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Amin_Ahmed_(jurist,_born_1899)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7668693",
+   "name": "Ṭhenphunga Sailo",
+   "description": "Chief Minister of Mizoram 1978–1984",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._Sailo",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7423763",
+   "name": "Sardarilal Mathradas Nanda",
+   "description": "Former Chief of the Naval Staff of India (1915–2009)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sardarilal_Mathradas_Nanda",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7461315",
+   "name": "Shah Muhammad Sulaiman",
+   "description": "Former Chief Justice of the Allahabad High Court (1886–1941)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Shah_Muhammad_Sulaiman",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7348833",
+   "name": "Robert Perceval Armitage",
+   "description": "Governor of Cyprus 1954–1955",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Robert_Perceval_Armitage",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7238299",
+   "name": "Pran Nath Thapar",
+   "description": "Chief of the Army Staff of India 1961–1962",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Pran_Nath_Thapar",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6932353",
+   "name": "Muhammad Ahmad Said Khan, Prince of Chhatari",
+   "description": "Former Prime Minister of Hyderabad State (1888–1982)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Muhammad_Ahmad_Said_Khan_Chhatari",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4700399",
+   "name": "Akbar Ali Khan",
+   "description": "Governor of Uttar Pradesh 1972–1974",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Akbar_Ali_Khan_(politician)",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16980162",
+   "name": "T. Radhakrishnan",
+   "description": "Indian politician who served in the Lok Sabha (1955–2022)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/T._Radhakrishnan",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q7878219",
+   "name": "Ujjal Biswas",
+   "description": "Indian politician who served in the West Bengal Legislative Assembly (1954–2026)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Ujjal_Biswas",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q47093087",
+   "name": "Syeda Sakina Islam",
+   "description": "Bangladeshi politician and former member of parliament (1928–2008)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Syeda_Sakina_Islam",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q19664264",
+   "name": "Malik Mehr un Nisa Afridi",
+   "description": "Pakistani politician who served in the National Assembly (1943–2013)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Malik_Mehr_un_Nisa_Afridi",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q4834170",
+   "name": "B. Radhabai Ananda Rao",
+   "description": "Indian politician who served in parliament (1930–1991)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/B._Radhabai_Ananda_Rao",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q110440197",
+   "name": "Amrit Lal Meena",
+   "description": "Indian politician who served in the Rajasthan Legislative Assembly (1959–2024)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Amrit_Lal_Meena",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q5949510",
+   "name": "Hussain Ali Yousafi",
+   "description": "Pakistani politician and Hazara community leader (1958–2009)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Hussain_Ali_Yousafi",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q55694337",
+   "name": "Quazi Rosy",
+   "description": "Bangladeshi poet and politician, former member of parliament (1949–2022)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Quazi_Rosy",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q52485815",
+   "name": "Hashibur Rahman Swapon",
+   "description": "Bangladeshi politician and former member of parliament (1954–2021)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Hashibur_Rahman_Swapon",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q52723219",
+   "name": "SK. Md. Nurul Haque",
+   "description": "Bangladeshi politician and former member of parliament (1940–2020)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Sheikh_Md._Nurul_Haque",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1522247",
+   "name": "Vijaypat Singhania",
+   "description": "Indian businessman and aviator, former chairman of Raymond (1938–2026)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Vijaypat_Singhania",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q8054413",
+   "name": "Yoginder K Alagh",
+   "description": "Indian economist and former Union minister (1939–2022)",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Yoginder_K_Alagh",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1257766",
+   "name": "Yvon Ambrose",
+   "description": "Indian Roman Catholic bishop",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Yvon_Ambroise",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q608141",
+   "name": "Antony Pappusamy",
+   "description": "Indian Roman Catholic archbishop",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://en.wikipedia.org/wiki/Antony_Pappusamy",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q133202916",
+   "name": "Paul Prakash Saginala",
+   "description": "Indian Roman Catholic bishop",
+   "why": "Wording.",
+   "source": "https://www.wikidata.org/wiki/Q133202916",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1897029",
+   "name": "Margaret Alva",
+   "description": "Indian politician, former Governor of Rajasthan",
+   "why": "Office no longer held, or never dated.",
+   "source": "https://www.wikidata.org/wiki/Q1897029",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q21999949",
+   "name": "Ardeshir Ji Reporter",
+   "description": "Zoroastrian community representative in Iran and British intelligence agent",
+   "why": "Fuller description.",
+   "source": "https://en.wikipedia.org/wiki/Ardeshir_Reporter",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q93723234",
+   "name": "Rashida Hamid",
+   "description": "Former First Lady of Bangladesh",
+   "why": "Abdul Hamid's presidency ended in April 2023.",
+   "source": "https://en.wikipedia.org/wiki/Mohammad_Abdul_Hamid",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q6737193",
+   "name": "Maitree Wickramasinghe",
+   "description": "Sri Lankan academic and former First Lady",
+   "why": "Ranil Wickremesinghe's presidency ended in September 2024.",
+   "source": "https://en.wikipedia.org/wiki/Maithree_Wickramasinghe",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q16887749",
+   "name": "Pusapati Ashok Gajapati Raju",
+   "description": "Indian politician, Minister of Civil Aviation from 2014 to 2018",
+   "why": "The offices named had ended.",
+   "source": "https://en.wikipedia.org/wiki/Ashok_Gajapati_Raju",
+   "as_of": "2026-12-25"
+  },
+  {
+   "wikidata": "Q1897974",
+   "name": "H. R. Bhardwaj",
+   "description": "Indian politician, Governor of Karnataka from 2009 to 2014 (died 2020)",
+   "why": "The text said \"serving\".",
+   "source": "https://en.wikipedia.org/wiki/Hansraj_Bhardwaj",
+   "as_of": "2026-12-25"
   }
  ],
  "name": [
@@ -1886,6 +4001,1948 @@
    "name": "Banda Singh Bahadur",
    "why": "Uncommon variant label; the name he is generally known by.",
    "source": "https://en.wikipedia.org/wiki/Banda_Singh_Bahadur"
+  }
+ ],
+ "birth_year": [
+  {
+   "wikidata": "Q9441",
+   "name": "The Buddha",
+   "birth_year": null,
+   "was": -500,
+   "why": "Wikidata knows only the millennium of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q9441"
+  },
+  {
+   "wikidata": "Q313956",
+   "name": "Anil Kapoor",
+   "birth_year": 1956,
+   "was": 1959,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Anil_Kapoor"
+  },
+  {
+   "wikidata": "Q28988",
+   "name": "Ānanda",
+   "birth_year": null,
+   "was": -600,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q28988"
+  },
+  {
+   "wikidata": "Q28935",
+   "name": "Poros",
+   "birth_year": null,
+   "was": -400,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q28935"
+  },
+  {
+   "wikidata": "Q263819",
+   "name": "Ameesha Patel",
+   "birth_year": 1975,
+   "was": 1976,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Ameesha_Patel"
+  },
+  {
+   "wikidata": "Q316343",
+   "name": "Vasubandhu",
+   "birth_year": null,
+   "was": 300,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q316343"
+  },
+  {
+   "wikidata": "Q877831",
+   "name": "Maya",
+   "birth_year": null,
+   "was": -600,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q877831"
+  },
+  {
+   "wikidata": "Q858348",
+   "name": "Varāhamihira",
+   "birth_year": null,
+   "was": 505,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q858348"
+  },
+  {
+   "wikidata": "Q335247",
+   "name": "Buddhaghosa",
+   "birth_year": null,
+   "was": 401,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q335247"
+  },
+  {
+   "wikidata": "Q226488",
+   "name": "Śuddhodana",
+   "birth_year": null,
+   "was": -600,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q226488"
+  },
+  {
+   "wikidata": "Q850805",
+   "name": "Dattatreya",
+   "birth_year": null,
+   "was": -400,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q850805"
+  },
+  {
+   "wikidata": "Q774847",
+   "name": "Kumārila Bhaṭṭa",
+   "birth_year": null,
+   "was": 700,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q774847"
+  },
+  {
+   "wikidata": "Q951444",
+   "name": "Nana Sahib",
+   "birth_year": 1824,
+   "was": 1820,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Nana_Saheb_Peshwa_II"
+  },
+  {
+   "wikidata": "Q2721485",
+   "name": "Ankita Lokhande",
+   "birth_year": 1984,
+   "was": 1985,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Ankita_Lokhande"
+  },
+  {
+   "wikidata": "Q688689",
+   "name": "Amrapali",
+   "birth_year": null,
+   "was": -450,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q688689"
+  },
+  {
+   "wikidata": "Q1190757",
+   "name": "Daṇḍin",
+   "birth_year": null,
+   "was": 501,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1190757"
+  },
+  {
+   "wikidata": "Q587284",
+   "name": "Mahinda",
+   "birth_year": null,
+   "was": -270,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q587284"
+  },
+  {
+   "wikidata": "Q1260858",
+   "name": "Narayana Guru",
+   "birth_year": 1856,
+   "was": 1855,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Narayana_Guru"
+  },
+  {
+   "wikidata": "Q465030",
+   "name": "Andal",
+   "birth_year": null,
+   "was": 800,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q465030"
+  },
+  {
+   "wikidata": "Q7683939",
+   "name": "Tanvi Azmi",
+   "birth_year": 1960,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q7683939"
+  },
+  {
+   "wikidata": "Q50048571",
+   "name": "Navneet Aditya Waiba",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q50048571"
+  },
+  {
+   "wikidata": "Q1420753",
+   "name": "Matsyendranath",
+   "birth_year": null,
+   "was": 901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1420753"
+  },
+  {
+   "wikidata": "Q2639769",
+   "name": "Ravidas",
+   "birth_year": null,
+   "was": 1450,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2639769"
+  },
+  {
+   "wikidata": "Q3630446",
+   "name": "Raja Bhoja (Raja Bhoja I)",
+   "birth_year": null,
+   "was": 1000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3630446"
+  },
+  {
+   "wikidata": "Q1331151",
+   "name": "Shudraka",
+   "birth_year": null,
+   "was": 500,
+   "why": "Wikidata knows only the millennium of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1331151"
+  },
+  {
+   "wikidata": "Q3306373",
+   "name": "Aniruddha",
+   "birth_year": null,
+   "was": -450,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3306373"
+  },
+  {
+   "wikidata": "Q728311",
+   "name": "Basawan",
+   "birth_year": null,
+   "was": 1560,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q728311"
+  },
+  {
+   "wikidata": "Q3535989",
+   "name": "V. N. Janaki",
+   "birth_year": 1924,
+   "was": 1923,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/V._N._Janaki"
+  },
+  {
+   "wikidata": "Q3181417",
+   "name": "Malik Kafur",
+   "birth_year": null,
+   "was": 1250,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3181417"
+  },
+  {
+   "wikidata": "Q278403",
+   "name": "A. Q. M. Badruddoza Chowdhury",
+   "birth_year": 1930,
+   "was": 1932,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/A._Q._M._Badruddoza_Chowdhury"
+  },
+  {
+   "wikidata": "Q2627201",
+   "name": "Kṣemā",
+   "birth_year": null,
+   "was": -550,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2627201"
+  },
+  {
+   "wikidata": "Q16908467",
+   "name": "Nitesh Tiwari",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16908467"
+  },
+  {
+   "wikidata": "Q3519929",
+   "name": "Bombay Jayashri",
+   "birth_year": 1964,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q3519929"
+  },
+  {
+   "wikidata": "Q5565037",
+   "name": "Gita Sahgal",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5565037"
+  },
+  {
+   "wikidata": "Q1887901",
+   "name": "Mani Kaul",
+   "birth_year": 1944,
+   "was": 1942,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q1887901"
+  },
+  {
+   "wikidata": "Q1196778",
+   "name": "Kātyāyana",
+   "birth_year": null,
+   "was": -190,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1196778"
+  },
+  {
+   "wikidata": "Q3817868",
+   "name": "Kshemendra",
+   "birth_year": null,
+   "was": 990,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3817868"
+  },
+  {
+   "wikidata": "Q2556435",
+   "name": "Rattanbai Jinnah",
+   "birth_year": 1900,
+   "was": 1902,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Rattanbai_Jinnah"
+  },
+  {
+   "wikidata": "Q131389521",
+   "name": "Shilshila Acharya",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q131389521"
+  },
+  {
+   "wikidata": "Q2264464",
+   "name": "Anathapindika",
+   "birth_year": null,
+   "was": -600,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2264464"
+  },
+  {
+   "wikidata": "Q982653",
+   "name": "Todar Mal",
+   "birth_year": null,
+   "was": 1600,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q982653"
+  },
+  {
+   "wikidata": "Q4765619",
+   "name": "Anita Raj",
+   "birth_year": 1963,
+   "was": 1962,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Anita_Raj"
+  },
+  {
+   "wikidata": "Q17580034",
+   "name": "Begum Jan",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q17580034"
+  },
+  {
+   "wikidata": "Q4695257",
+   "name": "Ahmad Ali",
+   "birth_year": 1910,
+   "was": 1908,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Ahmed_Ali_(writer)"
+  },
+  {
+   "wikidata": "Q2372718",
+   "name": "Magha",
+   "birth_year": null,
+   "was": 650,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2372718"
+  },
+  {
+   "wikidata": "Q1689712",
+   "name": "Jīvaka Kaumārabhṛtya",
+   "birth_year": null,
+   "was": -401,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1689712"
+  },
+  {
+   "wikidata": "Q533341",
+   "name": "Mahalakshmi Iyer",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q533341"
+  },
+  {
+   "wikidata": "Q652149",
+   "name": "Anees Bazmee",
+   "birth_year": 1962,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q652149"
+  },
+  {
+   "wikidata": "Q4509572",
+   "name": "Farzana Aslam",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q4509572"
+  },
+  {
+   "wikidata": "Q3286556",
+   "name": "Mansoor Khan",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3286556"
+  },
+  {
+   "wikidata": "Q15454434",
+   "name": "Janice Pariat",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15454434"
+  },
+  {
+   "wikidata": "Q30710922",
+   "name": "Alankrita Shrivastava",
+   "birth_year": 1979,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q30710922"
+  },
+  {
+   "wikidata": "Q23018363",
+   "name": "Ameena Ahmad Ahuja",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q23018363"
+  },
+  {
+   "wikidata": "Q16885934",
+   "name": "Annapurni Subramaniam",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16885934"
+  },
+  {
+   "wikidata": "Q6734134",
+   "name": "Mahiya Mahi",
+   "birth_year": null,
+   "was": 1990,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6734134"
+  },
+  {
+   "wikidata": "Q1365575",
+   "name": "Habib Miyan",
+   "birth_year": 1878,
+   "was": 1869,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Habib_Miyan"
+  },
+  {
+   "wikidata": "Q18211462",
+   "name": "Ghulam Sughra",
+   "birth_year": 1970,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q18211462"
+  },
+  {
+   "wikidata": "Q16200004",
+   "name": "Bhavana",
+   "birth_year": null,
+   "was": 1975,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16200004"
+  },
+  {
+   "wikidata": "Q24036259",
+   "name": "Masuma Begum",
+   "birth_year": 1902,
+   "was": 1901,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q24036259"
+  },
+  {
+   "wikidata": "Q59327515",
+   "name": "Madhumala Chattopadhyay",
+   "birth_year": 1961,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q59327515"
+  },
+  {
+   "wikidata": "Q29439153",
+   "name": "Grace Banu",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q29439153"
+  },
+  {
+   "wikidata": "Q20918648",
+   "name": "Vasundhara Komkali",
+   "birth_year": 1931,
+   "was": 1930,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q20918648"
+  },
+  {
+   "wikidata": "Q11369083",
+   "name": "Suman Sahai",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q11369083"
+  },
+  {
+   "wikidata": "Q28421819",
+   "name": "Aditi Gupta",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q28421819"
+  },
+  {
+   "wikidata": "Q2587183",
+   "name": "Nammalvar",
+   "birth_year": null,
+   "was": 800,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2587183"
+  },
+  {
+   "wikidata": "Q7239780",
+   "name": "Preeti Sagar",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7239780"
+  },
+  {
+   "wikidata": "Q7283588",
+   "name": "Rahul Dholakia",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7283588"
+  },
+  {
+   "wikidata": "Q7307026",
+   "name": "Reeth Abraham",
+   "birth_year": null,
+   "was": 1965,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7307026"
+  },
+  {
+   "wikidata": "Q123505534",
+   "name": "Afroze-Numa",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q123505534"
+  },
+  {
+   "wikidata": "Q3610453",
+   "name": "Sundarānanda",
+   "birth_year": null,
+   "was": -400,
+   "why": "Wikidata knows only the millennium of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3610453"
+  },
+  {
+   "wikidata": "Q18166315",
+   "name": "Veena Sahajwalla",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q18166315"
+  },
+  {
+   "wikidata": "Q7492374",
+   "name": "Sheena Chohan",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7492374"
+  },
+  {
+   "wikidata": "Q3374204",
+   "name": "Peeya Rai Chowdhary",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3374204"
+  },
+  {
+   "wikidata": "Q926524",
+   "name": "Dionysios Soter",
+   "birth_year": null,
+   "was": -100,
+   "why": "Wikidata knows only the millennium of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q926524"
+  },
+  {
+   "wikidata": "Q4661497",
+   "name": "Aamir Bashir",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q4661497"
+  },
+  {
+   "wikidata": "Q3150542",
+   "name": "Indra Kumar",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3150542"
+  },
+  {
+   "wikidata": "Q13057831",
+   "name": "Champa",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q13057831"
+  },
+  {
+   "wikidata": "Q2066944",
+   "name": "Svātmārāma",
+   "birth_year": null,
+   "was": 1400,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2066944"
+  },
+  {
+   "wikidata": "Q55652867",
+   "name": "Mary Fenton",
+   "birth_year": null,
+   "was": 1855,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q55652867"
+  },
+  {
+   "wikidata": "Q9200715",
+   "name": "Dadi Janki",
+   "birth_year": 1916,
+   "was": 1915,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Dadi_Janki"
+  },
+  {
+   "wikidata": "Q6155553",
+   "name": "Jansila Majeed",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6155553"
+  },
+  {
+   "wikidata": "Q5434936",
+   "name": "Fareeda Kokikhel Afridi",
+   "birth_year": null,
+   "was": 1985,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5434936"
+  },
+  {
+   "wikidata": "Q919774",
+   "name": "King Telephos",
+   "birth_year": null,
+   "was": -500,
+   "why": "Wikidata knows only the millennium of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q919774"
+  },
+  {
+   "wikidata": "Q3595864",
+   "name": "Bhamaha",
+   "birth_year": null,
+   "was": 650,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3595864"
+  },
+  {
+   "wikidata": "Q4802125",
+   "name": "Arun Netravali",
+   "birth_year": 1946,
+   "was": 1945,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Arun_Netravali"
+  },
+  {
+   "wikidata": "Q21063624",
+   "name": "Saba Imtiaz",
+   "birth_year": 1985,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q21063624"
+  },
+  {
+   "wikidata": "Q94742",
+   "name": "Haidakhan Babaji",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q94742"
+  },
+  {
+   "wikidata": "Q92736",
+   "name": "Anant Agarwal",
+   "birth_year": 1959,
+   "was": 1958,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Anant_Agarwal"
+  },
+  {
+   "wikidata": "Q3889040",
+   "name": "Bhadda Kundalakesa",
+   "birth_year": null,
+   "was": -550,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3889040"
+  },
+  {
+   "wikidata": "Q7095382",
+   "name": "Oopali Operajita",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7095382"
+  },
+  {
+   "wikidata": "Q7037747",
+   "name": "Nimra Bucha",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7037747"
+  },
+  {
+   "wikidata": "Q43611190",
+   "name": "Anu Menon",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q43611190"
+  },
+  {
+   "wikidata": "Q29167831",
+   "name": "Anima Anandkumar",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q29167831"
+  },
+  {
+   "wikidata": "Q5565038",
+   "name": "Gita Siddharth",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5565038"
+  },
+  {
+   "wikidata": "Q460743",
+   "name": "Ameerah Haq",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q460743"
+  },
+  {
+   "wikidata": "Q15955286",
+   "name": "Thinle Lhondup",
+   "birth_year": null,
+   "was": 1940,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15955286"
+  },
+  {
+   "wikidata": "Q5521053",
+   "name": "Ganganath Jha",
+   "birth_year": 1872,
+   "was": 1871,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q5521053"
+  },
+  {
+   "wikidata": "Q3439747",
+   "name": "Rohan Sippy",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3439747"
+  },
+  {
+   "wikidata": "Q16058044",
+   "name": "Achuta Manasa",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16058044"
+  },
+  {
+   "wikidata": "Q1718178",
+   "name": "Kovelamudi Bapayya",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1718178"
+  },
+  {
+   "wikidata": "Q7638771",
+   "name": "Sunali Rathod",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7638771"
+  },
+  {
+   "wikidata": "Q16147328",
+   "name": "Anupama Chandrasekhar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16147328"
+  },
+  {
+   "wikidata": "Q6071207",
+   "name": "Penaz Masani",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6071207"
+  },
+  {
+   "wikidata": "Q4765887",
+   "name": "Anjum Hasan",
+   "birth_year": 1972,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q4765887"
+  },
+  {
+   "wikidata": "Q274139",
+   "name": "Suleka Mathew",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q274139"
+  },
+  {
+   "wikidata": "Q3529329",
+   "name": "Vimaladharmasuriya I of Kandy",
+   "birth_year": null,
+   "was": 1550,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3529329"
+  },
+  {
+   "wikidata": "Q948067",
+   "name": "Joi Barua",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q948067"
+  },
+  {
+   "wikidata": "Q2850382",
+   "name": "Ann Firbank",
+   "birth_year": 1932,
+   "was": 1933,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Ann_Firbank"
+  },
+  {
+   "wikidata": "Q12986377",
+   "name": "Buddhadatta",
+   "birth_year": null,
+   "was": 450,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q12986377"
+  },
+  {
+   "wikidata": "Q4511398",
+   "name": "Tasneem Zehra Husain",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q4511398"
+  },
+  {
+   "wikidata": "Q28122422",
+   "name": "Zakia Soman",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q28122422"
+  },
+  {
+   "wikidata": "Q12033704",
+   "name": "Mutasiva",
+   "birth_year": null,
+   "was": -350,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q12033704"
+  },
+  {
+   "wikidata": "Q27733980",
+   "name": "Rama Vaidyanathan",
+   "birth_year": null,
+   "was": 1965,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q27733980"
+  },
+  {
+   "wikidata": "Q27826973",
+   "name": "Padmapriya",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q27826973"
+  },
+  {
+   "wikidata": "Q2084684",
+   "name": "Dampa Sangye",
+   "birth_year": null,
+   "was": 1100,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2084684"
+  },
+  {
+   "wikidata": "Q55434958",
+   "name": "Ashani Weeraratna",
+   "birth_year": null,
+   "was": 1975,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q55434958"
+  },
+  {
+   "wikidata": "Q5001565",
+   "name": "Bushra Rahman",
+   "birth_year": 1944,
+   "was": 1939,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q5001565"
+  },
+  {
+   "wikidata": "Q23304224",
+   "name": "Harsh Vardhan Shringla",
+   "birth_year": 1962,
+   "was": 1959,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q23304224"
+  },
+  {
+   "wikidata": "Q2950268",
+   "name": "Ritu Sarin",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2950268"
+  },
+  {
+   "wikidata": "Q7918119",
+   "name": "Veer Teja",
+   "birth_year": null,
+   "was": 1255,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7918119"
+  },
+  {
+   "wikidata": "Q6400031",
+   "name": "Khan Sahib",
+   "birth_year": null,
+   "was": 1882,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6400031"
+  },
+  {
+   "wikidata": "Q6443363",
+   "name": "Kumaar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6443363"
+  },
+  {
+   "wikidata": "Q6456344",
+   "name": "L. Athira Krishna",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6456344"
+  },
+  {
+   "wikidata": "Q56164621",
+   "name": "MaameYaa Boafo",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q56164621"
+  },
+  {
+   "wikidata": "Q7914353",
+   "name": "Vandana Singh",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7914353"
+  },
+  {
+   "wikidata": "Q20675877",
+   "name": "Afshan Anjum",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q20675877"
+  },
+  {
+   "wikidata": "Q7127677",
+   "name": "Palkuriki Somanatha",
+   "birth_year": null,
+   "was": 1300,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7127677"
+  },
+  {
+   "wikidata": "Q6323460",
+   "name": "K. K. Raina",
+   "birth_year": 1952,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q6323460"
+  },
+  {
+   "wikidata": "Q19663883",
+   "name": "Soran Singh",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q19663883"
+  },
+  {
+   "wikidata": "Q122231283",
+   "name": "Mangala Mani",
+   "birth_year": null,
+   "was": 1960,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q122231283"
+  },
+  {
+   "wikidata": "Q7297670",
+   "name": "Ray Jayawardhana",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7297670"
+  },
+  {
+   "wikidata": "Q7397595",
+   "name": "Sadasiva Brahmendra",
+   "birth_year": null,
+   "was": 1700,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7397595"
+  },
+  {
+   "wikidata": "Q15965005",
+   "name": "Thubten Nyima Lungtog Tendzin Norbu",
+   "birth_year": 1928,
+   "was": 1927,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Rizong_Rinpoche"
+  },
+  {
+   "wikidata": "Q1565992",
+   "name": "Batuo",
+   "birth_year": null,
+   "was": 500,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1565992"
+  },
+  {
+   "wikidata": "Q16137674",
+   "name": "Shahina Nafeesa",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16137674"
+  },
+  {
+   "wikidata": "Q1677215",
+   "name": "Jack Stephens",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1677215"
+  },
+  {
+   "wikidata": "Q39973811",
+   "name": "Kaumudi Joshipura",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q39973811"
+  },
+  {
+   "wikidata": "Q47112264",
+   "name": "Shrabani Basu",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q47112264"
+  },
+  {
+   "wikidata": "Q357166",
+   "name": "Adil Najam",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q357166"
+  },
+  {
+   "wikidata": "Q7144138",
+   "name": "Paṭacārā",
+   "birth_year": null,
+   "was": -550,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7144138"
+  },
+  {
+   "wikidata": "Q21934299",
+   "name": "Jaya Ojha",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q21934299"
+  },
+  {
+   "wikidata": "Q28869673",
+   "name": "Aparna Dutta Gupta",
+   "birth_year": 1953,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q28869673"
+  },
+  {
+   "wikidata": "Q16734863",
+   "name": "Anika Rahman",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16734863"
+  },
+  {
+   "wikidata": "Q19668692",
+   "name": "Samira Koppikar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q19668692"
+  },
+  {
+   "wikidata": "Q18364020",
+   "name": "Latha Raju",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q18364020"
+  },
+  {
+   "wikidata": "Q3631305",
+   "name": "Rahi Masoom Raza",
+   "birth_year": 1927,
+   "was": 1925,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q3631305"
+  },
+  {
+   "wikidata": "Q19898572",
+   "name": "Shweta Taneja",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q19898572"
+  },
+  {
+   "wikidata": "Q6323912",
+   "name": "K. S. Adhiyaman",
+   "birth_year": 1965,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q6323912"
+  },
+  {
+   "wikidata": "Q102291867",
+   "name": "Isaivani",
+   "birth_year": 1996,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q102291867"
+  },
+  {
+   "wikidata": "Q19754292",
+   "name": "Meera Menon",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q19754292"
+  },
+  {
+   "wikidata": "Q15700898",
+   "name": "Ravi Raja Pinisetty",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15700898"
+  },
+  {
+   "wikidata": "Q106073815",
+   "name": "Ranitha Gnanarajah",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q106073815"
+  },
+  {
+   "wikidata": "Q28604432",
+   "name": "Anurag Acharya",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q28604432"
+  },
+  {
+   "wikidata": "Q7785413",
+   "name": "Thiruppaan Alvar",
+   "birth_year": null,
+   "was": 800,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7785413"
+  },
+  {
+   "wikidata": "Q4993858",
+   "name": "Laila Ali Abdulla",
+   "birth_year": 1965,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q4993858"
+  },
+  {
+   "wikidata": "Q2821412",
+   "name": "Abdul Hafeez Shaikh",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2821412"
+  },
+  {
+   "wikidata": "Q6378940",
+   "name": "Kaushalya Bannerji",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6378940"
+  },
+  {
+   "wikidata": "Q63384810",
+   "name": "Sangita Magar",
+   "birth_year": null,
+   "was": 1995,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q63384810"
+  },
+  {
+   "wikidata": "Q62978340",
+   "name": "Apsara Rani",
+   "birth_year": 1996,
+   "was": 1999,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Apsara_Rani"
+  },
+  {
+   "wikidata": "Q21002306",
+   "name": "Vanaja Iyengar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q21002306"
+  },
+  {
+   "wikidata": "Q50359385",
+   "name": "Apastamba",
+   "birth_year": null,
+   "was": -700,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q50359385"
+  },
+  {
+   "wikidata": "Q13182695",
+   "name": "Nima Rumba",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q13182695"
+  },
+  {
+   "wikidata": "Q13056906",
+   "name": "A. S. M. Abdur Rab",
+   "birth_year": 1945,
+   "was": 1944,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/A._S._M._Abdur_Rab"
+  },
+  {
+   "wikidata": "Q27663761",
+   "name": "Lalita Iyer",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q27663761"
+  },
+  {
+   "wikidata": "Q7931265",
+   "name": "Vimaladharmasurya II of Kandy",
+   "birth_year": null,
+   "was": 1650,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7931265"
+  },
+  {
+   "wikidata": "Q14266529",
+   "name": "Ramya NSK",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q14266529"
+  },
+  {
+   "wikidata": "Q13534458",
+   "name": "Vani Harikrishna",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q13534458"
+  },
+  {
+   "wikidata": "Q3107612",
+   "name": "Giriraj Mani Pokharel",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3107612"
+  },
+  {
+   "wikidata": "Q15282805",
+   "name": "Harsha of Kashmir",
+   "birth_year": null,
+   "was": 1050,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15282805"
+  },
+  {
+   "wikidata": "Q10939039",
+   "name": "Gul Agha",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q10939039"
+  },
+  {
+   "wikidata": "Q7633736",
+   "name": "Sudha Pennathur",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7633736"
+  },
+  {
+   "wikidata": "Q16001609",
+   "name": "Acharya Vamana",
+   "birth_year": null,
+   "was": 750,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16001609"
+  },
+  {
+   "wikidata": "Q3488923",
+   "name": "Soham Shah",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3488923"
+  },
+  {
+   "wikidata": "Q3481124",
+   "name": "Shaad Ali",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3481124"
+  },
+  {
+   "wikidata": "Q15964777",
+   "name": "Kranthi Kumar",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15964777"
+  },
+  {
+   "wikidata": "Q7399614",
+   "name": "Sahibdin",
+   "birth_year": null,
+   "was": 1700,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7399614"
+  },
+  {
+   "wikidata": "Q3470803",
+   "name": "Samia Shoaib",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3470803"
+  },
+  {
+   "wikidata": "Q7298353",
+   "name": "Raya Malla",
+   "birth_year": null,
+   "was": 1450,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7298353"
+  },
+  {
+   "wikidata": "Q3531043",
+   "name": "Chempakaraman Pillai",
+   "birth_year": 1891,
+   "was": 1890,
+   "why": "Current Wikidata date, which agrees with the life dates in the description.",
+   "source": "https://www.wikidata.org/wiki/Q3531043"
+  },
+  {
+   "wikidata": "Q23887789",
+   "name": "Kalidas Nilkanth Kolambkar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q23887789"
+  },
+  {
+   "wikidata": "Q48990361",
+   "name": "Rahul Verma",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q48990361"
+  },
+  {
+   "wikidata": "Q7194537",
+   "name": "Pilu Momtaz",
+   "birth_year": null,
+   "was": 1955,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7194537"
+  },
+  {
+   "wikidata": "Q7237471",
+   "name": "Pradip Bose",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7237471"
+  },
+  {
+   "wikidata": "Q7238682",
+   "name": "Pratibha Naitthani",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7238682"
+  },
+  {
+   "wikidata": "Q3632411",
+   "name": "Neeraj Kayal",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3632411"
+  },
+  {
+   "wikidata": "Q23691973",
+   "name": "Abdul Qadir Raipuri",
+   "birth_year": 1878,
+   "was": 1873,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Abdul_Qadir_Raipuri"
+  },
+  {
+   "wikidata": "Q56063603",
+   "name": "Yangdup Lama",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q56063603"
+  },
+  {
+   "wikidata": "Q6811545",
+   "name": "Ahmad Saeed Dehlavi",
+   "birth_year": 1888,
+   "was": 1887,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Ahmad_Saeed_Dehlavi"
+  },
+  {
+   "wikidata": "Q53410362",
+   "name": "Mimi Mondal",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q53410362"
+  },
+  {
+   "wikidata": "Q54862571",
+   "name": "Bhutila Karpoche",
+   "birth_year": null,
+   "was": 1985,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q54862571"
+  },
+  {
+   "wikidata": "Q1245423",
+   "name": "Dorji Yangki",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q1245423"
+  },
+  {
+   "wikidata": "Q6428091",
+   "name": "Komal Sharma",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6428091"
+  },
+  {
+   "wikidata": "Q17581426",
+   "name": "Jolly Abraham",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q17581426"
+  },
+  {
+   "wikidata": "Q4648309",
+   "name": "A. R. Reihana",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q4648309"
+  },
+  {
+   "wikidata": "Q5395048",
+   "name": "Ranina Reddy",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5395048"
+  },
+  {
+   "wikidata": "Q5243070",
+   "name": "Dayaram Dahal",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5243070"
+  },
+  {
+   "wikidata": "Q67031568",
+   "name": "Hemamala Karunadasa",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q67031568"
+  },
+  {
+   "wikidata": "Q5134080",
+   "name": "Clinton Cerejo",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5134080"
+  },
+  {
+   "wikidata": "Q88319437",
+   "name": "Rajini Rao",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q88319437"
+  },
+  {
+   "wikidata": "Q4834177",
+   "name": "B. Ramana Rao",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q4834177"
+  },
+  {
+   "wikidata": "Q27981535",
+   "name": "Malangi",
+   "birth_year": null,
+   "was": 1890,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q27981535"
+  },
+  {
+   "wikidata": "Q19830107",
+   "name": "Bidham Lama",
+   "birth_year": 1966,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q19830107"
+  },
+  {
+   "wikidata": "Q20685237",
+   "name": "Shishupal Ram",
+   "birth_year": null,
+   "was": 1925,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q20685237"
+  },
+  {
+   "wikidata": "Q18810073",
+   "name": "Ali Nashid",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q18810073"
+  },
+  {
+   "wikidata": "Q21064227",
+   "name": "Praveen Sattaru",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q21064227"
+  },
+  {
+   "wikidata": "Q22348093",
+   "name": "Raja Krishna Menon",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q22348093"
+  },
+  {
+   "wikidata": "Q18357050",
+   "name": "Geetam Tiwari",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q18357050"
+  },
+  {
+   "wikidata": "Q16857656",
+   "name": "Hafiz Alpuri",
+   "birth_year": null,
+   "was": 1745,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16857656"
+  },
+  {
+   "wikidata": "Q16733129",
+   "name": "Mili Nair",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q16733129"
+  },
+  {
+   "wikidata": "Q23772110",
+   "name": "Ashir Azeem",
+   "birth_year": 1962,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q23772110"
+  },
+  {
+   "wikidata": "Q26703625",
+   "name": "Shahzad Nawaz",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q26703625"
+  },
+  {
+   "wikidata": "Q26252606",
+   "name": "Astha Agarwal",
+   "birth_year": null,
+   "was": 1999,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q26252606"
+  },
+  {
+   "wikidata": "Q25189305",
+   "name": "Sahar Zaman",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q25189305"
+  },
+  {
+   "wikidata": "Q24937195",
+   "name": "P. K. Dave",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q24937195"
+  },
+  {
+   "wikidata": "Q15835702",
+   "name": "Moses Charikar",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q15835702"
+  },
+  {
+   "wikidata": "Q13060089",
+   "name": "Suhasini Das",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q13060089"
+  },
+  {
+   "wikidata": "Q11905442",
+   "name": "Anand Rao Gaikwar",
+   "birth_year": null,
+   "was": 1750,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q11905442"
+  },
+  {
+   "wikidata": "Q9163810",
+   "name": "Babu Lall",
+   "birth_year": null,
+   "was": 1950,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q9163810"
+  },
+  {
+   "wikidata": "Q28530056",
+   "name": "Amanullah Aman",
+   "birth_year": 1962,
+   "was": 2000,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q28530056"
+  },
+  {
+   "wikidata": "Q7586406",
+   "name": "Srilekha Parthasarathy",
+   "birth_year": null,
+   "was": 2000,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7586406"
+  },
+  {
+   "wikidata": "Q7633673",
+   "name": "Sudeep Chatterjee",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7633673"
+  },
+  {
+   "wikidata": "Q37321068",
+   "name": "Kidari Sarveswara Rao",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q37321068"
+  },
+  {
+   "wikidata": "Q42411355",
+   "name": "Kangalini Sufia",
+   "birth_year": null,
+   "was": 1940,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q42411355"
+  },
+  {
+   "wikidata": "Q48734644",
+   "name": "Smriti Nagpal",
+   "birth_year": null,
+   "was": 1995,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q48734644"
+  },
+  {
+   "wikidata": "Q7245960",
+   "name": "Prithudaka",
+   "birth_year": null,
+   "was": 830,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q7245960"
+  },
+  {
+   "wikidata": "Q6986720",
+   "name": "Neela Marikkar",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q6986720"
+  },
+  {
+   "wikidata": "Q6932726",
+   "name": "Muhammad Shams-ul-Haq Azimabadi",
+   "birth_year": 1857,
+   "was": 1856,
+   "why": "Current Wikidata date, which agrees with the Wikipedia article.",
+   "source": "https://en.wikipedia.org/wiki/Shams-ul-Haq_Azimabadi"
+  },
+  {
+   "wikidata": "Q6804639",
+   "name": "Adeeb",
+   "birth_year": 1934,
+   "was": 1926,
+   "why": "The description and the Wikipedia article agree on this year.",
+   "source": "https://en.wikipedia.org/wiki/Adeeb"
+  },
+  {
+   "wikidata": "Q5890742",
+   "name": "Homi Adajania",
+   "birth_year": 1972,
+   "was": 1950,
+   "why": "Wikidata has a precise date beside the imprecise one that was imported.",
+   "source": "https://www.wikidata.org/wiki/Q5890742"
+  },
+  {
+   "wikidata": "Q5435193",
+   "name": "Farhatullah Babar",
+   "birth_year": null,
+   "was": 1901,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q5435193"
+  },
+  {
+   "wikidata": "Q73922811",
+   "name": "Kavya Manyapu",
+   "birth_year": null,
+   "was": 1985,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q73922811"
+  },
+  {
+   "wikidata": "Q3911977",
+   "name": "Pieter Erberveld",
+   "birth_year": null,
+   "was": 1665,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3911977"
+  },
+  {
+   "wikidata": "Q3522636",
+   "name": "Oottukkadu Venkata Kavi",
+   "birth_year": null,
+   "was": 1700,
+   "why": "Wikidata knows only the decade of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3522636"
+  },
+  {
+   "wikidata": "Q3361809",
+   "name": "Pampha Bhusal",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3361809"
+  },
+  {
+   "wikidata": "Q3418324",
+   "name": "Ram Bahadur Thapa",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q3418324"
+  },
+  {
+   "wikidata": "Q2866590",
+   "name": "Ashu Trikha",
+   "birth_year": null,
+   "was": 1953,
+   "why": "Wikidata knows only the century of birth; the year was invented by the import.",
+   "source": "https://www.wikidata.org/wiki/Q2866590"
+  },
+  {
+   "wikidata": "Q7505960",
+   "name": "Shyamal Kumar Sen",
+   "birth_year": 1940,
+   "was": 1999,
+   "why": "The item was overwritten; the judge was born in 1940.",
+   "source": "https://en.wikipedia.org/wiki/Shyamal_Kumar_Sen"
+  },
+  {
+   "wikidata": "Q7387882",
+   "name": "S. Satyamurti",
+   "birth_year": 1887,
+   "was": 1877,
+   "why": "Wikidata has 1877; the article, the parliamentary library and the 1987 centenary stamp give 1887.",
+   "source": "https://en.wikipedia.org/wiki/S._Satyamurti"
+  },
+  {
+   "wikidata": "Q16200846",
+   "name": "Krishnachandran",
+   "birth_year": 1960,
+   "was": 1990,
+   "why": "Wikidata has 1990; the actor and singer was born in 1960.",
+   "source": "https://en.wikipedia.org/wiki/Krishnachandran"
+  },
+  {
+   "wikidata": "Q4746882",
+   "name": "Amit Sharma",
+   "birth_year": 1974,
+   "was": 1997,
+   "why": "Wikidata has 1997; the cricketer was born in 1974.",
+   "source": "https://en.wikipedia.org/wiki/Amit_Sharma_(cricketer)"
+  }
+ ],
+ "place": [
+  {
+   "wikidata": "Q107462",
+   "name": "Har Gobind Khorana",
+   "lon": 71.868056,
+   "lat": 30.405278,
+   "hex_id": "-73_69",
+   "why": "His village, Raipur, is in Kabirwala tehsil, Khanewal District; the coordinates on Wikidata lie near Okara, 140 km away. Placed at Kabirwala.",
+   "source": "https://en.wikipedia.org/wiki/Raipur,_Pakistan"
+  },
+  {
+   "wikidata": "Q316343",
+   "name": "Vasubandhu",
+   "lon": 71.5675,
+   "lat": 34.014444,
+   "hex_id": "-85_92",
+   "why": "Born at Purushapura, now Peshawar; the linked item has the coordinates of Taxila, which put him under Islamabad.",
+   "source": "https://en.wikipedia.org/wiki/Vasubandhu"
   }
  ]
 }

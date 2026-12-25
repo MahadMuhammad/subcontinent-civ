@@ -173,18 +173,23 @@ _GP_CRIME = re.compile(r"\b(convicted|murderer|murder|rapist|criminal|terrorist|
 _GP_CRIME_OK_CLASS = {"Statesman", "General", "Other", "Prophet", "Merchant"}  # classes under which a crime may be what someone is notable for
 _GP_FOREIGN_ORIGIN = re.compile(r",?\s+of (Saudi|Arab|Iraqi|Iranian|Persian|Afghan|Turkish|Egyptian|Yemeni) (origin|descent)", re.I)
 _GP_DUMP_YEAR = 2026  # Wikidata query year (Nov 2026): a description year later than this is not trustworthy
-# "Great People" is a laudatory list: people notable for crimes, violence or accusations, and victims of crimes, are left
-# out whatever their class (defamation and safety risk, especially for living people). Override per QID via a corrected
-# description in corrections/great_people.json.
-_GP_EXCLUDE = re.compile(r"\b(terroris[tm]s?|militants?|criminals?|gangsters?|mafia|murder(?:s|ed|er|ers)?|rapists?|smugglers?|"
-                         r"convicted|accused|alleged(?:ly)?|victims?|blasphemy|assassins?|assassinated|assinator|hijackers?|"
-                         r"killers?|killed by|bombers?|fugitive|traffick\w*|smuggl\w*|separatists?|maoists?)\b", re.I)
+# Who is left out of Great People is decided by name in corrections/great_people.json ('drop', with the rule and a reason for
+# each person); no word in a description removes anybody. This pattern only names people for a person to look at: the build
+# prints anyone whose description matches it and who is not yet listed in 'drop', 'reviewed_keep' or 'description'.
+_GP_REVIEW = re.compile(r"\b(terroris[tm]s?|militants?|criminals?|gangsters?|mafia|murder(?:s|ed|er|ers)?|rapists?|smugglers?|"
+                        r"convicted|accused|alleged(?:ly)?|victims?|blasphemy|assassins?|assassinated|hijackers?|killers?|killed by|"
+                        r"bombers?|fugitive|traffick\w*|smuggl\w*|separatists?|maoists?|private limited)\b", re.I)
+# a description that is only an office ("Prime Minister of Nepal"): with the years removed it reads as a present office
+_GP_ONLY_OFFICE = re.compile(r"^(?!former)(?:[\w'.]+ ){0,3}?(?:deputy |union |chief |prime )*(?:minister|president|governor|chief justice|first lady|"
+                             r"speaker of|mayor|ambassador|member of parliament|chief of \w+ ?(?:army|air|naval|staff))\b", re.I)
+_GP_DEATH = {}  # item id -> year of death, from the points table, for the chronicle lists that do not have it
+_GP_OFFICE = re.compile(r"\b(minister|president|governor|chief justice|speaker|mayor|chief of|chairman|ambassador|king|queen|ruler|sultan|"
+                        r"emperor|maharaja|nawab|nizam|captain|bishop|secretary)\b", re.I)
 _GP_SPELLING = [(re.compile(a, re.I), b) for a, b in [
     (r"\bSir Lankan\b", "Sri Lankan"), (r"\bcriketer\b", "cricketer"), (r"\binsian\b", "Indian"), (r"\bpakastani\b", "Pakistani"),
     (r"\bbangledeshi\b", "Bangladeshi"), (r"\bactres\b", "actress"), (r"\bplaywrite\b", "playwright"), (r"\bthanrlator\b", "translator")]]
 _GP_PHONE = re.compile(r"(?<!\d)\+?\d(?:[ -]?\d){8,}(?!\d)|\S+@\S+\.\w+|https?://|www\.")  # contact details are never a description
 _GP_MIN_AGE = 18  # living minors are not listed
-_GP_BAD_NAME = re.compile(r"private limited|founder of|\(king of", re.I)
 _GP_NON_LATIN = re.compile(r"[\u0900-\u0DFF\u0600-\u06FF\u0F00-\u0FFF]")  # Indic, Arabic-script and Tibetan blocks
 
 
@@ -194,13 +199,14 @@ def sanitize_great_people(df, quiet=False):
       * insults -> neutral generated line "<Class> · b. <year> · <birthplace>"
       * years in the text later than the dump year -> neutral line
       * crime labels for people listed under an arts/science/sport class -> neutral line
-      * people described by crimes, violence, accusations or as victims (_GP_EXCLUDE), living minors, and
-        self-promotional / overwritten items (very long names, company names) are excluded
+      * the people listed by name under 'drop' are left out, and living minors by age; nobody is left out for a word
+      * 'birth_year' and 'place' corrections are applied first (a null year: only the decade or century is known)
       * descriptions in a non-Latin script, or carrying an ORCID id, a telephone number, an address or a link -> neutral line
       * common misspellings (_GP_SPELLING) are corrected
       * 'of <Middle-Eastern> origin' suffixes (a recurring vandalism pattern) are stripped
       * a '(YYYY–YYYY)' life-span that disagrees with the birth year (P569) by > 1 year: dropped as a wrong-person join
-        when the birthplace is only a country, otherwise the parenthetical is removed (career years, not life dates)."""
+        when the birthplace is only a country, otherwise the parenthetical is removed; a term of office (an office in the
+        text, starting at the age of 15 or later) is kept."""
     df = df.copy()
     corr = json.loads(_GP_CORR.read_text()) if _GP_CORR.exists() else {}
     drop = {d["wikidata"] for d in corr.get("drop", [])}
@@ -208,6 +214,13 @@ def sanitize_great_people(df, quiet=False):
     setn = {d["wikidata"]: d["name"] for d in corr.get("name", [])}
     if setn:
         df["name"] = [setn.get(q, n) for q, n in zip(df["wikidata"], df["name"])]
+    setb = {d["wikidata"]: d["birth_year"] for d in corr.get("birth_year", [])}
+    df["birth_year"] = [(np.nan if setb[q] is None else float(setb[q])) if q in setb else b for q, b in zip(df["wikidata"], df["birth_year"])]
+    if "hex_id" in df.columns:
+        for f in corr.get("place", []):
+            for k in ("lon", "lat", "hex_id"):
+                df.loc[df["wikidata"] == f["wikidata"], k] = f[k]
+    known = drop | set(setd) | {d["wikidata"] for d in corr.get("reviewed_keep", [])}
     countries = {"India", "Pakistan", "Bangladesh", "Nepal", "Bhutan", "Sri Lanka", "Maldives", "British India", "British Raj", "Ceylon",
                  "Dominion of India", "Dominion of Pakistan", "East Pakistan"}
 
@@ -218,18 +231,20 @@ def sanitize_great_people(df, quiet=False):
         return " · ".join(x for x in [str(r.get("gp_class") or "Notable person"), born, bp] if x)
     keep = np.ones(len(df), bool)
     out = []
+    if "death_year" in df.columns:
+        _GP_DEATH.update({q: int(y) for q, y in zip(df["wikidata"], df["death_year"]) if pd.notna(y)})
     n_fix = n_excl = 0
+    review = []
     for i, r in enumerate(df.to_dict("records")):
         q = r.get("wikidata")
         d = r.get("description") if isinstance(r.get("description"), str) else ""
         by = r.get("birth_year")
-        if q in drop or (pd.notna(by) and by > _GP_DUMP_YEAR - _GP_MIN_AGE) or _GP_BAD_NAME.search(str(r.get("name") or "")) \
-                or len(str(r.get("name") or "")) > 60:
+        if q in drop or (pd.notna(by) and by > _GP_DUMP_YEAR - _GP_MIN_AGE):
             keep[i] = False; n_excl += 1; out.append(d); continue
         if q in setd:
             out.append(setd[q]); n_fix += 1; continue
-        if _GP_EXCLUDE.search(d):
-            keep[i] = False; n_excl += 1; out.append(d); continue
+        if q not in known and (_GP_REVIEW.search(d) or len(str(r.get("name") or "")) > 60):
+            review.append(f"{q} {r.get('name')}: {d}")
         d0 = d
         d = _GP_FOREIGN_ORIGIN.sub("", d).strip()
         for rx, good in _GP_SPELLING:
@@ -240,17 +255,27 @@ def sanitize_great_people(df, quiet=False):
                 or (_GP_CRIME.search(d) and r.get("gp_class") not in _GP_CRIME_OK_CLASS):
             d = neutral(r)
         m = re.search(r"\s*\((?:born |b\. )?(\d{3,4})\s*[–-]\s*(\d{3,4})?\s*\)", d)
-        if m and pd.notna(by) and abs(int(m.group(1)) - int(by)) > 1:
+        term = m and pd.notna(by) and _GP_OFFICE.search(d) and int(m.group(1)) - int(by) >= 15
+        if m and pd.notna(by) and not term and abs(int(m.group(1)) - int(by)) > 1:
             if r.get("birthplace") in countries:
                 keep[i] = False; out.append(d); continue
             d = (d[:m.start()] + d[m.end():]).strip()
+            m = None
+        dy = r.get("death_year") if pd.notna(r.get("death_year")) else _GP_DEATH.get(q)
+        if _GP_ONLY_OFFICE.search(d) and not term:  # the years are the person's own, not a term of office: say so
+            if m and m.group(2) and pd.notna(by) and abs(int(m.group(1)) - int(by)) <= 1 and m.end() == len(d):
+                d = f"{d[:m.start()]} (lived {m.group(1)}–{m.group(2)}){d[m.end():]}".strip()
+            elif not m and dy and not years:
+                d = f"{d} (died {int(dy)})"
         if d != d0:
             n_fix += 1
         out.append(d)
     df["description"] = out
     df = df[keep].reset_index(drop=True)
+    for x in review:
+        print("  great people: review by hand (not removed):", x)
     if not quiet:
-        print(f"  great people: {n_fix} descriptions corrected, {n_excl} excluded by policy, "
+        print(f"  great people: {n_fix} descriptions corrected, {n_excl} left out by name or as minors, "
               f"{int((~keep).sum()) - n_excl} wrong-person entries dropped")
     return df
 
@@ -268,6 +293,7 @@ def screen_people_list(people):
     for r in out.to_dict("records"):
         p = dict(people[int(r["_i"])])
         p["name"] = r["name"]
+        p["born"] = None if pd.isna(r["birth_year"]) else int(r["birth_year"])
         d0, d1 = p.get("desc"), r["description"]
         if isinstance(d0, str) and d1 != d0 and re.sub(r"\s*\([^()]*\d{3,4}[^()]*\)", "", d0).strip() == d1:
             d1 = d0  # only a year range was stripped: in these lists it is a term of office, not a mismatched life span
@@ -287,7 +313,9 @@ ADMIN1_FIX = {"K.P.": "Khyber Pakhtunkhwa", "Jammu & Kashmir": "Jammu and Kashmi
               # https://www.onmanorama.com/news/kerala/2026/08/18/president-murmu-gives-assent-to-bill-renaming-kerala-as-keralam.html
               "Kerala": "Keralam"}
 TELANGANA_2011 = {"Adilabad", "Nizamabad", "Karimnagar", "Medak", "Hyderabad", "Rangareddy", "Mahbubnagar", "Nalgonda", "Warangal", "Khammam"}
-CITY_ADMIN1_FIX = {"Inaruwa": "Koshi Province"}  # list gave the neighbouring district name "Bhojpur"
+CITY_ADMIN1_FIX = {"Inaruwa": "Koshi Province",  # list gave the neighbouring district name "Bhojpur"
+                   # in Mymensingh Division since it was formed in September 2015: https://en.wikipedia.org/wiki/Mymensingh_Division
+                   "Jamalpur": "Mymensingh Division", "Sherpur": "Mymensingh Division"}
 
 
 @dataclass
@@ -2021,10 +2049,13 @@ def prune(d, keep=()):
 
 
 def short_desc(s):
-    """Wikidata description, without the trailing '(1869–1948)' life span (the app shows years separately)."""
+    """Wikidata description, without the trailing '(1869–1948)' life span (the app shows years separately). The years after
+    an office ("Prime Minister of India (1984-1989)") are its term and stay: sanitize_great_people marks life spans there."""
     if not isinstance(s, str) or not s.strip():
         return None
-    s = re.sub(r"\s*\((?:c\.\s*)?-?\d{1,4}\s*[–-]\s*(?:\d{1,4})?\)\s*$", "", s.strip())
+    s = s.strip()
+    if not _GP_ONLY_OFFICE.search(s):
+        s = re.sub(r"\s*\((?:c\.\s*)?-?\d{1,4}\s*[–-]\s*(?:\d{1,4})?\)\s*$", "", s)
     s = re.sub(r"\s*\(born \d{4}\)\s*$", "", s)
     return (s[0].upper() + s[1:]) if s else None
 

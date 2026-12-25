@@ -390,6 +390,28 @@
    "epithet": null,
    "note": "The rule gave 'Engineering City', which does not describe what the city is known for; no epithet is shown instead.",
    "source": "https://en.wikipedia.org/wiki/Morbi"
+  },
+  {
+   "name": "Jaunpur",
+   "country": "IND",
+   "epithet": null,
+   "why": "The rule gave \"Holy City\" from its mosques; the city is known as the capital of the Sharqi sultanate, not as a place of pilgrimage. No epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Jaunpur,_Uttar_Pradesh"
+  },
+  {
+   "name": "Hisar",
+   "country": "IND",
+   "epithet": null,
+   "why": "The rule gave \"Kiln Town\" from a district-wide census share, which does not describe what the city is known for (steel and livestock farms). No epithet is shown instead.",
+   "source": "https://en.wikipedia.org/wiki/Hisar_(city)"
+  },
+  {
+   "name": "Gwalior",
+   "country": "IND",
+   "epithet": "City of Music",
+   "why": "UNESCO Creative City of Music since 2023; home of the Gwalior gharana and burial place of Tansen",
+   "note": "The rule gave \"Factory Town\" from mapped industrial land.",
+   "source": "https://en.wikipedia.org/wiki/Gwalior"
   }
  ],
  "renames": [
@@ -408,6 +430,14 @@
    "as_of": "2026-12-25",
    "why": "Morvi is the colonial spelling; the city corporation and the state use Morbi.",
    "source": "https://mmcgujarat.in/about"
+  },
+  {
+   "name": "Srivijayapuram",
+   "country": "IND",
+   "to": "Sri Vijaya Puram",
+   "as_of": "2026-12-25",
+   "why": "Spelling used by the Government of India when Port Blair was renamed in September 2024.",
+   "source": "https://pib.gov.in/PressReleasePage.aspx?PRID=2054647"
   }
  ],
  "alt_names": [
@@ -500,6 +530,16 @@
    ],
    "why": "Official name since 1 November 2014.",
    "source": "https://www.deccanherald.com/content/438981/twelve-cities-get-names.html"
+  },
+  {
+   "name": "Sri Vijaya Puram",
+   "country": "IND",
+   "alt_names": [
+    "Port Blair",
+    "Srivijayapuram"
+   ],
+   "why": "Former name, and the one-word spelling.",
+   "source": "https://en.wikipedia.org/wiki/Port_Blair"
   }
  ],
  "text_edits": [
