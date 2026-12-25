@@ -769,6 +769,8 @@ export class IntroDirector {
       if (a.panel) a.closePanels();
       if (state.lens) void a.setLens(null);
       void a.home(0);
+      a.map.film = { city: null, names: false }; // (bare land under the film's last frame)
+      a.map.invalidate();
       // the match cut: the picture's land travels to its place in the film's first frame, and becomes it (gate.ts)
       const fly = this.gate ? flight(this.gate, film) : null;
       let flying = !!fly;
@@ -1051,7 +1053,7 @@ export class IntroDirector {
     this.shut(true);
     await this.wait(SHUT); if (!this.alive(tok)) return;
     void this.goTo(at, 0);
-    await Promise.race([nextFrame().then(() => this.app.map.painted()), this.wait(700)]); if (!this.alive(tok)) return;
+    await Promise.race([nextFrame().then(() => this.app.map.painted()), this.wait(SHUT_MAX)]); if (!this.alive(tok)) return;
     this.shut(false);
   }
 
