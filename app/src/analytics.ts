@@ -108,7 +108,7 @@ export function analyticsControl(): string {
   if (!available) return '';
   return `<div class="analytics-settings">
     <label class="analytics-control"><input type="checkbox" data-analytics-opt-in${enabled ? ' checked' : ''}> Share map usage with Google Analytics</label>
-    <small>Google Analytics uses cookies to measure page views, lens choices, and tour activity. Change your choice in Civilopedia → About. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses this data</a></small>
+    <small>Google Analytics uses cookies to measure page views, the ways of seeing the land you choose, and the tour. Change your choice in Civilopedia → About. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">How Google uses this information</a></small>
   </div>`;
 }
 

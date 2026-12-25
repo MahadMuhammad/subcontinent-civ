@@ -268,13 +268,13 @@ export class Compare {
     const out: Row[] = [];
     if (a.kind === 'city' && b.kind === 'city') {
       const A = this.cityStats(a.c), B = this.cityStats(b.c);
-      out.push({ label: 'Population', icon: '👥', a: A.pop, b: B.pop, fa: fmt(A.pop, 'compact'), fb: fmt(B.pop, 'compact'), bars: true, tip: 'Urban-centre population (GHSL 2025)' });
-      out.push({ label: 'GDP (PPP)', icon: '💰', a: A.gdp, b: B.gdp, fa: A.gdp != null ? `$${fmt(A.gdp, A.gdp < 10 ? 'float1' : 'int')} bn` : '', fb: B.gdp != null ? `$${fmt(B.gdp, B.gdp < 10 ? 'float1' : 'int')} bn` : '', bars: true });
-      out.push({ label: 'GDP per person', icon: '💵', a: A.gpc, b: B.gpc, fa: A.gpc != null ? `$${fmt(A.gpc, 'compact')}` : '', fb: B.gpc != null ? `$${fmt(B.gpc, 'compact')}` : '', bars: true });
-      out.push({ label: 'Literacy', icon: '📖', a: A.lit, b: B.lit, fa: A.lit != null ? `${A.lit.toFixed(1)}%` : '', fb: B.lit != null ? `${B.lit.toFixed(1)}%` : '', bars: true, tip: 'Census districts of the city, weighted' });
+      out.push({ label: 'Population', icon: '👥', a: A.pop, b: B.pop, fa: fmt(A.pop, 'compact'), fb: fmt(B.pop, 'compact'), bars: true, tip: 'People in the city and its suburbs, 2025' });
+      out.push({ label: 'Economy', icon: '💰', a: A.gdp, b: B.gdp, fa: A.gdp != null ? `$${fmt(A.gdp, A.gdp < 10 ? 'float1' : 'int')} bn` : '', fb: B.gdp != null ? `$${fmt(B.gdp, B.gdp < 10 ? 'float1' : 'int')} bn` : '', bars: true });
+      out.push({ label: 'Income per person', icon: '💵', a: A.gpc, b: B.gpc, fa: A.gpc != null ? `$${fmt(A.gpc, 'compact')}` : '', fb: B.gpc != null ? `$${fmt(B.gpc, 'compact')}` : '', bars: true });
+      out.push({ label: 'Literacy', icon: '📖', a: A.lit, b: B.lit, fa: A.lit != null ? `${A.lit.toFixed(1)}%` : '', fb: B.lit != null ? `${B.lit.toFixed(1)}%` : '', bars: true, tip: 'From the districts the city lies in' });
       for (const y of ys) { const va = A.yields[y.key] || null, vb = B.yields[y.key] || null; out.push({ label: y.name, icon: y.icon, a: va, b: vb, bars: true }); }
       out.push({ label: 'Wonders', icon: '🏛️', a: A.wonders, b: B.wonders, bars: true });
-      out.push({ label: 'Great People', icon: '⭐', a: A.gp, b: B.gp, bars: true, tip: 'Notable people born here (Wikidata)' });
+      out.push({ label: 'Great People', icon: '⭐', a: A.gp, b: B.gp, bars: true, tip: 'Well-known people born here' });
       out.push({ label: 'Founded', icon: '⌛', a: A.founded, b: B.founded, fa: A.founded != null ? `${(A as any).approx ? 'c. ' : ''}${fmtYear(A.founded)}${A.age ? ` · ${A.age}` : ''}` : '', fb: B.founded != null ? `${(B as any).approx ? 'c. ' : ''}${fmtYear(B.founded)}${B.age ? ` · ${B.age}` : ''}` : '' });
     } else if (a.kind === 'district' && b.kind === 'district') {
       const v = (s: number, k: string) => { const x = D.districtValue(k, s); return typeof x === 'number' && Number.isFinite(x) ? x : typeof x === 'string' && x ? x : null; };

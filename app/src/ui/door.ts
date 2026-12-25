@@ -6,6 +6,7 @@
 import type { App } from './app';
 import type { City } from '../types';
 import { esc } from '../format';
+import { icon } from './icons';
 import { roundKm, windFrom } from './place';
 import { PLACES, placeById, placeOfDay, placeXY, type Place } from './places';
 
@@ -52,10 +53,31 @@ export function tourDoorHTML(app: App): string {
   return `<button type="button" class="door" data-door="${p.id}"><small>One question before you go</small><span>${esc(p.line)}</span><b>Point to it <i aria-hidden="true">→</i></b></button>`;
 }
 
+/** The tour, offered once more in words at the foot of a city page: until it has been on the screen once, or the tour
+ *  has been taken. Never a pop-up. */
+const ASKED = 'scc.tour.asked.v1';
+let asked = false;
+try { asked = !!localStorage.getItem(ASKED); } catch { /* private window: asked once a visit */ }
+export function tourAskHTML(): string {
+  if (asked || !app?.tour.available || app.tour.active) return '';
+  queueMicrotask(watchAsk);
+  return `<div class="tour-ask"><p>There are seven countries on this map.</p><button type="button" class="ctl" data-tour-ask>${icon('play')}See them all on the tour</button></div>`;
+}
+export function tourAsked() { asked = true; try { localStorage.setItem(ASKED, '1'); } catch { /* as above */ } }
+let watch: IntersectionObserver | null = null;
+function watchAsk() {
+  const el = document.querySelector('.tour-ask');
+  if (!el || typeof IntersectionObserver !== 'function') return;
+  watch?.disconnect();
+  watch = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { watch?.disconnect(); tourAsked(); } }, { threshold: 0.9 });
+  watch.observe(el);
+}
+
 let app: App | null = null;
 export function startDoors(a: App) {
   app = a;
   document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement | null)?.closest?.('[data-tour-ask]')) { void a.tour.start(0, true); return; }
     const b = (e.target as HTMLElement | null)?.closest?.('[data-door][data-from]') as HTMLElement | null;
     if (!b) return;
     const p = placeById(+b.dataset.door!), c = a.d.cityById.get(+b.dataset.from!);

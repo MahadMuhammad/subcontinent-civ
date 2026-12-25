@@ -1,20 +1,20 @@
-// "What the hex art shows" — the rule behind every glyph the painter draws (mirrors derive.ts).
+// "What is drawn on the land": the rule behind every sign the painter draws (mirrors derive.ts), in plain words.
 export const MAP_KEY: [string, string][] = [
-  ['Fields', 'Crop value ≥ $4M (MapSPAM); share of the hex in fields grows with value; colour = dominant crop (paddy, wheat, mustard, cotton, cane, pulses, orchards…)'],
-  ['Plantations', 'Hex resource Tea, Coffee, Rubber, Spices, Coconut, Bananas, Dates or Mangoes (top-12% producers)'],
-  ['Pastures', 'Resource Cattle / Goats & sheep, or ≥ 50,000 livestock units (GLW4) where cropping is light'],
-  ['Mines & quarries', 'A mapped mine, quarry or plant (USGS / OSM) or resource Coal, Iron, Aluminum, Marble'],
-  ['Salt pans, oil wells', 'Mapped salt pans / oil-gas fields, or resource Salt / Oil'],
-  ['Fishing boats', 'Resource Fish on coastal water'],
+  ['Fields', 'Where crops worth 4 million dollars a year or more grow. The more they are worth, the more of the tile is field; the colour is the main crop (rice, wheat, mustard, cotton, sugar cane, pulses, orchards…)'],
+  ['Plantations', 'Where the most tea, coffee, rubber, spices, coconuts, bananas, dates or mangoes grow'],
+  ['Pastures', 'Where cattle, goats and sheep are many and crops are few'],
+  ['Mines & quarries', 'A real mine, quarry or works: coal, iron, bauxite, marble'],
+  ['Salt pans, oil wells', 'Real salt pans, and oil and gas fields'],
+  ['Fishing boats', 'Coasts where much fish is landed'],
   ['Log piles', 'Woods with ≥ 50% tree cover, worked by a city and < 30% protected'],
-  ['Factories', 'OSM industrial land ≥ 3 km² or a mapped processing plant (steel, cement, refinery…)'],
-  ['Power, ports, airports, dams', 'Plants ≥ 100 MW by fuel; seaports; large & medium airports; dams (features layers)'],
-  ['Houses & blocks', 'Built-up share (GHSL) and population density; city centres scale with city size'],
-  ['District buildings', 'Each city’s districts (cities.json), placed on hexes around its centre'],
-  ['Dashed lines', 'State / province borders; dotted: census-district borders (closer in)'],
+  ['Factories', 'Three square kilometres of industry or more, or a real steel, cement or oil works'],
+  ['Power, ports, airports, dams', 'Power stations of 100 megawatts or more, by what they burn; seaports; large and medium airports; dams'],
+  ['Houses & blocks', 'How much is built up and how many people live there; the middle of a city grows with the city'],
+  ['District buildings', 'What each city is known for, set around its middle'],
+  ['Dashed lines', 'Borders of states and provinces; dotted, closer in: borders of districts'],
 ];
 
 export function mapKeyHTML(esc: (s: string) => string): string {
-  return `<details class="map-key"><summary>What the hex art shows</summary><dl>${MAP_KEY.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    <div class="small muted">Only the seven countries and their seas are mapped; beyond them lies unexplored fog. Nothing is drawn without data.</div></details>`;
+  return `<details class="map-key"><summary>What is drawn on the land</summary><dl>${MAP_KEY.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="small muted">Only the seven countries and their seas are drawn; beyond them lies fog. Every sign stands for something real.</div></details>`;
 }
