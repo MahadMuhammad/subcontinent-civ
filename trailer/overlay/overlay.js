@@ -301,7 +301,7 @@
     build(el, it) {
       el.className = 'trl-pins';
       el.innerHTML = `${it.kick ? `<div class="pn-k">${esc(it.kick)}</div>` : ''}` + it.pins.map((p, i) =>
-        `<div class="pn ${p.side || 'r'}" data-i="${i}"><span class="pn-ring"></span><span class="pn-hex"></span><span class="pn-l trl-gold" style="${p.lx ? `margin-left:${p.lx}px;` : ''}${it.size ? `font-size:${it.size}px` : ''}">${esc(p.label)}</span></div>`).join('');
+        `<div class="pn ${p.side || 'r'}" data-i="${i}">${it.back ? '<span class="pn-b"></span>' : ''}<span class="pn-ring"></span><span class="pn-hex"></span><span class="pn-l trl-gold" style="${p.lx ? `margin-left:${p.lx}px;` : ''}${it.size ? `font-size:${it.size}px` : ''}">${esc(p.label)}</span></div>`).join('');
     },
     update(el, it, t) {
       const u = t - it.t0, r = it.t1 - t;

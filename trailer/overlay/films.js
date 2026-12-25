@@ -72,6 +72,15 @@
       it.list.forEach((n, i) => { const d = el.children[i], [x, y] = toScreen(n.at, cam), u = t - n.t + 1 / 60; d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.opacity = soft(u / .1) * (it.out ? soft((it.t1 - t) / it.out) : 1); d.style.transform = `translate(-50%,-50%) scale(${1 + .8 * (1 - soft(u / .45))})`; });
     },
   };
+  // a ring of warm light that runs over the land: at = its middle, keys [[t, km]], beats = when each one starts
+  TYPES.ring = {
+    build(el) { el.style.cssText = 'position:absolute;inset:0;mix-blend-mode:screen'; },
+    set(el, it, t, cam) {
+      const [x, y] = toScreen(it.at, cam), b = it.beats.reduce((a, q) => (t >= q - 1e-3 ? q : a), it.beats[0]), u = Math.max(0, t - b), r = keyed(it.keys, t) * cam[2], w = 90 * U;
+      el.style.opacity = hold(it, t) * Math.exp(-u / .22);
+      el.style.background = `radial-gradient(circle at ${x}px ${y}px, transparent ${Math.max(0, r - w)}px, rgba(255,170,70,.5) ${r}px, transparent ${r + w * .5}px)`;
+    },
+  };
   // the lights go out from the edges in: an opening in the black around one place; keys [[t, radius px]] (steps are held)
   function iris(it, t, cam) {
     const el = $('flm-iris');

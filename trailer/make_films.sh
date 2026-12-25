@@ -3,6 +3,7 @@
 #   builds the site, records every frame shot by shot, edits the music, encodes, and writes a poster and a contact sheet:
 #   out/subcontinent_civ_<cut>.mp4, out/subcontinent_civ_<cut>_poster.png, out/contact_<cut>.jpg
 # A run that was stopped goes on where it was: shots that are finished are kept (FRESH=1 starts over).
+#   JOBS=2        two browsers side by side (never more)
 #   ROUGH=1       half the pixels, quick encode -> ..._rough.mp4
 #   SITE=DIR      record a site that is already built (for example out/pages) instead of building one
 #   SKIP_BUILD=1  use the site built last time
@@ -32,11 +33,19 @@ kill -0 $SRV 2>/dev/null || { echo "port $PORT is taken: set TRAILER_PORT" >&2; 
 node capture.cjs --timeline
 [[ -n "${FRESH:-}" ]] && rm -rf "$FR"; mkdir -p "$FR"
 python3 -c "import json;[print(s['name'],s['f0'],s['f1']) for s in json.load(open('build/timeline_$CUT.json'))['shots']]" > build/shots_$CUT.txt
-while read -r name f0 f1 <&3; do
-  n=$(find "$FR" -name 'f*.jpg' | awk -v a="$f0" -v b="$f1" '{sub(/.*\/f/,"");sub(/\.jpg/,"");if($0+0>=a&&$0+0<b)n++}END{print n+0}')
-  [[ $n -ge $((f1 - f0)) ]] && continue
-  node capture.cjs --out "$FR" --shots "$name" --scale $SCALE --url "http://127.0.0.1:$PORT/?sync=1" | grep -E 'error|warn|captured' | sed "s/^/$name: /" || true
-done 3< build/shots_$CUT.txt
+# JOBS=2: two browsers side by side, each takes the next shot that nobody has taken; every shot is recorded by one of them
+JOBS=${JOBS:-1}; [[ $JOBS -le 2 ]] || JOBS=2
+record() {
+  local name f0 f1 n
+  while read -r name f0 f1 <&3; do
+    mkdir "build/taken_$CUT/$name" 2>/dev/null || continue
+    n=$(find "$FR" -name 'f*.jpg' | awk -v a="$f0" -v b="$f1" '{sub(/.*\/f/,"");sub(/\.jpg/,"");if($0+0>=a&&$0+0<b)n++}END{print n+0}')
+    [[ $n -ge $((f1 - f0)) ]] && continue
+    node capture.cjs --out "$FR" --shots "$name" --scale $SCALE --url "http://127.0.0.1:$PORT/?sync=1" | grep -E 'error|warn|captured' | sed "s/^/$name: /" || true
+  done 3< build/shots_$CUT.txt
+}
+rm -rf "build/taken_$CUT"; mkdir -p "build/taken_$CUT"
+PIDS=(); for _ in $(seq "$JOBS"); do record & PIDS+=($!); done; wait "${PIDS[@]}"
 WANT=$(python3 -c "import json;print(json.load(open('build/timeline_$CUT.json'))['frames'])"); HAVE=$(find "$FR" -name 'f*.jpg' | wc -l)
 [[ $WANT -eq $HAVE ]] || { echo "$HAVE of $WANT frames: run again" >&2; exit 1; }
 

@@ -231,3 +231,4 @@ body.flm .trl-pins .pn-k { left: 120px; width: 440px; font-size: 58px; }
 body.flm .trl-rewind.t { padding-top: 152px; box-sizing: border-box; }
 body.flm .trl-rewind.t .bd { background: linear-gradient(180deg, rgba(2,8,11,.78) 0%, rgba(2,8,11,.55) 34%, rgba(2,8,11,0) 52%); }
 body.flm .trl-quiz .qz-hb { height: 400px; background: linear-gradient(180deg, rgba(2,8,11,.97) 0%, rgba(2,8,11,.92) 62%, rgba(2,8,11,0) 100%); }
+.trl-pins .pn-b { position: absolute; left: 6px; top: -80px; width: 560px; height: 160px; background: radial-gradient(ellipse 50% 50% at 46% 50%, rgba(2,8,11,.86) 0%, rgba(2,8,11,.7) 45%, rgba(2,8,11,0) 100%); }

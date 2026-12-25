@@ -8,7 +8,7 @@
 | **Full** | `./make_films.sh full` | `shots_full.cjs` | 1920x1080 | 98 s | Jalandhar, Dhaka, Naraina |
 
 Each command builds the site, records every frame, edits the music, encodes and writes a poster and a contact sheet with
-times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROUGH=1` halves the pixels,
+times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over, `JOBS=2` records with two browsers side by side. `ROUGH=1` halves the pixels,
 `SITE=DIR` records a site that is already built, `TRAILER_MUSIC_DIR` points to the folder with `Naraina.mp3` and `Dhaka.mp3`.
 
 - **Beat.** Naraina keeps 81 beats a minute exactly; `films.cjs` holds its grid (`nar(n)`) and every cut is written as
@@ -27,6 +27,8 @@ times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROU
 - **Pictures**: `setup.board` is the land with fields, woods and squares but no lines, plates or numbers; `towns` adds the towns;
   `range` the painted mountains alone; `plain` the bare land; `lamps: false` a night without the lights of the towns; `hide` a
   pattern of names left out. `tilt`, `tiltZ`, `dim`, `flash`, `bars` and `black` are keyframes `[t, value]`.
+- **Lights**: `rings` `{ at, keys: [[t, km], ...] }` lights the towns as far as a circle has come; the item `ring` draws its front.
+  `setup.still` plays the drift without the strike's own dark and flash (for running backwards).
 - **Score.** `score.cjs` holds the full film's music: the same edit, bar for bar, as the REWIND / PLAY cut (`mix_audio.py` mixes it; it
   needs `build/music.json`). `mix_films.py` mixes the feed film.
 - **File.** H.264 High 4.2, yuv420p, 30 fps, a key frame every 2 s, BT.709 (converted and tagged), AAC 48 kHz, faststart.

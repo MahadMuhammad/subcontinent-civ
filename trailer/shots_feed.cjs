@@ -9,11 +9,11 @@ const LAND = [-61, -600, 0.28];                       // the whole land, room fo
 const fact = (t0, t1, text, size, o = {}) => ({ type: 'fact', t0, t1, text, size, bdH: 560, ...o });
 const flashAt = (t, a = 0.4, d = 0.2) => [[t - 0.001, 0], [t, a], [t + d, 0]];
 const burst = (t, y, seed) => ({ type: 'burst', t0: t, t1: t + 1.4, x: 540, y, n: 40, power: 620, seed });
-const NAMES = { hide: '^(?!ASIA$)' }, VIEW = [[0, 1.0, 0, -124]];
+const NAMES = { hide: '^(?!ASIA$)' }, VIEW = [[0, 1.0, 0, -165]];
 const shots = [], add = (name, t0, t1, setup, from, to, items = [], o = {}) => shots.push({ name, t0, t1, setup, cam: { from, to: to || from, ease: 'linear' }, items, ...o });
 
 add('island', 0, k(0), NAMES, LAND, LAND, [
-  fact(-2, k(0), 'THIS WAS<br>AN ISLAND.', 132, { kick: '65 MILLION YEARS AGO' })], { drift: [[0, 4.8, 0.7], [2 * BEAT, 6.1], [HIT, 7.0, 0.5]], driftView: VIEW });
+  fact(-2, k(0), 'THIS WAS<br>AN ISLAND.', 132, { kick: '<span style="font-size:52px;letter-spacing:.13em;color:#e8f1ec">65 MILLION YEARS AGO</span>' })], { drift: [[0, 4.8, 0.7], [2 * BEAT, 6.1], [HIT, 7.0, 0.5]], driftView: VIEW });
 add('strike', k(0), k(5), NAMES, LAND, LAND, [
   fact(k(0), k(3), 'IT HIT ASIA', 132, { kick: '<span style="font-size:36px">ABOUT 50 MILLION YEARS AGO</span>' }), fact(k(3), k(5), 'THE HIMALAYAS<br>ROSE', 98), burst(k(0), 470, 7013),
 ], { drift: [[k(0), 7.0], [k(5), 10.6]], driftView: VIEW, flash: [[k(0) - 0.02, 0], [k(0), 0.85], [k(0) + 0.45, 0], [k(3) - 0.001, 0], [k(3), 0.3], [k(3) + 0.2, 0]] });
@@ -32,12 +32,14 @@ add('mauryas', k(13), k(17), { era: -250, hide: '.' }, [-60, 100, 0.34], [-60, 9
   { type: 'ans', pos: 'c', kick: '250 BCE', kickSize: 50, t0: k(13), t1: k(17), cutOut: true, title: 'THE MAURYAS', size: 108, t1a: k(13) + 0.35, count: { from: 0, to: 86, dec: 0, big: '%', suffix: 'OF THIS LAND', tc: 0.9, odo: true } }, burst(k(13), 600, 911),
 ], { flash: [[k(13), 1], [k(13) + 0.5, 0]] });
 
-// the quiet bar in the dark; the cities light up one by one; the last hit: all the lights
+// the quiet bar in the dark: the first two cities light up on its two low notes, the others on the drums; the last hit: all the lights
 const PINS = [['Lahore', 'l'], ['Delhi', 'l'], ['Kathmandu', 'u', 40], ['Thimphu', 'r'], ['Dhaka', 'r'], ['Colombo', 'r'], ['Malé', 'l']];
-add('yourcity', k(17), k(21), { lamps: false }, LAND, LAND, [fact(k(17), k(29), 'YOUR CITY<br>IS ON THIS MAP.', 96)], { daylight: 22, dim: [[k(17), 0.45], [k(21) - 0.05, 0.45], [k(21), 0]] });
-add('pins', k(21), k(29), { lamps: false }, LAND, LAND, [
-  { type: 'pins', t0: k(21), t1: k(29), cutOut: true, size: 38, pins: PINS.map(([n, side, lx], i) => { const p = at(n); return { x: p[0], y: p[1], label: n.toUpperCase(), side, lx, t: k(21 + i) }; }) }], { daylight: 22 });
-add('end', k(29), T_END, {}, LAND, [-61, -600, 0.274], [
+const PIN_AT = [18, 19, 21, 22, 24, 25, 27];
+const NEAR = [-20, -590, 0.288], mid = (u) => LAND.map((v, i) => v + (NEAR[i] - v) * u);     // a slow push in from the first frame of the hush
+add('yourcity', k(17), k(21), { lamps: false }, LAND, mid(1 / 3), [fact(k(17), k(29), 'YOUR CITY<br>IS ON THIS MAP.', 96)], { daylight: 22, dim: [[k(17), 0.35], [k(18), 0.35], [k(21), 0]] });
+add('pins', k(21), k(29), { lamps: false }, mid(1 / 3), NEAR, [
+  { type: 'pins', t0: k(17), t1: k(29), cutOut: true, size: 36, pins: PINS.map(([n, side, lx], i) => { const p = at(n); return { x: p[0], y: p[1], label: n.toUpperCase(), side, lx, t: k(PIN_AT[i]) }; }) }], { daylight: 22 });
+add('end', k(29), T_END, {}, NEAR, LAND, [
   fact(k(29), T_END + 1, 'YOUR TURN.', 124, { kick: 'SUBCONTINENT CIV', sub: '<span style="font-size:66px;color:#ffe9b0;letter-spacing:.02em">maps.mmahad.com</span><br><span style="font:600 23px/2.2 TrlCinzel;letter-spacing:.04em;opacity:.8">Music: Kevin MacLeod, CC BY 4.0 · Map data © OpenStreetMap contributors</span>', dy: 40 }), burst(k(29), 520, 4021),
 ], { daylight: 22, flash: [[k(29) - 0.001, 0], [k(29), 1], [k(29) + 0.6, 0]], black: [[T_END - 0.7, 0], [T_END - 0.05, 1]] });
 

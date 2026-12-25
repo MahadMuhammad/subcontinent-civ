@@ -31,27 +31,29 @@ add('today', 0, JB[4], {}, [-70, 170, 0.33], [-70, 160, 0.315], [
 read('today', 0, JB[4], '1.94 BILLION NEARLY 1 IN 4 ON EARTH');
 
 const SEVEN = [['BANGLADESH', [1030, 440]], ['BHUTAN', [965, 885]], ['INDIA', [-93, 130]], ['MALDIVES', [-731, -1610]], ['NEPAL', [420, 960]], ['PAKISTAN', [-1000, 1080]], ['SRI LANKA', [45, -1400]]];
-const HB = (JB[8] - JB[4]) / 8, SEV = [1210, -190, 0.265];
+const T_ONE = JB[10], HB = (JB[8] - JB[4]) / 8, SEV = [1210, -190, 0.265];
 add('seven', JB[4], JB[8], { lamps: false }, SEV, SEV, [
-  { type: 'points', t0: JB[4], t1: JB[8], list: SEVEN.map(([, p], i) => ({ at: p, t: JB[4] + i * HB })) },
-  { type: 'roll', pos: 'col', t0: JB[4], t1: JB[8], cutOut: true, kick: 'SEVEN COUNTRIES', words: SEVEN.map(([n]) => n), tw: SEVEN.map((_, i) => JB[4] + i * HB), perRow: 1, size: 82 },
+  { type: 'points', t0: JB[4], t1: T_ONE, list: SEVEN.map(([, p], i) => ({ at: p, t: JB[4] + i * HB })) },
+  { type: 'roll', pos: 'col', t0: JB[4], t1: T_ONE, final: 'ONE MAP.', tf: JB[8], finalSize: 118, cutOut: true, kick: 'SEVEN COUNTRIES', words: SEVEN.map(([n]) => n), tw: SEVEN.map((_, i) => JB[4] + i * HB), perRow: 1, size: 68 },
 ], { daylight: 22 });
 
-read('seven', JB[4], JB[8], 'SEVEN COUNTRIES', ...SEVEN.map(([n]) => n));
+add('one', JB[8], T_ONE, {}, SEV, SEV, [], { daylight: 22, flash: flashAt(JB[8], 0.35, 0.3) });      // the bar: every light on the one map
+read('seven', JB[4], T_ONE, 'SEVEN COUNTRIES', ...SEVEN.map(([n]) => n), 'ONE MAP');
 
-// ONE MAP: low over the plain towards the snow; then the words in the dark over the bar before the drop, and one black breath
-const T_ONE = 7.45, W0 = 8.2, T_BREATH = T_D - 0.5, wStep = JB[13] - JB[12];
-add('board', JB[8], T_D, BOARD, [PAT[0] - 330, PAT[1] - 40, 1.2], [PAT[0] - 60, PAT[1] + 60, 1.5], [
-  { type: 'fact', t0: JB[8], t1: T_ONE, text: 'ONE MAP.', size: 190 },
+// low over the plain towards the snow; then the words in the dark over the bar before the drop, and one black breath
+const W0 = 8.2, T_BREATH = T_D - 0.5, wStep = JB[13] - JB[12];
+add('board', T_ONE, T_D, BOARD, [PAT[0] - 330, PAT[1] - 40, 1.2], [PAT[0] - 60, PAT[1] + 60, 1.5], [
   { type: 'line', t0: W0, t1: T_BREATH, lines: ['YOU THINK…', 'YOU KNOW…', 'THIS LAND?'], goldLine: 2, fin: 0.5, stagger: wStep * 1.2, cutOut: true, size: 104 },
-], { daylight: 17.3, flash: flashAt(JB[8], 0.35), tilt: [[JB[8], 40], [T_D, 47]], tiltZ: [[JB[8], -4], [T_D, 2]],
-  dim: [[7.5, 0], [8.2, 0.8]], black: [[T_BREATH - 0.01, 0], [T_BREATH, 1], [T_D, 1]] });
-read('one', JB[8], T_ONE, 'ONE MAP'); read('you', W0, T_BREATH, 'YOU THINK YOU KNOW THIS LAND');
+], { daylight: 17.3, flash: flashAt(T_ONE, 0.25), tilt: [[T_ONE, 40], [T_D, 47]], tiltZ: [[T_ONE, -4], [T_D, 2]],
+  dim: [[8.0, 0], [8.45, 0.8]], black: [[T_BREATH - 0.01, 0], [T_BREATH, 1], [T_D, 1]] });
+read('you', W0, T_BREATH, 'YOU THINK YOU KNOW THIS LAND');
 
 // ---- THE QUESTION on the drop, then what it is, one picture a beat ------------------------------------------------------
-add('title', vb(0), vb(4), BOARD, [-70, 250, 0.31], [-20, 640, 0.9], [
-  { type: 'quiz', t0: vb(0), t1: vb(8), ts: vb(4), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160] },
-], { ease: 'inOut', daylight: 17.4, flash: [[vb(0), 0.6], [vb(0) + 0.4, 0]], dim: [[vb(0), 0.22]], tilt: [[vb(0), 0], [vb(1.5), 40], [vb(4), 50]], tiltZ: [[vb(0), 0], [vb(4), 8]] });
+const HEART = [-40, 330], RING = [0, 1, 2, 3].flatMap((i) => [[vb(i), [0, 560, 1080, 1650][i]], [vb(i) + 0.34, [560, 1080, 1650, 2700][i]]]);
+add('title', vb(0), vb(4), {}, [-70, 170, 0.33], [-60, 210, 0.375], [
+  { type: 'ring', t0: vb(0), t1: vb(4), at: HEART, keys: RING, beats: [0, 1, 2, 3].map(vb) },
+  { type: 'quiz', t0: vb(0), t1: vb(8), ts: vb(4), lines: ['WHAT IF THE SUBCONTINENT', 'WERE A GAME OF', 'CIVILIZATION?'], goldLine: 2, cutOut: true, size: 88, sizes: [84, 84, 160], scrim: 'radial-gradient(ellipse 48% 30% at 50% 50%, rgba(3,10,16,.7) 0%, rgba(3,10,16,.5) 60%, rgba(3,10,16,0) 100%)' },
+], { daylight: 21.2, rings: { at: HEART, keys: RING }, flash: [[vb(0), 0.6], [vb(0) + 0.4, 0]] });
 read('title', vb(0), vb(8), 'WHAT IF THE SUBCONTINENT WERE A GAME OF CIVILIZATION');
 add('m_city', vb(4), vb(5), TOWNS, aim([LHR[0] - 10, LHR[1] - 6], 4.2, 0, 60), aim(LHR, 5, 0, 60), [
   { type: 'roll', pos: 'bc', t0: vb(4), t1: vb(8), cutOut: true, words: ['CITIES', 'EMPIRES', 'MONSOON', 'WONDERS'], tw: [4, 5, 6, 7].map(vb), size: 64 },
@@ -97,7 +99,7 @@ const OLDER = [
   { t0: 42.6, roll: 42.75, reveal: 44.55, t1: 47.8, p: MEHRGARH, dx: 330, steps: [[0, '2600 BCE'], [0.55, '3000 BCE'], [0.78, '3500 BCE'], [0.98, '4000 BCE'], [1.16, '4500 BCE'], [1.36, '5000 BCE']],
     kick: 'MEHRGARH, BALOCHISTAN, PAKISTAN', title: 'ABOUT 7,000 YEARS AGO', l1: 'THEY DRILLED TEETH', size: 106 },
   { t0: 47.8, roll: 47.95, reveal: 49.75, t1: 53.3, p: F.bhimbetka, dx: 0, steps: [[0, ...yrs(7000)], [0.55, ...yrs(10000)], [0.78, ...yrs(20000)], [0.98, ...yrs(50000)], [1.25, ...yrs(100000)]],
-    kick: 'BHIMBETKA, INDIA', title: '100,000+ YEARS AGO', l1: 'EARLY HUMANS SHELTERED HERE', size: 118 },
+    kick: 'BHIMBETKA, INDIA', title: '100,000+ YEARS AGO', l1: 'SHELTERED EARLY HUMANS', size: 118 },
 ];
 OLDER.forEach((d, i) => {
   add('older_' + i, d.t0, d.t1, { plain: true }, aim(d.p, 1.9, d.dx, -230), aim(d.p, 2.15, d.dx, -230), [
@@ -110,8 +112,8 @@ OLDER.forEach((d, i) => {
 
 // ---- THE LAND RUNS BACKWARDS (drift second -> million years: films.cjs MA; 0.9 = 140, 4.6 = 66, 7 = the strike, 11 = today) ------------
 const T_STILL = 53.3, T_RV0 = 54.25, T_RV1 = 57.3, T_LINE = T_N - 0.25, T_NORTH = T_LINE + 1.8, T_VOLC = T_NORTH + 1.5, T_CALM = 65.25, T_HIM = nv(4);
-const T_X = T_RV0 + 3.65 / 10.1 * (T_RV1 - T_RV0);       // backwards the strike has no light of its own: its few frames are stepped over
-const BACK = [[T_RV0, 11, -3.31], [T_X, 7.35, -3.31], [T_X + 1 / 30, 6.62, -3.31], [T_RV1, 0.9, -3.31]], VIEW = [1.3, 200, 280];
+const T_X = 55.0;                                       // the land pulls out of Asia for a whole second, then the years run
+const BACK = [[T_RV0, 11], [T_X, 7.15, -1.2], [T_X + 1, 5.95, -1.6], [T_RV1, 0.9]], VIEW = [1.3, 200, 280];
 const FORTH = [[T_N, 0.9], [T_NORTH, 2.55], [T_VOLC, 4.65], [T_CALM, 5.4], [T_IMP, 7.0, 3.2]];
 const AFTER = [[T_IMP, 7.0], [T_HIM, 11]];
 const MA = [[0, 140], [1.4, 125], [2.6, 88], [4.6, 66], [5.9, 55], [7, 50], [8.6, 30], [10.2, 8], [11, 0]];
@@ -132,7 +134,7 @@ add('still', T_STILL, T_RV0, { plain: true }, ALL, ALL, [
 ], { bars: [[0, 1]], black: [[0, 1]] });
 read('still', T_STILL + 0.1, T_RV0 + 0.35, 'OLDER STILL');
 const LOW = { dy: -52 };                                // words at the foot stand clear of the lower bar
-add('back', T_RV0, T_RV1, NAMES, ALL, ALL, [
+add('back', T_RV0, T_RV1, { ...NAMES, still: true }, ALL, ALL, [
   { type: 'rewind', pos: 't', t0: mya[0][0], t1: nv(2), cutOut: true, kick: 'ABOUT', steps: mya },
 ], { bars: [[0, 1]], drift: BACK, driftView: [[T_RV0, 1, 0, 0], [55.9, 1, 0, 0], [56.7, ...VIEW], [T_RV1, ...VIEW]], black: [[T_RV0, 1], [T_RV0 + 0.7, 0]] });
 add('bottom', T_RV1, T_N, NAMES, ALL, ALL, [
@@ -142,9 +144,9 @@ add('bottom', T_RV1, T_N, NAMES, ALL, ALL, [
 read('africa', T_RV1 + 0.05, T_LINE, 'THIS LAND LAY BESIDE AFRICA'); read('forward', T_LINE, T_NORTH, 'NOW PLAY IT FORWARD');
 add('forth', T_N, T_IMP, NAMES, ALL, ALL, [
   { type: 'fact', ...LOW, t0: T_NORTH, t1: T_VOLC, text: 'IT RACED NORTH', size: 140 },
-  { type: 'fact', ...LOW, t0: T_VOLC, t1: T_CALM, text: 'VOLCANOES ERUPTED', sub: 'AS THE DINOSAURS DIED', size: 124 },
+  { type: 'fact', ...LOW, t0: T_VOLC, t1: T_CALM, text: 'VOLCANOES ERUPTED', sub: 'THE DINOSAURS DIED', size: 124 },
 ], { bars: [[0, 1]], drift: FORTH, driftView: [[T_N, 1.38, 210, 300], [T_NORTH, 1.15, 90, 60], [T_VOLC, 1.12, 0, -70], [T_CALM, 1.12, 0, -70], [T_IMP, 1, 0, 0]], dim: [[T_N, 0.38], [T_NORTH, 0]] });
-read('north', T_NORTH, T_VOLC, 'IT RACED NORTH'); read('volcanoes', T_VOLC, T_CALM, 'VOLCANOES ERUPTED AS THE DINOSAURS DIED');
+read('north', T_NORTH, T_VOLC, 'IT RACED NORTH'); read('volcanoes', T_VOLC, T_CALM, 'VOLCANOES ERUPTED THE DINOSAURS DIED');
 add('strike', T_IMP, T_HIM, NAMES, ALL, ALL, [
   { type: 'fact', t0: T_IMP, t1: nv(2), text: 'IT HIT ASIA', size: 170 },
   { type: 'fact', t0: nv(2), t1: T_HIM, text: 'THE HIMALAYAS ROSE', size: 130 },
@@ -164,7 +166,7 @@ card('gangkhar', 8, { range: true }, aim(GANGKHAR, 2.3, -90, 230), aim(GANGKHAR,
   [{ type: 'lamp', t0: nv(8), t1: nv(12), at: GANGKHAR, r: 260, size: 1.3, room: false }], { daylight: [[nv(8), 17.5], [nv(12), 18.0]] });
 card('maldives', 12, { plain: true }, aim(MLE, 0.8, 0, -190), aim(MLE, 0.86, 0, -190), { kick: 'MALDIVES', text: 'THE LOWEST COUNTRY', sub: 'ON EARTH', size: 118 },
   [{ type: 'points', t0: nv(12), t1: nv(16), list: [{ at: MLE, t: nv(13) }] }], {});
-card('dhaka', 16, BOARD, aim(DHA, 2.6, 0, -110), aim(DHA, 3.3, 0, -110), { kick: 'BANGLADESH', text: 'THE “BOSON”', sub: 'NAMED FOR BOSE, WHO TAUGHT IN DHAKA', size: 150 },
+card('dhaka', 16, BOARD, aim(DHA, 2.6, 0, -110), aim(DHA, 3.3, 0, -110), { kick: 'BANGLADESH', text: '“BOSON”', sub: 'NAMED FOR BOSE OF DHAKA', size: 150 },
   [], { daylight: 21, tilt: [[nv(16), 22], [nv(20), 30]], tiltZ: [[nv(16), 5], [nv(20), -4]] });
 need(Math.abs(nv(20) - T_M7) < 1e-9, 'the facts fill the groove');
 
@@ -178,12 +180,13 @@ const T_PINS1 = n8(8), T_PULL = n8(12), PC = [150, -190, 0.29];
 const pins = PINS.map(([n, label, side, lx], i) => { const p = at(n); return { x: p[0], y: p[1], label, side, lx, t: n8(i) }; });
 add('pins', T_M8, T_PINS1, { lamps: false }, PC, [150, -190, 0.298], [{ type: 'pins', t0: T_M8, t1: T_PINS1, cutOut: true, kick: 'YOUR CITY IS ON THIS MAP', pins }], { daylight: 22 });
 read('your city', T_GAP, T_PINS1, 'YOUR CITY IS ON THIS MAP');
-// "the one you've heard the most about": another city at night on every half beat
-['Lahore', 'Mumbai', 'Dhaka', 'Kathmandu', 'Colombo', 'Karachi', 'Bengaluru', 'Delhi'].forEach((c, i) => {
-  const t0 = T_PINS1 + i * (T_PULL - T_PINS1) / 8, t1 = T_PINS1 + (i + 1) * (T_PULL - T_PINS1) / 8;
-  add('city_' + i, t0, t1, BOARD, aim(at(c), 2.3), aim(at(c), 2.5), i ? [] : [
-    { type: 'line', t0: T_PINS1, t1: T_HIT, lines: ["AND THE ONE YOU'VE", 'HEARD THE MOST ABOUT.'], goldLine: 1, fin: 0.4, cutOut: true, size: 84, goldSize: 96 }],
-  { daylight: 21, dim: [[t0, 0.35]], flash: flashAt(t0, 0.18, 0.12), tilt: [[0, 25]] });
+// "the one you've heard the most about": another city at night on every beat, its name beside it
+[['Lahore', 'LAHORE'], ['Colombo', 'COLOMBO', 6.2, -430], ['Kathmandu', 'KATHMANDU'], ['Delhi', 'DELHI']].forEach(([c, label, z = 2.6, dx = 0], i) => {
+  const t0 = n8(8 + i), t1 = n8(9 + i), p = at(c);
+  add('city_' + i, t0, t1, BOARD, aim(p, z, dx, -270), aim(p, z * 1.07, dx, -270), [
+    { type: 'pins', t0, t1, cutOut: true, back: true, size: 58, pins: [{ x: p[0], y: p[1], label, side: 'r', lx: 14, t: t0 }] }, ...(i ? [] : [
+      { type: 'line', dy: 90, t0: T_PINS1, t1: T_HIT, lines: ["AND THE ONE YOU'VE", 'HEARD THE MOST ABOUT.'], goldLine: 1, fin: 0.4, cutOut: true, size: 84, goldSize: 96 }])],
+  { daylight: 21, dim: [[t0, 0.2]], flash: flashAt(t0, 0.18, 0.12) });
 });
 read('heard', T_PINS1, T_HIT, "AND THE ONE YOU'VE HEARD THE MOST ABOUT.");
 add('pull', T_PULL, T_HIT, { lamps: false }, [-70, 300, 0.5], [1950, -240, 0.236], [], { ease: 'out', daylight: 22, tilt: [[T_PULL, 30], [T_HIT, 0]] });
