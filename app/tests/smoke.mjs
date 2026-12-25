@@ -322,6 +322,28 @@ const step = async (name, fn) => { const t = Date.now(); try { await fn(); } cat
       await collect(early.page, early.problems, 'early gate');
     } finally { go(); await ctx2.close(); }
   });
+  await step('Back in a film ends it as Skip does, then closes the search list; "Watch silently" is kept', async () => {
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await ctx2.addInitScript(() => { window.__sccCine = true; });
+    const b = await open(ctx2);
+    const back = async () => { await b.page.evaluate(() => history.back()); await b.page.waitForTimeout(900); };
+    try {
+      await b.page.getByRole('button', { name: /Watch silently/ }).tap({ timeout: 60000 });
+      await b.page.locator('canvas.ix-drift').waitFor({ state: 'attached', timeout: 20000 });
+      await ready(b.page);
+      await back();
+      check(b.page.url().startsWith(srv.url), 'Back stays on the site');
+      await b.page.locator('.ix-door-tip').waitFor({ state: 'visible', timeout: 20000 });
+      check(!(await b.page.evaluate(() => window.civ.onboardingState().active)), 'Back ended the film');
+      check(await b.page.evaluate(() => JSON.parse(localStorage.getItem('scc.sound.v1')).on === false), 'the silent choice is kept for the next visit');
+      await b.page.locator('#search-input').fill('Laho');
+      await b.page.locator('#search-results [data-k]').first().waitFor({ state: 'visible' });
+      await b.page.waitForTimeout(700);
+      await back();
+      check(b.page.url().startsWith(srv.url) && !(await visible(b.page, '#search-results')), 'Back closed the search list');
+      await collect(b.page, b.problems, 'Back in a film');
+    } finally { await ctx2.close(); }
+  });
   await step('the film locks to its music; a stray key does not cut the prologue; rewind runs back on black in a hush', async () => {
     const p3 = await open(ctx, '?intro=rewind');
     const gate = p3.page.getByRole('button', { name: /Watch with sound/ });

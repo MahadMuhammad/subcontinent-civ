@@ -20,6 +20,8 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1822; color: var(--text); font-family: var(--ui); font-size: 14px; }
 button { font-family: inherit; color: inherit; }
+/* an icon (ui/icons.ts). It has its size from the first paint, whatever else has still to load */
+.i { display: inline-block; flex: 0 0 auto; width: 1.3em; height: 1.3em; vertical-align: -0.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #app { position: fixed; inset: 0; }
 #map { position: absolute; inset: 0; }
 .map-canvas { display: block; }

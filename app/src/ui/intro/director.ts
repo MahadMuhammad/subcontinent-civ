@@ -46,6 +46,7 @@ import { esc } from '../../format';
 import { $ } from '../dom';
 import { closeDoors, flight, gateLeaves, gateTapped, openGate, type Gate } from './gate';
 import { automatedBrowser, reducedMotion, storeGet, storeSet } from '../prefs';
+import { closeFilm, openFilm } from '../back';
 import { state } from '../../state';
 import { MONSOON_LENS_KEY } from '../keys';
 import { fmtYear, lonLatToXY } from '../v2data';
@@ -362,6 +363,7 @@ export class IntroDirector {
   leave() {
     if (this.mapUp || this.leaving || !this.active) return;
     this.leaving = true;
+    closeFilm();
     if (!this.film) void import('./drift').then((m) => m.dropDrift()).catch(() => { /* never came */ });
     this.lineFree();
     this.token++;
@@ -549,7 +551,7 @@ export class IntroDirector {
       this.entered = new Promise<void>((r) => { this.enter = r; });
     }
     this.gate = openGate({
-      go: (muted) => this.go3(muted),
+      go: (muted) => this.go3(!muted),
       skip: () => {
         // skipped at the gate: the visitor never asked for sound, so the map opens muted (the sound button turns it on)
         if (this.phase === 'gate') this.app.sound.setSession(false);
@@ -575,20 +577,23 @@ export class IntroDirector {
     } else gone();
   }
 
-  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `muted`:
-   *  "Watch silently" (this session only; the sound button or M turns it back on) */
-  private go3(muted = false) {
+  /** entered (inside the gesture: unlock audio now): the music and one breath of wind, then the prologue. `sound`:
+   *  what the gate's button said, kept for the next visit too ("Watch silently" until the visitor turns sound on again).
+   *  Without a button (a replay, a key at the gate) the visitor's own setting stands */
+  private go3(sound?: boolean) {
     if (!this.active || this.prologueP || (this.phase !== 'gate' && this.phase !== 'idle')) return;
     const v = this.variant!;
     const s = this.app.sound;
-    if (muted) s.setSession(false);
-    else s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
+    if (sound === false) s.toggle(false);
+    else if (sound && !s.enabled) s.toggle(true);
+    if (sound !== false) s.foreground(true); // (a phone's ringer switch must not silence what was asked for)
     s.unlockNow();
     // without the prologue the music starts where the film's first scene sits in it
     s.playIntro(v.music, this.withPrologue ? 0 : (v.musicStart ?? MUSIC_START));
     this.music = true;
     s.hit('whoosh'); // (the one drum of the prologue is the collision)
     this.graceUntil = performance.now() + GRACE_MS;
+    openFilm(() => this.finish());
     this.phase = 'prologue';
     this.still = false;
     document.body.classList.add('ix-film');
@@ -666,6 +671,7 @@ export class IntroDirector {
     if (!this.mapUp) { this.leave(); return; }
     const id = this.filmStarted && this.phase === 'film' ? this.variant?.id ?? '' : '';
     this.active = false;
+    closeFilm();
     this.token++;
     this.phase = 'idle';
     this.filmStarted = false;
@@ -1396,6 +1402,8 @@ export class IntroDirector {
   private async prime(next: Scene, card?: Extract<Scene, { kind: 'title' }>) {
     const a = this.app;
     this.setAncient(!!card?.ancient || ('ancient' in next && !!next.ancient) || (next.kind === 'history' && next.from < DEEP_YEAR) || (!!card?.keep && this.erasDeep()));
+    // from a black card to the year counter: its black is up before the card goes, and the map never shows between them
+    if (next.kind === 'history' && next.black && card) this.blackout().classList.add('under');
     if (next.kind === 'fact' && next.dark) this.darkness(next.dark === 'open' ? HOLE[0] : 0).classList.toggle('ember', next.dark === 'ember');
     if (next.kind === 'fact' && next.dark === 'ember') {
       // the land at night waits under the black for the hand-over
@@ -1566,6 +1574,7 @@ export class IntroDirector {
         await this.holdTo(Math.max(end, shown + readMs(sc.kicker, sc.text))); if (!alive()) return;
         await this.within(ready, 2500); if (!alive()) return;
         card.classList.add('out');
+        if (next?.kind === 'history' && next.black) card.classList.add('quick');
         document.body.classList.remove('ix-title-on');
         this.timers.push(window.setTimeout(() => { card.remove(); if (this.card === card) this.card = null; }, 450));
         return;
@@ -1758,7 +1767,7 @@ export class IntroDirector {
         // on full black (or carrying on from the year on screen) the caption is on the beat and the map catches
         // up unseen; otherwise the map shows the first year before the caption names it
         const early = !!sc.black || (a.eras.active && a.eras.year === a.eras.years[a.eras.nearest(sc.from)]);
-        if (sc.black) { const y = $('.ix-black-y', this.blackout()) as HTMLElement; if (!y.textContent) y.textContent = fmtYear(sc.from, { era: true }); }
+        if (sc.black) { const y = $('.ix-black-y', this.blackout()) as HTMLElement; if (!y.textContent) y.textContent = fmtYear(sc.from, { era: true }); y.classList.add('on'); }
         if (early) { this.say(sc.kicker, sc.text); this.hit(sc.hit); }
         await this.within(a.eras.setYear(sc.from), 4000); if (!alive()) return;
         const seq = this.historySeq(sc);
@@ -1949,6 +1958,7 @@ export class IntroDirector {
     const a = this.app;
     const cta = v.scenes.find((s): s is Extract<Scene, { kind: 'cta' }> => s.kind === 'cta');
     this.phase = 'film';
+    openFilm(() => this.finish());
     markIntroSeen(v.id);
     document.body.classList.add('ix-film');
     this.showCtl();

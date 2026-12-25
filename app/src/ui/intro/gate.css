@@ -24,8 +24,10 @@
   padding: max(20px, env(safe-area-inset-top)) 20px max(10px, env(safe-area-inset-bottom)); }
 #loading h1 { margin: 0; font: 600 12px var(--display); letter-spacing: 0.3em; text-transform: uppercase; color: rgba(242, 232, 207, 0.62); text-shadow: none; }
 #loading h1 b { color: rgba(240, 214, 138, 0.8); font-weight: 600; }
-.gate-line { margin: clamp(12px, 2vh, 40px) auto 0; max-width: 17ch; font-family: var(--display); font-weight: 600; font-size: clamp(27px, 7.6vw, 46px); line-height: 1.16;
-  letter-spacing: 0.02em; color: #f8ecc9; text-wrap: balance; text-shadow: 0 2px 22px rgba(0, 0, 0, 0.8); animation: ob-fade 0.9s ease-out both; }
+.gate-line { margin: clamp(12px, 2vh, 40px) auto 0; font-family: var(--display); font-weight: 600; font-size: clamp(27px, 7.6vw, 46px); line-height: 1.16;
+  letter-spacing: 0.02em; color: #f8ecc9; text-shadow: 0 2px 22px rgba(0, 0, 0, 0.8); animation: ob-fade 0.9s ease-out both; }
+/* always these two lines, in whatever letters are here: nothing under them moves when the real ones load */
+.gate-line span { display: block; white-space: nowrap; }
 .gate-lands { margin: 9px auto 0; max-width: 38ch; font: 600 12px/1.6 var(--ui); letter-spacing: 0.05em; color: rgba(242, 232, 207, 0.6); text-wrap: balance;
   text-shadow: 0 1px 10px #000; animation: ob-fade 1.2s ease-out 0.25s both; }
 /* a hair of gold that fills as the land comes in */
@@ -39,7 +41,8 @@
 
 .gate-doors { width: 100%; display: flex; flex-direction: column; align-items: center; animation: ob-fade 0.6s ease-out both; }
 .gate-promise { margin: 0 0 14px; font: italic 600 18px var(--serif); color: #f3e4bb; text-shadow: 0 1px 12px #000; }
-.gate-watch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(400px, 100%); }
+.gate-watch { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr)); gap: 8px; width: min(400px, 100%); }
+@media (max-width: 345px) { .gate-watch .ix-gate-go, .gate-watch .ix-gate-quiet { padding: 0 6px; font-size: 12.5px; gap: 5px; } }
 .ix-gate-go, .ix-gate-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 10px; border-radius: 26px; cursor: pointer;
   font: 600 14px var(--ui); white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: background 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.12s; }
 .ix-gate-go { color: #1a1206; background: linear-gradient(180deg, #f9e6ae, #dbb05a); border: 1px solid #fff1c4; box-shadow: 0 0 34px rgba(240, 190, 100, 0.26); }

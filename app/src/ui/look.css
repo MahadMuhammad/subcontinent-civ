@@ -27,7 +27,7 @@ html, body { background-color: var(--ink-0); }
 body { font-size: var(--t2); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
 
 /* ---------------------------------------------------------------- icons (icons.ts) */
-.i { display: inline-block; flex: 0 0 auto; width: 1.3em; height: 1.3em; vertical-align: -0.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+/* (their base look is in style.css: the gate and the prologue have icons before this sheet is here) */
 
 /* ---------------------------------------------------------------- surfaces */
 .card, .panel, .pedia-frame, .tour-card, .fact-card, .cmp-card, .today, .era-bar, .ev-list, .menu, .popup, .tooltip, .toast, .now-playing, .search-results, .combo-pop, .slip, .key-strip {

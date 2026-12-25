@@ -159,12 +159,12 @@ export class App {
     // Back / Forward re-open what was open (pushState entries are added by syncURL)
     this.back = new Back({
       sync: () => this.syncURL(true),
-      closeOver: () => { $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide(); },
+      closeOver: () => { $('#popup').hidden = true; $('#share-pop').hidden = true; this.closeMenu(); this.slip.hide(); this.closeSearch(); },
       apply: (p) => { void this.applyNav(p); },
     });
     // menus and small cards count as open too: whoever opens them, Back closes them first
     const over = new MutationObserver(() => { if (this.overOpen() !== this.wasOver) { this.wasOver = !this.wasOver; this.syncURL(); } });
-    for (const id of ['#popup', '#share-pop', '#menu', '#slip']) over.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+    for (const id of ['#popup', '#share-pop', '#menu', '#slip', '#search-results']) over.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
     over.observe($('#app'), { childList: true });
     installWayHome(this);
     // the boot (main.ts applies the deep link) never adds history entries; after it, opened things do
@@ -239,7 +239,9 @@ export class App {
 
   private back!: Back;
   private wasOver = false;
-  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
+  /** the search box's list goes (its words stay) */
+  private closeSearch = () => { /* no search yet */ };
+  private overOpen() { return ['#popup', '#share-pop', '#menu', '#slip', '#adv-menu', '#totals', '#search-results'].some((q) => { const e = document.querySelector(q) as HTMLElement | null; return !!e && !e.hidden; }); }
 
   /** what is open now, as Back sees it: History, the rains or a coloured view count once, whatever year or view */
   private openNow(p: URLSearchParams): string[] {
@@ -1684,6 +1686,7 @@ export class App {
     let active = 0;
     let shown: SearchItem[] = [];
     const close = () => { res.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); };
+    this.closeSearch = close;
     const mark = () => {
       $$('[data-k]', res).forEach((el) => { const on = +el.dataset.k! === active; el.classList.toggle('active', on); el.setAttribute('aria-selected', String(on)); if (on) el.scrollIntoView({ block: 'nearest' }); });
       if (shown.length && !res.hidden) inp.setAttribute('aria-activedescendant', `sr-opt-${active}`); else inp.removeAttribute('aria-activedescendant');
