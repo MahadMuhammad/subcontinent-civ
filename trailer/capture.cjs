@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Deterministic frame capture for the Subcontinent Civ trailer.
-//   node capture.cjs [--out frames] [--from SEC] [--to SEC] [--stride N] [--shots a,b] [--url URL]
+//   node capture.cjs [--out frames] [--from SEC] [--to SEC] [--stride N] [--shots a,b] [--url URL] [--scale K] [--timeline]
+// Size: a shot list may set view = { w, h, dpr } (the page's own size and its pixel density; default 1920x1080 at 1).
+// --scale 0.5 keeps the layout and halves the pixels (rough cuts). --timeline only writes build/timeline_<cut>.json.
+// A shot list with films: true (shots_feed.cjs, shots_full.cjs) is drawn with overlay/films.js; see README.md.
 // Loads the built app (served by make_trailer.sh on 127.0.0.1:$TRAILER_PORT, default 5180) in headless Chromium with a fake clock, injects the
 // trailer overlay (overlay/overlay.js + css) and renders every frame of shots.cjs:
 // per frame -> civ.flyTo(x,y,z,0) + overlay.set(t) + clock.runFor(1000/30) + JPEG screenshot.
@@ -26,7 +29,9 @@ const FROM = +opt('from', 0), TO = +opt('to', 1e9), STRIDE = +opt('stride', 1);
 const ONLY = opt('shots', '') ? new Set(opt('shots').split(',')) : null;
 const URL = opt('url', `http://127.0.0.1:${process.env.TRAILER_PORT || 5180}/?sync=1`);
 const FPS = S.FPS, DT = 1000 / FPS;
-const W = 1920, H = 1080;
+const V = S.view || { w: 1920, h: 1080, dpr: 1 }, SCALE = +opt('scale', 1);
+const W = V.w, H = V.h;
+const STEP = S.films ? STRIDE : 1;   // the films' clock follows the film, also when frames are skipped
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const EASE = {
@@ -71,20 +76,38 @@ function stateAt(shot, t) { // desired app state (lens / worldview / yields / la
   return st;
 }
 const allItems = S.shots.flatMap((s) => s.items || []);
+allItems.forEach((it, i) => { it.id = i; });
+const { smooth } = require('./films.cjs');
+
+const nTotal = Math.round(S.T_END * FPS);
+function writeTimeline() {
+  fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
+  fs.writeFileSync(path.join(__dirname, 'build', CUT ? `timeline_${CUT}.json` : 'timeline.json'), JSON.stringify({
+    fps: FPS, frames: nTotal, duration: nTotal / FPS, T_CUT: S.T_CUT, T_HIT: S.T_HIT, T_END: S.T_END, vadStart: S.vadStart, DH0: S.DH0, audio: S.audio || null, poster: S.poster ?? null,
+    shots: S.shots.map((s) => ({ name: s.name, t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), f0: Math.round(s.t0 * FPS), f1: Math.round(s.t1 * FPS) })),
+  }, null, 1));
+}
 
 (async () => {
+  if (args.includes('--timeline')) { writeTimeline(); return; }
   fs.mkdirSync(OUT, { recursive: true });
-  fs.mkdirSync(path.join(__dirname, 'build'), { recursive: true });
   const browser = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb', '--hide-scrollbars'] });
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: V.dpr * SCALE });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
   page.on('console', (m) => { if (m.type() === 'error') console.log('[console.error]', m.text().slice(0, 200)); });
-  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.install({ time: new Date(S.clock || '2026-01-01T00:00:00Z') });
+  if (S.films) await page.addInitScript(() => { // names drawn on the map's canvases can be left out: __hide = a pattern
+    for (const f of ['fillText', 'strokeText']) {
+      const old = CanvasRenderingContext2D.prototype[f];
+      CanvasRenderingContext2D.prototype[f] = function (s, ...a) { if (!window.__hide || !window.__hide.test(s)) old.call(this, s, ...a); };
+    }
+  });
   await page.goto(URL);
   await page.evaluate(() => { const w = () => (window.civ ? window.civ.ready.then(() => (window.__rdy = true)) : setTimeout(w, 30)); w(); });
   for (let i = 0; i < 3000 && !(await page.evaluate(() => window.__rdy === true)); i++) await page.clock.runFor(100);
-  await page.addStyleTag({ url: 'trailer/overlay.css' });
-  await page.addScriptTag({ url: 'trailer/overlay.js' });
+  const lay = S.films ? 'films' : 'overlay';
+  await page.addStyleTag({ url: `trailer/${lay}.css` });
+  await page.addScriptTag({ url: `trailer/${lay}.js` });
   if (S.drift) { // hook cut: the continental-drift sequence (overlay/drift.js + drift.json, drawn by the 'drift' item)
     try {
       await page.addScriptTag({ url: 'trailer/drift.js' });
@@ -93,21 +116,28 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     } catch (e) { console.log('[warn] drift.js / drift.json not available, the drift sequence renders empty:', e.message.slice(0, 120)); }
   }
   await page.evaluate(async () => {
-    const specs = ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
+    const specs = window.__flm ? [] : ['400 40px TrlCinzel', '600 40px TrlCinzel', '700 40px TrlCinzel', '900 40px TrlCinzel', '500 40px TrlCorm', 'italic 500 40px TrlCorm', 'italic 600 40px TrlCorm'];
     await Promise.all(specs.map((s) => document.fonts.load(s)));
     civ.setSyncTiles(true);
+  });
+  if (S.films) await page.evaluate(() => {
+    if (window.__civApp.map.layoutWonders) window.__civApp.map.layoutWonders = () => [];      // no signs on the films' land
+    window.__bare = (on) => { const m = window.__civApp.map; m.ancient = on; m.showLabels = !on; if ('film' in m) m.film = on ? { city: null, names: false } : null; m.invalidate(); };
   });
   // warm up lazily loaded features (eras.json, monsoon.json, compare) so their first use renders at once
   await page.evaluate(() => { civ.setEra && civ.setEra(1700); });
   for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
   await page.evaluate(() => { civ.setEra && civ.setEra(null); civ.setMonsoonMonth && civ.setMonsoonMonth(7, 'onset'); });
   for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
-  await page.evaluate(() => { civ.setLens(null); civ.compare && civ.compare('Dhaka', 'Mumbai'); civ.tourStep && civ.tourStep(1); });
+  if (!S.films) await page.evaluate(() => { civ.setLens(null); civ.compare && civ.compare('Dhaka', 'Mumbai'); civ.tourStep && civ.tourStep(1); });
   for (let i = 0; i < 20; i++) { await page.clock.runFor(100); await page.waitForTimeout(50); }
   await page.evaluate(() => { civ.closeCompare && civ.closeCompare(); civ.stopTour && civ.stopTour(); civ.closePanels(); civ.home(0); });
   await page.clock.runFor(500);
   console.log('app ready', JSON.stringify(await page.evaluate(() => civ.info())).slice(0, 200));
   console.log('facts', JSON.stringify(S.facts));
+
+  // from here the films' clock stands still between frames (an installed clock also runs with real time until it is paused)
+  if (S.films) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000));
 
   let applied = { lens: undefined, era: null, monsoon: null, worldview: undefined, yields: undefined, layers: {} };
   async function applyState(st) {
@@ -126,7 +156,66 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     if (calls.length) await page.evaluate(calls.join(';'));
     applied = { lens: st.era == null && !st.monsoon ? st.lens : applied.lens, era: st.era, monsoon: st.monsoon, worldview: st.worldview, yields: st.yields, layers: Object.fromEntries([...keys].map((k) => [k, !!st.layers[k]])) };
   }
+  // ---- the films: the picture is the map alone, or the drifting land, or the site bringing somebody home
+  async function filmSetup(shot) {
+    const s = shot.setup || {};
+    await page.evaluate(() => window.civ.driftFrame(null));
+    if (await page.evaluate(() => !!window.__civApp.homecoming?.active)) { // end an arrival that is still on
+      await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+      await page.clock.runFor(1500);
+    }
+    await page.evaluate((s) => {
+      civ.closePanels(); civ.setUI(false); document.body.classList.add('flm');
+      window.__hide = s.hide ? new RegExp(s.hide) : null;
+      window.__bare(s.era == null);
+      civ.setEra(s.era ?? null); if (s.era == null) civ.setLens(null);
+    }, s);
+    applied.era = s.era ?? null;
+    await filmPicture(shot, shot.t0);
+    await page.clock.runFor(1200);
+    await page.waitForTimeout(100);
+    if (s.era == null) await page.evaluate(() => window.__bare(true));
+    if (shot.home) await page.evaluate(({ insets: ins, size, bottom }) => {   // the arrival itself is the site's own; the words stand in the middle, as no page opens
+      const a = window.__civApp; a.homecoming.insets = () => ins; a.automated = false; document.body.style.setProperty('--flm-home', size || 1); document.body.style.setProperty('--flm-home-b', `${bottom || 0}px`);
+    }, shot.home);
+    shot._done = new Set();
+  }
+  async function filmPicture(shot, t) {
+    const era = (shot.eras || []).reduce((a, [at, y]) => (t >= at - 1e-6 ? y : a), shot.setup?.era ?? null);
+    if (era !== applied.era) { await page.evaluate((y) => { civ.setEra(y); }, era); applied.era = era; }
+    const dl = shot.daylight == null ? 'day' : Array.isArray(shot.daylight) ? smooth(shot.daylight, t) : shot.daylight;
+    const free = shot.home && t >= shot.home.at;      // from here the site flies by itself
+    await page.evaluate(({ dl, cam, free }) => {
+      const m = window.__civApp.map;
+      if (m.daylight !== dl) { m.daylight = dl; m.invalidate(); }
+      if (!free) civ.flyTo(cam[0], cam[1], cam[2], 0);
+      if (free) window.__civApp.automated = false;
+    }, { dl, cam: camAt(shot, t), free });
+    if (shot.drift) {
+      const v = keyedV(shot.driftView, t);
+      await page.evaluate(([td, v]) => window.civ.driftFrame(td, v ? { zoom: v[0], dx: v[1], dy: v[2] } : undefined), [smooth(shot.drift, t), v]);
+    }
+  }
+  async function filmFrame(shot, f) {
+    const t = f / FPS;
+    await filmPicture(shot, t);
+    if (shot.home && t >= shot.home.at - 1e-6 && !shot._done.has('home')) {
+      shot._done.add('home');
+      // the place is asked for as a visitor asks: typed in the search box, then Enter
+      await page.evaluate((city) => { window.__civApp.automated = false; const i = document.querySelector('#search-input'); i.value = city; i.dispatchEvent(new Event('input', { bubbles: true })); }, shot.home.city);
+      await page.clock.runFor(200); await page.waitForTimeout(80);
+      await page.evaluate(() => document.querySelector('#search-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+      await page.waitForTimeout(1500);      // real time, not film time: the place's history is a file that has to arrive
+    }
+    if (shot.home) await page.evaluate(() => { const m = window.__civApp.map; if (!m.ancient) window.__bare(true); });   // no plates come back at its end
+    const items = allItems.filter((it) => t >= it.t0 - 1e-6 && t < it.t1 - 1e-6);
+    await page.evaluate(([t, st, w]) => window.__flm.set(t, st, w), [t, { items, cam: camAt(shot, t), black: keyed(shot.black, t, 0), dim: keyed(shot.dim, t, 0) }, V.w * V.dpr]);
+    await page.clock.runFor(DT * STEP * (shot.home ? shot.home.speed || 1 : 1));
+    return page.screenshot({ type: 'jpeg', quality: SCALE < 1 ? 88 : 97 });
+  }
+
   async function setupShot(shot) {
+    if (S.films) return filmSetup(shot);
     const s = shot.setup;
     if (S.appDrift) await page.evaluate(() => window.civ.driftFrame && window.civ.driftFrame(null)); // hook cut: clear the app's drift layer
     // panels / tour / compare can change the lens or worldview behind our back: re-apply everything
@@ -170,6 +259,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     return keyed(pts, t, 0);
   }
   async function renderFrame(shot, f, opts = {}) {
+    if (S.films) return filmFrame(shot, f);
     const t = f / FPS;
     await applyState(stateAt(shot, t));
     const cam = camAt(shot, t);
@@ -196,11 +286,7 @@ const allItems = S.shots.flatMap((s) => s.items || []);
     return page.screenshot({ type: 'jpeg', quality: 92 });
   }
 
-  const nTotal = Math.round(S.T_END * FPS);
-  fs.writeFileSync(path.join(__dirname, 'build', CUT ? `timeline_${CUT}.json` : 'timeline.json'), JSON.stringify({
-    fps: FPS, frames: nTotal, duration: nTotal / FPS, T_CUT: S.T_CUT, T_HIT: S.T_HIT, T_END: S.T_END, vadStart: S.vadStart, DH0: S.DH0, audio: S.audio || null, poster: S.poster || null,
-    shots: S.shots.map((s) => ({ name: s.name, t0: +s.t0.toFixed(3), t1: +s.t1.toFixed(3), f0: Math.round(s.t0 * FPS), f1: Math.round(s.t1 * FPS) })),
-  }, null, 1));
+  writeTimeline();
 
   const t0 = Date.now(); let n = 0;
   for (let i = 0; i < S.shots.length; i++) {

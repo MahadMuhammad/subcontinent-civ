@@ -1,5 +1,30 @@
 # Trailer tooling
 
+## The two films
+
+| Film | Command | Shot list | Size | Length | Music |
+|---|---|---|---|---|---|
+| **Feed** (X) | `./make_films.sh feed` | `shots_feed.cjs` | 1080x1350 | 28.6 s | Naraina |
+| **Full** | `./make_films.sh full` | `shots_full.cjs` | 1920x1080 | 78.5 s | Dhaka, Naraina |
+
+Each command builds the site, records every frame, edits the music, encodes and writes a poster and a contact sheet with
+times to `out/`. A stopped run goes on where it was; `FRESH=1` starts over. `ROUGH=1` halves the pixels,
+`SITE=DIR` records a site that is already built, `TRAILER_MUSIC_DIR` points to the folder with `Naraina.mp3` and `Dhaka.mp3`.
+
+- **Beat.** Naraina keeps 81 beats a minute exactly; `films.cjs` holds its grid (`nar(n)`) and every cut is written as
+  "strike + i beats". `mix_films.py` joins pieces of the recording 12 ms before a beat, holds -14 LUFS with the encoded
+  peak under -1 dB, and stops if a silence is not silent.
+- **Facts.** `films.cjs` looks up the seven countries, the borders shown, the places and the date of the strike in the
+  published files before a frame is drawn. Cards that are too short to read are listed when a shot list loads.
+- **Shot fields** (with `films: true`): `view` `{ w, h, dpr }` is the page's own size and pixel density; `daylight` is
+  `'day'`, an hour of Indian time or `[[t, hour], ...]` (the line of dusk moves over the land); `drift`
+  `[[t, film second, slope?], ...]` plays the drifting land at any pace; `driftView` reframes it; `setup.era` and `eras` set the
+  borders; `setup.hide` is a pattern of map names to leave out; `home` lets the site bring a visitor to a city by itself.
+- **Words** (`overlay/films.js`): `title`, `count`, `names`, `ember`, `iris`. Sizes are px of the finished frame.
+- **File.** H.264 High 4.2, yuv420p, 30 fps, a key frame every 2 s, BT.709 (converted and tagged), AAC 48 kHz, faststart.
+
+## The earlier cuts
+
 Five cuts of the Subcontinent Civ trailer are rendered from the real app. Playwright drives the app frame by frame
 under a fake clock, so every render is deterministic. The soundtrack is edited on the music's beats.
 
@@ -21,7 +46,7 @@ roll up on 3D odometer drums, hex tiles of the last frame flip away between sect
 tabletop (the monsoon, the rewind, the people count) and slams flat on the hit. Like the rest of the overlay, all
 of this is driven by the overlay's own clock (no CSS animations), so every frame is deterministic. Its answers are read from the app data and checked when the shot list loads, so the capture
 stops if the data no longer supports one. The hook cut opens on a continental-drift sequence drawn by the app itself, in the map's own style (`civ.driftFrame`,
-`app/src/ui/intro/drift.ts`, played in 8 s): India was joined to Africa about 140 million years ago, broke away and raced
+`app/src/ui/intro/drift.ts`, played in 8 s): India lay beside Africa about 140 million years ago, broke away and raced
 north, volcanoes erupted as the dinosaurs died, it hit Asia about 50 million years ago, the Himalayas rose; a falling
 "million years ago" counter runs above it. Then "You think… you know… this land?" one line per beat over Jalandhar's
 own pre-drop bar, a 0.5 s breath on black, and the premise lands on the groove's first downbeat ("What if the
